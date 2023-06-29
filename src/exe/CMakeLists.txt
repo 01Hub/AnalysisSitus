@@ -63,40 +63,20 @@ set (OCCT_LIB_FILES
   TKXDEIGES
 )
 #------------------------------------------------------------------------------
-set (VTK_LIB_FILES
-  vtkChartsCore-8.2
-  vtkCommonCore-8.2
-  vtkCommonColor-8.2
-  vtkCommonDataModel-8.2
-  vtkCommonExecutionModel-8.2
-  vtkCommonMath-8.2
-  vtkCommonTransforms-8.2
-  vtkCommonMisc-8.2
-  vtkFiltersCore-8.2
-  vtkFiltersGeneral-8.2
-  vtkFiltersSources-8.2
-  vtkFiltersGeometry-8.2
-  vtkFiltersParallel-8.2
-  vtkFiltersExtraction-8.2
-  vtkFiltersModeling-8.2
-  vtkGUISupportQt-8.2
-  vtkInfovisLayout-8.2
-  vtkIOCore-8.2
-  vtkIOImage-8.2
-  vtkIOExportOpenGL2-8.2
-  vtkImagingCore-8.2
-  vtkInteractionStyle-8.2
-  vtkInteractionWidgets-8.2
-  vtkRenderingAnnotation-8.2
-  vtkRenderingContext2D-8.2
-  vtkRenderingContextOpenGL2-8.2
-  vtkRenderingCore-8.2
-  vtkRenderingFreeType-8.2
-  vtkRenderingOpenGL2-8.2
-  vtkRenderingGL2PSOpenGL2-8.2
-  vtkRenderingLabel-8.2
-  vtkViewsContext2D-8.2
-  vtkViewsInfovis-8.2
+find_package(VTK REQUIRED COMPONENTS 
+  CommonCore
+  CommonDataModel
+  ChartsCore
+  InfovisLayout
+  IOExport
+  IOExportGL2PS
+  RenderingOpenGL2
+  RenderingContextOpenGL2
+  RenderingGL2PSOpenGL2 
+  ViewsContext2D
+  ViewsCore
+  ViewsInfovis
+  RenderingContextOpenGL2 
 )
 
 #------------------------------------------------------------------------------
@@ -163,7 +143,6 @@ include_directories ( SYSTEM
                       ${asiTestEngine_include_dir}
                       ${3RDPARTY_OCCT_INCLUDE_DIR}
                       ${3RDPARTY_EIGEN_DIR}
-                      ${3RDPARTY_vtk_INCLUDE_DIR}
                       ${3RDPARTY_tbb_INCLUDE_DIR} )
 
 if (USE_MOBIUS)
@@ -233,20 +212,12 @@ foreach (LIB_FILE ${OCCT_LIB_FILES})
   endif()
 endforeach()
 
-foreach (LIB_FILE ${VTK_LIB_FILES})
-  if (WIN32)
-    set (LIB_FILENAME "${LIB_FILE}${CMAKE_STATIC_LIBRARY_SUFFIX}")
-  else()
-    set (LIB_FILENAME "lib${LIB_FILE}${CMAKE_SHARED_LIBRARY_SUFFIX}")
-  endif()
+## VTK
+# Linkage will proceed with headers configuration as well.
+target_link_libraries(${PROJECT_NAME} ${VTK_LIBRARIES})
 
-  if (3RDPARTY_vtk_LIBRARY_DIR_DEBUG AND EXISTS "${3RDPARTY_vtk_LIBRARY_DIR_DEBUG}/${LIB_FILENAME}")
-    target_link_libraries (asiExe debug ${3RDPARTY_vtk_LIBRARY_DIR_DEBUG}/${LIB_FILENAME})
-    target_link_libraries (asiExe optimized ${3RDPARTY_vtk_LIBRARY_DIR}/${LIB_FILENAME})
-  else()
-    target_link_libraries (asiExe ${3RDPARTY_vtk_LIBRARY_DIR}/${LIB_FILENAME})
-  endif()
-endforeach()
+# Auto initialization of objects factories.
+vtk_module_autoinit(TARGETS ${PROJECT_NAME} MODULES ${VTK_LIBRARIES})
 
 #------------------------------------------------------------------------------
 # Installation of Analysis Situs as a software

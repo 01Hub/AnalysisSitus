@@ -516,34 +516,17 @@ set (OCCT_LIB_FILES
   TKVCAF
 )
 #------------------------------------------------------------------------------
-set (VTK_LIB_FILES
-  vtkChartsCore-8.2
-  vtkCommonCore-8.2
-  vtkCommonDataModel-8.2
-  vtkCommonExecutionModel-8.2
-  vtkCommonMath-8.2
-  vtkCommonTransforms-8.2
-  vtkCommonMisc-8.2
-  vtkFiltersCore-8.2
-  vtkFiltersGeneral-8.2
-  vtkFiltersSources-8.2
-  vtkFiltersGeometry-8.2
-  vtkFiltersParallel-8.2
-  vtkFiltersExtraction-8.2
-  vtkFiltersModeling-8.2
-  vtkGUISupportQt-8.2
-  vtkInfovisLayout-8.2
-  vtkIOCore-8.2
-  vtkIOImage-8.2
-  vtkImagingCore-8.2
-  vtkInteractionStyle-8.2
-  vtkInteractionWidgets-8.2
-  vtkRenderingAnnotation-8.2
-  vtkRenderingContext2D-8.2
-  vtkRenderingCore-8.2
-  vtkViewsCore-8.2
-  vtkViewsContext2D-8.2
-  vtkViewsInfovis-8.2
+find_package(VTK REQUIRED COMPONENTS 
+  CommonCore
+  CommonDataModel
+  ChartsCore  
+  GUISupportQt
+  InfovisLayout
+  IOExportGL2PS 
+  ViewsContext2D
+  ViewsCore
+  ViewsInfovis
+  RenderingContextOpenGL2
 )
 
 #------------------------------------------------------------------------------
@@ -782,8 +765,7 @@ include_directories ( SYSTEM
                       ${asiEngine_include_dir}
                       ${3RDPARTY_OCCT_INCLUDE_DIR}
                       ${3RDPARTY_tcl_INCLUDE_DIR}
-                      ${3RDPARTY_EIGEN_DIR}
-                      ${3RDPARTY_vtk_INCLUDE_DIR} )
+                      ${3RDPARTY_EIGEN_DIR} )
 
 if (USE_MOBIUS)
   include_directories(SYSTEM ${3RDPARTY_mobius_INCLUDE_DIR})
@@ -811,16 +793,20 @@ add_library (asiUI SHARED
 # Dependencies
 #------------------------------------------------------------------------------
 
+## Own LIBS
 target_link_libraries(asiUI asiTcl asiAlgo asiSmm asiAsm asiData asiVisu asiEngine)
 
+## QT
 qt5_use_modules(asiUI Core Widgets)
 
+## TBB
 if (3RDPARTY_tbb_LIBRARY_DIR_DEBUG)
   link_directories(${3RDPARTY_tbb_LIBRARY_DIR_DEBUG})
 else()
   link_directories(${3RDPARTY_tbb_LIBRARY_DIR})
 endif()
 
+## OCCT
 foreach (LIB_FILE ${OCCT_LIB_FILES})
   if (WIN32)
     set (LIB_FILENAME "${LIB_FILE}${CMAKE_STATIC_LIBRARY_SUFFIX}")
@@ -836,20 +822,12 @@ foreach (LIB_FILE ${OCCT_LIB_FILES})
   endif()
 endforeach()
 
-foreach (LIB_FILE ${VTK_LIB_FILES})
-  if (WIN32)
-    set (LIB_FILENAME "${LIB_FILE}${CMAKE_STATIC_LIBRARY_SUFFIX}")
-  else()
-    set (LIB_FILENAME "lib${LIB_FILE}${CMAKE_SHARED_LIBRARY_SUFFIX}")
-  endif()
+## VTK
+# Linkage will proceed with headers configuration as well.
+target_link_libraries(${PROJECT_NAME} ${VTK_LIBRARIES})
 
-  if (3RDPARTY_vtk_LIBRARY_DIR_DEBUG AND EXISTS "${3RDPARTY_vtk_LIBRARY_DIR_DEBUG}/${LIB_FILENAME}")
-    target_link_libraries (asiUI debug ${3RDPARTY_vtk_LIBRARY_DIR_DEBUG}/${LIB_FILENAME})
-    target_link_libraries (asiUI optimized ${3RDPARTY_vtk_LIBRARY_DIR}/${LIB_FILENAME})
-  else()
-    target_link_libraries (asiUI ${3RDPARTY_vtk_LIBRARY_DIR}/${LIB_FILENAME})
-  endif()
-endforeach()
+# Auto initialization of objects factories.
+vtk_module_autoinit(TARGETS ${PROJECT_NAME} MODULES ${VTK_LIBRARIES})
 
 #------------------------------------------------------------------------------
 # Installation of Analysis Situs as a software

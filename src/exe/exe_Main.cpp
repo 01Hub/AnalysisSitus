@@ -123,14 +123,6 @@
 #include <QTimer>
 #pragma warning(pop)
 
-// Activate object factories
-VTK_MODULE_INIT(vtkRenderingContextOpenGL2)
-VTK_MODULE_INIT(vtkRenderingOpenGL2)
-VTK_MODULE_INIT(vtkInteractionStyle)
-VTK_MODULE_INIT(vtkRenderingFreeType)
-VTK_MODULE_INIT(vtkIOExportOpenGL2)
-VTK_MODULE_INIT(vtkRenderingGL2PSOpenGL2)
-
 #define EXE_LOAD_MODULE(__cf, name) \
 { \
   asiTcl_Plugin::Status status = asiTcl_Plugin::Load(__cf->Interp, __cf, name); \

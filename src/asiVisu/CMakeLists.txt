@@ -523,32 +523,32 @@ set (TBB_LIB_FILES
   tbb
 )
 #------------------------------------------------------------------------------
-set (VTK_LIB_FILES
-  vtkCommonCore-8.2
-  vtkCommonColor-8.2
-  vtkCommonDataModel-8.2
-  vtkCommonExecutionModel-8.2
-  vtkCommonMath-8.2
-  vtkCommonTransforms-8.2
-  vtkCommonMisc-8.2
-  vtkFiltersCore-8.2
-  vtkFiltersGeneral-8.2
-  vtkFiltersSources-8.2
-  vtkFiltersGeometry-8.2
-  vtkFiltersParallel-8.2
-  vtkFiltersExtraction-8.2
-  vtkFiltersModeling-8.2
-  vtkGUISupportQt-8.2
-  vtkIOCore-8.2
-  vtkIOImage-8.2
-  vtkImagingCore-8.2
-  vtkInteractionStyle-8.2
-  vtkInteractionWidgets-8.2
-  vtkRenderingAnnotation-8.2
-  vtkRenderingCore-8.2
-  vtkRenderingOpenGL2-8.2
-  vtkRenderingLabel-8.2
-  vtkRenderingFreeType-8.2
+find_package(VTK REQUIRED COMPONENTS 
+  CommonCore
+  CommonColor
+  CommonDataModel
+  CommonExecutionModel
+  CommonMath
+  CommonTransforms
+  CommonMisc
+  FiltersCore
+  FiltersGeneral
+  FiltersSources
+  FiltersGeometry
+  FiltersParallel
+  FiltersExtraction
+  FiltersModeling
+  GUISupportQt
+  IOCore
+  IOImage
+  ImagingCore
+  InteractionStyle
+  InteractionWidgets
+  RenderingAnnotation
+  RenderingCore
+  RenderingOpenGL2
+  RenderingLabel
+  RenderingFreeType
 )
 
 #------------------------------------------------------------------------------
@@ -666,8 +666,7 @@ include_directories ( SYSTEM
                       ${asiAlgo_include_dir}
                       ${asiData_include_dir}
                       ${3RDPARTY_OCCT_INCLUDE_DIR}
-                      ${3RDPARTY_EIGEN_DIR}
-                      ${3RDPARTY_vtk_INCLUDE_DIR} )
+                      ${3RDPARTY_EIGEN_DIR} )
 
 if (USE_MOBIUS)
   include_directories(SYSTEM ${3RDPARTY_mobius_INCLUDE_DIR})
@@ -722,20 +721,11 @@ foreach (LIB_FILE ${OCCT_LIB_FILES})
   endif()
 endforeach()
 
-foreach (LIB_FILE ${VTK_LIB_FILES})
-  if (WIN32)
-    set (LIB_FILENAME "${LIB_FILE}${CMAKE_STATIC_LIBRARY_SUFFIX}")
-  else()
-    set (LIB_FILENAME "lib${LIB_FILE}${CMAKE_SHARED_LIBRARY_SUFFIX}")
-  endif()
+# Linkage will proceed with headers configuration as well.
+target_link_libraries(${PROJECT_NAME} ${VTK_LIBRARIES})
 
-  if (3RDPARTY_vtk_LIBRARY_DIR_DEBUG AND EXISTS "${3RDPARTY_vtk_LIBRARY_DIR_DEBUG}/${LIB_FILENAME}")
-    target_link_libraries (asiVisu debug ${3RDPARTY_vtk_LIBRARY_DIR_DEBUG}/${LIB_FILENAME})
-    target_link_libraries (asiVisu optimized ${3RDPARTY_vtk_LIBRARY_DIR}/${LIB_FILENAME})
-  else()
-    target_link_libraries (asiVisu ${3RDPARTY_vtk_LIBRARY_DIR}/${LIB_FILENAME})
-  endif()
-endforeach()
+# Auto initialization of objects factories.
+vtk_module_autoinit(TARGETS ${PROJECT_NAME} MODULES ${VTK_LIBRARIES})
 
 if (WIN32)
   target_link_libraries(asiVisu opengl32)
