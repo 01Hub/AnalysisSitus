@@ -416,7 +416,7 @@ void asiUI_DialogUntrimSurf::onApply()
     const TopTools_IndexedMapOfShape& allFaces = aag->GetMapOfFaces();
 
     // Read edge indices.
-    QStringList eidList = m_widgets.pEdges->text().split(QRegExp("[\\D]+"), QString::SkipEmptyParts);
+    QStringList eidList = m_widgets.pEdges->text().split(QRegularExpression("[\\D]+"), Qt::SkipEmptyParts);
     //
     for ( const auto& eidStr : eidList )
     {
@@ -435,7 +435,7 @@ void asiUI_DialogUntrimSurf::onApply()
     }
 
     // Read face indices.
-    QStringList fidList = m_widgets.pFaces->text().split(QRegExp("[\\D]+"), QString::SkipEmptyParts);
+    QStringList fidList = m_widgets.pFaces->text().split(QRegularExpression("[\\D]+"), Qt::SkipEmptyParts);
     //
     for ( const auto& fidStr : fidList )
     {

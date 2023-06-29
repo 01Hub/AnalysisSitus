@@ -88,7 +88,7 @@ add_library (asiTestEngine SHARED
 
 target_link_libraries(asiTestEngine asiAlgo asiData asiTcl)
 
-qt5_use_modules(asiTestEngine Core)
+target_link_libraries(asiTestEngine Qt6::Core)
 
 #------------------------------------------------------------------------------
 # Installation
