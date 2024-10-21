@@ -12,4 +12,8 @@ ASITUS_FIND_PRODUCT_DIR ("${3RDPARTY_DIR}" "rapidjson" RAPIDJSON_DIR)
 
 set (3RDPARTY_rapidjson_DIR "${3RDPARTY_DIR}/${RAPIDJSON_DIR}/include" CACHE PATH "The directory containing Rapidjson.")
 
+if (EXISTS "${3RDPARTY_rapidjson_DIR}/include/Rapidjson")
+  set (3RDPARTY_rapidjson_DIR "${3RDPARTY_rapidjson_DIR}/include" CACHE PATH "" FORCE)
+endif()
+
 message (STATUS "... Rapidjson dir: ${3RDPARTY_rapidjson_DIR}")

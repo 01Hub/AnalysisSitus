@@ -42,7 +42,6 @@
 
 typedef rapidjson::Document::Array     t_jsonArray;
 typedef rapidjson::Document::ValueType t_jsonValue;
-
 #endif
 
 //-----------------------------------------------------------------------------
@@ -136,6 +135,9 @@ void asiAlgo_Shaft::FromJSON(void*                  pJsonGenericObj,
       }
     }
   }
+#else
+  (void)pJsonGenericObj;
+  (void)shaft;
 #endif
 }
 

@@ -30,8 +30,8 @@ message (STATUS "... OCCT Debug Library dirs: ${3RDPARTY_OCCT_LIBRARY_DIR_DEBUG}
 message (STATUS "... OCCT Debug Binary  dirs: ${3RDPARTY_OCCT_DLL_DIR_DEBUG}")
 
 set (OCCT_VERSION_MAJOR "7")
-set (OCCT_VERSION_MINOR "6")
-set (OCCT_VERSION_PATCH "0")
+set (OCCT_VERSION_MINOR "8")
+set (OCCT_VERSION_PATCH "1")
 
 #--------------------------------------------------------------------------
 # Installation
@@ -51,25 +51,22 @@ set (LIBS
   TKG3d
   TKGeomAlgo
   TKGeomBase
-  TKIGES
+  TKDEIGES
   TKLCAF
   TKMath
   TKMesh
   TKOffset
   TKPrim
   TKShHealing
-  TKSTEP
-  TKSTEP209
-  TKSTEPAttr
-  TKSTEPBase
+  TKDE
+  TKDESTEP
+  TKDESTEP209
   TKTopAlgo
   TKXSBase
   TKHLR
   TKFillet
-  TKSTL
+  TKDESTL
   TKXCAF
-  TKXDESTEP
-  TKXDEIGES
   TKVCAF
   TKV3d
   TKOpenGl
