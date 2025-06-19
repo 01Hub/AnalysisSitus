@@ -1050,6 +1050,19 @@ public:
   asiAsm_EXPORT Handle(asiAlgo_Naming)
     GetNaming(const PartId& pid) const;
 
+  //! Generates naming information for the passed part based on the colors associated
+  //! with faces. A color is first converted to the integer tuple in the RGB space
+  //! `(0,0,0) - (255,255,255)` and is then turned into a single integer suffix `id`
+  //! to generate a name like "face_<id>".
+  //!
+  //! This whole function is a workaround for the situations when the originating
+  //! CAD system (like Inventor 2024 Pro) cannot export named faces.
+  //!
+  //! \param[in] pid the part of interest.
+  //! \return the collected naming information.
+  /*asiAsm_EXPORT Handle(asiAlgo_Naming)
+    GetNamingFromColors(const PartId& pid) const;*/
+
   //! \brief Extracts the passed part into a separate XDE document.
   //!
   //! This function accepts the target part ID and a null handle to the

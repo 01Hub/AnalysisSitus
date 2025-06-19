@@ -77,35 +77,81 @@
 <div class="content-body">
 <!-- [BEGIN] contents -->
 
-<p class="faq">
-  <b>Q:</b> Can I use Analysis Situs in my commercial software?
-  <br>
-  <b>A:</b> Yes, following the <a href="./license.html">3-clause BSD license</a> terms, commercial use is perfectly allowed.
-</p>
+<h1>General questions</h1>
 
-<p class="faq">
-  <b>Q:</b> What is Analysis Situs?
-  <br>
-  <b>A:</b> It is an open-sourced framework for the development of CAD applications.
-</p>
+<div class="faq" id="q1">
+  <b>Question:</b> What is Analysis Situs?
+  <hr>
+  <b>Answer:</b>
+  <p>
+    Analysis Situs is the (only) open-sourced framework and CAD application for feature recognition and shape interrogation. Other than that, Analysis Situs is being actively developed in the direction of providing powerful modeling functions including direct editing, advanced surface modeling, shape healing, assembly API and many other tools that you might be looking for in a general-purpose CAD kernel.
+  </p>
+</div>
 
-<p class="faq">
-  <b>Q:</b> Why such an old-schoolish website?
-  <br>
-  <b>A:</b> This website is delivered (installed) as a part of the application. Since we do not want to deploy any server (such as Tomcat) to run documentation, static HTML pages are our choice.
-</p>
+<br/>
 
-<p class="faq">
-  <b>Q:</b> Do you have any user forum?
-  <br>
-  <b>A:</b> Yes: <a href="http://analysissitus.org/forum/index.php">Analysis Situs Forums</a>. You can also check the discussion in the <a href="https://forum.freecadweb.org/viewtopic.php?f=8&t=23620">dedicated topic</a> of FreeCAD for some history.
-</p>
+<div class="faq" id="q2">
+  <b>Question:</b> Can I use Analysis Situs in commercial software?
+  <hr>
+  <b>Answer:</b>
+  <p>
+    Yes, following the <a href="./license.html">3-clause BSD license</a> terms, commercial use is perfectly allowed.
+  </p>
+</div>
 
-<p class="faq">
-  <b>Q:</b> How many users does Analysis Situs have?
-  <br>
-  <b>A:</b> That's hard to calculate as we do not trace our users back. The software is also a bit specific as it is intended for CAD practitioners, researchers, engineers, and programmers. Some people use it once to solve their particular problem. Some others give Analysis Situs a slot in their daily business, e.g., to heal CAD geometry before numerical simulation. The most advanced use is to employ Analysis Situs as a framework to build up custom CAD applications. That happened several times by the moment I write this (autumn 2020).
-</p>
+<br/>
+
+<div class="faq" id="q3">
+  <b>Question:</b> Why such an old-schoolish website?
+  <hr>
+  <b>Answer:</b>
+  <p>
+    This website is a set of static documentation pages. It is delivered (installed) as a part of the application, so you always have the up-to-date docs locally without a need to connect to the Internet.
+  </p>
+</div>
+
+<br/>
+
+<div class="faq" id="q4">
+  <b>Question:</b> How can I get support?
+  <hr>
+  <b>Answer:</b>
+  <p>
+    We cultivate the community of CAD software developers and host <a href="http://analysissitus.org/forum/index.php">Analysis Situs Forums</a> where you can ask all technical questions you want. For commercial requests, feel free to contact us using the information provided <a href="https://quaoar.su/blog/contact">here</a>.
+  </p>
+</div>
+
+<br/>
+
+<div class="faq" id="q5">
+  <b>Question:</b> How many users does Analysis Situs have?
+  <hr>
+  <b>Answer:</b>
+  <p>
+     It is not trivial to calculate as we do not trace our users anyhow. The software is also a bit specific as it is intended for CAD practitioners, researchers, engineers, and programmers. Some people use it once to solve their particular problem. Some others give Analysis Situs a slot in their daily business, e.g., to heal CAD geometry before numerical simulation. The most advanced use is to employ Analysis Situs as a framework to build up custom CAD applications. But it is safe to say that Analysis Situs is already a mature and pretty visible product that has been applied to solving real industrial issues many times.
+  </p>
+</div>
+
+<h1>Technical questions</h1>
+
+<div class="faq" id="q6">
+  <b>Question:</b> What is the difference between <a href="./commands.html#save-gltf">save-gltf</a> and <a href="./commands.html#asm-xde-save-gltf">asm-xde-save-gltf</a> commands? Is it the same but only for assemblies? Should I go with <a href="./commands.html#save-gltf">save-gltf</a> if I work with single, non-assembled parts?
+  <hr>
+  <b>Answer:</b>
+  <p>
+     There are indeed multiple ways to write a glTF file from Analysis Situs. Here are the options that do not require any C++ programming:
+  </p>
+
+  <ul>
+    <li class="fancy_ul_item">The <a href="./commands.html#save-gltf">save-gltf</a> command works on the active part loaded into Analysis Situs.</li>
+    <li class="fancy_ul_item">The <a href="./commands.html#asm-xde-save-gltf">asm-xde-save-gltf</a> command works on the XDE document (an assembly or a part with metadata) loaded into Analysis Situs. Here is its brief description: <a href="./features/features_asm-xde-document.html#toc-asm-xde-save-gltf">link</a>.</li>
+    <li class="fancy_ul_item">In the commercial SDK, both sheet metal and CNC recognizers allow saving the feature-recognized parts into glTF files if you pass in either <span class="code-inline">-gltf</span> or <span class="code-inline">-gltfWithColors</span> flags. Here is an example for CNC: <a href="./featuresext/features_cnc-gltf.html">link</a>.</li>
+  </ul>
+
+  <p>
+    With both <a href="./commands.html#save-gltf">save-gltf</a> and <a href="./commands.html#asm-xde-save-gltf">asm-xde-save-gltf</a> commands, you are supposed to control the quality of triangulation. This is done with <a href="./commands.html#generate-facets">generate-facets</a> and <a href="./commands.html#asm-xde-generate-facets">asm-xde-generate-facets</a> commands correspondingly. In the commercial SDK, the quality of facets is controlled by the corresponding recognition algorithms and normally you're not supposed to affect it.
+  </p>
+</div>
 
 <!-- [END] contents -->
 </div>

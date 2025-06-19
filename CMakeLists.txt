@@ -81,30 +81,11 @@ set (USE_MOBIUS OFF CACHE BOOL "Mobius is optional 3-rd party. It gives alternat
 #
 include (${CMAKE_SOURCE_DIR}/cmake/asitus_Mobius.cmake)
 
-# NetGen
-set (USE_NETGEN OFF CACHE BOOL "NetGen mesh generator. Requires C++17 support.")
-#
-include (${CMAKE_SOURCE_DIR}/cmake/asitus_NetGen.cmake)
-
-if (USE_NETGEN)
-  # Enable C++17
-  set(CMAKE_CXX_STANDARD 17)
-  set(CMAKE_CXX_STANDARD_REQUIRED ON)
-  set(CMAKE_CXX_EXTENSIONS OFF)
-
-  message (NOTICE "... C++17 standard is enforced as required by NetGen.")
-
-  include (${CMAKE_SOURCE_DIR}/cmake/asitus_zlib.cmake)
-else()
-  # Enable C++11
-  set(CMAKE_CXX_STANDARD 11)
-  set(CMAKE_CXX_STANDARD_REQUIRED ON)
-  set(CMAKE_CXX_EXTENSIONS OFF)
-
-  message (STATUS "... C++11 standard is enforced.")
-
-  ASITUS_UNSET_3RDPARTY("zlib")
-endif()
+# Enable C++17
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+message (NOTICE "... C++17 standard is enforced as required by PlaneGCS.")
 
 # FBX SDK is optional
 set (USE_FBX_SDK OFF CACHE BOOL "FBX SDK is optional 3-rd party. Building with FBX SDK will allow to export assemblies into FBX file format.")
@@ -234,7 +215,13 @@ endif()
 if (MSVC)
   add_definitions (/W4)
   add_definitions (-D_CRT_SECURE_NO_WARNINGS)
-  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /MP /EHa")
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /MP /EHa /wd4996")
+
+  # C4996 is forcibly disabled for MSVC compilers as
+  # otherwise we are getting tons of warnings from the OpenCascade
+  # collections that pretend to be compatible with the STL but
+  # fail to do so in a way that these compilers like.
+
 elseif (CMAKE_COMPILER_IS_GNUCXX)
   add_definitions (-Wall -pedantic -Wno-unknown-pragmas)
   set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=gnu++0x")

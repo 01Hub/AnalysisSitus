@@ -58,7 +58,7 @@ using namespace asiSmm;
 
 //-----------------------------------------------------------------------------
 
-int SMM_MakeBlock(const Handle(asiTcl_Interp)& interp,
+int SMM_MakeBlock(const Handle(asiTcl_Interp)& /*interp*/,
                   int                          argc,
                   const char**                 argv)
 {

@@ -289,7 +289,12 @@ int asiEngine_BuildOctreeFunc::execute(const Handle(ActAPI_HParameterList)& inpu
     TIMER_GO
 
     // Perform resampling.
-    asiAlgo_ResampleADF ResampleAlgo(pRoot, m_progress, m_plotter);
+    //
+    // WARNING: do not pass `m_plotter` while in a transactional OCAF mode. A plotter
+    //          right now is allowed to close a transaction BEFORE the function has done
+    //          its job. As a result, any modifications to the data model performed by this
+    //          function are prone to the "Immutable Object" exception in OCAF.
+    asiAlgo_ResampleADF ResampleAlgo(pRoot, m_progress/*, m_plotter*/);
     //
     if ( !ResampleAlgo.Perform( (float) minSize ) )
     {
