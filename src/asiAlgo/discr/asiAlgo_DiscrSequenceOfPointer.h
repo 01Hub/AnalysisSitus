@@ -66,7 +66,7 @@ public:
   bool operator()(const PairOfPEdgeBoolean& val1,
                   const PairOfPEdgeBoolean& val2) const noexcept
   {
-    return &(*val1.first) == &(*val2.first);
+    return val1 == val2;
   }
 };
 
