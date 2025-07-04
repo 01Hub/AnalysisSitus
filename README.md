@@ -26,6 +26,16 @@ Main features
 Continue reading at https://analysissitus.org, which is the main volume of documentation for
 Analysis Situs app and SDK.
 
+Build from sources
+==================
+
+Analysis Situs is a cross-platform software that has been tested on Windows and Linux (Ubuntu, Arch, Debian). There is no MacOS support yet. To build from sources, use the following guides:
+
+- Windows: https://analysissitus.org/features/features_build-windows.html
+- Linux: https://analysissitus.org/features/features_build-linux.html
+
+The libpacks for Windows builds are located here: https://analysissitus.org/files/libpacks/
+
 What's in a name?
 =================
 

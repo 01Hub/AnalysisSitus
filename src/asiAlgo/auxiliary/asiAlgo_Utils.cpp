@@ -972,11 +972,11 @@ void asiAlgo_Utils::Json::ReadFeatures(void*                         pJsonBlock,
 
 //-----------------------------------------------------------------------------
 
-void asiAlgo_Utils::Json::ReadPair(void*                                pJsonBlock,
-                                   tl::optional< std::pair<int, int> >& pair)
+void asiAlgo_Utils::Json::ReadPair(void*                                 pJsonBlock,
+                                   std::optional< std::pair<int, int> >& pair)
 {
 #if defined USE_RAPIDJSON
-  pair = tl::make_optional< std::pair<int, int> >();
+  pair = std::make_optional< std::pair<int, int> >();
 
   t_jsonArray*
     jsonBlock = reinterpret_cast<t_jsonArray*>(pJsonBlock);
@@ -1100,7 +1100,7 @@ std::string asiAlgo_Utils::Json::FromCoordsAsTuple(const gp_XY& xy)
 //-----------------------------------------------------------------------------
 
 std::string
-  asiAlgo_Utils::Json::FromPair(const tl::optional< std::pair<int, int> >& pair)
+  asiAlgo_Utils::Json::FromPair(const std::optional< std::pair<int, int> >& pair)
 {
   std::stringstream out;
   //
@@ -1256,8 +1256,8 @@ bool asiAlgo_Utils::Verify::CompareOccurrences(const std::vector<double>& V1,
 
 //-----------------------------------------------------------------------------
 
-bool asiAlgo_Utils::Verify::AreEqual(const tl::optional<bool>& a,
-                                     const tl::optional<bool>& b)
+bool asiAlgo_Utils::Verify::AreEqual(const std::optional<bool>& a,
+                                     const std::optional<bool>& b)
 {
   if ( !a.has_value() && !b.has_value() )
     return true;
@@ -1276,9 +1276,9 @@ bool asiAlgo_Utils::Verify::AreEqual(const tl::optional<bool>& a,
 
 //-----------------------------------------------------------------------------
 
-bool asiAlgo_Utils::Verify::AreEqual(const tl::optional<double>& a,
-                                     const tl::optional<double>& b,
-                                     const double                prec)
+bool asiAlgo_Utils::Verify::AreEqual(const std::optional<double>& a,
+                                     const std::optional<double>& b,
+                                     const double                 prec)
 {
   if ( !a.has_value() && !b.has_value() )
     return true;
@@ -1297,9 +1297,9 @@ bool asiAlgo_Utils::Verify::AreEqual(const tl::optional<double>& a,
 
 //-----------------------------------------------------------------------------
 
-bool asiAlgo_Utils::Verify::AreEqualAxes(const tl::optional<gp_Ax1>& a,
-                                         const tl::optional<gp_Ax1>& b,
-                                         const double                angTolerDeg)
+bool asiAlgo_Utils::Verify::AreEqualAxes(const std::optional<gp_Ax1>& a,
+                                         const std::optional<gp_Ax1>& b,
+                                         const double                 angTolerDeg)
 {
   if ( !a.has_value() && !b.has_value() )
     return true;
@@ -1318,9 +1318,9 @@ bool asiAlgo_Utils::Verify::AreEqualAxes(const tl::optional<gp_Ax1>& a,
 
 //-----------------------------------------------------------------------------
 
-bool asiAlgo_Utils::Verify::AreEqualDirs(const tl::optional<gp_Dir>& a,
-                                         const tl::optional<gp_Dir>& b,
-                                         const double                angTolerDeg)
+bool asiAlgo_Utils::Verify::AreEqualDirs(const std::optional<gp_Dir>& a,
+                                         const std::optional<gp_Dir>& b,
+                                         const double                 angTolerDeg)
 {
   if ( !a.has_value() && !b.has_value() )
     return true;
@@ -2718,7 +2718,7 @@ bool asiAlgo_Utils::Bounds(const Handle(Poly_Triangulation)& mesh,
 
 //-----------------------------------------------------------------------------
 
-tl::optional<gp_Ax3>
+std::optional<gp_Ax3>
   asiAlgo_Utils::GetBboxSideFrame(const gp_Dir& dir,
                                   const double  xMin,
                                   const double  yMin,
@@ -2727,7 +2727,7 @@ tl::optional<gp_Ax3>
                                   const double  yMax,
                                   const double  zMax)
 {
-  tl::optional<gp_Ax3> T_A;
+  std::optional<gp_Ax3> T_A;
 
   // Find local axes for the bbox side.
   if ( dir.IsEqual( gp::DX(), Precision::Angular() ) ) // RIGHT

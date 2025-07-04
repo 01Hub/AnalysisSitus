@@ -91,6 +91,7 @@
 
 // Standard includes
 #include <limits>
+#include <optional>
 #include <unordered_set>
 #include <set>
 
@@ -401,8 +402,8 @@ namespace asiAlgo_Utils
     //! \param[in]  jsonBlock the JSON block to interpret.
     //! \param[out] pair      the pair to compose.
     asiAlgo_EXPORT void
-      ReadPair(void*                                pJsonBlock,
-               tl::optional< std::pair<int, int> >& pair);
+      ReadPair(void*                                 pJsonBlock,
+               std::optional< std::pair<int, int> >& pair);
 
     //! Reads the passed JSON block as a triple of coordinates.
     //! \param[in]  pJsonBlock the JSON block to interpret.
@@ -452,7 +453,7 @@ namespace asiAlgo_Utils
     //! \param[in] pair the pair to dump.
     //! \return a JSON array containing the elements of the pair.
     asiAlgo_EXPORT std::string
-      FromPair(const tl::optional< std::pair<int, int> >& pair);
+      FromPair(const std::optional< std::pair<int, int> >& pair);
 
     //! Handles special symbols in string 's' and escape them using
     //! additional backslash.
@@ -499,8 +500,8 @@ namespace asiAlgo_Utils
     //! \param[in] b the second optional to compare.
     //! \return true in case of equality, false -- otherwise.
     asiAlgo_EXPORT bool
-      AreEqual(const tl::optional<bool>& a,
-               const tl::optional<bool>& b);
+      AreEqual(const std::optional<bool>& a,
+               const std::optional<bool>& b);
 
     //! This method compares two optionals given that they can have different states, i.e. initialized (has value)
     //! versus uninitialized. While on Windows direct comparison of the dereferenced values was quite Ok, on Linux
@@ -510,9 +511,9 @@ namespace asiAlgo_Utils
     //! \param[in] prec the numerical precision to use in the case when both optionals are initialized.
     //! \return true in case of equality, false -- otherwise.
     asiAlgo_EXPORT bool
-      AreEqual(const tl::optional<double>& a,
-               const tl::optional<double>& b,
-               const double                prec);
+      AreEqual(const std::optional<double>& a,
+               const std::optional<double>& b,
+               const double                 prec);
 
     //! This method compares two optional axes given that they can have different states, i.e. initialized (has value)
     //! versus uninitialized. While on Windows direct comparison of the dereferenced values was quite Ok, on Linux
@@ -522,9 +523,9 @@ namespace asiAlgo_Utils
     //! \param[in] angTolerDeg the angular precision to use in the case when both optionals are initialized.
     //! \return true in case of equality, false -- otherwise.
     asiAlgo_EXPORT bool
-      AreEqualAxes(const tl::optional<gp_Ax1>& a,
-                   const tl::optional<gp_Ax1>& b,
-                   const double                angTolerDeg);
+      AreEqualAxes(const std::optional<gp_Ax1>& a,
+                   const std::optional<gp_Ax1>& b,
+                   const double                 angTolerDeg);
 
     //! This method compares two optional dirs given that they can have different states, i.e. initialized (has value)
     //! versus uninitialized. While on Windows direct comparison of the dereferenced values was quite Ok, on Linux
@@ -534,9 +535,9 @@ namespace asiAlgo_Utils
     //! \param[in] angTolerDeg the angular precision to use in the case when both optionals are initialized.
     //! \return true in case of equality, false -- otherwise.
     asiAlgo_EXPORT bool
-      AreEqualDirs(const tl::optional<gp_Dir>& a,
-                   const tl::optional<gp_Dir>& b,
-                   const double                angTolerDeg);
+      AreEqualDirs(const std::optional<gp_Dir>& a,
+                   const std::optional<gp_Dir>& b,
+                   const double                 angTolerDeg);
   } // Verify namespace
 
   namespace Graphics
@@ -1496,7 +1497,7 @@ namespace asiAlgo_Utils
 
   //! Computes the reference axes on a side of a bounding box which
   //! corresponds to the passed direction vector `dir`.
-  asiAlgo_EXPORT tl::optional<gp_Ax3>
+  asiAlgo_EXPORT std::optional<gp_Ax3>
     GetBboxSideFrame(const gp_Dir& dir,
                      const double  xMin,
                      const double  yMin,

@@ -34,7 +34,6 @@
 // asiAlgo includes
 #include <asiAlgo_BVHFacets.h>
 #include <asiAlgo_MeshWithFields.h>
-#include <asiAlgo_Optional.h>
 
 // Active Data includes
 #include <ActAPI_IAlgorithm.h>
@@ -43,6 +42,9 @@
 // Mobius includes
 #include <mobius/poly_Mesh.h>
 #endif
+
+// Standard includes
+#include <optional>
 
 //-----------------------------------------------------------------------------
 
@@ -95,13 +97,13 @@ public:
   }
 
   //! \return the computed min clearance value.
-  const tl::optional<double>& GetMinClearance() const
+  const std::optional<double>& GetMinClearance() const
   {
     return m_fMinClr;
   }
 
   //! \return the computed max clearance value.
-  const tl::optional<double>& GetMaxClearance() const
+  const std::optional<double>& GetMaxClearance() const
   {
     return m_fMaxClr;
   }
@@ -132,8 +134,8 @@ protected:
   Handle(asiAlgo_BVHFacets)  m_bvh;       //!< BVH representation of a CAD part.
   TColStd_PackedMapOfInteger m_subdomain; //!< Optional subdomain to narrow down the zone of interest.
   asiAlgo_MeshWithFields     m_resField;  //!< Mesh with a scalar field.
-  tl::optional<double>       m_fMinClr;   //!< Min clearance.
-  tl::optional<double>       m_fMaxClr;   //!< Max clearance.
+  std::optional<double>      m_fMinClr;   //!< Min clearance.
+  std::optional<double>      m_fMaxClr;   //!< Max clearance.
 
 };
 

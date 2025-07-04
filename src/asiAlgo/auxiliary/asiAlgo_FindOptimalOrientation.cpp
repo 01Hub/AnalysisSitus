@@ -46,6 +46,9 @@
 #include <GCPnts_TangentialDeflection.hxx>
 #include <TopExp_Explorer.hxx>
 
+// Standard includes
+#include <optional>
+
 //-----------------------------------------------------------------------------
 
 asiAlgo_FindOptimalOrientation::asiAlgo_FindOptimalOrientation(const TopoDS_Shape&  shape,
@@ -76,9 +79,9 @@ bool asiAlgo_FindOptimalOrientation::Perform()
   // Orient a part w.r.t.global coordinate axes using basic symmetries of its CAD faces.
   // As a result, a part gets oriented towards OZ axis.
 
-  tl::optional<gp_Ax3> ax;
-  gp_Trsf              zTrsf;
-  bool                 isOrientedOk = false;
+  std::optional<gp_Ax3> ax;
+  gp_Trsf               zTrsf;
+  bool                  isOrientedOk = false;
   //
   if ( !m_bIsSetPresetAxis )
   {

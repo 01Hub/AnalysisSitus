@@ -64,6 +64,9 @@
 #include <ShapeFix_Wire.hxx>
 #include <TopExp_Explorer.hxx>
 
+// Standard includes
+#include <optional>
+
 #define DRAW_DEBUG
 #undef DRAW_DEBUG
 
@@ -484,11 +487,11 @@ namespace
 
   struct intersectionInfo
   {
-    tl::optional< double > distance;
-    tl::optional< double > param;
+    std::optional< double > distance;
+    std::optional< double > param;
 
-    tl::optional< int    > otherIndex;
-    tl::optional< double > otherParam;
+    std::optional< int    > otherIndex;
+    std::optional< double > otherParam;
 
     intersectionInfo()
     {
@@ -948,7 +951,7 @@ void checkSide(asiAlgo_HitFacet&           hitFacets,
   }
 
   // Try to get information from the intersected edge.
-  tl::optional< double > raycastDist;
+  std::optional< double > raycastDist;
 
   const bool hasIntersection = thisSideInfo.iInfo.distance.has_value();
 

@@ -32,7 +32,7 @@
 #define asiAlgo_RTCD_h
 
 // asiAlgo includes
-#include <asiAlgo_Optional.h>
+#include "asiAlgo.h"
 
 // OpenCascade includes
 #include <Bnd_Box.hxx>
@@ -41,6 +41,7 @@
 #include <gp_Pln.hxx>
 
 // Standard includes
+#include <optional>
 #include <vector>
 
 //! \ingroup ASI_MODELING
@@ -205,9 +206,9 @@ namespace RTCD
   //! according to the sec. 3.6 of RTCD book.
   struct Plane
   {
-    Vector              n;      //!< Plane normal. Points `x` on the plane satisfy `Dot(n,x) = d`.
-    double              d;      //!< `d = dot(n,p)` for a given point `p` on the plane.
-    tl::optional<Point> anchor; //!< Optional anchor point.
+    Vector               n;      //!< Plane normal. Points `x` on the plane satisfy `Dot(n,x) = d`.
+    double               d;      //!< `d = dot(n,p)` for a given point `p` on the plane.
+    std::optional<Point> anchor; //!< Optional anchor point.
 
     //! Converts this plane to the OpenCascade-ish rep.
     asiAlgo_EXPORT Handle(Geom_Plane)

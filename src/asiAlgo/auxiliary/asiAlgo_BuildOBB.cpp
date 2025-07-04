@@ -44,6 +44,7 @@
 #include <GProp_GProps.hxx>
 
 // STL includes
+#include <optional>
 #include <vector>
 
 //-----------------------------------------------------------------------------
@@ -77,7 +78,7 @@ bool asiAlgo_BuildOBB::Perform()
   //
   const TopoDS_Shape& oriented = transform.Shape();
   //
-  tl::optional<gp_Ax3> ax = orient.GetAxes();
+  std::optional<gp_Ax3> ax = orient.GetAxes();
 
   // Oriented bounds.
   double xMin, yMin, zMin, xMax, yMax, zMax;

@@ -32,13 +32,16 @@
 #define asiAlgo_MeshOrient_h
 
 // asiAlgo includes
-#include "asiAlgo_Optional.h"
+#include "asiAlgo.h"
 
 // Active Data includes
 #include <ActAPI_IAlgorithm.h>
 
 // OpenCascade includes
 #include <gp_Ax3.hxx>
+
+// Standard includes
+#include <optional>
 
 //-----------------------------------------------------------------------------
 
@@ -77,7 +80,7 @@ public:
   }
 
   //! \return the detected local axes.
-  const tl::optional<gp_Ax3>& GetAxes() const
+  const std::optional<gp_Ax3>& GetAxes() const
   {
     return m_ax;
   }
@@ -92,7 +95,7 @@ protected:
 
   Handle(Poly_Triangulation) m_mesh;     //!< The mesh to orient.
   gp_Trsf                    m_T;        //!< The computed transformation.
-  tl::optional<gp_Ax3>       m_ax;       //!< The computed local axes.
+  std::optional<gp_Ax3>      m_ax;       //!< The computed local axes.
   double                     m_fExtents; //!< The characteristic dimension.
 
 };

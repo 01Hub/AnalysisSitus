@@ -185,8 +185,8 @@ void asiAlgo_RecognizeShafts::populateShaft(const asiAlgo_Feature& fids,
                                             Handle(asiAlgo_Shaft)& shaft) const
 {
   // Get all cylindrical faces.
-  asiAlgo_Feature           allCyls;
-  tl::optional<gp_Cylinder> refCyl;
+  asiAlgo_Feature            allCyls;
+  std::optional<gp_Cylinder> refCyl;
   //
   for ( asiAlgo_Feature::Iterator fit(fids); fit.More(); fit.Next() )
   {

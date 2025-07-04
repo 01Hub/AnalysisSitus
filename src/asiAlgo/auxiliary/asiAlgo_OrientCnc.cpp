@@ -108,7 +108,7 @@ bool asiAlgo_OrientCnc::Perform()
     return asiAlgo_Utils::CacheFaceArea(a.first, m_aag) > asiAlgo_Utils::CacheFaceArea(b.first, m_aag);
   });
 
-  tl::optional<gp_Ax3> result;
+  std::optional<gp_Ax3> result;
 
   for ( const auto& candidateData: candidates )
   {

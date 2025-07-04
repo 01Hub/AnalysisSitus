@@ -334,15 +334,15 @@ Handle(Geom_Surface)
   Handle(GeomAdaptor_Surface)
     SurfAdapt = new GeomAdaptor_Surface(newSurf);
 
-  const int              NP = 21;
-  double                 S = 0., T = 0.;
-  gp_Pnt                 P3d, P3d2;
-  bool                   onSurface = true;
-  double                 dis;
-  double                 DU, DV;
-  int                    j, i;
-  Handle(Geom_Curve)     iso;
-  tl::optional<gp_Pnt2d> uvPrev;
+  const int               NP = 21;
+  double                  S = 0., T = 0.;
+  gp_Pnt                  P3d, P3d2;
+  bool                    onSurface = true;
+  double                  dis;
+  double                  DU, DV;
+  int                     j, i;
+  Handle(Geom_Curve)      iso;
+  std::optional<gp_Pnt2d> uvPrev;
 
   DU = (U2 - U1) / (NP - 1);
   DV = (V2 - V1) / (NP - 1);

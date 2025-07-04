@@ -1798,7 +1798,7 @@ int ENGINE_BuildOBB(const Handle(asiTcl_Interp)& interp,
   Handle(asiData_PartNode) partNode = M->GetPartNode();
 
   // Build OBB.
-  tl::optional<asiAlgo_OBB> obb;
+  std::optional<asiAlgo_OBB> obb;
   //
   if ( !isOnMesh )
   {

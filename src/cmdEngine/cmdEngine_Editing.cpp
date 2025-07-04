@@ -3721,7 +3721,7 @@ int ENGINE_OrientPart(const Handle(asiTcl_Interp)& interp,
       cmdEngine::cf->ViewerPart->PrsMgr()->Actualize(partNode);
   }
 
-  tl::optional<gp_Ax3> ax = orient.GetAxes();
+  std::optional<gp_Ax3> ax = orient.GetAxes();
 
   if ( ax.has_value() )
   {

@@ -4589,7 +4589,7 @@ int ENGINE_CheckSegmentsInfo(const Handle(asiTcl_Interp)& interp,
 
   for ( auto& info : segmentsInfoVec )
   {
-    const tl::optional< gp_Pnt > P = info.connectionPointToNextSegment;
+    const std::optional< gp_Pnt > P = info.connectionPointToNextSegment;
 
     if ( !P.has_value() )
       continue;

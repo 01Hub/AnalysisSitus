@@ -38,7 +38,6 @@
 
 // asiAlgo includes
 #include <asiAlgo_AAG.h>
-#include <asiAlgo_Optional.h>
 #include <asiAlgo_Outline.h>
 
 // OCCT includes

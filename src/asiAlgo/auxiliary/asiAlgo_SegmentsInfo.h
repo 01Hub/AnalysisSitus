@@ -32,12 +32,13 @@
 #define asiAlgo_SegmentsInfo_h
 
 // asiAlgo include
-#include <asiAlgo_Optional.h>
+#include "asiAlgo.h"
 
 // OCCT includes
 #include <gp_Pnt.hxx>
 
 // STL includes
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -59,18 +60,15 @@ class asiAlgo_SegmentsInfo
 {
   public:
 
-    double      id;
-    std::string type;
-    double      cuttingLength;
-
-    gp_Pnt      midPnt;
-
-    tl::optional< int >    nextSegment;
-    tl::optional< double > turningAngleToNextSegment;
-    tl::optional< gp_Pnt > connectionPointToNextSegment;
-
-    tl::optional< double > radius;
-    tl::optional< double > angle;
+    double                id;
+    std::string           type;
+    double                cuttingLength;
+    gp_Pnt                midPnt;
+    std::optional<int>    nextSegment;
+    std::optional<double> turningAngleToNextSegment;
+    std::optional<gp_Pnt> connectionPointToNextSegment;
+    std::optional<double> radius;
+    std::optional<double> angle;
 
   public:
 

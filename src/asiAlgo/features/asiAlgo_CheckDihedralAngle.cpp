@@ -476,10 +476,10 @@ bool asiAlgo_CheckDihedralAngle::checkSeamVexity(const gp_Pnt&      pt,
                                                  const TopoDS_Face& face,
                                                  bool&              isConcave) const
 {
-  tl::optional<gp_Vec> axis;
-  tl::optional<gp_Pnt> origin;
-  tl::optional<double> diameter;
-  bool                 isLabeled = false;
+  std::optional<gp_Vec> axis;
+  std::optional<gp_Pnt> origin;
+  std::optional<double> diameter;
+  bool                  isLabeled = false;
 
   /* Cylindrical surface */
   {

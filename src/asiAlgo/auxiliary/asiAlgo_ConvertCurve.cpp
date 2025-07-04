@@ -66,6 +66,7 @@
 #include <TopoDS.hxx>
 
 // Standard includes
+#include <optional>
 #include <vector>
 
 //-----------------------------------------------------------------------------
@@ -160,8 +161,8 @@ namespace
     // Check points before, between and after correspoding knots.
     TColStd_Array1OfReal::Iterator iter( knots );
 
-    tl::optional<double> savedU;
-    tl::optional<double> u;
+    std::optional<double> savedU;
+    std::optional<double> u;
 
     for ( ; iter.More(); iter.Next() )
     {
@@ -1012,7 +1013,7 @@ namespace
     }
 
     // Add new edges to the wire.
-    std::vector< std::pair< TopoDS_Vertex, tl::optional<gp_Circ> > > verticesToCircles;
+    std::vector< std::pair< TopoDS_Vertex, std::optional<gp_Circ> > > verticesToCircles;
 
     const int arcsSize = (int) arcs.size();
 
@@ -1022,20 +1023,20 @@ namespace
 
       const TopoDS_Vertex v = BRepBuilderAPI_MakeVertex( arc.m_p0 );
 
-      tl::optional<gp_Circ> cOpt;
+      std::optional<gp_Circ> cOpt;
 
       if ( !arc.IsLine() )
       {
         cOpt = arc.m_c;
       }
 
-      verticesToCircles.push_back( std::pair< TopoDS_Vertex, tl::optional<gp_Circ> >( v, cOpt ) );
+      verticesToCircles.push_back( std::pair< TopoDS_Vertex, std::optional<gp_Circ> >( v, cOpt ) );
 
       if ( i == arcsSize - 1 )
       {
         const TopoDS_Vertex vLast = BRepBuilderAPI_MakeVertex( arc.m_p1 );
 
-        verticesToCircles.push_back( std::pair< TopoDS_Vertex, tl::optional<gp_Circ> >( vLast, tl::nullopt ) );
+        verticesToCircles.push_back( std::pair< TopoDS_Vertex, std::optional<gp_Circ> >( vLast, std::nullopt ) );
       }
     }
 //
@@ -1046,7 +1047,7 @@ namespace
         const TopoDS_Vertex& v0 = verticesToCircles[i-1].first;
         const TopoDS_Vertex& v1 = verticesToCircles[i].first;
 
-        const tl::optional<gp_Circ>& cOpt = verticesToCircles[i-1].second;
+        const std::optional<gp_Circ>& cOpt = verticesToCircles[i-1].second;
 
         const gp_Pnt& Pfnew = BRep_Tool::Pnt( v0 );
         const gp_Pnt& Plnew = BRep_Tool::Pnt( v1 );

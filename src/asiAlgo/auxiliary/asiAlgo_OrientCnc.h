@@ -38,6 +38,7 @@
 #include <ActAPI_IAlgorithm.h>
 
 // std includes
+#include <optional>
 #include <unordered_map>
 
 //-----------------------------------------------------------------------------
@@ -80,7 +81,7 @@ public:
   }
 
   //! \return the detected local axes.
-  const tl::optional<gp_Ax3>& GetAxes() const
+  const std::optional<gp_Ax3>& GetAxes() const
   {
     return m_ax;
   }
@@ -93,10 +94,10 @@ public:
 
 protected:
 
-  Handle(asiAlgo_AAG)  m_aag;      //!< The AAG instance.
-  gp_Trsf              m_T;        //!< The computed transformation.
-  tl::optional<gp_Ax3> m_ax;       //!< Local part's axes.
-  double               m_fExtents; //!< Linear characteristic part extents.
+  Handle(asiAlgo_AAG)   m_aag;      //!< The AAG instance.
+  gp_Trsf               m_T;        //!< The computed transformation.
+  std::optional<gp_Ax3> m_ax;       //!< Local part's axes.
+  double                m_fExtents; //!< Linear characteristic part extents.
 
 };
 

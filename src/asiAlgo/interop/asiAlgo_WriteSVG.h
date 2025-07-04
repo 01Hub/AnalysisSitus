@@ -32,7 +32,7 @@
 #define asiAlgo_WriteSVG_h
 
 // asiAlgo includes
-#include <asiAlgo_Optional.h>
+#include "asiAlgo.h"
 
 // Active Data includes
 #include <ActAPI_IProgressNotifier.h>
@@ -41,6 +41,9 @@
 // OCCT includes
 #include <TCollection_AsciiString.hxx>
 #include <TopTools_HSequenceOfShape.hxx>
+
+// Standard includes
+#include <optional>
 
 //! \ingroup ASI_INTEROP
 //!
@@ -56,7 +59,7 @@ namespace asiAlgo_WriteSVG
     double DiscrCurveLinDefl   = 0.1f;
     double DiscrCurveAngDefl   = (float)(1.0 * M_PI / 180.0);
 
-    tl::optional<double> CanvasMaxDim; //!< Max canvas dimension (optional).
+    std::optional<double> CanvasMaxDim; //!< Max canvas dimension (optional).
   };
 
   //! Saves the passed data to SVG after preprocessing it with HLR algorithm.

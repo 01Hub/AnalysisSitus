@@ -56,6 +56,7 @@
 #include <BRepGProp.hxx>
 
 // Standard includes
+#include <optional>
 #include <unordered_map>
 
 #undef DRAW_DEBUG

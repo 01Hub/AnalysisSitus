@@ -236,8 +236,8 @@ int MakeEdgeFlange::findThicknessFace(const int eid,
   //
   const TopoDS_Edge& E = TopoDS::Edge( allEdges.FindKey(eid) );
 
-  tl::optional<asiAlgo_AAG::t_arc> arc;
-  bool                             isFound = false;
+  std::optional<asiAlgo_AAG::t_arc> arc;
+  bool                              isFound = false;
 
   // Find an arc attribute corresponding to the target edge.
   const asiAlgo_AAG::t_arc_attributes& arcAttrs = m_baseG->GetArcAttributes();

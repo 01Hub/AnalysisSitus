@@ -258,7 +258,7 @@ namespace
                                         (projYmin + projYmax)*0.5,
                                         (projZmin + projZmax)*0.5), dir );
       //
-      tl::optional<gp_Ax3> T_A = asiAlgo_Utils::GetBboxSideFrame(dir, xMin, yMin, zMin, xMax, yMax, zMax);
+      std::optional<gp_Ax3> T_A = asiAlgo_Utils::GetBboxSideFrame(dir, xMin, yMin, zMin, xMax, yMax, zMax);
       //
       if ( !T_A.has_value() )
         continue;

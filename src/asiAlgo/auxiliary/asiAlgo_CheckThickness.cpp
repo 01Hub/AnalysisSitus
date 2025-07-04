@@ -45,6 +45,9 @@
   using namespace mobius;
 #endif
 
+// Standard includes
+#include <optional>
+
 #undef DRAW_DEBUG
 #if defined DRAW_DEBUG
   #pragma message("===== warning: DRAW_DEBUG is enabled")
@@ -206,7 +209,7 @@ bool asiAlgo_CheckThickness::Perform_RayMethod()
     HitFacet.SetFaceToSkip(th.iIdx);
 
     // Thickness scalar.
-    tl::optional<double> triThickness;
+    std::optional<double> triThickness;
 
     for ( int jj = 0; jj < 1/*4*/; ++jj )
     {

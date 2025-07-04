@@ -116,7 +116,6 @@ set (aux_H_FILES
   auxiliary/asiAlgo_Membership.h
   auxiliary/asiAlgo_ModelRefine.h
   auxiliary/asiAlgo_OBB.h
-  auxiliary/asiAlgo_Optional.h
   auxiliary/asiAlgo_OrientCnc.h
   auxiliary/asiAlgo_Outline.h
   auxiliary/asiAlgo_PointInPoly.h

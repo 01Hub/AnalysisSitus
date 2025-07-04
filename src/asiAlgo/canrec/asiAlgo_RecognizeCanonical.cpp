@@ -909,9 +909,9 @@ bool
     /* Suspicious surface: much longer in one parametric dimension compared to another. */
 
     // Get the direction of extrusion.
-    tl::optional<gp_Ax1> refAx;
-    tl::optional<gp_Pnt> refPos; // Reference position on the sweeping axis.
-    bool                 straightIsoU = true;
+    std::optional<gp_Ax1> refAx;
+    std::optional<gp_Pnt> refPos; // Reference position on the sweeping axis.
+    bool                  straightIsoU = true;
     //
     if ( !umidiso.IsNull() && umidiso->IsKind( STANDARD_TYPE(Geom_Line) ) )
     {

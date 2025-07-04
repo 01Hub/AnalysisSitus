@@ -40,6 +40,9 @@
 // OpenCascade includes
 #include <gp_Ax1.hxx>
 
+// Standard includes
+#include <optional>
+
 //-----------------------------------------------------------------------------
 
 //! \ingroup ASI_MODELING
@@ -119,7 +122,7 @@ protected:
   std::vector<Handle(TopTools_HSequenceOfShape)> m_faces;
 
   //! Optional axis.
-  tl::optional<gp_Ax1> m_axis;
+  std::optional<gp_Ax1> m_axis;
 
   //! Boolean flag indicating whether to maximize edges.
   bool m_bMaximize;
