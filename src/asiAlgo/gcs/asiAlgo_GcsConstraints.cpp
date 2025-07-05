@@ -35,7 +35,6 @@
 #endif
 
 #include <cmath>
-#include <numbers>
 
 #include <algorithm>
 #define DEBUG_DERIVS 0

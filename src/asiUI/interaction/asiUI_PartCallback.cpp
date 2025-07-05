@@ -72,39 +72,55 @@ void asiUI_PartCallback::Execute(vtkObject*    asiVisu_NotUsed(pCaller),
                                  unsigned long eventId,
                                  void*         asiVisu_NotUsed(pCallData))
 {
+  // "Ctrl + F"
   if ( eventId == EVENT_FIND_FACE )
     emit findFace();
 
-  if ( eventId == EVENT_FIND_EDGE )
+  // "Ctrl + E"
+  else if ( eventId == EVENT_FIND_EDGE )
     emit findEdge();
 
-  if ( eventId == EVENT_FIND_VERTEX )
+  // "Ctrl + V"
+  else if ( eventId == EVENT_FIND_VERTEX )
     emit findVertex();
 
-  if ( eventId == EVENT_REFINE_TESSELLATION )
+  // "Ctrl + T"
+  else if ( eventId == EVENT_REFINE_TESSELLATION )
     emit refineTessellation();
 
-  if ( eventId == EVENT_BUILD_HLR )
+  // "H"
+  else if ( eventId == EVENT_BUILD_HLR )
     emit buildHLR();
 
-  if ( eventId == EVENT_BUILD_HLR_DISCR )
+  // "Alt + H"
+  else if ( eventId == EVENT_BUILD_HLR_DISCR )
     emit buildHLRDiscr();
 
-  if ( eventId == EVENT_BUILD_HLR_BOX )
+  // "B"
+  else if ( eventId == EVENT_BUILD_HLR_BOX )
     emit buildHLRBox();
 
-  if ( eventId == EVENT_BUILD_HLR_DISCR_BOX )
+  // "Alt + B"
+  else if ( eventId == EVENT_BUILD_HLR_DISCR_BOX )
     emit buildHLRDiscrBox();
 
-  if ( eventId == EVENT_SELECT_ALL )
+  // "Ctrl + A"
+  else if ( eventId == EVENT_SELECT_ALL )
     emit selectAll();
 
-  if ( eventId == EVENT_DEFEATURE )
+  // "Del"
+  else if ( eventId == EVENT_DEFEATURE )
     emit defeature();
 
-  if ( eventId == EVENT_BUILD_HLR_OUTLINE )
+  // "O"
+  else if ( eventId == EVENT_BUILD_HLR_OUTLINE )
     emit buildHLROutline();
 
-  if ( eventId == EVENT_BUILD_HLR_OUTLINE_DISCR )
+  // "Alt + O"
+  else if ( eventId == EVENT_BUILD_HLR_OUTLINE_DISCR )
     emit buildHLRDiscrOutline();
+
+  // "M"
+  else if ( eventId == EVENT_MEASURE )
+    emit measure();
 }

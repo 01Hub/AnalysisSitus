@@ -467,6 +467,7 @@ set (widgets_H_FILES
   widgets/asiVisu_CameraInterpolator.h
   widgets/asiVisu_CameraOrientationRepresentation.h
   widgets/asiVisu_CameraOrientationWidget.h
+  widgets/asiVisu_DistanceWidget.h
   widgets/asiVisu_PlaneWidget.h
   widgets/asiVisu_QVTKPaintEngine.h
 )
@@ -474,6 +475,7 @@ set (widgets_CPP_FILES
   widgets/asiVisu_CameraInterpolator.cpp
   widgets/asiVisu_CameraOrientationRepresentation.cpp
   widgets/asiVisu_CameraOrientationWidget.cpp
+  widgets/asiVisu_DistanceWidget.cpp
   widgets/asiVisu_PlaneWidget.cpp
   widgets/asiVisu_QVTKPaintEngine.cpp
   widgets/asiVisu_QVTKWidget.cpp

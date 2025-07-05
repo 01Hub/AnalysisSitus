@@ -156,6 +156,12 @@ void asiUI_RotationCallback::Execute(vtkObject*    asiVisu_NotUsed(pCaller),
     else
       return;
 
+    // Let the viewer know that rotation has started.
+    asiUI_ViewerPart* pPartViewer = dynamic_cast<asiUI_ViewerPart*>(m_pViewer);
+    //
+    if ( pPartViewer )
+      pPartViewer->onRotationStarted();
+
     // Rotation center
     double X, Y, Z;
 

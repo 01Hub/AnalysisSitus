@@ -55,8 +55,12 @@
 // VTK includes
 #pragma warning(push, 0)
 #include <vtkAssembly.h>
+#include <vtkAxisActor2D.h>
 #include <vtkCamera.h>
+#include <vtkDistanceRepresentation2D.h>
 #include <vtkProperty.h>
+#include <vtkProperty2D.h>
+#include <vtkTextProperty.h>
 #include <vtkRenderWindow.h>
 #pragma warning(pop)
 
@@ -541,6 +545,10 @@ asiUI_ViewerPart::asiUI_ViewerPart(const Handle(asiEngine_Model)& model,
     if ( !m_prs_mgr->GetDefaultInteractorStyle()->HasObserver(EVENT_DEFEATURE) )
       m_prs_mgr->GetDefaultInteractorStyle()->AddObserver(EVENT_DEFEATURE, m_partCallback);
 
+    // Set observer for measuring
+    if ( !m_prs_mgr->GetDefaultInteractorStyle()->HasObserver(EVENT_MEASURE) )
+      m_prs_mgr->GetDefaultInteractorStyle()->AddObserver(EVENT_MEASURE, m_partCallback);
+
     // Get notified once a sub-shape is picked
     connect( m_pickCallback, SIGNAL( picked() ), this, SLOT( onSubShapesPicked() ) );
     connect( m_pickCallback, SIGNAL( picked() ), this, SLOT( onWhateverPicked() ) );
@@ -561,6 +569,7 @@ asiUI_ViewerPart::asiUI_ViewerPart(const Handle(asiEngine_Model)& model,
     connect( m_partCallback, SIGNAL( defeature() ),            this, SLOT( onDefeature() ) );
     connect( m_partCallback, SIGNAL( buildHLROutline() ),      this, SLOT( onBuildHLROutline() ) );
     connect( m_partCallback, SIGNAL( buildHLRDiscrOutline() ), this, SLOT( onBuildHLRDiscrOutline() ) );
+    connect( m_partCallback, SIGNAL( measure() ),              this, SLOT( onMeasure() ) );
 
     /* ===============================
      *  Setting up rotation callbacks
@@ -579,15 +588,16 @@ asiUI_ViewerPart::asiUI_ViewerPart(const Handle(asiEngine_Model)& model,
       m_prs_mgr->GetDefaultInteractorStyle()->AddObserver(EVENT_ROTATION_END, m_rotoCallback);
   }
 
+  // Renderer.
+  vtkRenderer* pRenderer = m_prs_mgr->GetRenderer();
+  pRenderer->SetRenderWindow( m_prs_mgr->GetRenderWindow() );
+
   /* ======================================
    *  Initialize camera orientation widget
    * ====================================== */
 
-  vtkRenderer* renderer = m_prs_mgr->GetRenderer();
-  renderer->SetRenderWindow( m_prs_mgr->GetRenderWindow() );
-
   m_cameraWidget = vtkSmartPointer<asiVisu_CameraOrientationWidget>::New();
-  m_cameraWidget->SetParentRenderer(renderer);
+  m_cameraWidget->SetParentRenderer(pRenderer);
   m_cameraWidget->On();
 
   /* =====================================
@@ -1141,6 +1151,47 @@ void asiUI_ViewerPart::onDefeature()
 
 //-----------------------------------------------------------------------------
 
+void asiUI_ViewerPart::onMeasure()
+{
+  if ( m_distanceWidget.Get() && m_distanceWidget->GetEnabled() )
+  {
+    hideDistanceRuler();
+  }
+  else
+  {
+    setCursor(Qt::CrossCursor);
+
+    // Reinitialize the widget.
+    m_distanceWidget = vtkSmartPointer<asiVisu_DistanceWidget>::New();
+    m_distanceWidget->SetInteractor( m_prs_mgr->GetRenderWindow()->GetInteractor() );
+    m_distanceWidget->CreateDefaultRepresentation();
+    //
+    vtkDistanceRepresentation2D*
+      pRepr = static_cast<vtkDistanceRepresentation2D*>( m_distanceWidget->GetRepresentation() );
+    //
+    pRepr->SetRulerMode(false);
+    pRepr->SetLabelFormat("%-#6.3g mm");
+    pRepr->GetAxis()->GetProperty()->SetColor(1., 1., 1.);
+    pRepr->GetAxis()->GetTitleTextProperty()->SetFontSize(22);
+    pRepr->GetAxis()->GetTitleTextProperty()->SetFontFamilyToCourier();
+    pRepr->GetAxis()->GetTitleTextProperty()->SetItalic(false);
+    pRepr->GetAxis()->GetTitleTextProperty()->SetShadow(false);
+    pRepr->GetAxis()->UseFontSizeFromPropertyOn();
+    pRepr->GetAxis()->SetFontFactor(2.);
+    //
+    m_distanceWidget->On();
+  }
+}
+
+//-----------------------------------------------------------------------------
+
+void asiUI_ViewerPart::onRotationStarted()
+{
+  hideDistanceRuler();
+}
+
+//-----------------------------------------------------------------------------
+
 void asiUI_ViewerPart::createActions()
 {
   QAction* pFitAllAction     = new QAction("Fit",    this);
@@ -1176,4 +1227,15 @@ void asiUI_ViewerPart::createActions()
   m_toolBar->addAction(pTopViewAction);
   m_toolBar->addAction(pZoomInAction);
   m_toolBar->addAction(pZoomOutAction);
+}
+
+//-----------------------------------------------------------------------------
+
+void asiUI_ViewerPart::hideDistanceRuler()
+{
+  if ( m_distanceWidget.Get() )
+  {
+    m_distanceWidget->Off();
+    setCursor(Qt::ArrowCursor);
+  }
 }

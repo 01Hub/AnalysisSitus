@@ -40,10 +40,11 @@ RUN apt-get -y install qttools5-dev
 # ============
 # VTK dependencies
 RUN apt-get -y install libxt-dev libgl1-mesa-dev
-# VTK
+# Clone our fork of VTK-8.2, and build it
 WORKDIR /home
-RUN wget https://www.vtk.org/files/release/8.2/VTK-8.2.0.tar.gz
-RUN tar xvfz ./VTK-8.2.0.tar.gz
+RUN wget https://gitlab.com/ssv/vtk-analysis-situs/-/archive/master/vtk-analysis-situs-master.zip
+RUN unzip ./vtk-analysis-situs-master.zip -d /home
+RUN mv /home/vtk-analysis-situs-master /home/VTK-8.2.0
 WORKDIR /home/VTK-8.2.0
 RUN mkdir build
 WORKDIR /home/VTK-8.2.0/build

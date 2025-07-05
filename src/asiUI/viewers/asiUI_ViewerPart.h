@@ -42,11 +42,14 @@
 #include <asiEngine_Model.h>
 
 // asiVisu includes
+#pragma warning(push, 0)
+#include <asiVisu_CameraOrientationWidget.h>
+#include <asiVisu_DistanceWidget.h>
 #include <asiVisu_InteractorStylePick.h>
+#pragma warning(pop)
 
 // VTK includes
 #pragma warning(push, 0)
-#include <asiVisu_CameraOrientationWidget.h>
 #include <vtkOrientationMarkerWidget.h>
 #pragma warning(pop)
 
@@ -127,6 +130,8 @@ public slots:
   asiUI_EXPORT void onZoomOut();
   asiUI_EXPORT void onSelectAll();
   asiUI_EXPORT void onDefeature();
+  asiUI_EXPORT void onMeasure();
+  asiUI_EXPORT void onRotationStarted();
 
 signals:
 
@@ -142,6 +147,7 @@ signals:
 protected:
 
   void createActions();
+  void hideDistanceRuler();
 
 protected:
 
@@ -159,6 +165,9 @@ protected:
 
   //! Interactive camera orientation handler.
   vtkSmartPointer<asiVisu_CameraOrientationWidget> m_cameraWidget;
+
+  //! Interactive ruler.
+  vtkSmartPointer<asiVisu_DistanceWidget> m_distanceWidget;
 
   //! Toolbar.
   QToolBar* m_toolBar;

@@ -82,6 +82,7 @@ signals:
   void defeature();
   void buildHLROutline();
   void buildHLRDiscrOutline();
+  void measure();
 
 private:
 
