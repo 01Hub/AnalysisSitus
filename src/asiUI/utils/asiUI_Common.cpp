@@ -28,8 +28,11 @@
 // SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //-----------------------------------------------------------------------------
 
-// A-Situs includes
+// asiUI includes
 #include <asiUI_Common.h>
+
+// asiData includes
+#include <asiData_PartNode.h>
 
 // Qt includes
 #pragma warning(push, 0)

@@ -40,6 +40,9 @@
 // asiEngine includes
 #include <asiEngine_Part.h>
 
+// asiData includes
+#include <asiData_IVSurfaceNode.h>
+
 // asiVisu includes
 #include <asiVisu_PartNodeInfo.h>
 

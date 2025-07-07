@@ -44,13 +44,22 @@
 #include <asiAlgo_BuildGordonSurf.h>
 #include <asiAlgo_BuildHLR.h>
 #include <asiAlgo_BuildOBB.h>
+#include <asiAlgo_BuildOptBoundingCyl.h>
 #include <asiAlgo_JoinSurf.h>
 #include <asiAlgo_MeshOBB.h>
 #include <asiAlgo_MeshOffset.h>
-#include <asiAlgo_BuildOptBoundingCyl.h>
 #include <asiAlgo_Timer.h>
 #include <asiAlgo_UntrimSurf.h>
 #include <asiAlgo_Utils.h>
+
+// asiData includes
+#include <asiData_IVCurveNode.h>
+#include <asiData_IVPointSetNode.h>
+#include <asiData_IVSurfaceNode.h>
+#include <asiData_IVTopoItemNode.h>
+#include <asiData_RootNode.h>
+#include <asiData_TessNode.h>
+#include <asiData_TriangulationNode.h>
 
 #if defined USE_MOBIUS
   // Mobius includes

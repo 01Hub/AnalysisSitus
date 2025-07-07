@@ -67,6 +67,13 @@
 #include <asiAlgo_Utils.h>
 #include <asiAlgo_ConvertToBezier.h>
 
+// asiData includes
+#include <asiData_IVCurveNode.h>
+#include <asiData_IVPointSetNode.h>
+#include <asiData_IVSurfaceNode.h>
+#include <asiData_IVTopoItemNode.h>
+#include <asiData_TriangulationNode.h>
+
 // asiUI includes
 #include <asiUI_HistoryGraph.h>
 

@@ -29,7 +29,10 @@
 //-----------------------------------------------------------------------------
 
 // Own include
-#include <asiEngine_Features.h>
+#include "asiEngine_Features.h"
+
+// asiData includes
+#include <asiData_TriangulationNode.h>
 
 // asiAlgo includes
 #include <asiAlgo_RecognizeIsolated.h>

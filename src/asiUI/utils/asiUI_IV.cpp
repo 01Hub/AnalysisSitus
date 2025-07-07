@@ -29,27 +29,28 @@
 //-----------------------------------------------------------------------------
 
 // Own include
-#include <asiUI_IV.h>
+#include "asiUI_IV.h"
 
 // asiUI includes
-#include <asiUI_Common.h>
-#include <asiUI_ObjectBrowser.h>
-
-// asiVisu includes
-#include <asiVisu_MeshContourPipeline.h>
-#include <asiVisu_MeshPipeline.h>
-#include <asiVisu_PrsManager.h>
-
-// asiEngine includes
-#include <asiEngine_IV.h>
-#include <asiEngine_Part.h>
+#include "asiUI_Common.h"
+#include "asiUI_ObjectBrowser.h"
 
 // asiVisu includes
 #include <asiVisu_IVPointSetPrs.h>
 #include <asiVisu_IVTessItemPrs.h>
 #include <asiVisu_IVTopoItemPrs.h>
 #include <asiVisu_PointsPipeline.h>
+#include <asiVisu_PrsManager.h>
 #include <asiVisu_ShapePipeline.h>
+#include <asiVisu_MeshContourPipeline.h>
+#include <asiVisu_MeshPipeline.h>
+
+// asiEngine includes
+#include <asiEngine_IV.h>
+#include <asiEngine_Part.h>
+
+// asiData includes
+#include <asiData_IVNode.h>
 
 // asiAlgo includes
 #include <asiAlgo_PointCloudUtils.h>

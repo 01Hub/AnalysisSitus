@@ -29,7 +29,10 @@
 //-----------------------------------------------------------------------------
 
 // Own include
-#include <asiEngine_Editing.h>
+#include "asiEngine_Editing.h"
+
+// asiData includes
+#include <asiData_PartNode.h>
 
 // asiAlgo includes
 #include <asiAlgo_EulerPoincare.h>

@@ -37,6 +37,9 @@
 #include <asiAlgo_SuppressFeatures.h>
 #include <asiAlgo_Timer.h>
 
+// asiData includes
+#include <asiData_RootNode.h>
+
 // asiVisu includes
 #include <asiVisu_NodeInfo.h>
 #include <asiVisu_Utils.h>

@@ -42,7 +42,7 @@ Handle(asiData_TessNode) asiEngine_Tessellation::CreateTessellation()
   Handle(asiData_TessNode)
     tess_n = Handle(asiData_TessNode)::DownCast( asiData_TessNode::Instance() );
   //
-  m_model->GetTessellationPartition()->AddNode(tess_n);
+  m_model->Partition(asiEngine_Model::Partition_Tessellation)->AddNode(tess_n);
 
   // Initialize
   tess_n->Init();
@@ -64,7 +64,7 @@ Handle(asiData_MeshNormsNode)
   Handle(asiData_MeshNormsNode)
     tessNorms_n = Handle(asiData_MeshNormsNode)::DownCast( asiData_MeshNormsNode::Instance() );
   //
-  m_model->GetMeshNormsPartition()->AddNode(tessNorms_n);
+  m_model->Partition(asiEngine_Model::Partition_MeshNorms)->AddNode(tessNorms_n);
 
   // Initialize.
   tessNorms_n->Init();

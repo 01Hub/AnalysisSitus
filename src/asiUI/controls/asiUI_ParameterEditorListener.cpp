@@ -34,6 +34,9 @@
 // asiUI includes
 #include <asiUI_ParamEditorImpl.h>
 
+// Active Data includes
+#include <ActData_ParameterFactory.h>
+
 //-----------------------------------------------------------------------------
 
 asiUI_ParameterEditorListener::asiUI_ParameterEditorListener(const Handle(asiUI_CommonFacilities)& cf)

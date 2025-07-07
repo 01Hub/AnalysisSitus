@@ -29,7 +29,11 @@
 //-----------------------------------------------------------------------------
 
 // Own include
-#include <asiEngine_Triangulation.h>
+#include "asiEngine_Triangulation.h"
+
+// asiData includes
+#include <asiData_DeviationNode.h>
+#include <asiData_IVPointSetNode.h>
 
 #if !defined BUILD_ALGO_ONLY
   // asiVisu includes
@@ -56,7 +60,7 @@ Handle(asiData_TriangulationNode) asiEngine_Triangulation::CreateTriangulation()
   Handle(asiData_TriangulationNode)
     triangulation_n = Handle(asiData_TriangulationNode)::DownCast( asiData_TriangulationNode::Instance() );
   //
-  m_model->GetTriangulationPartition()->AddNode(triangulation_n);
+  m_model->Partition(asiEngine_Model::Partition_Triangulation)->AddNode(triangulation_n);
 
   // Initialize
   triangulation_n->Init();
@@ -225,7 +229,7 @@ bool
 
   // Create Deviation Node.
   Handle(ActAPI_INode) devNodeBase = asiData_DeviationNode::Instance();
-  m_model->GetDeviationPartition()->AddNode(devNodeBase);
+  m_model->Partition(asiEngine_Model::Partition_Deviation)->AddNode(devNodeBase);
 
   // Initialize.
   devNode = Handle(asiData_DeviationNode)::DownCast(devNodeBase);

@@ -32,10 +32,13 @@
 #define asiUI_IV_h
 
 // asiUI includes
-#include <asiUI.h>
+#include "asiUI.h"
 
 // asiEngine includes
 #include <asiEngine_Model.h>
+
+// asiAlgo includes
+#include <asiAlgo_BaseCloud.h>
 
 // OCCT includes
 #include <Poly_Triangulation.hxx>

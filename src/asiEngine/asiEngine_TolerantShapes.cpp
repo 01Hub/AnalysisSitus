@@ -198,7 +198,7 @@ Handle(asiData_TolerantRangeNode)
   Handle(asiData_TolerantRangeNode)
     range_n = Handle(asiData_TolerantRangeNode)::DownCast( asiData_TolerantRangeNode::Instance() );
   //
-  m_model->GetTolerantRangePartition()->AddNode(range_n);
+  m_model->Partition(asiEngine_Model::Partition_TolerantRange)->AddNode(range_n);
 
   // Generate name.
   TCollection_ExtendedString range_name("Range");

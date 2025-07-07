@@ -32,9 +32,10 @@
 #define asiEngine_PatchJointAdaptor_h
 
 // asiEngine includes
-#include <asiEngine_Model.h>
+#include "asiEngine_Model.h"
 
 // asiData includes
+#include <asiData_ReCoedgeNode.h>
 #include <asiData_ReEdgeNode.h>
 #include <asiData_RePatchNode.h>
 

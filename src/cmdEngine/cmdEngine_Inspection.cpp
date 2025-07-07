@@ -43,6 +43,11 @@
 #include <asiEngine_Thickness.h>
 #include <asiEngine_TolerantShapes.h>
 
+// asiData includes
+#include <asiData_IVCurveNode.h>
+#include <asiData_IVSurfaceNode.h>
+#include <asiData_IVTopoItemNode.h>
+
 // asiAlgo includes
 #include <asiAlgo_AAGIterator.h>
 #include <asiAlgo_AttrBlendCandidate.h>

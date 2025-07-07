@@ -520,20 +520,6 @@ void asiVisu_CameraOrientationRepresentation::Rotate(double newEventPos[2])
 //-----------------------------------------------------------------------------
 void asiVisu_CameraOrientationRepresentation::FinalizeHandlePicks()
 {
-  if (this->InteractionState ==
-    to_underlying(asiVisu_CameraOrientationRepresentation::InteractionStateType::Hovering))
-  {
-    if ((this->LastPickedAx == this->PickedAxis) && (this->LastPickedAx != -1))
-    {
-      if ((this->LastPickedDir == this->PickedDir) && (this->LastPickedDir != -1))
-      {
-        // Decent UX. Select the other direction grabber when +, - grabbers for same axis
-        // overlap.
-        this->PickedDir = !this->LastPickedDir;
-      }
-    }
-  }
-
   switch (this->PickedDir)
   {
     case to_underlying(HandleDirType::Plus):

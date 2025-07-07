@@ -17,6 +17,23 @@ set (CPP_FILES
 )
 
 #------------------------------------------------------------------------------
+# Geometric constraint solver (GCS)
+#------------------------------------------------------------------------------
+
+set (gcs_H_FILES
+  gcs/asiData_GcsElemsNode.h
+  gcs/asiData_GcsLineNode.h
+  gcs/asiData_GcsSketchesNode.h
+  gcs/asiData_GcsSketchNode.h
+)
+set (gcs_CPP_FILES
+  gcs/asiData_GcsElemsNode.cpp
+  gcs/asiData_GcsLineNode.cpp
+  gcs/asiData_GcsSketchesNode.cpp
+  gcs/asiData_GcsSketchNode.cpp
+)
+
+#------------------------------------------------------------------------------
 # Part
 #------------------------------------------------------------------------------
 
@@ -286,6 +303,14 @@ foreach (FILE ${CPP_FILES})
   source_group ("Source Files" FILES "${FILE}")
 endforeach (FILE)
 
+foreach (FILE ${gcs_H_FILES})
+  source_group ("Header Files\\GCS" FILES "${FILE}")
+endforeach (FILE)
+
+foreach (FILE ${gcs_CPP_FILES})
+  source_group ("Source Files\\GCS" FILES "${FILE}")
+endforeach (FILE)
+
 foreach (FILE ${part_H_FILES})
   source_group ("Header Files\\Part" FILES "${FILE}")
 endforeach (FILE)
@@ -332,6 +357,7 @@ endforeach (FILE)
 
 # Create include variable
 set (asiData_include_dir_loc "${CMAKE_CURRENT_SOURCE_DIR};\
+  ${CMAKE_CURRENT_SOURCE_DIR}/gcs;\
   ${CMAKE_CURRENT_SOURCE_DIR}/part;\
   ${CMAKE_CURRENT_SOURCE_DIR}/mesh;\
   ${CMAKE_CURRENT_SOURCE_DIR}/iv;\
@@ -366,6 +392,7 @@ COPY_RESOURCES_TO_BINARY_DIRS(resources/Resources)
 
 add_library (asiData SHARED
   ${H_FILES}         ${CPP_FILES}
+  ${gcs_H_FILES}     ${gcs_CPP_FILES}
   ${part_H_FILES}    ${part_CPP_FILES}
   ${mesh_H_FILES}    ${mesh_CPP_FILES}
   ${iv_H_FILES}      ${iv_CPP_FILES}
@@ -454,6 +481,7 @@ if (MSVC)
 endif()
 
 install (FILES ${H_FILES}      DESTINATION ${SDK_INSTALL_SUBDIR}include)
+install (FILES ${gcs_H_FILES}  DESTINATION ${SDK_INSTALL_SUBDIR}include)
 install (FILES ${part_H_FILES} DESTINATION ${SDK_INSTALL_SUBDIR}include)
 install (FILES ${mesh_H_FILES} DESTINATION ${SDK_INSTALL_SUBDIR}include)
 install (FILES ${iv_H_FILES}   DESTINATION ${SDK_INSTALL_SUBDIR}include)

@@ -29,12 +29,16 @@
 //-----------------------------------------------------------------------------
 
 // Own include
-#include <asiEngine_Part.h>
+#include "asiEngine_Part.h"
 
 // asiEngine includes
-#include <asiEngine_Curve.h>
-#include <asiEngine_STEPReaderOutput.h>
-#include <asiEngine_TolerantShapes.h>
+#include "asiEngine_Curve.h"
+#include "asiEngine_STEPReaderOutput.h"
+#include "asiEngine_TolerantShapes.h"
+
+// asiData includes
+#include <asiData_DeviationNode.h>
+#include <asiData_IVPointSetNode.h>
 
 #if !defined BUILD_ALGO_ONLY
   // asiVisu includes
@@ -83,7 +87,7 @@ Handle(asiData_PartNode) asiEngine_Part::CreatePart()
 {
   // Add Part Node to Partition
   Handle(asiData_PartNode) geom_n = Handle(asiData_PartNode)::DownCast( asiData_PartNode::Instance() );
-  m_model->GetPartPartition()->AddNode(geom_n);
+  m_model->Partition(asiEngine_Model::Partition_Part)->AddNode(geom_n);
 
   // Initialize geometry
   geom_n->Init(true);
@@ -93,7 +97,7 @@ Handle(asiData_PartNode) asiEngine_Part::CreatePart()
   // Create underlying face representation Node
   {
     Handle(ActAPI_INode) geom_face_base = asiData_FaceNode::Instance();
-    m_model->GetFacePartition()->AddNode(geom_face_base);
+    m_model->Partition(asiEngine_Model::Partition_Face)->AddNode(geom_face_base);
 
     // Initialize
     Handle(asiData_FaceNode) geom_face_n = Handle(asiData_FaceNode)::DownCast(geom_face_base);
@@ -108,7 +112,7 @@ Handle(asiData_PartNode) asiEngine_Part::CreatePart()
   // Create underlying face norms representation Node
   {
     Handle(ActAPI_INode) geom_face_norms_base = asiData_FaceNormsNode::Instance();
-    m_model->GetFaceNormsPartition()->AddNode(geom_face_norms_base);
+    m_model->Partition(asiEngine_Model::Partition_FaceNorms)->AddNode(geom_face_norms_base);
 
     // Initialize
     Handle(asiData_FaceNormsNode) geom_face_norms_n = Handle(asiData_FaceNormsNode)::DownCast(geom_face_norms_base);
@@ -123,7 +127,7 @@ Handle(asiData_PartNode) asiEngine_Part::CreatePart()
   // Create underlying surface representation Node
   {
     Handle(ActAPI_INode) geom_surf_base = asiData_SurfNode::Instance();
-    m_model->GetSurfPartition()->AddNode(geom_surf_base);
+    m_model->Partition(asiEngine_Model::Partition_Surf)->AddNode(geom_surf_base);
 
     // Initialize
     Handle(asiData_SurfNode) geom_surf_n = Handle(asiData_SurfNode)::DownCast(geom_surf_base);
@@ -138,7 +142,7 @@ Handle(asiData_PartNode) asiEngine_Part::CreatePart()
   // Create underlying contour representation Node
   {
     Handle(ActAPI_INode) geom_face_contour_base = asiData_FaceContourNode::Instance();
-    m_model->GetFaceContourPartition()->AddNode(geom_face_contour_base);
+    m_model->Partition(asiEngine_Model::Partition_FaceContour)->AddNode(geom_face_contour_base);
 
     // Initialize
     Handle(asiData_FaceContourNode) geom_face_contour_n = Handle(asiData_FaceContourNode)::DownCast(geom_face_contour_base);
@@ -153,7 +157,7 @@ Handle(asiData_PartNode) asiEngine_Part::CreatePart()
   // Create underlying hatching representation Node
   {
     Handle(ActAPI_INode) geom_face_hatching_base = asiData_HatchingNode::Instance();
-    m_model->GetHatchingPartition()->AddNode(geom_face_hatching_base);
+    m_model->Partition(asiEngine_Model::Partition_Hatching)->AddNode(geom_face_hatching_base);
 
     // Initialize
     Handle(asiData_HatchingNode) geom_face_hatching_n = Handle(asiData_HatchingNode)::DownCast(geom_face_hatching_base);
@@ -168,7 +172,7 @@ Handle(asiData_PartNode) asiEngine_Part::CreatePart()
   // Create underlying edge representation Node
   {
     Handle(ActAPI_INode) geom_edge_base = asiData_EdgeNode::Instance();
-    m_model->GetEdgePartition()->AddNode(geom_edge_base);
+    m_model->Partition(asiEngine_Model::Partition_Edge)->AddNode(geom_edge_base);
 
     // Initialize
     Handle(asiData_EdgeNode) geom_edge_n = Handle(asiData_EdgeNode)::DownCast(geom_edge_base);
@@ -188,7 +192,7 @@ Handle(asiData_PartNode) asiEngine_Part::CreatePart()
   // Create underlying boundary edges representation Node
   {
     Handle(ActAPI_INode) geom_edges_base = asiData_BoundaryEdgesNode::Instance();
-    m_model->GetBoundaryEdgesPartition()->AddNode(geom_edges_base);
+    m_model->Partition(asiEngine_Model::Partition_BoundaryEdges)->AddNode(geom_edges_base);
 
     // Initialize
     Handle(asiData_BoundaryEdgesNode) geom_edges_n = Handle(asiData_BoundaryEdgesNode)::DownCast(geom_edges_base);
@@ -203,7 +207,7 @@ Handle(asiData_PartNode) asiEngine_Part::CreatePart()
   // Create underlying Contour Node
   {
     Handle(ActAPI_INode) geom_contour_base = asiData_ContourNode::Instance();
-    m_model->GetContourPartition()->AddNode(geom_contour_base);
+    m_model->Partition(asiEngine_Model::Partition_Contour)->AddNode(geom_contour_base);
 
     // Initialize
     Handle(asiData_ContourNode) geom_contour_n = Handle(asiData_ContourNode)::DownCast(geom_contour_base);
@@ -218,7 +222,7 @@ Handle(asiData_PartNode) asiEngine_Part::CreatePart()
   // Create underlying Vertex Node
   {
     Handle(ActAPI_INode) geom_vertex_base = asiData_VertexNode::Instance();
-    m_model->GetVertexPartition()->AddNode(geom_vertex_base);
+    m_model->Partition(asiEngine_Model::Partition_Vertex)->AddNode(geom_vertex_base);
 
     // Initialize
     Handle(asiData_VertexNode) geom_vertex_n = Handle(asiData_VertexNode)::DownCast(geom_vertex_base);
@@ -233,7 +237,7 @@ Handle(asiData_PartNode) asiEngine_Part::CreatePart()
   // Create underlying Tolerant Shapes Node
   {
     Handle(ActAPI_INode) tolshapes_base = asiData_TolerantShapesNode::Instance();
-    m_model->GetTolerantShapesPartition()->AddNode(tolshapes_base);
+    m_model->Partition(asiEngine_Model::Partition_TolerantShapes)->AddNode(tolshapes_base);
 
     // Initialize
     Handle(asiData_TolerantShapesNode)
@@ -366,7 +370,7 @@ bool
 
   // Create Deviation Node.
   Handle(ActAPI_INode) devNodeBase = asiData_DeviationNode::Instance();
-  m_model->GetDeviationPartition()->AddNode(devNodeBase);
+  m_model->Partition(asiEngine_Model::Partition_Deviation)->AddNode(devNodeBase);
 
   // Initialize.
   devNode = Handle(asiData_DeviationNode)::DownCast(devNodeBase);
@@ -395,7 +399,7 @@ Handle(asiData_MetadataNode) asiEngine_Part::GetMetadata() const
 Handle(asiData_MetadataNode) asiEngine_Part::CreateMetadata()
 {
   Handle(ActAPI_INode) metadata_base = asiData_MetadataNode::Instance();
-  m_model->GetMetadataPartition()->AddNode(metadata_base);
+  m_model->Partition(asiEngine_Model::Partition_Metadata)->AddNode(metadata_base);
 
   // Initialize
   Handle(asiData_MetadataNode)
@@ -497,7 +501,7 @@ void
 Handle(asiData_FeaturesNode) asiEngine_Part::CreateFeatures()
 {
   Handle(ActAPI_INode) features_base = asiData_FeaturesNode::Instance();
-  m_model->GetFeaturesPartition()->AddNode(features_base);
+  m_model->Partition(asiEngine_Model::Partition_Features)->AddNode(features_base);
 
   // Initialize.
   Handle(asiData_FeaturesNode)
@@ -522,7 +526,7 @@ Handle(asiData_FeatureNode)
   Handle(asiData_FeatureNode)
     node = Handle(asiData_FeatureNode)::DownCast( asiData_FeatureNode::Instance() );
   //
-  m_model->GetFeaturePartition()->AddNode(node);
+  m_model->Partition(asiEngine_Model::Partition_Feature)->AddNode(node);
 
   // Initialize.
   node->Init();
@@ -612,7 +616,7 @@ Handle(asiData_Grid2dNode) asiEngine_Part::CreateFaceGrid2d()
   Handle(asiData_Grid2dNode)
     node = Handle(asiData_Grid2dNode)::DownCast( asiData_Grid2dNode::Instance() );
   //
-  m_model->GetGrid2dPartition()->AddNode(node);
+  m_model->Partition(asiEngine_Model::Partition_Grid2d)->AddNode(node);
 
   // Initialize.
   node->Init();
@@ -647,7 +651,7 @@ Handle(asiData_DiscrFaceNode) asiEngine_Part::CreateDiscrFace()
   Handle(asiData_DiscrFaceNode)
     node = Handle(asiData_DiscrFaceNode)::DownCast( asiData_DiscrFaceNode::Instance() );
   //
-  m_model->GetDiscrFacePartition()->AddNode(node);
+  m_model->Partition(asiEngine_Model::Partition_DiscrFace)->AddNode(node);
 
   // Initialize.
   node->Init();

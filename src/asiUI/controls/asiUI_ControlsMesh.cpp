@@ -41,6 +41,9 @@
 #include <asiAlgo_Timer.h>
 #include <asiAlgo_Utils.h>
 
+// asiData includes
+#include <asiData_TessNode.h>
+
 // Qt includes
 #pragma warning(push, 0)
 #include <QGroupBox>

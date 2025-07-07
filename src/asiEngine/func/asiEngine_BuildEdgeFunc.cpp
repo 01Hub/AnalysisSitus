@@ -29,10 +29,13 @@
 //-----------------------------------------------------------------------------
 
 // Own include
-#include <asiEngine_BuildEdgeFunc.h>
+#include "asiEngine_BuildEdgeFunc.h"
 
 // asiEngine includes
-#include <asiEngine_RE.h>
+#include "asiEngine_RE.h"
+
+// asiAlgo includes
+#include <asiAlgo_Utils.h>
 
 // Active Data includes
 #include <ActData_ParameterFactory.h>

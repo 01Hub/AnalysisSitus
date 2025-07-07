@@ -29,7 +29,11 @@
 //-----------------------------------------------------------------------------
 
 // Own include
-#include <asiEngine_Isomorphism.h>
+#include "asiEngine_Isomorphism.h"
+
+// asiData includes
+#include <asiData_IVTopoItemNode.h>
+#include <asiData_PartNode.h>
 
 // asiAlgo includes
 #include <asiAlgo_Isomorphism.h>

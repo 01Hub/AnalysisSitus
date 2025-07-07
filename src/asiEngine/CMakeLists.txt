@@ -19,6 +19,7 @@ set (H_FILES
   asiEngine_Part.h
   asiEngine_PatchJointAdaptor.h
   asiEngine_RE.h
+  asiEngine_Sketch.h
   asiEngine_STEPReaderOutput.h
   asiEngine_STEPWriterInput.h
   asiEngine_Tessellation.h
@@ -40,6 +41,7 @@ set (CPP_FILES
   asiEngine_Part.cpp
   asiEngine_PatchJointAdaptor.cpp
   asiEngine_RE.cpp
+  asiEngine_Sketch.cpp
   asiEngine_STEPReaderOutput.cpp
   asiEngine_STEPWriterInput.cpp
   asiEngine_Tessellation.cpp
@@ -56,6 +58,7 @@ set (func_H_FILES
   func/asiEngine_BuildEdgeFunc.h
   func/asiEngine_BuildOctreeFunc.h
   func/asiEngine_BuildPatchFunc.h
+  func/asiEngine_BuildSketchGridFunc.h
   func/asiEngine_CheckClearanceFunc.h
   func/asiEngine_CheckThicknessFunc.h
   func/asiEngine_CurvatureCombsFunc.h
@@ -66,6 +69,7 @@ set (func_CPP_FILES
   func/asiEngine_BuildEdgeFunc.cpp
   func/asiEngine_BuildOctreeFunc.cpp
   func/asiEngine_BuildPatchFunc.cpp
+  func/asiEngine_BuildSketchGridFunc.cpp
   func/asiEngine_CheckClearanceFunc.cpp
   func/asiEngine_CheckThicknessFunc.cpp
   func/asiEngine_CurvatureCombsFunc.cpp

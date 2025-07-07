@@ -31,6 +31,9 @@
 // Own include
 #include <asiUI_Plot2d.h>
 
+// asiAlgo includes
+#include <asiAlgo_Utils.h>
+
 // asiUI includes
 #include <asiUI_Common.h>
 

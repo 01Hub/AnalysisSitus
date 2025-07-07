@@ -29,10 +29,13 @@
 //-----------------------------------------------------------------------------
 
 // Own include
-#include <asiEngine_Curve.h>
+#include "asiEngine_Curve.h"
 
-// Engine includes
-#include <asiEngine_CurvatureCombsFunc.h>
+// asiEngine includes
+#include "asiEngine_CurvatureCombsFunc.h"
+
+// asiData includes
+#include <asiData_PartNode.h>
 
 //-----------------------------------------------------------------------------
 
@@ -41,7 +44,7 @@ Handle(asiData_CurveNode)
                           const Handle(ActAPI_INode)&       parent)
 {
   Handle(ActAPI_INode) node = asiData_CurveNode::Instance();
-  m_model->GetCurvePartition()->AddNode(node);
+  m_model->Partition(asiEngine_Model::Partition_Curve)->AddNode(node);
 
   // Initialize
   Handle(asiData_CurveNode) curve = Handle(asiData_CurveNode)::DownCast(node);
@@ -65,7 +68,7 @@ Handle(asiData_CurvatureCombsNode)
                                         const int                        numberOfPoints)
 {
   Handle(ActAPI_INode) node = asiData_CurvatureCombsNode::Instance();
-  m_model->GetCurvatureCombsPartition()->AddNode(node);
+  m_model->Partition(asiEngine_Model::Partition_CurvatureCombs)->AddNode(node);
 
   // Initialize
   Handle(asiData_CurvatureCombsNode) combs_n = Handle(asiData_CurvatureCombsNode)::DownCast(node);
@@ -110,7 +113,7 @@ Handle(asiData_CurvatureCombsNode)
                                                 const int                        numberOfPoints)
 {
   Handle(ActAPI_IPartition)
-    combsPartition = m_model->GetCurvatureCombsPartition();
+    combsPartition = m_model->Partition(asiEngine_Model::Partition_CurvatureCombs);
 
   Handle(ActAPI_INode) node = combsPartition->GetNode(1);
   //

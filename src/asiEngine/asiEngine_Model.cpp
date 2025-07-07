@@ -29,25 +29,42 @@
 //-----------------------------------------------------------------------------
 
 // Own include
-#include <asiEngine_Model.h>
+#include "asiEngine_Model.h"
 
 // asiEngine includes
-#include <asiEngine_BuildEdgeFunc.h>
-#include <asiEngine_BuildOctreeFunc.h>
-#include <asiEngine_BuildPatchFunc.h>
-#include <asiEngine_CheckClearanceFunc.h>
-#include <asiEngine_CheckThicknessFunc.h>
-#include <asiEngine_CurvatureCombsFunc.h>
-#include <asiEngine_Curve.h>
-#include <asiEngine_Features.h>
-#include <asiEngine_IV.h>
-#include <asiEngine_Part.h>
-#include <asiEngine_RE.h>
-#include <asiEngine_SmoothenCornersFunc.h>
-#include <asiEngine_SmoothenPatchesFunc.h>
-#include <asiEngine_Tessellation.h>
-#include <asiEngine_TolerantShapes.h>
-#include <asiEngine_Triangulation.h>
+#include "asiEngine_BuildEdgeFunc.h"
+#include "asiEngine_BuildOctreeFunc.h"
+#include "asiEngine_BuildPatchFunc.h"
+#include "asiEngine_BuildSketchGridFunc.h"
+#include "asiEngine_CheckClearanceFunc.h"
+#include "asiEngine_CheckThicknessFunc.h"
+#include "asiEngine_CurvatureCombsFunc.h"
+#include "asiEngine_Curve.h"
+#include "asiEngine_Features.h"
+#include "asiEngine_IV.h"
+#include "asiEngine_Part.h"
+#include "asiEngine_RE.h"
+#include "asiEngine_Sketch.h"
+#include "asiEngine_SmoothenCornersFunc.h"
+#include "asiEngine_SmoothenPatchesFunc.h"
+#include "asiEngine_Tessellation.h"
+#include "asiEngine_TolerantShapes.h"
+#include "asiEngine_Triangulation.h"
+
+// asiData includes
+#include <asiData_ClearanceNode.h>
+#include <asiData_DeviationNode.h>
+#include <asiData_GcsElemsNode.h>
+#include <asiData_IVNode.h>
+#include <asiData_OctreeNode.h>
+#include <asiData_Partition.h>
+#include <asiData_ReEdgesNode.h>
+#include <asiData_RePatchesNode.h>
+#include <asiData_ReTopoNode.h>
+#include <asiData_ReVerticesNode.h>
+#include <asiData_RootNode.h>
+#include <asiData_SurfDeviationNode.h>
+#include <asiData_ThicknessNode.h>
 
 // Active Data includes
 #include <ActData_CAFConverter.h>
@@ -66,7 +83,6 @@ REGISTER_NODE_TYPE(ActData_RealVarNode)
 
 // Custom Nodes
 REGISTER_NODE_TYPE(asiData_RootNode)
-//
 REGISTER_NODE_TYPE(asiData_PartNode)
 REGISTER_NODE_TYPE(asiData_FaceNode)
 REGISTER_NODE_TYPE(asiData_FaceNormsNode)
@@ -94,6 +110,11 @@ REGISTER_NODE_TYPE(asiData_TessNode)
 REGISTER_NODE_TYPE(asiData_MeshNormsNode)
 REGISTER_NODE_TYPE(asiData_ClearanceNode)
 REGISTER_NODE_TYPE(asiData_DiscrFaceNode)
+//
+REGISTER_NODE_TYPE(asiData_GcsSketchesNode)
+REGISTER_NODE_TYPE(asiData_GcsSketchNode)
+REGISTER_NODE_TYPE(asiData_GcsElemsNode)
+REGISTER_NODE_TYPE(asiData_GcsLineNode)
 //
 REGISTER_NODE_TYPE(asiData_ReTopoNode)
 REGISTER_NODE_TYPE(asiData_RePatchNode)
@@ -171,7 +192,7 @@ void asiEngine_Model::Populate()
   Handle(asiData_RootNode)
     root_n = Handle(asiData_RootNode)::DownCast( asiData_RootNode::Instance() );
   //
-  this->GetRootPartition()->AddNode(root_n);
+  this->Partition(Partition_Root)->AddNode(root_n);
 
   // Initialize the root Node.
   root_n->Init();
@@ -245,7 +266,9 @@ void asiEngine_Model::Clear()
 //! \return sole Part Node.
 Handle(asiData_PartNode) asiEngine_Model::GetPartNode() const
 {
-  for ( ActData_BasePartition::Iterator it( this->GetPartPartition() ); it.More(); it.Next() )
+  Handle(ActAPI_IPartition) P = this->Partition(Partition_Part);
+
+  for ( ActData_BasePartition::Iterator it(P); it.More(); it.Next() )
   {
     Handle(asiData_PartNode) N = Handle(asiData_PartNode)::DownCast( it.Value() );
     //
@@ -260,7 +283,9 @@ Handle(asiData_PartNode) asiEngine_Model::GetPartNode() const
 //! \return Metadata Node attached to the Part Node.
 Handle(asiData_MetadataNode) asiEngine_Model::GetMetadataNode() const
 {
-  for ( ActData_BasePartition::Iterator it( this->GetMetadataPartition() ); it.More(); it.Next() )
+  Handle(ActAPI_IPartition) P = this->Partition(Partition_Metadata);
+
+  for ( ActData_BasePartition::Iterator it(P); it.More(); it.Next() )
   {
     Handle(asiData_MetadataNode) N = Handle(asiData_MetadataNode)::DownCast( it.Value() );
     //
@@ -275,7 +300,9 @@ Handle(asiData_MetadataNode) asiEngine_Model::GetMetadataNode() const
 //! \return Features Node attached to the Part Node.
 Handle(asiData_FeaturesNode) asiEngine_Model::GetFeaturesNode() const
 {
-  for ( ActData_BasePartition::Iterator it( this->GetFeaturesPartition() ); it.More(); it.Next() )
+  Handle(ActAPI_IPartition) P = this->Partition(Partition_Features);
+
+  for ( ActData_BasePartition::Iterator it(P); it.More(); it.Next() )
   {
     Handle(asiData_FeaturesNode) N = Handle(asiData_FeaturesNode)::DownCast( it.Value() );
     //
@@ -290,7 +317,9 @@ Handle(asiData_FeaturesNode) asiEngine_Model::GetFeaturesNode() const
 //! \return single Triangulation Node.
 Handle(asiData_TriangulationNode) asiEngine_Model::GetTriangulationNode() const
 {
-  for ( ActData_BasePartition::Iterator it( this->GetTriangulationPartition() ); it.More(); it.Next() )
+  Handle(ActAPI_IPartition) P = this->Partition(Partition_Triangulation);
+
+  for ( ActData_BasePartition::Iterator it(P); it.More(); it.Next() )
   {
     Handle(asiData_TriangulationNode) N = Handle(asiData_TriangulationNode)::DownCast( it.Value() );
     //
@@ -305,7 +334,9 @@ Handle(asiData_TriangulationNode) asiEngine_Model::GetTriangulationNode() const
 //! \return single Tessellation Node.
 Handle(asiData_TessNode) asiEngine_Model::GetTessellationNode() const
 {
-  for ( ActData_BasePartition::Iterator it( this->GetTessellationPartition() ); it.More(); it.Next() )
+  Handle(ActAPI_IPartition) P = this->Partition(Partition_Tessellation);
+
+  for ( ActData_BasePartition::Iterator it(P); it.More(); it.Next() )
   {
     Handle(asiData_TessNode) N = Handle(asiData_TessNode)::DownCast( it.Value() );
     //
@@ -320,7 +351,9 @@ Handle(asiData_TessNode) asiEngine_Model::GetTessellationNode() const
 //! \return single Imperative Viewer Node.
 Handle(asiData_IVNode) asiEngine_Model::GetIVNode() const
 {
-  for ( ActData_BasePartition::Iterator it( this->GetIVPartition() ); it.More(); it.Next() )
+  Handle(ActAPI_IPartition) P = this->Partition(Partition_IV);
+
+  for ( ActData_BasePartition::Iterator it(P); it.More(); it.Next() )
   {
     Handle(asiData_IVNode) N = Handle(asiData_IVNode)::DownCast( it.Value() );
     //
@@ -335,7 +368,9 @@ Handle(asiData_IVNode) asiEngine_Model::GetIVNode() const
 //! \return single RE Topology Node.
 Handle(asiData_ReTopoNode) asiEngine_Model::GetReTopoNode() const
 {
-  for ( ActData_BasePartition::Iterator it( this->GetReTopoPartition() ); it.More(); it.Next() )
+  Handle(ActAPI_IPartition) P = this->Partition(Partition_ReTopo);
+
+  for ( ActData_BasePartition::Iterator it(P); it.More(); it.Next() )
   {
     Handle(asiData_ReTopoNode) N = Handle(asiData_ReTopoNode)::DownCast( it.Value() );
     //
@@ -376,6 +411,11 @@ void asiEngine_Model::initPartitions()
   REGISTER_PARTITION(asiData_Partition<asiData_TessNode>,               Partition_Tessellation);
   REGISTER_PARTITION(asiData_Partition<asiData_MeshNormsNode>,          Partition_MeshNorms);
   REGISTER_PARTITION(asiData_Partition<asiData_DiscrFaceNode>,          Partition_DiscrFace);
+  //
+  REGISTER_PARTITION(asiData_Partition<asiData_GcsSketchesNode>,        Partition_GcsSketches);
+  REGISTER_PARTITION(asiData_Partition<asiData_GcsSketchNode>,          Partition_GcsSketch);
+  REGISTER_PARTITION(asiData_Partition<asiData_GcsElemsNode>,           Partition_GcsElems);
+  REGISTER_PARTITION(asiData_Partition<asiData_GcsLineNode>,            Partition_GcsLine);
   //
   REGISTER_PARTITION(asiData_Partition<asiData_ReTopoNode>,             Partition_ReTopo);
   REGISTER_PARTITION(asiData_Partition<asiData_RePatchNode>,            Partition_RePatch);
@@ -430,6 +470,7 @@ void asiEngine_Model::initFunctionDrivers()
   REGISTER_TREE_FUNCTION(asiEngine_CurvatureCombsFunc);
   REGISTER_TREE_FUNCTION(asiEngine_SmoothenCornersFunc);
   REGISTER_TREE_FUNCTION(asiEngine_SmoothenPatchesFunc);
+  REGISTER_TREE_FUNCTION(asiEngine_BuildSketchGridFunc);
 
   /* ===================================
    *  Bind User Data for Tree Functions
@@ -469,8 +510,10 @@ Handle(ActAPI_IPartition)
 //! \return root Project Node.
 Handle(ActAPI_INode) asiEngine_Model::getRootNode() const
 {
-  asiData_Partition<asiData_RootNode>::Iterator anIt( this->GetRootPartition() );
-  return ( anIt.More() ? anIt.Value() : nullptr );
+  Handle(ActAPI_IPartition) P = this->Partition(Partition_Root);
+
+  asiData_Partition<asiData_RootNode>::Iterator it(P);
+  return ( it.More() ? it.Value() : nullptr );
 }
 
 //-----------------------------------------------------------------------------

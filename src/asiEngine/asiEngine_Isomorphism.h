@@ -32,7 +32,10 @@
 #define asiEngine_Isomorphism_h
 
 // asiEngine includes
-#include <asiEngine_Model.h>
+#include "asiEngine_Model.h"
+
+// asiAlgo includes
+#include <asiAlgo_FeatureFaces.h>
 
 //-----------------------------------------------------------------------------
 

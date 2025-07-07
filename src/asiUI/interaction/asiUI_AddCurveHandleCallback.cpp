@@ -37,6 +37,9 @@
 // asiVisu includes
 #include <asiVisu_Utils.h>
 
+// asiData includes
+#include <asiData_IVCurveNode.h>
+
 //-----------------------------------------------------------------------------
 
 asiUI_AddCurveHandleCallback* asiUI_AddCurveHandleCallback::New()

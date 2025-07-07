@@ -40,6 +40,9 @@
 // asiVisu includes
 #include <asiVisu_NodeInfo.h>
 
+// asiData includes
+#include <asiData_IVCurveNode.h>
+
 //-----------------------------------------------------------------------------
 
 asiUI_PickCurveCallback* asiUI_PickCurveCallback::New()

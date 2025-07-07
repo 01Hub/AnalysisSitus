@@ -32,11 +32,12 @@
 #define asiEngine_Part_h
 
 // asiEngine includes
-#include <asiEngine_Base.h>
+#include "asiEngine_Base.h"
 
 // asiAlgo includes
 #include <asiAlgo_AAG.h>
 #include <asiAlgo_AAGIterator.h>
+#include <asiAlgo_BVHBuilderType.h>
 
 // asiAsm includes
 #include <asiAsm_XdeDoc.h>
@@ -57,7 +58,13 @@
   #include <vtkSmartPointer.h>
 #endif
 
+class asiAlgo_BVHFacets;
 class asiVisu_PrsManager;
+class asiData_IVPointSetNode;
+class asiData_DeviationNode;
+class asiData_FeatureNode;
+class asiData_Grid2dNode;
+class asiData_DiscrFaceNode;
 
 //! Data Model API for geometric part.
 class asiEngine_Part : public asiEngine_Base

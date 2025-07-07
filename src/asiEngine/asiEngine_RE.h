@@ -32,10 +32,17 @@
 #define asiEngine_RE_h
 
 // asiEngine includes
-#include <asiEngine_Base.h>
+#include "asiEngine_Base.h"
 
 // asiData includes
 #include <asiData_ReCoEdgeNode.h>
+#include <asiData_ReEdgesNode.h>
+#include <asiData_RePatchesNode.h>
+#include <asiData_RePatchNode.h>
+#include <asiData_ReVerticesNode.h>
+
+// OpenCasade includes
+#include <Geom_BSplineSurface.hxx>
 
 //! API for the data model operations related to reverse engineering.
 class asiEngine_RE : public asiEngine_Base

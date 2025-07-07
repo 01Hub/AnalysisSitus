@@ -48,6 +48,15 @@
 #include <asiEngine_RE.h>
 #include <asiEngine_Tessellation.h>
 
+// asiData includes
+#include <asiData_IVCurveNode.h>
+#include <asiData_IVPointSetNode.h>
+#include <asiData_IVSurfaceNode.h>
+#include <asiData_IVTopoItemNode.h>
+#include <asiData_OctreeNode.h>
+#include <asiData_RootNode.h>
+#include <asiData_TriangulationNode.h>
+
 // asiVisu includes
 #include <asiVisu_PartPrs.h>
 
@@ -58,6 +67,9 @@
 #include <asiAlgo_Utils.h>
 #include <asiAlgo_WriteREK.h>
 #include <asiAlgo_WriteSVG.h>
+
+// Active Data includes
+#include <ActData_ParameterFactory.h>
 
 // OpenCascade includes
 #include <BOPAlgo_Builder.hxx>

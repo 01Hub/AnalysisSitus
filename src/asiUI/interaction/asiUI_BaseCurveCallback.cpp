@@ -34,6 +34,9 @@
 // asiUI includes
 #include <asiUI_Viewer.h>
 
+// asiData includes
+#include <asiData_IVCurveNode.h>
+
 // asiVisu includes
 #include <asiVisu_NodeInfo.h>
 #include <asiVisu_PrsManager.h>

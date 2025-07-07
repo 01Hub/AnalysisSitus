@@ -451,6 +451,7 @@ void cmdEngine::Factory(const Handle(asiTcl_Interp)&      interp,
   Commands_Modeling    (interp, data);
   Commands_Naming      (interp, data);
   Commands_Viewer      (interp, data);
+  Commands_Sketch      (interp, data);
 }
 
 // Declare entry point PLUGINFACTORY

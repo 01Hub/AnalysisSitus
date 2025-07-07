@@ -68,6 +68,11 @@
 // asiAsm includes
 #include <asiAsm_XdeDoc.h>
 
+// asiData includes
+#include <asiData_IVCurveNode.h>
+#include <asiData_IVPointSetNode.h>
+#include <asiData_IVSurfaceNode.h>
+
 // asiUI includes
 #include <asiUI_XdeBrowser.h>
 

@@ -40,6 +40,18 @@
 #endif
 
 class asiAlgo_BVHFacets;
+class asiData_IVPointSet2dNode;
+class asiData_IVPointSetNode;
+class asiData_IVVectorFieldNode;
+class asiData_IVLabelFieldNode;
+class asiData_IVCurveNode;
+class asiData_IVCurve2dNode;
+class asiData_IVSurfaceNode;
+class asiData_IVTopoItemNode;
+class asiData_IVTessItemNode;
+class asiData_IVTextItemNode;
+class asiData_SurfDeviationNode;
+class asiData_IVAxesNode;
 
 //! API for imperative viewer (IV).
 class asiEngine_IV : public asiEngine_Base

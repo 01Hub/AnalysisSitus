@@ -34,6 +34,10 @@
 // asiUI includes
 #include <asiUI_Common.h>
 
+// asiData includes
+#include <asiData_IVCurveNode.h>
+#include <asiData_IVSurfaceNode.h>
+
 // asiAlgo includes
 #include <asiAlgo_JSON.h>
 

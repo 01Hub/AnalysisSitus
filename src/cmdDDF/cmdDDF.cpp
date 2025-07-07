@@ -37,6 +37,9 @@
 #include <asiEngine_Part.h>
 #include <asiEngine_Triangulation.h>
 
+// asiData includes
+#include <asiData_TessNode.h>
+
 // asiVisu includes
 #include <asiVisu_OctreeDataProvider.h>
 #include <asiVisu_OctreePipeline.h>

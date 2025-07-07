@@ -50,6 +50,9 @@
 #include <asiAlgo_RTCD.h>
 #include <asiAlgo_Timer.h>
 
+// asiData includes
+#include <asiData_IVTessItemNode.h>
+
 // asiTcl includes
 #include <asiTcl_PluginMacro.h>
 

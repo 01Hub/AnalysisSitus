@@ -19,6 +19,7 @@ set (CPP_FILES
   cmdEngine_IStream.cpp
   cmdEngine_Modeling.cpp
   cmdEngine_Naming.cpp
+  cmdEngine_Sketch.cpp
   cmdEngine_Viewer.cpp
 )
 

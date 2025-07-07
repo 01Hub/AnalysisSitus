@@ -29,15 +29,16 @@
 //-----------------------------------------------------------------------------
 
 // Own include
-#include <asiEngine_Octree.h>
+#include "asiEngine_Octree.h"
 
 // asiEngine includes
-#include <asiEngine_IV.h>
-#include <asiEngine_Part.h>
-#include <asiEngine_Triangulation.h>
+#include "asiEngine_BuildOctreeFunc.h"
+#include "asiEngine_IV.h"
+#include "asiEngine_Part.h"
+#include "asiEngine_Triangulation.h"
 
 // asiData includes
-#include <asiEngine_BuildOctreeFunc.h>
+#include <asiData_IVTopoItemNode.h>
 
 //-----------------------------------------------------------------------------
 
@@ -80,7 +81,7 @@ Handle(asiData_OctreeNode)
   Handle(asiData_OctreeNode)
     node = Handle(asiData_OctreeNode)::DownCast( asiData_OctreeNode::Instance() );
   //
-  m_model->GetOctreePartition()->AddNode(node);
+  m_model->Partition(asiEngine_Model::Partition_Octree)->AddNode(node);
 
   // Prepare name.
   TCollection_AsciiString nodeName("SVO ");

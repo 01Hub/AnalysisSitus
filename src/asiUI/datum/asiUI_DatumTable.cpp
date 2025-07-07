@@ -44,6 +44,9 @@
 #include <QMessageBox>
 #pragma warning(pop)
 
+// Standard includes
+#include <set>
+
 //! Constructor for empty datum table.
 //! \param theFactory [in] factory instance.
 //! \param theParent [in] parent widget.

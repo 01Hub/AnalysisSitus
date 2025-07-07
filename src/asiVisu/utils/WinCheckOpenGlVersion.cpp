@@ -83,13 +83,13 @@ WinCheckOpenGlVersion::WinCheckOpenGlVersion( HINSTANCE hInst ) :
   if ( !UnregisterClass("oglversioncheck", this->hInstance) )
   {
     int errcode = GetLastError();
-    std::cout << "[WinCheckOpenGlVersion] Last error: " << errcode << std::endl;
+    std::cout << "[WinCheckOpenGlVersion] Last code: " << errcode << std::endl;
   }
 
-  if( !RegisterClass( &wc ) )
+  if ( !RegisterClass( &wc ) )
   {
     int errcode = GetLastError();
-    std::cout << "[WinCheckOpenGlVersion] Last error: " << errcode << std::endl;
+    std::cout << "[WinCheckOpenGlVersion] Last code: " << errcode << std::endl;
     return;
   }
   HWND windowHandle = CreateWindow( wc.lpszClassName,

@@ -46,6 +46,10 @@
 // asiEngine includes
 #include <asiEngine_RE.h>
 
+// asiData includes
+#include <asiData_ReEdgeNode.h>
+#include <asiData_ReTopoNode.h>
+
 // OCCT includes
 #include <gp_Lin.hxx>
 

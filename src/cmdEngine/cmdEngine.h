@@ -100,6 +100,10 @@ public:
     Commands_Viewer(const Handle(asiTcl_Interp)&      interp,
                     const Handle(Standard_Transient)& data);
 
+  cmdEngine_EXPORT static void
+    Commands_Sketch(const Handle(asiTcl_Interp)&      interp,
+                    const Handle(Standard_Transient)& data);
+
 public:
 
   cmdEngine_EXPORT static void

@@ -29,10 +29,15 @@
 //-----------------------------------------------------------------------------
 
 // Own include
-#include <asiEngine_Clearance.h>
+#include "asiEngine_Clearance.h"
 
 // asiEngine includes
-#include <asiEngine_CheckClearanceFunc.h>
+#include "asiEngine_CheckClearanceFunc.h"
+
+// asiData includes
+#include <asiData_IVTopoItemNode.h>
+#include <asiData_PartNode.h>
+#include <asiData_TriangulationNode.h>
 
 // asiAlgo includes
 #include <asiAlgo_MeshMerge.h>
@@ -82,7 +87,7 @@ Handle(asiData_ClearanceNode)
   Handle(asiData_ClearanceNode)
     node = Handle(asiData_ClearanceNode)::DownCast( asiData_ClearanceNode::Instance() );
   //
-  m_model->GetClearancePartition()->AddNode(node);
+  m_model->Partition(asiEngine_Model::Partition_Clearance)->AddNode(node);
 
   // Prepare name.
   TCollection_AsciiString nodeName("Clearance");

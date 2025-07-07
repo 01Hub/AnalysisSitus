@@ -45,6 +45,11 @@
 #include <QObject>
 #pragma warning(pop)
 
+class asiData_ReVertexNode;
+class asiData_RePatchNode;
+class asiData_ReCoedgeNode;
+class asiData_ReEdgeNode;
+
 //! Callback for interactive contour creation.
 class asiUI_PickContourCallback : public QObject,
                                   public asiUI_ViewerCallback

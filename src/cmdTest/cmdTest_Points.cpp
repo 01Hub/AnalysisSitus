@@ -43,6 +43,10 @@
 #include <asiAlgo_QuickHull2d.h>
 #include <asiAlgo_Timer.h>
 
+// asiData includes
+#include <asiData_IVPointSetNode.h>
+#include <asiData_PartNode.h>
+
 // asiTcl includes
 #include <asiTcl_PluginMacro.h>
 

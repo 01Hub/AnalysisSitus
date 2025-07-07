@@ -36,6 +36,10 @@
 #include <asiEngine_RE.h>
 #include <asiEngine_Thickness.h>
 
+// asiData includes
+#include <asiData_RootNode.h>
+#include <asiData_TriangulationNode.h>
+
 //-----------------------------------------------------------------------------
 
 asiUI_ParameterEditorListenerDefault::asiUI_ParameterEditorListenerDefault(const Handle(asiUI_CommonFacilities)& cf)

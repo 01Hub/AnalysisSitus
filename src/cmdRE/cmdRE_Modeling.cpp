@@ -51,6 +51,14 @@
 #include <asiEngine_RE.h>
 #include <asiEngine_Triangulation.h>
 
+// asiData includes
+#include <asiData_DeviationNode.h>
+#include <asiData_IVCurveNode.h>
+#include <asiData_IVPointSetNode.h>
+#include <asiData_IVSurfaceNode.h>
+#include <asiData_SurfDeviationNode.h>
+#include <asiData_TessNode.h>
+
 // asiVisu includes
 #include <asiVisu_ReEdgePrs.h>
 

@@ -36,6 +36,7 @@
 #include <asiUI_ParameterEditor.h>
 
 // asiData includes
+#include <ActData_ParameterFactory.h>
 #include <asiData_ParameterFlags.h>
 
 // asiAlgo includes

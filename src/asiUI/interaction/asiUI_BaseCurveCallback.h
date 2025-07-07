@@ -45,6 +45,8 @@
 #include <QObject>
 #pragma warning(pop)
 
+class asiData_IVCurveNode;
+
 //! Base class for interaction callbacks to work with 3D curves.
 class asiUI_BaseCurveCallback : public QObject,
                                 public asiUI_ViewerCallback

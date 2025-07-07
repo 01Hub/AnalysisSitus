@@ -29,7 +29,22 @@
 //-----------------------------------------------------------------------------
 
 // Own include
-#include <asiEngine_IV.h>
+#include "asiEngine_IV.h"
+
+// asiData includes
+#include <asiData_IVAxesNode.h>
+#include <asiData_IVCurve2dNode.h>
+#include <asiData_IVCurveNode.h>
+#include <asiData_IVLabelFieldNode.h>
+#include <asiData_IVNode.h>
+#include <asiData_IVPointSet2dNode.h>
+#include <asiData_IVPointSetNode.h>
+#include <asiData_IVSurfaceNode.h>
+#include <asiData_IVTessItemNode.h>
+#include <asiData_IVTextItemNode.h>
+#include <asiData_IVTopoItemNode.h>
+#include <asiData_IVVectorFieldNode.h>
+#include <asiData_SurfDeviationNode.h>
 
 // asiAlgo includes
 #include <asiAlgo_MeshConvert.h>
@@ -57,7 +72,7 @@ Handle(asiData_IVNode) asiEngine_IV::Create_IV()
 {
   // Add IV Node to Partition
   Handle(asiData_IVNode) iv_n = Handle(asiData_IVNode)::DownCast( asiData_IVNode::Instance() );
-  m_model->GetIVPartition()->AddNode(iv_n);
+  m_model->Partition(asiEngine_Model::Partition_IV)->AddNode(iv_n);
 
   // Initialize Node
   iv_n->Init();
@@ -67,7 +82,7 @@ Handle(asiData_IVNode) asiEngine_IV::Create_IV()
   // Create underlying Points 2D
   {
     Handle(ActAPI_INode) iv_points_2d_base = asiData_IVPoints2dNode::Instance();
-    m_model->GetIVPoints2dPartition()->AddNode(iv_points_2d_base);
+    m_model->Partition(asiEngine_Model::Partition_IV_Points2d)->AddNode(iv_points_2d_base);
 
     // Initialize
     Handle(asiData_IVPoints2dNode) iv_points_2d_n = Handle(asiData_IVPoints2dNode)::DownCast(iv_points_2d_base);
@@ -82,7 +97,7 @@ Handle(asiData_IVNode) asiEngine_IV::Create_IV()
   // Create underlying Points
   {
     Handle(ActAPI_INode) iv_points_base = asiData_IVPointsNode::Instance();
-    m_model->GetIVPointsPartition()->AddNode(iv_points_base);
+    m_model->Partition(asiEngine_Model::Partition_IV_Points)->AddNode(iv_points_base);
 
     // Initialize
     Handle(asiData_IVPointsNode) iv_points_n = Handle(asiData_IVPointsNode)::DownCast(iv_points_base);
@@ -97,7 +112,7 @@ Handle(asiData_IVNode) asiEngine_IV::Create_IV()
   // Create underlying Vectors
   {
     Handle(ActAPI_INode) iv_vectors_base = asiData_IVVectorsNode::Instance();
-    m_model->GetIVVectorsPartition()->AddNode(iv_vectors_base);
+    m_model->Partition(asiEngine_Model::Partition_IV_Vectors)->AddNode(iv_vectors_base);
 
     // Initialize
     Handle(asiData_IVVectorsNode) iv_vectors_n = Handle(asiData_IVVectorsNode)::DownCast(iv_vectors_base);
@@ -112,7 +127,7 @@ Handle(asiData_IVNode) asiEngine_IV::Create_IV()
   // Create underlying Curves 2D
   {
     Handle(ActAPI_INode) iv_curves2d_base = asiData_IVCurves2dNode::Instance();
-    m_model->GetIVCurves2dPartition()->AddNode(iv_curves2d_base);
+    m_model->Partition(asiEngine_Model::Partition_IV_Curves2d)->AddNode(iv_curves2d_base);
 
     // Initialize
     Handle(asiData_IVCurves2dNode) iv_curves2d_n = Handle(asiData_IVCurves2dNode)::DownCast(iv_curves2d_base);
@@ -127,7 +142,7 @@ Handle(asiData_IVNode) asiEngine_IV::Create_IV()
   // Create underlying Curves
   {
     Handle(ActAPI_INode) iv_curves_base = asiData_IVCurvesNode::Instance();
-    m_model->GetIVCurvesPartition()->AddNode(iv_curves_base);
+    m_model->Partition(asiEngine_Model::Partition_IV_Curves)->AddNode(iv_curves_base);
 
     // Initialize
     Handle(asiData_IVCurvesNode) iv_curves_n = Handle(asiData_IVCurvesNode)::DownCast(iv_curves_base);
@@ -142,7 +157,7 @@ Handle(asiData_IVNode) asiEngine_IV::Create_IV()
   // Create underlying Surfaces
   {
     Handle(ActAPI_INode) iv_surfaces_base = asiData_IVSurfacesNode::Instance();
-    m_model->GetIVSurfacesPartition()->AddNode(iv_surfaces_base);
+    m_model->Partition(asiEngine_Model::Partition_IV_Surfaces)->AddNode(iv_surfaces_base);
 
     // Initialize
     Handle(asiData_IVSurfacesNode) iv_surfaces_n = Handle(asiData_IVSurfacesNode)::DownCast(iv_surfaces_base);
@@ -157,7 +172,7 @@ Handle(asiData_IVNode) asiEngine_IV::Create_IV()
   // Create underlying Topology container
   {
     Handle(ActAPI_INode) iv_topo_base = asiData_IVTopoNode::Instance();
-    m_model->GetIVTopoPartition()->AddNode(iv_topo_base);
+    m_model->Partition(asiEngine_Model::Partition_IV_Topo)->AddNode(iv_topo_base);
 
     // Initialize
     Handle(asiData_IVTopoNode) iv_topo_n = Handle(asiData_IVTopoNode)::DownCast(iv_topo_base);
@@ -172,7 +187,7 @@ Handle(asiData_IVNode) asiEngine_IV::Create_IV()
   // Create underlying Tessellation container
   {
     Handle(ActAPI_INode) iv_tess_base = asiData_IVTessNode::Instance();
-    m_model->GetIVTessPartition()->AddNode(iv_tess_base);
+    m_model->Partition(asiEngine_Model::Partition_IV_Tess)->AddNode(iv_tess_base);
 
     // Initialize
     Handle(asiData_IVTessNode) iv_tess_n = Handle(asiData_IVTessNode)::DownCast(iv_tess_base);
@@ -187,7 +202,7 @@ Handle(asiData_IVNode) asiEngine_IV::Create_IV()
   // Create underlying Text container
   {
     Handle(ActAPI_INode) iv_text_base = asiData_IVTextNode::Instance();
-    m_model->GetIVTextPartition()->AddNode(iv_text_base);
+    m_model->Partition(asiEngine_Model::Partition_IV_Text)->AddNode(iv_text_base);
 
     // Initialize
     Handle(asiData_IVTextNode) iv_text_n = Handle(asiData_IVTextNode)::DownCast(iv_text_base);
@@ -202,7 +217,7 @@ Handle(asiData_IVNode) asiEngine_IV::Create_IV()
   // Create underlying Axes container
   {
     Handle(ActAPI_INode) iv_axes_base = asiData_IVAxesSetNode::Instance();
-    m_model->GetIVAxesSetPartition()->AddNode(iv_axes_base);
+    m_model->Partition(asiEngine_Model::Partition_IV_AxesSet)->AddNode(iv_axes_base);
 
     // Initialize
     Handle(asiData_IVAxesSetNode) iv_axes_n = Handle(asiData_IVAxesSetNode)::DownCast(iv_axes_base);
@@ -217,7 +232,7 @@ Handle(asiData_IVNode) asiEngine_IV::Create_IV()
   // Create underlying Labels container
   {
     Handle(ActAPI_INode) iv_labels_base = asiData_IVLabelsNode::Instance();
-    m_model->GetIVLabelsPartition()->AddNode(iv_labels_base);
+    m_model->Partition(asiEngine_Model::Partition_IV_Labels)->AddNode(iv_labels_base);
 
     // Initialize
     Handle(asiData_IVLabelsNode) iv_labels_n = Handle(asiData_IVLabelsNode)::DownCast(iv_labels_base);
@@ -323,7 +338,7 @@ Handle(asiData_IVPointSet2dNode)
 
   // Add Point Set Node to Partition
   Handle(asiData_IVPointSet2dNode) item_n = Handle(asiData_IVPointSet2dNode)::DownCast( asiData_IVPointSet2dNode::Instance() );
-  m_model->GetIVPointSet2dPartition()->AddNode(item_n);
+  m_model->Partition(asiEngine_Model::Partition_IV_PointSet2d)->AddNode(item_n);
 
   // Generate unique name
   TCollection_ExtendedString item_name = ( name.IsEmpty() ? "Point Set 2D" : name );
@@ -419,7 +434,7 @@ Handle(asiData_IVPointSetNode)
 
   // Add Point Set Node to Partition
   Handle(asiData_IVPointSetNode) item_n = Handle(asiData_IVPointSetNode)::DownCast( asiData_IVPointSetNode::Instance() );
-  m_model->GetIVPointSetPartition()->AddNode(item_n);
+  m_model->Partition(asiEngine_Model::Partition_IV_PointSet)->AddNode(item_n);
 
   // Generate unique name
   TCollection_ExtendedString item_name = ( name.IsEmpty() ? "Point Set" : name );
@@ -498,7 +513,7 @@ Handle(asiData_IVVectorFieldNode)
   Handle(asiData_IVVectorFieldNode)
     item_n = Handle(asiData_IVVectorFieldNode)::DownCast( asiData_IVVectorFieldNode::Instance() );
   //
-  m_model->GetIVVectorFieldPartition()->AddNode(item_n);
+  m_model->Partition(asiEngine_Model::Partition_IV_VectorField)->AddNode(item_n);
 
   // Generate unique name
   TCollection_ExtendedString item_name = ( name.IsEmpty() ? "Vector Field" : name );
@@ -578,7 +593,7 @@ Handle(asiData_IVLabelFieldNode)
   Handle(asiData_IVLabelFieldNode)
     item_n = Handle(asiData_IVLabelFieldNode)::DownCast( asiData_IVLabelFieldNode::Instance() );
   //
-  m_model->GetIVLabelFieldPartition()->AddNode(item_n);
+  m_model->Partition(asiEngine_Model::Partition_IV_LabelField)->AddNode(item_n);
 
   // Generate unique name
   TCollection_ExtendedString item_name = ( name.IsEmpty() ? "Label set" : name );
@@ -697,7 +712,7 @@ Handle(asiData_IVCurveNode)
 
   // Add Curve Node to Partition
   Handle(asiData_IVCurveNode) item_n = Handle(asiData_IVCurveNode)::DownCast( asiData_IVCurveNode::Instance() );
-  m_model->GetIVCurvePartition()->AddNode(item_n);
+  m_model->Partition(asiEngine_Model::Partition_IV_Curve)->AddNode(item_n);
 
   // Initialize
   item_n->Init();
@@ -783,7 +798,7 @@ void asiEngine_IV::ActivateCurveHandles(const bool          on,
                                         asiVisu_PrsManager* pPrsMgr)
 {
   // Get all Curve Nodes.
-  Handle(asiData_Partition<asiData_IVCurveNode>) P = m_model->GetIVCurvePartition();
+  Handle(ActAPI_IPartition) P = m_model->Partition(asiEngine_Model::Partition_IV_Curve);
   //
   for ( ActData_BasePartition::Iterator pit(P); pit.More(); pit.Next() )
   {
@@ -826,7 +841,7 @@ void asiEngine_IV::ActivateCurveRepers(const bool          on,
                                        asiVisu_PrsManager* pPrsMgr)
 {
   // Get all Curve Nodes.
-  Handle(asiData_Partition<asiData_IVCurveNode>) P = m_model->GetIVCurvePartition();
+  Handle(ActAPI_IPartition) P = m_model->Partition(asiEngine_Model::Partition_IV_Curve);
   //
   for ( ActData_BasePartition::Iterator pit(P); pit.More(); pit.Next() )
   {
@@ -909,7 +924,7 @@ Handle(asiData_IVCurve2dNode)
 
   // Add Curve Node to Partition
   Handle(asiData_IVCurve2dNode) item_n = Handle(asiData_IVCurve2dNode)::DownCast( asiData_IVCurve2dNode::Instance() );
-  m_model->GetIVCurve2dPartition()->AddNode(item_n);
+  m_model->Partition(asiEngine_Model::Partition_IV_Curve2d)->AddNode(item_n);
 
   // Generate unique name
   TCollection_ExtendedString item_name = ( name.IsEmpty() ? "CONS" : name );
@@ -1035,7 +1050,7 @@ Handle(asiData_IVSurfaceNode)
 
   // Add Surface Node to Partition
   Handle(asiData_IVSurfaceNode) item_n = Handle(asiData_IVSurfaceNode)::DownCast( asiData_IVSurfaceNode::Instance() );
-  m_model->GetIVSurfacePartition()->AddNode(item_n);
+  m_model->Partition(asiEngine_Model::Partition_IV_Surface)->AddNode(item_n);
 
   // Generate unique name if a good name is not passed
   TCollection_ExtendedString item_name = ( name.IsEmpty() ? "Surface" : name );
@@ -1070,7 +1085,7 @@ Handle(asiData_SurfDeviationNode)
   Handle(asiData_SurfDeviationNode)
     sd_n = Handle(asiData_SurfDeviationNode)::DownCast( asiData_SurfDeviationNode::Instance() );
   //
-  m_model->GetSurfDeviationPartition()->AddNode(sd_n);
+  m_model->Partition(asiEngine_Model::Partition_SurfDeviation)->AddNode(sd_n);
 
   // Get reference mesh.
   Handle(asiData_TriangulationNode) tris_n = m_model->GetTriangulationNode();
@@ -1178,7 +1193,7 @@ Handle(asiData_IVTopoItemNode)
   Handle(asiData_IVTopoItemNode)
     item_n = Handle(asiData_IVTopoItemNode)::DownCast( asiData_IVTopoItemNode::Instance() );
   //
-  m_model->GetIVTopoItemPartition()->AddNode(item_n);
+  m_model->Partition(asiEngine_Model::Partition_IV_TopoItem)->AddNode(item_n);
 
   // Generate unique name
   TCollection_ExtendedString item_name = ( name.IsEmpty() ? "Shape" : name );
@@ -1302,7 +1317,7 @@ Handle(asiData_IVTessItemNode)
 
   // Add Tessellation Item Node to Partition
   Handle(asiData_IVTessItemNode) item_n = Handle(asiData_IVTessItemNode)::DownCast( asiData_IVTessItemNode::Instance() );
-  m_model->GetIVTessItemPartition()->AddNode(item_n);
+  m_model->Partition(asiEngine_Model::Partition_IV_TessItem)->AddNode(item_n);
 
   // Generate unique name
   TCollection_ExtendedString item_name = ( name.IsEmpty() ? "Mesh" : name );
@@ -1404,7 +1419,7 @@ Handle(asiData_IVTextItemNode)
 
   // Add Text Item Node to Partition
   Handle(asiData_IVTextItemNode) item_n = Handle(asiData_IVTextItemNode)::DownCast( asiData_IVTextItemNode::Instance() );
-  m_model->GetIVTextItemPartition()->AddNode(item_n);
+  m_model->Partition(asiEngine_Model::Partition_IV_TextItem)->AddNode(item_n);
 
   // Generate name from text
   TCollection_ExtendedString item_name;
@@ -1502,7 +1517,7 @@ Handle(asiData_IVAxesNode)
 
   // Add Axes Node to Partition
   Handle(asiData_IVAxesNode) item_n = Handle(asiData_IVAxesNode)::DownCast( asiData_IVAxesNode::Instance() );
-  m_model->GetIVAxesPartition()->AddNode(item_n);
+  m_model->Partition(asiEngine_Model::Partition_IV_Axes)->AddNode(item_n);
 
   // Generate unique name
   TCollection_ExtendedString item_name = ( name.IsEmpty() ? "Axes" : name );

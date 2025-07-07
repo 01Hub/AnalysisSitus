@@ -1,8 +1,10 @@
 Overview
 =========
 
-Homepage: https://analysissitus.org
-Follow our blog: https://quaoar.su/blog/
+- Homepage: https://analysissitus.org
+- Follow our blog: https://quaoar.su/blog/
+
+![Analysis Situs](https://analysissitus.org/imgs/mainwindow_01.png "Main window")
 
 Analysis Situs is an open-source, extendable software that aids in the development
 of CAD geometric algorithms using Boundary Representation (B-Rep) data structures.

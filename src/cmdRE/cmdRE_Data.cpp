@@ -35,6 +35,11 @@
 #include <asiEngine_Part.h>
 #include <asiEngine_RE.h>
 
+// asiData includes
+#include <asiData_IVSurfaceNode.h>
+#include <asiData_Partition.h>
+#include <asiData_RePatchNode.h>
+
 // OpenCascade includes
 #include <BRep_Builder.hxx>
 #include <BRepBuilderAPI_MakeFace.hxx>
@@ -98,7 +103,7 @@ int RE_SetPatchesAsPart(const Handle(asiTcl_Interp)& interp,
   BRep_Builder().MakeShell(shell);
 
   // Loop over the available patches.
-  Handle(asiData_Partition<asiData_RePatchNode>) P = cmdRE::model->GetRePatchPartition();
+  Handle(ActAPI_IPartition) P = cmdRE::model->Partition(asiEngine_Model::Partition_RePatch);
   //
   for ( asiData_Partition<asiData_RePatchNode>::Iterator pit(P); pit.More(); pit.Next() )
   {

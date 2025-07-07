@@ -29,10 +29,15 @@
 //-----------------------------------------------------------------------------
 
 // Own include
-#include <asiEngine_Thickness.h>
+#include "asiEngine_Thickness.h"
 
 // asiEngine includes
-#include <asiEngine_CheckThicknessFunc.h>
+#include "asiEngine_CheckThicknessFunc.h"
+
+// asiData includes
+#include <asiData_IVTopoItemNode.h>
+#include <asiData_PartNode.h>
+#include <asiData_TriangulationNode.h>
 
 // asiAlgo includes
 #include <asiAlgo_MeshMerge.h>
@@ -82,7 +87,7 @@ Handle(asiData_ThicknessNode)
   Handle(asiData_ThicknessNode)
     node = Handle(asiData_ThicknessNode)::DownCast( asiData_ThicknessNode::Instance() );
   //
-  m_model->GetThicknessPartition()->AddNode(node);
+  m_model->Partition(asiEngine_Model::Partition_Thickness)->AddNode(node);
 
   // Prepare name.
   TCollection_AsciiString nodeName("Thickness");

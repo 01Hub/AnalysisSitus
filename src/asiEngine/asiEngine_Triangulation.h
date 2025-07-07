@@ -32,7 +32,7 @@
 #define asiEngine_Triangulation_h
 
 // asiEngine includes
-#include <asiEngine_Base.h>
+#include "asiEngine_Base.h"
 
 // asiData includes
 #include <asiData_TriangulationNode.h>
@@ -45,6 +45,9 @@
 #if defined USE_MOBIUS
   #include <mobius/poly_Mesh.h>
 #endif
+
+class asiData_IVPointSetNode;
+class asiData_DeviationNode;
 
 //! Data Model API for triangulation.
 class asiEngine_Triangulation : public asiEngine_Base

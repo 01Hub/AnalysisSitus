@@ -44,6 +44,8 @@
 
 // asiData includes
 #include <asiData_IVTessItemNode.h>
+#include <asiData_IVTopoItemNode.h>
+#include <asiData_TriangulationNode.h>
 
 // asiUI includes
 #include <asiUI_DialogOCAFDump.h>

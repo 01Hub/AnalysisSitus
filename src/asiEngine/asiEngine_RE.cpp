@@ -29,19 +29,25 @@
 //-----------------------------------------------------------------------------
 
 // Own include
-#include <asiEngine_RE.h>
+#include "asiEngine_RE.h"
 
 // asiEngine includes
-#include <asiEngine_BuildEdgeFunc.h>
-#include <asiEngine_BuildPatchFunc.h>
-#include <asiEngine_PatchJointAdaptor.h>
-#include <asiEngine_SmoothenCornersFunc.h>
-#include <asiEngine_SmoothenPatchesFunc.h>
+#include "asiEngine_BuildEdgeFunc.h"
+#include "asiEngine_BuildPatchFunc.h"
+#include "asiEngine_PatchJointAdaptor.h"
+#include "asiEngine_SmoothenCornersFunc.h"
+#include "asiEngine_SmoothenPatchesFunc.h"
+
+// asiData includes
+#include <asiData_ReTopoNode.h>
+#include <asiData_TriangulationNode.h>
 
 // asiAlgo includes
 #include <asiAlgo_ProjectPointOnMesh.h>
+#include <asiAlgo_Utils.h>
 
 // Active Data includes
+#include <ActData_ParameterFactory.h>
 #include <ActData_UniqueNodeName.h>
 
 // OCCT includes
@@ -88,7 +94,7 @@ Handle(asiData_ReTopoNode) asiEngine_RE::Create_Topo()
   Handle(asiData_ReTopoNode)
     topo_n = Handle(asiData_ReTopoNode)::DownCast( asiData_ReTopoNode::Instance() );
   //
-  m_model->GetReTopoPartition()->AddNode(topo_n);
+  m_model->Partition(asiEngine_Model::Partition_ReTopo)->AddNode(topo_n);
 
   // Initialize Node.
   topo_n->Init();
@@ -118,7 +124,7 @@ Handle(asiData_RePatchesNode)
   Handle(asiData_RePatchesNode)
     patches_n = Handle(asiData_RePatchesNode)::DownCast( asiData_RePatchesNode::Instance() );
   //
-  m_model->GetRePatchesPartition()->AddNode(patches_n);
+  m_model->Partition(asiEngine_Model::Partition_RePatches)->AddNode(patches_n);
 
   // Initialize Node.
   patches_n->Init();
@@ -140,7 +146,7 @@ Handle(asiData_ReEdgesNode)
   Handle(asiData_ReEdgesNode)
     edges_n = Handle(asiData_ReEdgesNode)::DownCast( asiData_ReEdgesNode::Instance() );
   //
-  m_model->GetReEdgesPartition()->AddNode(edges_n);
+  m_model->Partition(asiEngine_Model::Partition_ReEdges)->AddNode(edges_n);
 
   // Initialize Node.
   edges_n->Init();
@@ -162,7 +168,7 @@ Handle(asiData_ReVerticesNode)
   Handle(asiData_ReVerticesNode)
     vertices_n = Handle(asiData_ReVerticesNode)::DownCast( asiData_ReVerticesNode::Instance() );
   //
-  m_model->GetReVerticesPartition()->AddNode(vertices_n);
+  m_model->Partition(asiEngine_Model::Partition_ReVertices)->AddNode(vertices_n);
 
   // Initialize Node.
   vertices_n->Init();
@@ -179,8 +185,8 @@ Handle(asiData_ReVerticesNode)
 
 Handle(asiData_RePatchesNode) asiEngine_RE::Get_Patches()
 {
-  Handle(asiData_Partition<asiData_RePatchesNode>)
-    patches_p = m_model->GetRePatchesPartition();
+  Handle(ActAPI_IPartition)
+    patches_p = m_model->Partition(asiEngine_Model::Partition_RePatches);
 
   return Handle(asiData_RePatchesNode)::DownCast( patches_p->GetNode(1) );
 }
@@ -189,8 +195,8 @@ Handle(asiData_RePatchesNode) asiEngine_RE::Get_Patches()
 
 Handle(asiData_ReEdgesNode) asiEngine_RE::Get_Edges()
 {
-  Handle(asiData_Partition<asiData_ReEdgesNode>)
-    edges_p = m_model->GetReEdgesPartition();
+  Handle(ActAPI_IPartition)
+    edges_p = m_model->Partition(asiEngine_Model::Partition_ReEdges);
 
   return Handle(asiData_ReEdgesNode)::DownCast( edges_p->GetNode(1) );
 }
@@ -199,8 +205,8 @@ Handle(asiData_ReEdgesNode) asiEngine_RE::Get_Edges()
 
 Handle(asiData_ReVerticesNode) asiEngine_RE::Get_Vertices()
 {
-  Handle(asiData_Partition<asiData_ReVerticesNode>)
-    vertices_p = m_model->GetReVerticesPartition();
+  Handle(ActAPI_IPartition)
+    vertices_p = m_model->Partition(asiEngine_Model::Partition_ReVertices);
 
   return Handle(asiData_ReVerticesNode)::DownCast( vertices_p->GetNode(1) );
 }
@@ -230,7 +236,7 @@ Handle(asiData_RePatchNode)
   Handle(asiData_RePatchNode)
     patch_n = Handle(asiData_RePatchNode)::DownCast( asiData_RePatchNode::Instance() );
   //
-  m_model->GetRePatchPartition()->AddNode(patch_n);
+  m_model->Partition(asiEngine_Model::Partition_RePatch)->AddNode(patch_n);
 
   // Initialize Node.
   patch_n->Init();
@@ -278,7 +284,7 @@ Handle(asiData_ReEdgeNode)
   Handle(asiData_ReEdgeNode)
     edge_n = Handle(asiData_ReEdgeNode)::DownCast( asiData_ReEdgeNode::Instance() );
   //
-  m_model->GetReEdgePartition()->AddNode(edge_n);
+  m_model->Partition(asiEngine_Model::Partition_ReEdge)->AddNode(edge_n);
 
   // Initialize Node.
   edge_n->Init(vfirst, vlast);
@@ -320,7 +326,7 @@ Handle(asiData_ReCoedgeNode)
   Handle(asiData_ReCoedgeNode)
     coedge_n = Handle(asiData_ReCoedgeNode)::DownCast( asiData_ReCoedgeNode::Instance() );
   //
-  m_model->GetReCoEdgePartition()->AddNode(coedge_n);
+  m_model->Partition(asiEngine_Model::Partition_ReCoEdge)->AddNode(coedge_n);
 
   // Initialize Node.
   coedge_n->Init(edge, samesense);
@@ -374,7 +380,7 @@ Handle(asiData_ReVertexNode)
   Handle(asiData_ReVertexNode)
     vertex_n = Handle(asiData_ReVertexNode)::DownCast( asiData_ReVertexNode::Instance() );
   //
-  m_model->GetReVertexPartition()->AddNode(vertex_n);
+  m_model->Partition(asiEngine_Model::Partition_ReVertex)->AddNode(vertex_n);
 
   // Initialize Node.
   vertex_n->Init( coords.X(), coords.Y(), coords.Z(),

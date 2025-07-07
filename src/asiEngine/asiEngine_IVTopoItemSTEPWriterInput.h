@@ -32,7 +32,10 @@
 #define asiEngine_IVTopoItemSTEPWriterInput_h
 
 // asiEngine includes
-#include <asiEngine_Model.h>
+#include "asiEngine_Model.h"
+
+// asiData includes
+#include <asiData_IVTopoItemNode.h>
 
 // asiAlgo includes
 #include <asiAlgo_WriteSTEPWithMetaInput.h>
