@@ -318,9 +318,9 @@ void asiVisu_TriangulationPrs::afterUpdatePipelines() const
 //! \param[in] renderer  renderer.
 //! \param[in] pickRes   picking results.
 //! \param[in] selNature selection nature (picking or detecting).
-void asiVisu_TriangulationPrs::highlight(vtkRenderer*                        asiVisu_NotUsed(renderer),
-                                         const Handle(asiVisu_PickerResult)& pickRes,
-                                         const asiVisu_SelectionNature       selNature) const
+void asiVisu_TriangulationPrs::highlight(vtkRenderer*                             asiVisu_NotUsed(renderer),
+                                         const Handle(asiVisu_ActorPickerResult)& pickRes,
+                                         const asiVisu_SelectionNature            selNature) const
 {
   // Can react on cell picking only.
   Handle(asiVisu_CellPickerResult)

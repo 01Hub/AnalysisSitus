@@ -110,9 +110,9 @@ void asiVisu_ClearancePrs::deRenderPipelines(vtkRenderer*) const
 //-----------------------------------------------------------------------------
 
 //! Callback for highlighting.
-void asiVisu_ClearancePrs::highlight(vtkRenderer*                        renderer,
-                                     const Handle(asiVisu_PickerResult)& pickRes,
-                                     const asiVisu_SelectionNature       /*selNature*/) const
+void asiVisu_ClearancePrs::highlight(vtkRenderer*                             renderer,
+                                     const Handle(asiVisu_ActorPickerResult)& pickRes,
+                                     const asiVisu_SelectionNature          /*selNature*/) const
 {
   Handle(asiVisu_CellPickerResult)
     cellPickerRes = Handle(asiVisu_CellPickerResult)::DownCast(pickRes);

@@ -99,40 +99,9 @@ class asiAlgo_FileFormatTool
 {
 public:
 
-  //! The list of names for all supported CAD formats.
-  asiAlgo_EXPORT static const char* const
-    NAMED_FORMATS[FileFormat_Last];
-
-public:
-
   //! Ctor accepting the application-specific extension for native formats.
   //! \param[in] nativeExt extension for native (project) files.
   asiAlgo_FileFormatTool(const char* nativeExt) : m_nativeExt(nativeExt) {}
-
-public:
-
-  //! Converts format type enum format name.
-  //! \param[in] formatType format type in question.
-  //! \return format name.
-  static const char* NameFromFormat(const asiAlgo_FileFormat formatType)
-  {
-    return formatType >= 0 && formatType < FileFormat_Last
-        ? NAMED_FORMATS[formatType]
-        : NAMED_FORMATS[FileFormat_Unknown];
-  }
-
-  //! Converts format string to format type enum.
-  //! \param[in] formatName format name in question.
-  //! \return format type enum.
-  static asiAlgo_FileFormat FormatFromName(const char* formatName)
-  {
-    for ( int it = 0; it < FileFormat_Last; ++it )
-    {
-      if ( !std::strcmp(formatName, NAMED_FORMATS[it]) )
-        return (asiAlgo_FileFormat) it;
-    }
-    return FileFormat_Unknown;
-  }
 
 public:
 

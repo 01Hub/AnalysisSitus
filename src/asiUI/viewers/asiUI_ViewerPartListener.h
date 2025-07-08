@@ -104,37 +104,37 @@ protected slots:
   //! Reaction on face picking.
   //! \param[in] pickRes pick result.
   void
-    onFacePicked(asiVisu_PickerResult* pickRes);
+    onFacePicked(asiVisu_ActorPickerResult* pickRes);
 
   //! Reaction on edge picking.
   //! \param[in] pickRes pick result.
   void
-    onEdgePicked(asiVisu_PickerResult* pickRes);
+    onEdgePicked(asiVisu_ActorPickerResult* pickRes);
 
   //! Reaction on vertex picking.
   //! \param[in] pickRes pick result.
   void
-    onVertexPicked(asiVisu_PickerResult* pickRes);
+    onVertexPicked(asiVisu_ActorPickerResult* pickRes);
 
   //! Reaction on face highlighting.
   //! \param[in] pickRes pick result.
   void
-    onFaceHighlighted(asiVisu_PickerResult* pickRes);
+    onFaceHighlighted(asiVisu_ActorPickerResult* pickRes);
 
   //! Reaction on edge highlighting.
   //! \param[in] pickRes pick result.
   void
-    onEdgeHighlighted(asiVisu_PickerResult* pickRes);
+    onEdgeHighlighted(asiVisu_ActorPickerResult* pickRes);
 
   //! Reaction on vertex highlighting.
   //! \param[in] pickRes pick result.
   void
-    onVertexHighlighted(asiVisu_PickerResult* pickRes);
+    onVertexHighlighted(asiVisu_ActorPickerResult* pickRes);
 
   //! Reaction on highlighting of anything.
   //! \param[in] pickRes pick result.
   void
-    onWhateverHighlighted(asiVisu_PickerResult* pickRes);
+    onWhateverHighlighted(asiVisu_ActorPickerResult* pickRes);
 
 protected:
 

@@ -168,7 +168,7 @@ void asiVisu_GeomEdgePrs::afterUpdatePipelines() const
 
 //! Callback for highlighting.
 void asiVisu_GeomEdgePrs::highlight(vtkRenderer*,
-                                   const Handle(asiVisu_PickerResult)&,
+                                   const Handle(asiVisu_ActorPickerResult)&,
                                    const asiVisu_SelectionNature) const
 {}
 

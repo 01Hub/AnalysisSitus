@@ -96,7 +96,7 @@ public slots:
 
   //! Reaction on face selection in the viewer.
   //! \param[in] pickRes pick result.
-  void onFacePicked(asiVisu_PickerResult* pickRes);
+  void onFacePicked(asiVisu_ActorPickerResult* pickRes);
 
   //! Reaction on changing "method" combobox.
   //! \param[in] methodIdx new 0-based type index.

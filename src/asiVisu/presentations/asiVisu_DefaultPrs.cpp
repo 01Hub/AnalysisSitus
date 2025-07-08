@@ -60,9 +60,9 @@ void asiVisu_DefaultPrs::afterUpdatePipelines() const
 }
 
 //! Callback for highlighting.
-void asiVisu_DefaultPrs::highlight(vtkRenderer*                        asiVisu_NotUsed(renderer),
-                                   const Handle(asiVisu_PickerResult)& asiVisu_NotUsed(pickRes),
-                                   const asiVisu_SelectionNature       asiVisu_NotUsed(selNature)) const
+void asiVisu_DefaultPrs::highlight(vtkRenderer*                             asiVisu_NotUsed(renderer),
+                                   const Handle(asiVisu_ActorPickerResult)& asiVisu_NotUsed(pickRes),
+                                   const asiVisu_SelectionNature            asiVisu_NotUsed(selNature)) const
 {}
 
 //! Callback for highlighting reset.

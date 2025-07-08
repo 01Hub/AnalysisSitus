@@ -154,7 +154,7 @@ int ENGINE_GcsAddLine(const Handle(asiTcl_Interp)& interp,
 
   // Get actual selection
   const asiVisu_ActualSelection&          sel     = prsMgr->GetCurrentSelection();
-  const Handle(asiVisu_CellPickerResult)& pickRes = sel.GetCellPickerResult(SelectionNature_Persistent);
+  const Handle(asiVisu_CellPickerResult)& pickRes = sel.GetLastCellPickerResult(SelectionNature_Persistent);
 
   // Get indices of the picked cells.
   Handle(TColStd_HPackedMapOfInteger)

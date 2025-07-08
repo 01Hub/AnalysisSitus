@@ -108,8 +108,8 @@ void asiVisu_IVPointSetPrs::Colorize(const ActAPI_Color& color) const
 //-----------------------------------------------------------------------------
 
 void asiVisu_IVPointSetPrs::highlight(vtkRenderer*,
-                                      const Handle(asiVisu_PickerResult)& pickRes,
-                                      const asiVisu_SelectionNature       selNature) const
+                                      const Handle(asiVisu_ActorPickerResult)& pickRes,
+                                      const asiVisu_SelectionNature            selNature) const
 {
   // Check picked actor.
   vtkActor* pPickedActor = pickRes->GetPickedActor();

@@ -39,7 +39,7 @@
 
 //! Default constructor.
 //! \param[in] selModes selection mode the picking results are related to.
-asiVisu_PickerResult::asiVisu_PickerResult(const int selModes)
+asiVisu_ActorPickerResult::asiVisu_ActorPickerResult(const int selModes)
 {
   m_iSelModes = selModes;
   m_pickPos[0] = m_pickPos[1] = m_pickPos[2] = 0.0;
@@ -51,7 +51,7 @@ asiVisu_PickerResult::asiVisu_PickerResult(const int selModes)
 //! \param[in] x x coordinate.
 //! \param[in] y y coordinate.
 //! \param[in] z z coordinate.
-void asiVisu_PickerResult::SetPickedPos(const double x, const double y, const double z)
+void asiVisu_ActorPickerResult::SetPickedPos(const double x, const double y, const double z)
 {
   m_pickPos[0] = x;
   m_pickPos[1] = y;
@@ -63,7 +63,7 @@ void asiVisu_PickerResult::SetPickedPos(const double x, const double y, const do
 //! Sets picked actor.
 //! \param[in] actor actor to set as picking result.
 //! \return this for subsequent streaming.
-void asiVisu_PickerResult::SetPickedActor(const vtkSmartPointer<vtkActor>& actor)
+void asiVisu_ActorPickerResult::SetPickedActor(const vtkSmartPointer<vtkActor>& actor)
 {
   m_pickedActor = actor;
 }
@@ -72,7 +72,7 @@ void asiVisu_PickerResult::SetPickedActor(const vtkSmartPointer<vtkActor>& actor
 
 //! Setter for selection modes.
 //! \param[in] selModes selection modes to set.
-void asiVisu_PickerResult::SetSelectionModes(const int selModes)
+void asiVisu_ActorPickerResult::SetSelectionModes(const int selModes)
 {
   m_iSelModes = selModes;
 }
@@ -83,7 +83,7 @@ void asiVisu_PickerResult::SetSelectionModes(const int selModes)
 //! \param[out] x x coordinate.
 //! \param[out] y y coordinate.
 //! \param[out] z z coordinate.
-void asiVisu_PickerResult::GetPickedPos(double& x, double& y, double& z) const
+void asiVisu_ActorPickerResult::GetPickedPos(double& x, double& y, double& z) const
 {
   x = m_pickPos[0];
   y = m_pickPos[1];
@@ -93,7 +93,7 @@ void asiVisu_PickerResult::GetPickedPos(double& x, double& y, double& z) const
 //-----------------------------------------------------------------------------
 
 //! \return picked position as XYZ tuple.
-gp_XYZ asiVisu_PickerResult::GetPickedPos() const
+gp_XYZ asiVisu_ActorPickerResult::GetPickedPos() const
 {
   double x, y, z;
   //
@@ -105,7 +105,7 @@ gp_XYZ asiVisu_PickerResult::GetPickedPos() const
 //-----------------------------------------------------------------------------
 
 //! \return picked actor.
-const vtkSmartPointer<vtkActor>& asiVisu_PickerResult::GetPickedActor() const
+const vtkSmartPointer<vtkActor>& asiVisu_ActorPickerResult::GetPickedActor() const
 {
   return m_pickedActor;
 }
@@ -113,7 +113,7 @@ const vtkSmartPointer<vtkActor>& asiVisu_PickerResult::GetPickedActor() const
 //-----------------------------------------------------------------------------
 
 //! Cleans up the internally stored data structures.
-void asiVisu_PickerResult::Clear()
+void asiVisu_ActorPickerResult::Clear()
 {
   m_pickedActor = nullptr;
   m_pickPos[0] = m_pickPos[1] = m_pickPos[2] = 0.0;
@@ -123,7 +123,7 @@ void asiVisu_PickerResult::Clear()
 
 //! Returns true if the result is empty, false -- otherwise.
 //! \return true/false.
-bool asiVisu_PickerResult::IsEmpty() const
+bool asiVisu_ActorPickerResult::IsEmpty() const
 {
   return m_pickedActor.GetPointer() == nullptr;
 }
@@ -133,7 +133,7 @@ bool asiVisu_PickerResult::IsEmpty() const
 //! Returns true if the associated selection mode corresponds to
 //! selection of workpiece (shape or mesh).
 //! \return true/false.
-bool asiVisu_PickerResult::IsSelectionWorkpiece() const
+bool asiVisu_ActorPickerResult::IsSelectionWorkpiece() const
 {
   return (m_iSelModes & SelectionMode_Workpiece) > 0;
 }
@@ -143,7 +143,7 @@ bool asiVisu_PickerResult::IsSelectionWorkpiece() const
 //! Returns true if the associated selection mode corresponds to
 //! selection of faces.
 //! \return true/false.
-bool asiVisu_PickerResult::IsSelectionFace() const
+bool asiVisu_ActorPickerResult::IsSelectionFace() const
 {
   return (m_iSelModes & SelectionMode_Face) > 0;
 }
@@ -153,7 +153,7 @@ bool asiVisu_PickerResult::IsSelectionFace() const
 //! Returns true if the associated selection mode corresponds to
 //! selection of edges.
 //! \return true/false.
-bool asiVisu_PickerResult::IsSelectionEdge() const
+bool asiVisu_ActorPickerResult::IsSelectionEdge() const
 {
   return (m_iSelModes & SelectionMode_Edge) > 0;
 }
@@ -163,7 +163,7 @@ bool asiVisu_PickerResult::IsSelectionEdge() const
 //! Returns true if the associated selection mode corresponds to
 //! selection of vertices.
 //! \return true/false.
-bool asiVisu_PickerResult::IsSelectionVertex() const
+bool asiVisu_ActorPickerResult::IsSelectionVertex() const
 {
   return (m_iSelModes & SelectionMode_Vertex) > 0;
 }
@@ -173,7 +173,7 @@ bool asiVisu_PickerResult::IsSelectionVertex() const
 //! Returns true if the associated selection mode corresponds to
 //! selection of any sub-shapes.
 //! \return true/false.
-bool asiVisu_PickerResult::IsSelectionSubShape() const
+bool asiVisu_ActorPickerResult::IsSelectionSubShape() const
 {
   return this->IsSelectionFace() ||
          this->IsSelectionEdge() ||
@@ -275,7 +275,7 @@ const TColStd_PackedMapOfInteger&
 
 void asiVisu_CellPickerResult::Clear()
 {
-  asiVisu_PickerResult::Clear();
+  asiVisu_ActorPickerResult::Clear();
 
   m_pickedCellIds.Clear();
   m_pickedElementIds.Clear();
@@ -329,7 +329,7 @@ const TColStd_PackedMapOfInteger&
 
 void asiVisu_PointPickerResult::Clear()
 {
-  asiVisu_PickerResult::Clear();
+  asiVisu_ActorPickerResult::Clear();
 
   m_pickedPointIds.Clear();
 }

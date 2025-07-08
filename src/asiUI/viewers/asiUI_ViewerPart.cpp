@@ -391,9 +391,9 @@ namespace
 
 //-----------------------------------------------------------------------------
 
-void GetPickedSubshapeIds(const Handle(asiVisu_PickerResult)& pick_res,
-                          std::vector<int>&                   picked_subshape_IDs,
-                          std::vector<ActAPI_DataObjectId>&   picked_node_IDs)
+void GetPickedSubshapeIds(const Handle(asiVisu_ActorPickerResult)& pick_res,
+                          std::vector<int>&                        picked_subshape_IDs,
+                          std::vector<ActAPI_DataObjectId>&        picked_node_IDs)
 {
   Handle(asiVisu_CellPickerResult)
     cellPickRes = Handle(asiVisu_CellPickerResult)::DownCast(pick_res);
@@ -674,7 +674,7 @@ void asiUI_ViewerPart::onWhateverPicked()
 {
   // Access picking results.
   const asiVisu_ActualSelection&          sel      = m_prs_mgr->GetCurrentSelection();
-  const Handle(asiVisu_CellPickerResult)& pick_res = sel.GetCellPickerResult(SelectionNature_Persistent);
+  const Handle(asiVisu_CellPickerResult)& pick_res = sel.GetLastCellPickerResult(SelectionNature_Persistent);
 
   // Let commands do custom job.
   for ( const auto& cmd : m_pickCommands )
@@ -690,8 +690,8 @@ void asiUI_ViewerPart::onWhateverPicked()
 void asiUI_ViewerPart::onSubShapesPicked()
 {
   // Access picking results
-  const asiVisu_ActualSelection&      sel      = m_prs_mgr->GetCurrentSelection();
-  const Handle(asiVisu_PickerResult)& pick_res = sel.GetCellPickerResult(SelectionNature_Persistent);
+  const asiVisu_ActualSelection&           sel      = m_prs_mgr->GetCurrentSelection();
+  const Handle(asiVisu_ActorPickerResult)& pick_res = sel.GetLastCellPickerResult(SelectionNature_Persistent);
 
   // Special processing for Part Node
   Handle(asiData_PartNode) geom_n = m_model->GetPartNode();
@@ -841,8 +841,8 @@ void asiUI_ViewerPart::onSubShapesPicked()
 void asiUI_ViewerPart::onWhateverHighlighted()
 {
   // Access picking results
-  const asiVisu_ActualSelection& sel = m_prs_mgr->GetCurrentSelection();
-  const Handle(asiVisu_PickerResult)& highlight_res = sel.GetCellPickerResult(SelectionNature_Detection);
+  const asiVisu_ActualSelection&           sel           = m_prs_mgr->GetCurrentSelection();
+  const Handle(asiVisu_ActorPickerResult)& highlight_res = sel.GetLastCellPickerResult(SelectionNature_Detection);
 
   //if (highlight_res->IsSelectionFace())
   //  emit faceHighlighted(highlight_res.get());

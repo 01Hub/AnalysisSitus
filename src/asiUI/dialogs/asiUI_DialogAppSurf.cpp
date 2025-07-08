@@ -453,11 +453,11 @@ asiUI_DialogAppSurf::asiUI_DialogAppSurf(const Handle(asiUI_WidgetFactory)& wf,
 
   if ( m_pViewer )
   {
-    connect( m_pViewer, SIGNAL ( edgePicked(asiVisu_PickerResult*) ),
+    connect( m_pViewer, SIGNAL ( edgePicked(asiVisu_ActorPickerResult*) ),
              this,      SLOT   ( onEdgePicked() ) );
 
-    connect( m_pViewer, SIGNAL ( facePicked(asiVisu_PickerResult*) ),
-             this,      SLOT   ( onFacePicked(asiVisu_PickerResult*) ) );
+    connect( m_pViewer, SIGNAL ( facePicked(asiVisu_ActorPickerResult*) ),
+             this,      SLOT   ( onFacePicked(asiVisu_ActorPickerResult*) ) );
   }
 
   // Compute initial value for the discretization precision.
@@ -530,7 +530,7 @@ void asiUI_DialogAppSurf::onEdgePicked()
 
 //-----------------------------------------------------------------------------
 
-void asiUI_DialogAppSurf::onFacePicked(asiVisu_PickerResult* /*pickRes*/)
+void asiUI_DialogAppSurf::onFacePicked(asiVisu_ActorPickerResult* /*pickRes*/)
 {
   //if ( !m_model || !m_pViewer )
   //  return;

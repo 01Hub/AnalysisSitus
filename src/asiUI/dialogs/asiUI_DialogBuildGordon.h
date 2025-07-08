@@ -193,7 +193,7 @@ public slots:
   void onCancel();
 
   //! Reaction on edge picking.
-  void onEdgePicked(asiVisu_PickerResult*);
+  void onEdgePicked(asiVisu_ActorPickerResult*);
 
 public:
 

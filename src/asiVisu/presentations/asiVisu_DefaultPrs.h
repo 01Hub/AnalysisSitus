@@ -64,9 +64,9 @@ protected:
     afterUpdatePipelines() const;
 
   asiVisu_EXPORT virtual void
-    highlight(vtkRenderer*                        renderer,
-              const Handle(asiVisu_PickerResult)& pickRes,
-              const asiVisu_SelectionNature       selNature) const;
+    highlight(vtkRenderer*                             renderer,
+              const Handle(asiVisu_ActorPickerResult)& pickRes,
+              const asiVisu_SelectionNature            selNature) const;
 
   asiVisu_EXPORT virtual void
     unHighlight(vtkRenderer*                  renderer,

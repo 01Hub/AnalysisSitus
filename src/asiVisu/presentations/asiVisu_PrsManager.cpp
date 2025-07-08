@@ -702,15 +702,15 @@ bool
   //-------------//
 
   bool isPicked = false;
-  Handle(asiVisu_PickerResult) lastPickerRes;
+  Handle(asiVisu_ActorPickerResult) lastPickerRes;
 
   if ( pickType & PickerType_Cell )
   {
     isPicked = this->cellPickerResult( selNature,
-                                       m_currentSelection.GetCellPickerResult(selNature) );
+                                       m_currentSelection.GetLastCellPickerResult(selNature) );
     //
     if ( isPicked )
-      lastPickerRes = m_currentSelection.GetCellPickerResult(selNature);
+      lastPickerRes = m_currentSelection.GetLastCellPickerResult(selNature);
   }
 
   //--------------//
@@ -720,10 +720,10 @@ bool
   if ( !isPicked && (pickType & PickerType_Point) )
   {
     isPicked = this->pointPickerResult( selNature,
-                                        m_currentSelection.GetPointPickerResult(selNature) );
+                                        m_currentSelection.GetLastPointPickerResult(selNature) );
     //
     if ( isPicked )
-      lastPickerRes = m_currentSelection.GetPointPickerResult(selNature);
+      lastPickerRes = m_currentSelection.GetLastPointPickerResult(selNature);
   }
 
   //--------------//
@@ -733,10 +733,10 @@ bool
   if ( !isPicked && (pickType & PickerType_World) )
   {
     isPicked = this->worldPickerResult( selNature,
-                                        m_currentSelection.GetWorldPickerResult(selNature) );
+                                        m_currentSelection.GetLastWorldPickerResult(selNature) );
     //
     if ( isPicked )
-      lastPickerRes = m_currentSelection.GetWorldPickerResult(selNature);
+      lastPickerRes = m_currentSelection.GetLastWorldPickerResult(selNature);
   }
 
   /* ======================================
@@ -839,14 +839,14 @@ void asiVisu_PrsManager::Highlight(const Handle(ActAPI_HNodeList)& nodeList)
   // Reset current selection (if any).
   m_currentSelection.PopAll(m_renderer, SelectionNature_Persistent);
   //
-  m_currentSelection.GetCellPickerResult(SelectionNature_Persistent)->Clear();
-  m_currentSelection.GetCellPickerResult(SelectionNature_Persistent)->SetSelectionModes(SelectionMode_Workpiece);
+  m_currentSelection.GetLastCellPickerResult(SelectionNature_Persistent)->Clear();
+  m_currentSelection.GetLastCellPickerResult(SelectionNature_Persistent)->SetSelectionModes(SelectionMode_Workpiece);
   //
-  m_currentSelection.GetPointPickerResult(SelectionNature_Persistent)->Clear();
-  m_currentSelection.GetPointPickerResult(SelectionNature_Persistent)->SetSelectionModes(SelectionMode_Workpiece);
+  m_currentSelection.GetLastPointPickerResult(SelectionNature_Persistent)->Clear();
+  m_currentSelection.GetLastPointPickerResult(SelectionNature_Persistent)->SetSelectionModes(SelectionMode_Workpiece);
   //
-  m_currentSelection.GetWorldPickerResult(SelectionNature_Persistent)->Clear();
-  m_currentSelection.GetWorldPickerResult(SelectionNature_Persistent)->SetSelectionModes(SelectionMode_Workpiece);
+  m_currentSelection.GetLastWorldPickerResult(SelectionNature_Persistent)->Clear();
+  m_currentSelection.GetLastWorldPickerResult(SelectionNature_Persistent)->SetSelectionModes(SelectionMode_Workpiece);
 
   if ( !(m_currentSelection.GetSelectionModes() & SelectionMode_None) )
   {
@@ -911,7 +911,7 @@ void asiVisu_PrsManager::Highlight(const Handle(ActAPI_INode)&       node,
   // highlight method.
   {
     const Handle(asiVisu_CellPickerResult)&
-      pickRes = m_currentSelection.GetCellPickerResult(SelectionNature_Persistent);
+      pickRes = m_currentSelection.GetLastCellPickerResult(SelectionNature_Persistent);
     //
     pickRes->Clear();
     pickRes->SetSelectionModes(modes);
@@ -921,7 +921,7 @@ void asiVisu_PrsManager::Highlight(const Handle(ActAPI_INode)&       node,
   //
   {
     const Handle(asiVisu_PointPickerResult)&
-      pickRes = m_currentSelection.GetPointPickerResult(SelectionNature_Persistent);
+      pickRes = m_currentSelection.GetLastPointPickerResult(SelectionNature_Persistent);
     //
     pickRes->Clear();
     pickRes->SetSelectionModes(modes);
@@ -930,7 +930,7 @@ void asiVisu_PrsManager::Highlight(const Handle(ActAPI_INode)&       node,
   //
   {
     const Handle(asiVisu_WorldPickerResult)&
-      pickRes = m_currentSelection.GetWorldPickerResult(SelectionNature_Persistent);
+      pickRes = m_currentSelection.GetLastWorldPickerResult(SelectionNature_Persistent);
     //
     pickRes->Clear();
     pickRes->SetSelectionModes(modes);
@@ -954,7 +954,7 @@ void asiVisu_PrsManager::ResetSelection()
 
   {
     const Handle(asiVisu_CellPickerResult)&
-      pickRes = m_currentSelection.GetCellPickerResult(SelectionNature_Persistent);
+      pickRes = m_currentSelection.GetLastCellPickerResult(SelectionNature_Persistent);
 
     if ( !pickRes.IsNull() )
       pickRes->Clear();
@@ -962,7 +962,7 @@ void asiVisu_PrsManager::ResetSelection()
 
   {
     const Handle(asiVisu_PointPickerResult)&
-      pickRes = m_currentSelection.GetPointPickerResult(SelectionNature_Persistent);
+      pickRes = m_currentSelection.GetLastPointPickerResult(SelectionNature_Persistent);
 
     if ( !pickRes.IsNull() )
       pickRes->Clear();
@@ -970,7 +970,7 @@ void asiVisu_PrsManager::ResetSelection()
 
   {
     const Handle(asiVisu_WorldPickerResult)&
-      pickRes = m_currentSelection.GetWorldPickerResult(SelectionNature_Persistent);
+      pickRes = m_currentSelection.GetLastWorldPickerResult(SelectionNature_Persistent);
 
     if ( !pickRes.IsNull() )
       pickRes->Clear();
@@ -1327,12 +1327,14 @@ bool
   }
 
   // Check consistency of the picked actor with the already
-  // recorded one (if any).
+  // recorded one (if any). Since we are storing the LAST picking
+  // result, here we override the pointer to the picked actor.
   if ( pickRes->GetPickedActor().GetPointer() &&
        pickRes->GetPickedActor() != pickedActor )
   {
-    vtkErrorMacro( << "Selection logic error: attempt to accumulate cell IDs from different actors to a single picking result" );
-    return false;
+    // Override the picked actor.
+    pickRes->Clear();
+    pickRes->SetPickedActor(pickedActor);
   }
   if ( !pickRes->GetPickedActor().GetPointer() )
     pickRes->SetPickedActor(pickedActor);
@@ -1482,8 +1484,8 @@ bool
 //-----------------------------------------------------------------------------
 
 Handle(asiVisu_Prs)
-  asiVisu_PrsManager::preparePickedPrs(const asiVisu_SelectionNature       selNature,
-                                       const Handle(asiVisu_PickerResult)& pickRes)
+  asiVisu_PrsManager::preparePickedPrs(const asiVisu_SelectionNature            selNature,
+                                       const Handle(asiVisu_ActorPickerResult)& pickRes)
 {
   if ( pickRes.IsNull() )
     return nullptr;

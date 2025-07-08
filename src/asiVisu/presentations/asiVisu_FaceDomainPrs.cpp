@@ -295,8 +295,8 @@ void asiVisu_FaceDomainPrs::afterUpdatePipelines() const
 
 //! Callback for highlighting.
 void asiVisu_FaceDomainPrs::highlight(vtkRenderer*,
-                                      const Handle(asiVisu_PickerResult)& pickRes,
-                                      const asiVisu_SelectionNature       selNature) const
+                                      const Handle(asiVisu_ActorPickerResult)& pickRes,
+                                      const asiVisu_SelectionNature            selNature) const
 {
   Handle(asiVisu_CellPickerResult)
     cellPickRes = Handle(asiVisu_CellPickerResult)::DownCast(pickRes);

@@ -524,7 +524,7 @@ void asiUI_ViewerDomain::GetSelectedEdges(std::map<int, TopoDS_Edge>& edges)
 
   // Access picking results.
   const asiVisu_ActualSelection&          sel     = m_prs_mgr->GetCurrentSelection();
-  const Handle(asiVisu_CellPickerResult)& pickRes = sel.GetCellPickerResult(SelectionNature_Persistent);
+  const Handle(asiVisu_CellPickerResult)& pickRes = sel.GetLastCellPickerResult(SelectionNature_Persistent);
   //
   if ( pickRes.IsNull() )
   {

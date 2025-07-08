@@ -259,7 +259,7 @@ asiUI_DialogJoinSurf::asiUI_DialogJoinSurf(const Handle(asiUI_WidgetFactory)& wf
 
   if ( m_pViewer )
   {
-    connect( m_pViewer, SIGNAL ( facePicked(asiVisu_PickerResult*) ),
+    connect( m_pViewer, SIGNAL ( facePicked(asiVisu_ActorPickerResult*) ),
              this,      SLOT   ( onFacePicked() ) );
   }
 }

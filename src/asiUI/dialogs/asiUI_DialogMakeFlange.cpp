@@ -282,7 +282,7 @@ asiUI_DialogMakeFlange::asiUI_DialogMakeFlange(const Handle(asiUI_CommonFaciliti
            this,                    SLOT  ( onApply() ) );
   connect( m_widgets.pClose,        SIGNAL( clicked() ),
            this,                    SLOT  ( onClose() ) );
-  connect( m_cf->ViewerPart,        SIGNAL( edgePicked(asiVisu_PickerResult*) ),
+  connect( m_cf->ViewerPart,        SIGNAL( edgePicked(asiVisu_ActorPickerResult*) ),
            this,                    SLOT  ( onEdgePicked() ) );
   connect( m_widgets.pAngleDeg,     SIGNAL( ValueChanged() ),
            this,                    SLOT  ( onPreview() ) );

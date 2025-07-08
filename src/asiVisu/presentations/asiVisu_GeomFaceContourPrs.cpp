@@ -116,7 +116,7 @@ void asiVisu_GeomFaceContourPrs::afterUpdatePipelines() const
 
 //! Callback for highlighting.
 void asiVisu_GeomFaceContourPrs::highlight(vtkRenderer*,
-                                           const Handle(asiVisu_PickerResult)&,
+                                           const Handle(asiVisu_ActorPickerResult)&,
                                            const asiVisu_SelectionNature) const
 {}
 

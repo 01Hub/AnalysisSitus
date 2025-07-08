@@ -489,8 +489,8 @@ protected:
                       const Handle(asiVisu_WorldPickerResult)& pickRes);
 
   asiVisu_EXPORT Handle(asiVisu_Prs)
-    preparePickedPrs(const asiVisu_SelectionNature       selNature,
-                     const Handle(asiVisu_PickerResult)& pickRes);
+    preparePickedPrs(const asiVisu_SelectionNature            selNature,
+                     const Handle(asiVisu_ActorPickerResult)& pickRes);
 
 // Data Model:
 private:

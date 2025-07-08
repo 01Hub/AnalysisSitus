@@ -80,7 +80,7 @@ Handle(asiVisu_Prs) asiVisu_ReVertexPrs::Instance(const Handle(ActAPI_INode)& N)
 //-----------------------------------------------------------------------------
 
 void asiVisu_ReVertexPrs::highlight(vtkRenderer*,
-                                    const Handle(asiVisu_PickerResult)&,
+                                    const Handle(asiVisu_ActorPickerResult)&,
                                     const asiVisu_SelectionNature) const
 {
   this->GetPipeline(Pipeline_Main)->Actor()->GetProperty()->SetColor(m_hiliColor.r,

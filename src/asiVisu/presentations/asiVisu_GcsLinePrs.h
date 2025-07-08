@@ -32,18 +32,19 @@
 #define asiVisu_GcsLinePrs_h
 
 // asiVisu includes
-#include <asiVisu_DefaultPrs.h>
+#include <asiVisu_Prs.h>
+#include <asiVisu_Utils.h>
 
 // asiData includes
 #include <asiData_GcsLineNode.h>
 
 //! Presentation class for sketch lines.
-class asiVisu_GcsLinePrs : public asiVisu_DefaultPrs
+class asiVisu_GcsLinePrs : public asiVisu_Prs
 {
 public:
 
   // OCCT RTTI
-  DEFINE_STANDARD_RTTI_INLINE(asiVisu_GcsLinePrs, asiVisu_DefaultPrs)
+  DEFINE_STANDARD_RTTI_INLINE(asiVisu_GcsLinePrs, asiVisu_Prs)
 
   // Allows to register this Presentation class
   DEFINE_PRESENTATION_FACTORY(asiData_GcsLineNode, Instance)
@@ -61,13 +62,23 @@ public:
   asiVisu_EXPORT static Handle(asiVisu_Prs)
     Instance(const Handle(ActAPI_INode)& theNode);
 
-protected:
+  asiVisu_EXPORT virtual bool
+    IsVisible() const;
 
-  virtual void
-    beforeUpdatePipelines() const;
+// Callbacks:
+private:
 
-  virtual void
-    afterUpdatePipelines() const;
+  virtual void beforeInitPipelines();
+  virtual void afterInitPipelines();
+  virtual void beforeUpdatePipelines() const;
+  virtual void afterUpdatePipelines() const;
+  virtual void highlight(vtkRenderer* theRenderer,
+                         const Handle(asiVisu_ActorPickerResult)& thePickRes,
+                         const asiVisu_SelectionNature theSelNature) const;
+  virtual void unHighlight(vtkRenderer* theRenderer,
+                           const asiVisu_SelectionNature theSelNature) const;
+  virtual void renderPipelines(vtkRenderer* theRenderer) const;
+  virtual void deRenderPipelines(vtkRenderer* theRenderer) const;
 
 private:
 

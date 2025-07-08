@@ -82,7 +82,7 @@ private:
   virtual void beforeUpdatePipelines() const;
   virtual void afterUpdatePipelines() const;
   virtual void highlight(vtkRenderer* theRenderer,
-                         const Handle(asiVisu_PickerResult)& thePickRes,
+                         const Handle(asiVisu_ActorPickerResult)& thePickRes,
                          const asiVisu_SelectionNature theSelNature) const;
   virtual void unHighlight(vtkRenderer* theRenderer,
                            const asiVisu_SelectionNature theSelNature) const;

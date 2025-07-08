@@ -258,31 +258,31 @@ void asiUI_ViewerPartListener::Connect()
 {
   asiUI_Viewer3dListener::Connect(); // Connect basic reactions.
 
-  connect( m_pViewer, SIGNAL ( facePicked(asiVisu_PickerResult*) ),
-           this,      SLOT   ( onFacePicked(asiVisu_PickerResult*) ) );
+  connect( m_pViewer, SIGNAL ( facePicked(asiVisu_ActorPickerResult*) ),
+           this,      SLOT   ( onFacePicked(asiVisu_ActorPickerResult*) ) );
   //
-  connect( m_pViewer, SIGNAL ( edgePicked(asiVisu_PickerResult*) ),
-           this,      SLOT   ( onEdgePicked(asiVisu_PickerResult*) ) );
+  connect( m_pViewer, SIGNAL ( edgePicked(asiVisu_ActorPickerResult*) ),
+           this,      SLOT   ( onEdgePicked(asiVisu_ActorPickerResult*) ) );
   //
-  connect( m_pViewer, SIGNAL ( vertexPicked(asiVisu_PickerResult*) ),
-           this,      SLOT   ( onVertexPicked(asiVisu_PickerResult*) ) );
+  connect( m_pViewer, SIGNAL ( vertexPicked(asiVisu_ActorPickerResult*) ),
+           this,      SLOT   ( onVertexPicked(asiVisu_ActorPickerResult*) ) );
   ////
-  //connect( m_pViewer, SIGNAL ( faceHighlighted(asiVisu_PickerResult*) ),
-  //         this,      SLOT   ( onFaceHighlighted(asiVisu_PickerResult*) ) );
+  //connect( m_pViewer, SIGNAL ( faceHighlighted(asiVisu_ActorPickerResult*) ),
+  //         this,      SLOT   ( onFaceHighlighted(asiVisu_ActorPickerResult*) ) );
   ////
-  //connect( m_pViewer, SIGNAL ( edgeHighlighted(asiVisu_PickerResult*) ),
-  //         this,      SLOT   ( onEdgeHighlighted(asiVisu_PickerResult*) ) );
+  //connect( m_pViewer, SIGNAL ( edgeHighlighted(asiVisu_ActorPickerResult*) ),
+  //         this,      SLOT   ( onEdgeHighlighted(asiVisu_ActorPickerResult*) ) );
   ////
-  //connect( m_pViewer, SIGNAL ( vertexHighlighted(asiVisu_PickerResult*) ),
-  //         this,      SLOT   ( onVertexHighlighted(asiVisu_PickerResult*) ) );
+  //connect( m_pViewer, SIGNAL ( vertexHighlighted(asiVisu_ActorPickerResult*) ),
+  //         this,      SLOT   ( onVertexHighlighted(asiVisu_ActorPickerResult*) ) );
   //
-  connect( m_pViewer, SIGNAL ( whateverHighlighted(asiVisu_PickerResult*) ),
-           this,      SLOT   ( onWhateverHighlighted(asiVisu_PickerResult*) ) );
+  connect( m_pViewer, SIGNAL ( whateverHighlighted(asiVisu_ActorPickerResult*) ),
+           this,      SLOT   ( onWhateverHighlighted(asiVisu_ActorPickerResult*) ) );
 }
 
 //-----------------------------------------------------------------------------
 
-void asiUI_ViewerPartListener::onFacePicked(asiVisu_PickerResult* pickRes)
+void asiUI_ViewerPartListener::onFacePicked(asiVisu_ActorPickerResult* pickRes)
 {
   // Check if part is picked
   asiVisu_PartNodeInfo* nodeInfo = asiVisu_PartNodeInfo::Retrieve( pickRes->GetPickedActor() );
@@ -364,7 +364,7 @@ void asiUI_ViewerPartListener::onFacePicked(asiVisu_PickerResult* pickRes)
 
 //-----------------------------------------------------------------------------
 
-void asiUI_ViewerPartListener::onEdgePicked(asiVisu_PickerResult* pickRes)
+void asiUI_ViewerPartListener::onEdgePicked(asiVisu_ActorPickerResult* pickRes)
 {
   // Check if part is picked
   asiVisu_PartNodeInfo* nodeInfo = asiVisu_PartNodeInfo::Retrieve( pickRes->GetPickedActor() );
@@ -419,7 +419,7 @@ void asiUI_ViewerPartListener::onEdgePicked(asiVisu_PickerResult* pickRes)
 
 //-----------------------------------------------------------------------------
 
-void asiUI_ViewerPartListener::onVertexPicked(asiVisu_PickerResult* pickRes)
+void asiUI_ViewerPartListener::onVertexPicked(asiVisu_ActorPickerResult* pickRes)
 {
   // Check if part is picked
   asiVisu_PartNodeInfo* nodeInfo = asiVisu_PartNodeInfo::Retrieve( pickRes->GetPickedActor() );
@@ -468,7 +468,7 @@ void asiUI_ViewerPartListener::onVertexPicked(asiVisu_PickerResult* pickRes)
 
 //-----------------------------------------------------------------------------
 
-void asiUI_ViewerPartListener::onFaceHighlighted(asiVisu_PickerResult* pickRes)
+void asiUI_ViewerPartListener::onFaceHighlighted(asiVisu_ActorPickerResult* pickRes)
 {
   Handle(asiData_PartNode) geom_n = m_model->GetPartNode();
   if ( geom_n->GetAAG().IsNull() )
@@ -493,7 +493,7 @@ void asiUI_ViewerPartListener::onFaceHighlighted(asiVisu_PickerResult* pickRes)
 
 //-----------------------------------------------------------------------------
 
-void asiUI_ViewerPartListener::onEdgeHighlighted(asiVisu_PickerResult* pickRes)
+void asiUI_ViewerPartListener::onEdgeHighlighted(asiVisu_ActorPickerResult* pickRes)
 {
   Handle(asiData_PartNode) geom_n = m_model->GetPartNode();
   if (geom_n->GetAAG().IsNull())
@@ -518,7 +518,7 @@ void asiUI_ViewerPartListener::onEdgeHighlighted(asiVisu_PickerResult* pickRes)
 
 //-----------------------------------------------------------------------------
 
-void asiUI_ViewerPartListener::onVertexHighlighted(asiVisu_PickerResult* pickRes)
+void asiUI_ViewerPartListener::onVertexHighlighted(asiVisu_ActorPickerResult* pickRes)
 {
   Handle(asiData_PartNode) geom_n = m_model->GetPartNode();
   if (geom_n->GetAAG().IsNull())
@@ -543,7 +543,7 @@ void asiUI_ViewerPartListener::onVertexHighlighted(asiVisu_PickerResult* pickRes
 
 //-----------------------------------------------------------------------------
 
-void asiUI_ViewerPartListener::onWhateverHighlighted(asiVisu_PickerResult* pickRes)
+void asiUI_ViewerPartListener::onWhateverHighlighted(asiVisu_ActorPickerResult* pickRes)
 {
   Handle(asiVisu_CellPickerResult)
     cellPickerRes = Handle(asiVisu_CellPickerResult)::DownCast(pickRes);
@@ -1287,7 +1287,7 @@ void asiUI_ViewerPartListener::executeAction(QAction* pAction)
     }
 
     const asiVisu_ActualSelection&          sel      = m_pViewer->PrsMgr()->GetCurrentSelection();
-    const Handle(asiVisu_CellPickerResult)& pick_res = sel.GetCellPickerResult(SelectionNature_Persistent);
+    const Handle(asiVisu_CellPickerResult)& pick_res = sel.GetLastCellPickerResult(SelectionNature_Persistent);
     gp_XYZ                                  pos      = pick_res->GetPickedPos();
 
     double toler = Precision::Confusion();

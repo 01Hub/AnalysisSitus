@@ -128,18 +128,17 @@ struct asiVisu_PickInput
 
 //-----------------------------------------------------------------------------
 
-//! Class representing picking results for different kinds of selection.
-class asiVisu_PickerResult : public Standard_Transient
+//! Class representing picking results for different kinds of selection
+//! per single actor.
+class asiVisu_ActorPickerResult : public Standard_Transient
 {
-public:
-
   // OCCT RTTI
-  DEFINE_STANDARD_RTTI_INLINE(asiVisu_PickerResult, Standard_Transient)
+  DEFINE_STANDARD_RTTI_INLINE(asiVisu_ActorPickerResult, Standard_Transient)
 
 public:
 
   asiVisu_EXPORT
-    asiVisu_PickerResult(const int selModes = SelectionMode_None);
+    asiVisu_ActorPickerResult(const int selModes = SelectionMode_None);
 
 public:
 
@@ -202,19 +201,17 @@ private:
 //-----------------------------------------------------------------------------
 
 //! Result of cell picker.
-class asiVisu_CellPickerResult : public asiVisu_PickerResult
+class asiVisu_CellPickerResult : public asiVisu_ActorPickerResult
 {
-public:
-
   // OCCT RTTI
-  DEFINE_STANDARD_RTTI_INLINE(asiVisu_CellPickerResult, asiVisu_PickerResult)
+  DEFINE_STANDARD_RTTI_INLINE(asiVisu_CellPickerResult, asiVisu_ActorPickerResult)
 
 public:
 
   //! Ctor.
   //! \param[in] selModes selection modes.
   asiVisu_CellPickerResult(const int selModes = SelectionMode_None)
-  : asiVisu_PickerResult(selModes) {}
+  : asiVisu_ActorPickerResult(selModes) {}
 
   //! \return picker type.
   virtual asiVisu_PickerType GetPickerType() const { return PickerType_Cell; }
@@ -267,19 +264,17 @@ protected:
 //-----------------------------------------------------------------------------
 
 //! Result of point picker.
-class asiVisu_PointPickerResult : public asiVisu_PickerResult
+class asiVisu_PointPickerResult : public asiVisu_ActorPickerResult
 {
-public:
-
   // OCCT RTTI
-  DEFINE_STANDARD_RTTI_INLINE(asiVisu_PointPickerResult, asiVisu_PickerResult)
+  DEFINE_STANDARD_RTTI_INLINE(asiVisu_PointPickerResult, asiVisu_ActorPickerResult)
 
 public:
 
   //! Ctor.
   //! \param[in] selModes selection modes.
   asiVisu_PointPickerResult(const int selModes = SelectionMode_None)
-  : asiVisu_PickerResult(selModes) {}
+  : asiVisu_ActorPickerResult(selModes) {}
 
   //! \return picker type.
   virtual asiVisu_PickerType GetPickerType() const { return PickerType_Point; }
@@ -314,19 +309,17 @@ protected:
 //-----------------------------------------------------------------------------
 
 //! Result of world picker.
-class asiVisu_WorldPickerResult : public asiVisu_PickerResult
+class asiVisu_WorldPickerResult : public asiVisu_ActorPickerResult
 {
-public:
-
   // OCCT RTTI
-  DEFINE_STANDARD_RTTI_INLINE(asiVisu_WorldPickerResult, asiVisu_PickerResult)
+  DEFINE_STANDARD_RTTI_INLINE(asiVisu_WorldPickerResult, asiVisu_ActorPickerResult)
 
 public:
 
   //! Ctor.
   //! \param[in] selModes selection modes.
   asiVisu_WorldPickerResult(const int selModes = SelectionMode_None)
-  : asiVisu_PickerResult(selModes) {}
+  : asiVisu_ActorPickerResult(selModes) {}
 
   //! \return picker type.
   virtual asiVisu_PickerType GetPickerType() const { return PickerType_World; }

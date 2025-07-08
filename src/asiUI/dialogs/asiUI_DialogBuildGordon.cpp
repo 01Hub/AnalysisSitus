@@ -598,8 +598,8 @@ asiUI_DialogBuildGordonSelectEdges::asiUI_DialogBuildGordonSelectEdges(const Han
            this,             SLOT   ( onApply() ) );
   connect( m_widgets.pClose, SIGNAL ( clicked() ),
            this,             SLOT   ( onCancel() ) );
-  connect( m_pViewer,        SIGNAL ( edgePicked(asiVisu_PickerResult*) ),
-           this,             SLOT   ( onEdgePicked(asiVisu_PickerResult*) ) );
+  connect( m_pViewer,        SIGNAL ( edgePicked(asiVisu_ActorPickerResult*) ),
+           this,             SLOT   ( onEdgePicked(asiVisu_ActorPickerResult*) ) );
 
   // Layout for buttons.
   {
@@ -651,7 +651,7 @@ void asiUI_DialogBuildGordonSelectEdges::onCancel()
 
 //------------------------------------------------------------------------------
 
-void asiUI_DialogBuildGordonSelectEdges::onEdgePicked(asiVisu_PickerResult* pickRes)
+void asiUI_DialogBuildGordonSelectEdges::onEdgePicked(asiVisu_ActorPickerResult* pickRes)
 {
   if ( !this->isVisible() )
     return; // Do not react on selection if invisible.

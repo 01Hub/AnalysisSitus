@@ -87,9 +87,9 @@ protected:
 
   //! Highlights curve presentation.
   virtual void
-    highlight(vtkRenderer*                        renderer,
-              const Handle(asiVisu_PickerResult)& pickRes,
-              const asiVisu_SelectionNature       selNature) const;
+    highlight(vtkRenderer*                             renderer,
+              const Handle(asiVisu_ActorPickerResult)& pickRes,
+              const asiVisu_SelectionNature            selNature) const;
 
   //! Unhighlights curve presentation.
   virtual void

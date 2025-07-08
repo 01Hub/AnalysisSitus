@@ -94,8 +94,8 @@ void asiVisu_CalculusLawPrs::afterUpdatePipelines() const
 
 //! Callback for highlighting.
 void asiVisu_CalculusLawPrs::highlight(vtkRenderer*,
-                                      const Handle(asiVisu_PickerResult)&,
-                                      const asiVisu_SelectionNature) const
+                                       const Handle(asiVisu_ActorPickerResult)&,
+                                       const asiVisu_SelectionNature) const
 {
 }
 

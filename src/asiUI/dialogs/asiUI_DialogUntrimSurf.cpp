@@ -273,10 +273,10 @@ asiUI_DialogUntrimSurf::asiUI_DialogUntrimSurf(const Handle(asiUI_WidgetFactory)
 
   if ( m_pViewer )
   {
-    connect( m_pViewer, SIGNAL ( edgePicked(asiVisu_PickerResult*) ),
+    connect( m_pViewer, SIGNAL ( edgePicked(asiVisu_ActorPickerResult*) ),
              this,      SLOT   ( onEdgePicked() ) );
 
-    connect( m_pViewer, SIGNAL ( facePicked(asiVisu_PickerResult*) ),
+    connect( m_pViewer, SIGNAL ( facePicked(asiVisu_ActorPickerResult*) ),
              this,      SLOT   ( onFacePicked() ) );
   }
 }

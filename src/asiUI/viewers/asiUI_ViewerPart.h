@@ -135,14 +135,14 @@ public slots:
 
 signals:
 
-  void whateverPicked     (asiVisu_PickerResult*);
-  void facePicked         (asiVisu_PickerResult*);
-  void edgePicked         (asiVisu_PickerResult*);
-  void vertexPicked       (asiVisu_PickerResult*);
-  void faceHighlighted    (asiVisu_PickerResult*);
-  void edgeHighlighted    (asiVisu_PickerResult*);
-  void vertexHighlighted  (asiVisu_PickerResult*);
-  void whateverHighlighted(asiVisu_PickerResult*);
+  void whateverPicked     (asiVisu_ActorPickerResult*);
+  void facePicked         (asiVisu_ActorPickerResult*);
+  void edgePicked         (asiVisu_ActorPickerResult*);
+  void vertexPicked       (asiVisu_ActorPickerResult*);
+  void faceHighlighted    (asiVisu_ActorPickerResult*);
+  void edgeHighlighted    (asiVisu_ActorPickerResult*);
+  void vertexHighlighted  (asiVisu_ActorPickerResult*);
+  void whateverHighlighted(asiVisu_ActorPickerResult*);
 
 protected:
 

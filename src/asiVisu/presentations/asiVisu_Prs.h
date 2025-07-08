@@ -132,9 +132,9 @@ public:
     DeRenderPipelines(vtkRenderer* renderer) const;
 
   asiVisu_EXPORT void
-    Highlight(vtkRenderer*                        renderer,
-              const Handle(asiVisu_PickerResult)& pickRes,
-              const asiVisu_SelectionNature       selNature) const;
+    Highlight(vtkRenderer*                             renderer,
+              const Handle(asiVisu_ActorPickerResult)& pickRes,
+              const asiVisu_SelectionNature            selNature) const;
 
   asiVisu_EXPORT void
     UnHighlight(vtkRenderer*                  renderer,
@@ -214,7 +214,7 @@ protected:
 
   //! To be provided by descendants.
   virtual void highlight(vtkRenderer*,
-                         const Handle(asiVisu_PickerResult)&,
+                         const Handle(asiVisu_ActorPickerResult)&,
                          const asiVisu_SelectionNature) const = 0;
 
   //! To be provided by descendants.
@@ -292,18 +292,18 @@ public:
   //! Asset of structures used to represent the current selection.
   struct t_asset
   {
-    std::vector<Handle(asiVisu_Prs)>  Presentations;     //!< Picked presentations.
-    ActAPI_DataObjectIdList           NodeIds;           //!< Picked Data Nodes.
-    Handle(asiVisu_CellPickerResult)  CellPickerResult;  //!< Last result of cell picker.
-    Handle(asiVisu_PointPickerResult) PointPickerResult; //!< Last result of point picker.
-    Handle(asiVisu_WorldPickerResult) WorldPickerResult; //!< Last result of world picker.
+    std::vector<Handle(asiVisu_Prs)>  Presentations;         //!< Picked presentations.
+    ActAPI_DataObjectIdList           NodeIds;               //!< Picked Data Nodes.
+    Handle(asiVisu_CellPickerResult)  LastCellPickerResult;  //!< Last result of cell picker.
+    Handle(asiVisu_PointPickerResult) LastPointPickerResult; //!< Last result of point picker.
+    Handle(asiVisu_WorldPickerResult) LastWorldPickerResult; //!< Last result of world picker.
 
     //! Default ctor.
     t_asset()
     {
-      CellPickerResult  = new asiVisu_CellPickerResult;
-      PointPickerResult = new asiVisu_PointPickerResult;
-      WorldPickerResult = new asiVisu_WorldPickerResult;
+      LastCellPickerResult  = new asiVisu_CellPickerResult;
+      LastPointPickerResult = new asiVisu_PointPickerResult;
+      LastWorldPickerResult = new asiVisu_WorldPickerResult;
     }
   };
 
@@ -348,9 +348,9 @@ public:
     pAsset->Presentations.clear();
     pAsset->NodeIds.Clear();
     //
-    pAsset->CellPickerResult  ->Clear();
-    pAsset->PointPickerResult ->Clear();
-    pAsset->WorldPickerResult ->Clear();
+    pAsset->LastCellPickerResult  ->Clear();
+    pAsset->LastPointPickerResult ->Clear();
+    pAsset->LastWorldPickerResult ->Clear();
   }
 
   //! Adds the passed Node ID to the list of stored IDs.
@@ -379,51 +379,53 @@ public:
     bool prsExists = false;
     //
     for ( size_t p = 0; p < pAsset->Presentations.size(); ++p )
+    {
       if ( pAsset->Presentations[p] == prs )
       {
         prsExists = true;
         break;
       }
+    }
     //
     if ( !prsExists )
       pAsset->Presentations.push_back(prs);
 
     // Ask presentation to highlight itself passing non-empty picker results.
-    if ( !pAsset->CellPickerResult->IsEmpty() )
-      prs->Highlight(renderer, pAsset->CellPickerResult, selNature);
+    if ( !pAsset->LastCellPickerResult->IsEmpty() )
+      prs->Highlight(renderer, pAsset->LastCellPickerResult, selNature);
     //
-    if ( !pAsset->PointPickerResult->IsEmpty() )
-      prs->Highlight(renderer, pAsset->PointPickerResult, selNature);
+    if ( !pAsset->LastPointPickerResult->IsEmpty() )
+      prs->Highlight(renderer, pAsset->LastPointPickerResult, selNature);
     //
-    if ( !pAsset->WorldPickerResult->IsEmpty() )
-      prs->Highlight(renderer, pAsset->WorldPickerResult, selNature);
+    if ( !pAsset->LastWorldPickerResult->IsEmpty() )
+      prs->Highlight(renderer, pAsset->LastWorldPickerResult, selNature);
   }
 
   //! Accessor for the cell picking result in the given selection nature.
   //! \param[in] selNature selection nature.
   //! \return picking result structure.
   const Handle(asiVisu_CellPickerResult)&
-    GetCellPickerResult(const asiVisu_SelectionNature selNature) const
+    GetLastCellPickerResult(const asiVisu_SelectionNature selNature) const
   {
-    return this->getAsset(selNature)->CellPickerResult;
+    return this->getAsset(selNature)->LastCellPickerResult;
   }
 
   //! Accessor for the point picking result in the given selection nature.
   //! \param[in] selNature selection nature.
   //! \return picking result structure.
   const Handle(asiVisu_PointPickerResult)&
-    GetPointPickerResult(const asiVisu_SelectionNature selNature) const
+    GetLastPointPickerResult(const asiVisu_SelectionNature selNature) const
   {
-    return this->getAsset(selNature)->PointPickerResult;
+    return this->getAsset(selNature)->LastPointPickerResult;
   }
 
   //! Accessor for the world picking result in the given selection nature.
   //! \param[in] selNature selection nature.
   //! \return picking result structure.
   const Handle(asiVisu_WorldPickerResult)&
-    GetWorldPickerResult(const asiVisu_SelectionNature selNature) const
+    GetLastWorldPickerResult(const asiVisu_SelectionNature selNature) const
   {
-    return this->getAsset(selNature)->WorldPickerResult;
+    return this->getAsset(selNature)->LastWorldPickerResult;
   }
 
   //! Get the collection of the rendered presentations for the given selection
@@ -448,13 +450,13 @@ public:
   {
     m_iSelectionModes = selModes;
 
-    m_picking->CellPickerResult->SetSelectionModes(selModes);
-    m_picking->PointPickerResult->SetSelectionModes(selModes);
-    m_picking->WorldPickerResult->SetSelectionModes(selModes);
+    m_picking->LastCellPickerResult->SetSelectionModes(selModes);
+    m_picking->LastPointPickerResult->SetSelectionModes(selModes);
+    m_picking->LastWorldPickerResult->SetSelectionModes(selModes);
 
-    m_detection->CellPickerResult->SetSelectionModes(selModes);
-    m_detection->PointPickerResult->SetSelectionModes(selModes);
-    m_detection->WorldPickerResult->SetSelectionModes(selModes);
+    m_detection->LastCellPickerResult->SetSelectionModes(selModes);
+    m_detection->LastPointPickerResult->SetSelectionModes(selModes);
+    m_detection->LastWorldPickerResult->SetSelectionModes(selModes);
   }
 
 protected:

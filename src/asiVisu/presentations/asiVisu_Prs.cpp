@@ -304,9 +304,9 @@ void asiVisu_Prs::DeRenderPipelines(vtkRenderer* renderer) const
 //! \param[in] renderer  renderer.
 //! \param[in] pickRes   results of interactive picking.
 //! \param[in] selNature selection nature (picking or detection).
-void asiVisu_Prs::Highlight(vtkRenderer*                        renderer,
-                            const Handle(asiVisu_PickerResult)& pickRes,
-                            const asiVisu_SelectionNature       selNature) const
+void asiVisu_Prs::Highlight(vtkRenderer*                             renderer,
+                            const Handle(asiVisu_ActorPickerResult)& pickRes,
+                            const asiVisu_SelectionNature            selNature) const
 {
   this->highlight(renderer, pickRes, selNature);
 }
