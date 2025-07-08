@@ -1388,7 +1388,7 @@ void asiUI_ObjectBrowser::onDumpJoint()
   for ( ActAPI_HParameterList::Iterator it(*backRefs); it.More(); it.Next() )
   {
     const Handle(ActAPI_IUserParameter)& refParam = it.Value();
-    Handle(asiData_ReCoedgeNode)         refNode  = Handle(asiData_ReCoedgeNode)::DownCast( refParam->GetNode() );
+    Handle(asiData_ReCoEdgeNode)         refNode  = Handle(asiData_ReCoEdgeNode)::DownCast( refParam->GetNode() );
 
     if ( !refNode.IsNull() )
       m_progress.SendLogMessage( LogInfo(Normal) << "Referring coedge of edge %1 is %2 (%3)."

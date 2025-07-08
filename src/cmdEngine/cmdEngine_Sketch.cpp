@@ -34,8 +34,14 @@
 // asiEngine includes
 #include <asiEngine_Sketch.h>
 
+// asiData includes
+#include <asiData_IVPointSetNode.h>
+
 // asiTcl includes
 #include <asiTcl_PluginMacro.h>
+
+// OpenCascade includes
+#include <ElSLib.hxx>
 
 //-----------------------------------------------------------------------------
 
@@ -80,6 +86,128 @@ int ENGINE_GcsMakeSketch(const Handle(asiTcl_Interp)& interp,
 
 //-----------------------------------------------------------------------------
 
+int ENGINE_GcsAddLine(const Handle(asiTcl_Interp)& interp,
+                      int                          argc,
+                      const char**                 argv)
+{
+  std::string sketchName;
+  //
+  interp->GetKeyValue(argc, argv, "sketch", sketchName);
+
+  // Target sketch.
+  Handle(asiData_GcsSketchNode) sketchNode;
+
+  // Check how many sketches are currently available.
+  Handle(ActAPI_IPartition)
+    P = cmdEngine::model->Partition(asiEngine_Model::Partition_GcsSketch);
+  //
+  int numSketches = 0;
+  //
+  for ( ActData_BasePartition::Iterator pit(P); pit.More(); pit.Next() )
+  {
+    Handle(ActAPI_INode) N = pit.Value();
+
+    if ( !sketchName.empty() && ( N->GetName() == sketchName.c_str() ) )
+    {
+      sketchNode = Handle(asiData_GcsSketchNode)::DownCast(N);
+    }
+
+    numSketches++;
+  }
+  //
+  if ( (numSketches > 1) && sketchNode.IsNull() )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "There are multiple sketches in "
+                                                           "the project. Please, specify the "
+                                                           "target one via the '-sketch' key.");
+    return TCL_ERROR;
+  }
+  //
+  if ( (numSketches == 1) && sketchNode.IsNull() && sketchName.empty() )
+  {
+    // Let's take the first sketch from the Partition that should also be
+    // the only one in the project tree if we're here.
+    sketchNode = Handle(asiData_GcsSketchNode)::DownCast( P->GetNode(1) );
+  }
+  //
+  if ( sketchNode.IsNull() )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "Cannot find the target sketch. Please, "
+                                                           "specify the sketch name via the '-sketch' key.");
+    return TCL_ERROR;
+  }
+
+  // Make sure we have a plane in the sketch.
+  std::optional<gp_Ax3> ax;
+  sketchNode->GetPlane(ax);
+  //
+  if ( !ax.has_value() )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "The working sketch does not have an "
+                                                           "associated plane.");
+    return TCL_ERROR;
+  }
+
+  // Get the presentation manager.
+  const vtkSmartPointer<asiVisu_PrsManager>&
+    prsMgr = cmdEngine::cf->ViewerPart->PrsMgr();
+
+  // Get actual selection
+  const asiVisu_ActualSelection&          sel     = prsMgr->GetCurrentSelection();
+  const Handle(asiVisu_CellPickerResult)& pickRes = sel.GetCellPickerResult(SelectionNature_Persistent);
+
+  // Get indices of the picked cells.
+  Handle(TColStd_HPackedMapOfInteger)
+    pickedIds = new TColStd_HPackedMapOfInteger( pickRes->GetPickedCellIds() );
+  //
+  if ( pickedIds->Map().Extent() != 2 )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "There should be two points to define a line segment.");
+    return TCL_ERROR;
+  }
+
+  Handle(asiData_IVPointSetNode)    gridNode = sketchNode->GetGridNode();
+  Handle(asiAlgo_BaseCloud<double>) pcloud   = gridNode->GetPoints();
+
+  const int id1 = pickedIds->Map().GetMinimalMapped();
+  const int id2 = pickedIds->Map().GetMaximalMapped();
+
+  gp_XYZ P1 = pcloud->GetElement(id1);
+  gp_XYZ P2 = pcloud->GetElement(id2);
+
+  double P1_2d[2] = {0., 0.};
+  double P2_2d[2] = {0., 0.};
+  //
+  ElSLib::PlaneParameters(*ax, P1, P1_2d[0], P1_2d[1]);
+  ElSLib::PlaneParameters(*ax, P2, P2_2d[0], P2_2d[1]);
+
+  // API for sketches.
+  asiEngine_Sketch api( cmdEngine::model,
+                        interp->GetProgress(),
+                        interp->GetPlotter() );
+
+  // Modify Data Model.
+  Handle(asiData_GcsLineNode) lineNode;
+  //
+  cmdEngine::model->OpenCommand();
+  {
+    lineNode = api.CreateLine( gp_XY(P1_2d[0], P1_2d[1]),
+                               gp_XY(P2_2d[0], P2_2d[1]),
+                               sketchNode );
+  }
+  cmdEngine::model->CommitCommand();
+
+  // Update UI.
+  if ( cmdEngine::cf && cmdEngine::cf->ViewerPart )
+    cmdEngine::cf->ViewerPart->PrsMgr()->Actualize(lineNode, false);
+  //
+  cmdEngine::cf->ObjectBrowser->Populate();
+
+  return TCL_OK;
+}
+
+//-----------------------------------------------------------------------------
+
 void cmdEngine::Commands_Sketch(const Handle(asiTcl_Interp)&      interp,
                                 const Handle(Standard_Transient)& cmdEngine_NotUsed(data))
 {
@@ -92,4 +220,12 @@ void cmdEngine::Commands_Sketch(const Handle(asiTcl_Interp)&      interp,
     "\t Creates a new sketch.",
     //
     __FILE__, group, ENGINE_GcsMakeSketch);
+
+  //-------------------------------------------------------------------------//
+  interp->AddCommand("gcs-add-line",
+    //
+    "gcs-add-line [-sketch <sketchName>]\n"
+    "\t Add a line segment to the target sketch.",
+    //
+    __FILE__, group, ENGINE_GcsAddLine);
 }

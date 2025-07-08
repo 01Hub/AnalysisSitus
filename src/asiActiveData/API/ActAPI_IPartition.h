@@ -44,8 +44,6 @@
 //! Interface for ACT data Partitions.
 class ActAPI_IPartition : public ActAPI_IDataCursor
 {
-public:
-
   // OCCT RTTI
   DEFINE_STANDARD_RTTI_INLINE(ActAPI_IPartition, ActAPI_IDataCursor)
 
@@ -57,7 +55,7 @@ public:
 public:
 
   //! Iterator for underlying Nodes.
-  class Iterator 
+  class Iterator
   {
   public:
 

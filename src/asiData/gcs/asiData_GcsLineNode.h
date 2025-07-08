@@ -58,9 +58,10 @@ public:
   //! IDs for the underlying Parameters.
   enum ParamId
   {
-    PID_Name, //!< Name of the Node.
-    PID_P1,   //!< The first point on a line segment.
-    PID_P2,   //!< The second point on a line segment.
+    PID_Name,  //!< Name of the Node.
+    PID_P1,    //!< The first point on a line segment.
+    PID_P2,    //!< The second point on a line segment.
+    PID_Shape, //!< B-rep shape of the segment.
     PID_Last = PID_Name + ActData_BaseNode::RESERVED_PARAM_RANGE
   };
 
@@ -109,6 +110,16 @@ public:
   //! \param[in] coords the 2-dimensional coordinates of a point.
   asiData_EXPORT void
     SetPoint2(const gp_XY& coords);
+
+  //! Rebuilds the internally stored shape.
+  asiData_EXPORT void
+    RebuildShape();
+
+protected:
+
+  //! Makes a topological edge from the stored point data.
+  asiData_EXPORT TopoDS_Shape
+    makeEdge() const;
 
 protected:
 

@@ -37,7 +37,7 @@
 //-----------------------------------------------------------------------------
 
 //! Default ctor. Registers all involved Parameters.
-asiData_ReCoedgeNode::asiData_ReCoedgeNode() : ActData_BaseNode()
+asiData_ReCoEdgeNode::asiData_ReCoEdgeNode() : ActData_BaseNode()
 {
   REGISTER_PARAMETER(Name,      PID_Name);
   REGISTER_PARAMETER(Reference, PID_EdgeRef);
@@ -46,14 +46,14 @@ asiData_ReCoedgeNode::asiData_ReCoedgeNode() : ActData_BaseNode()
 
 //-----------------------------------------------------------------------------
 
-Handle(ActAPI_INode) asiData_ReCoedgeNode::Instance()
+Handle(ActAPI_INode) asiData_ReCoEdgeNode::Instance()
 {
-  return new asiData_ReCoedgeNode();
+  return new asiData_ReCoEdgeNode();
 }
 
 //-----------------------------------------------------------------------------
 
-void asiData_ReCoedgeNode::Init(const Handle(asiData_ReEdgeNode)& edge,
+void asiData_ReCoEdgeNode::Init(const Handle(asiData_ReEdgeNode)& edge,
                                 const bool                        samesense)
 {
   // Initialize Parameters.
@@ -68,21 +68,21 @@ void asiData_ReCoedgeNode::Init(const Handle(asiData_ReEdgeNode)& edge,
 
 //-----------------------------------------------------------------------------
 
-TCollection_ExtendedString asiData_ReCoedgeNode::GetName()
+TCollection_ExtendedString asiData_ReCoEdgeNode::GetName()
 {
   return ActParamTool::AsName( this->Parameter(PID_Name) )->GetValue();
 }
 
 //-----------------------------------------------------------------------------
 
-void asiData_ReCoedgeNode::SetName(const TCollection_ExtendedString& name)
+void asiData_ReCoEdgeNode::SetName(const TCollection_ExtendedString& name)
 {
   ActParamTool::AsName( this->Parameter(PID_Name) )->SetValue(name);
 }
 
 //-----------------------------------------------------------------------------
 
-Handle(asiData_ReEdgeNode) asiData_ReCoedgeNode::GetEdge() const
+Handle(asiData_ReEdgeNode) asiData_ReCoEdgeNode::GetEdge() const
 {
   Handle(ActAPI_IDataCursor)
     dc = ActParamTool::AsReference( this->Parameter(PID_EdgeRef) )->GetTarget();
@@ -98,7 +98,7 @@ Handle(asiData_ReEdgeNode) asiData_ReCoedgeNode::GetEdge() const
 
 //-----------------------------------------------------------------------------
 
-void asiData_ReCoedgeNode::SetEdge(const Handle(asiData_ReEdgeNode)& edge)
+void asiData_ReCoEdgeNode::SetEdge(const Handle(asiData_ReEdgeNode)& edge)
 {
   if ( edge.IsNull() )
     this->DisconnectReference(PID_EdgeRef);
@@ -108,7 +108,7 @@ void asiData_ReCoedgeNode::SetEdge(const Handle(asiData_ReEdgeNode)& edge)
 
 //-----------------------------------------------------------------------------
 
-Handle(asiData_ReVertexNode) asiData_ReCoedgeNode::GetFirstVertex() const
+Handle(asiData_ReVertexNode) asiData_ReCoEdgeNode::GetFirstVertex() const
 {
   Handle(asiData_ReEdgeNode)   edge = this->GetEdge();
   Handle(asiData_ReVertexNode) vf   = edge->GetFirstVertex();
@@ -122,7 +122,7 @@ Handle(asiData_ReVertexNode) asiData_ReCoedgeNode::GetFirstVertex() const
 
 //-----------------------------------------------------------------------------
 
-Handle(asiData_ReVertexNode) asiData_ReCoedgeNode::GetLastVertex() const
+Handle(asiData_ReVertexNode) asiData_ReCoEdgeNode::GetLastVertex() const
 {
   Handle(asiData_ReEdgeNode)   edge = this->GetEdge();
   Handle(asiData_ReVertexNode) vf   = edge->GetFirstVertex();
@@ -136,21 +136,21 @@ Handle(asiData_ReVertexNode) asiData_ReCoedgeNode::GetLastVertex() const
 
 //-----------------------------------------------------------------------------
 
-bool asiData_ReCoedgeNode::IsSameSense() const
+bool asiData_ReCoEdgeNode::IsSameSense() const
 {
   return ActParamTool::AsBool( this->Parameter(PID_SameSense) )->GetValue();
 }
 
 //-----------------------------------------------------------------------------
 
-void asiData_ReCoedgeNode::SetSameSense(const bool isSameSense)
+void asiData_ReCoEdgeNode::SetSameSense(const bool isSameSense)
 {
   ActParamTool::AsBool( this->Parameter(PID_SameSense) )->SetValue(isSameSense);
 }
 
 //-----------------------------------------------------------------------------
 
-Handle(asiData_ReCoedgeNode) asiData_ReCoedgeNode::GetOpposite() const
+Handle(asiData_ReCoEdgeNode) asiData_ReCoEdgeNode::GetOpposite() const
 {
   Handle(asiData_ReEdgeNode) edgeNode = this->GetEdge();
 
@@ -160,7 +160,7 @@ Handle(asiData_ReCoedgeNode) asiData_ReCoedgeNode::GetOpposite() const
   for ( ActAPI_HParameterList::Iterator it(*backRefs); it.More(); it.Next() )
   {
     const Handle(ActAPI_IUserParameter)& refParam = it.Value();
-    Handle(asiData_ReCoedgeNode)         refNode  = Handle(asiData_ReCoedgeNode)::DownCast( refParam->GetNode() );
+    Handle(asiData_ReCoEdgeNode)         refNode  = Handle(asiData_ReCoEdgeNode)::DownCast( refParam->GetNode() );
 
     if ( !refNode.IsNull() && refNode->GetId() != this->GetId() )
       return refNode;

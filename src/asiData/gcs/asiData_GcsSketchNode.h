@@ -60,6 +60,15 @@ public:
 
 public:
 
+  //! Tags of the child Nodes.
+  enum Child
+  {
+    Child_Grid = 1,
+    Child_Elements
+  };
+
+public:
+
   //! IDs for the underlying Parameters.
   enum ParamId
   {

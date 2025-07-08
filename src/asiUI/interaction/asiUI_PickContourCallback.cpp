@@ -106,7 +106,7 @@ void asiUI_PickContourCallback::Execute(vtkObject*    asiUI_NotUsed(pCaller),
 
   // Get current topological situation.
   Handle(asiData_RePatchNode)  patchNode      = topoNode->GetCurrentPatch();
-  Handle(asiData_ReCoedgeNode) prevCoedgeNode = topoNode->GetCurrentCoEdge();
+  Handle(asiData_ReCoEdgeNode) prevCoedgeNode = topoNode->GetCurrentCoEdge();
   Handle(asiData_ReVertexNode) lastVertexNode = topoNode->GetLastVertex();
   Handle(asiData_ReEdgeNode)   prevEdgeNode   = prevCoedgeNode.IsNull() ? nullptr : prevCoedgeNode->GetEdge();
 
@@ -352,7 +352,7 @@ bool
   // Get Topology Node and the currently composed entities.
   Handle(asiData_ReTopoNode)   topoNode        = m_model->GetReTopoNode();
   Handle(asiData_RePatchNode)  patchNode       = topoNode->GetCurrentPatch();
-  Handle(asiData_ReCoedgeNode) coedgeNode      = topoNode->GetCurrentCoEdge();
+  Handle(asiData_ReCoEdgeNode) coedgeNode      = topoNode->GetCurrentCoEdge();
   Handle(asiData_ReEdgeNode)   lastEdgeNode    = coedgeNode.IsNull() ? nullptr : coedgeNode->GetEdge();
   Handle(asiData_ReVertexNode) firstVertexNode = topoNode->GetFirstVertex();
   //
@@ -422,7 +422,7 @@ bool
     // Add coedge with inverse orientation.
     const size_t edgeIdx = this->chooseLeftTurnEdge(lastEdgeNode, target, isCurrentSameSense, edges);
     //
-    Handle(asiData_ReCoedgeNode)
+    Handle(asiData_ReCoEdgeNode)
       nextCoEdge = reApi.Create_CoEdge(patchNode, edges[edgeIdx], false);
 
     // Get next target vertex.
@@ -624,13 +624,13 @@ size_t
 
 //-----------------------------------------------------------------------------
 
-Handle(asiData_ReCoedgeNode)
+Handle(asiData_ReCoEdgeNode)
   asiUI_PickContourCallback::getPrevCoEdge(const Handle(asiData_ReEdgeNode)& currentEdge)
 {
   Handle(asiData_ReTopoNode)   topoNode   = m_model->GetReTopoNode();
   Handle(asiData_RePatchNode)  patchNode  = topoNode->GetCurrentPatch();
 
-  Handle(asiData_ReCoedgeNode) prevCoedgeNode;
+  Handle(asiData_ReCoEdgeNode) prevCoedgeNode;
   int iter = 0;
   //
   for ( Handle(ActAPI_IChildIterator) cit = patchNode->GetChildIterator();
@@ -638,8 +638,8 @@ Handle(asiData_ReCoedgeNode)
   {
     Handle(ActAPI_INode) childNode = cit->Value();
     //
-    const Handle(asiData_ReCoedgeNode)&
-      childCoedgeNode = Handle(asiData_ReCoedgeNode)::DownCast(childNode);
+    const Handle(asiData_ReCoEdgeNode)&
+      childCoedgeNode = Handle(asiData_ReCoEdgeNode)::DownCast(childNode);
 
     if ( iter && ( childCoedgeNode->GetEdge()->GetId() == currentEdge->GetId() ) )
     {
@@ -657,7 +657,7 @@ Handle(asiData_ReCoedgeNode)
 //-----------------------------------------------------------------------------
 
 gp_Vec
-  asiUI_PickContourCallback::getCoEdgeTrailingDir(const Handle(asiData_ReCoedgeNode)& coedge)
+  asiUI_PickContourCallback::getCoEdgeTrailingDir(const Handle(asiData_ReCoEdgeNode)& coedge)
 {
   Handle(asiData_ReEdgeNode) edge = coedge->GetEdge();
 
@@ -761,14 +761,14 @@ bool asiUI_PickContourCallback::projectLine(const gp_XYZ&        p1,
 
 //-----------------------------------------------------------------------------
 
-Handle(asiData_ReCoedgeNode)
+Handle(asiData_ReCoEdgeNode)
   asiUI_PickContourCallback::buildNewEdge(const Handle(asiData_ReVertexNode)& target,
                                           const bool                          doProjectLine)
 {
   // Get Topology Node and the currently composed entities.
   Handle(asiData_ReTopoNode)   topoNode       = m_model->GetReTopoNode();
   Handle(asiData_RePatchNode)  patchNode      = topoNode->GetCurrentPatch();
-  Handle(asiData_ReCoedgeNode) prevCoedgeNode = topoNode->GetCurrentCoEdge();
+  Handle(asiData_ReCoEdgeNode) prevCoedgeNode = topoNode->GetCurrentCoEdge();
   Handle(asiData_ReEdgeNode)   prevEdgeNode   = prevCoedgeNode.IsNull() ? nullptr : prevCoedgeNode->GetEdge();
 
   // Business logic of reconstruction.
@@ -793,7 +793,7 @@ Handle(asiData_ReCoedgeNode)
   reApi.ReconnectBuildEdgeFunc(nextEdgeNode);
 
   // Create coedge.
-  Handle(asiData_ReCoedgeNode)
+  Handle(asiData_ReCoEdgeNode)
     nextCoedgeNode = reApi.Create_CoEdge(patchNode, nextEdgeNode, true);
   //
   topoNode->SetCurrentCoEdge(nextCoedgeNode);
@@ -843,7 +843,7 @@ Handle(asiData_ReCoedgeNode)
 
 //-----------------------------------------------------------------------------
 
-Handle(asiData_ReCoedgeNode)
+Handle(asiData_ReCoEdgeNode)
   asiUI_PickContourCallback::buildNewEdge(const Handle(asiData_ReVertexNode)& target)
 {
   return this->buildNewEdge(target, false);
@@ -851,13 +851,13 @@ Handle(asiData_ReCoedgeNode)
 
 //-----------------------------------------------------------------------------
 
-Handle(asiData_ReCoedgeNode)
+Handle(asiData_ReCoEdgeNode)
   asiUI_PickContourCallback::buildNewCoEdge(const Handle(asiData_ReEdgeNode)& asiUI_NotUsed(edge),
                                             const bool                        asiUI_NotUsed(samesense))
 {
   //// Get Topology Node and the currently composed entities.
   //Handle(asiData_ReTopoNode)   topoNode       = m_model->GetReTopoNode();
-  //Handle(asiData_ReCoedgeNode) currCoedgeNode = topoNode->GetCurrentCoEdge();
+  //Handle(asiData_ReCoEdgeNode) currCoedgeNode = topoNode->GetCurrentCoEdge();
 
   //Handle(asiData_ReVertexNode)
   //  nextVertex = samesense ? edge->GetLastVertex()
@@ -867,7 +867,7 @@ Handle(asiData_ReCoedgeNode)
   //topoNode->SetLastVertex(nextVertex);
 
   //// Create next coedge.
-  //Handle(asiData_ReCoedgeNode)
+  //Handle(asiData_ReCoEdgeNode)
   //  coedgeNode = reApi.Create_CoEdge(patchNode, edgeNode, true);
   ////
   //topoNode->SetCurrentCoEdge(coedgeNode);

@@ -135,7 +135,7 @@ public:
   //! \param[in] edge      edge to reference.
   //! \param[in] samesense orientation flag.
   //! \return newly created Node.
-  asiEngine_EXPORT Handle(asiData_ReCoedgeNode)
+  asiEngine_EXPORT Handle(asiData_ReCoEdgeNode)
     Create_CoEdge(const Handle(asiData_RePatchNode)& patch,
                   const Handle(asiData_ReEdgeNode)&  edge,
                   const bool                         samesense);
@@ -146,7 +146,7 @@ public:
   //! \param[in] edge      edge to reference.
   //! \param[in] samesense orientation flag.
   //! \return newly created Node.
-  asiEngine_EXPORT Handle(asiData_ReCoedgeNode)
+  asiEngine_EXPORT Handle(asiData_ReCoEdgeNode)
     Create_CoEdge(const TCollection_ExtendedString&  name,
                   const Handle(asiData_RePatchNode)& patch,
                   const Handle(asiData_ReEdgeNode)&  edge,
@@ -242,8 +242,8 @@ public:
   //! \return true in case of success, false -- otherwise.
   asiEngine_EXPORT bool
     GetPatchesByEdge(const Handle(asiData_ReEdgeNode)& edge,
-                     Handle(asiData_ReCoedgeNode)&     coedgeLeft,
-                     Handle(asiData_ReCoedgeNode)&     coedgeRight,
+                     Handle(asiData_ReCoEdgeNode)&     coedgeLeft,
+                     Handle(asiData_ReCoEdgeNode)&     coedgeRight,
                      Handle(asiData_RePatchNode)&      patchLeft,
                      Handle(asiData_RePatchNode)&      patchRight) const;
 
@@ -254,7 +254,7 @@ public:
   //! \param[out] surf        constructed surface.
   //! \return true in case of success, false -- otherwise.
   asiEngine_EXPORT bool
-    FillPatchCoons(const std::vector<Handle(asiData_ReCoedgeNode)>& coedges,
+    FillPatchCoons(const std::vector<Handle(asiData_ReCoEdgeNode)>& coedges,
                    const int                                        minNumKnots,
                    Handle(Geom_BSplineSurface)&                     surf) const;
 
@@ -284,21 +284,21 @@ public:
   //! owning patch.
   //! \param[in] current current coedge.
   //! \return next coedge.
-  asiEngine_EXPORT Handle(asiData_ReCoedgeNode)
-    GetNext(const Handle(asiData_ReCoedgeNode)& current) const;
+  asiEngine_EXPORT Handle(asiData_ReCoEdgeNode)
+    GetNext(const Handle(asiData_ReCoEdgeNode)& current) const;
 
   //! Returns the coedge which is the previous to the passed one in its
   //! owning patch.
   //! \param[in] current current coedge.
   //! \return previous coedge.
-  asiEngine_EXPORT Handle(asiData_ReCoedgeNode)
-    GetPrevious(const Handle(asiData_ReCoedgeNode)& current) const;
+  asiEngine_EXPORT Handle(asiData_ReCoEdgeNode)
+    GetPrevious(const Handle(asiData_ReCoEdgeNode)& current) const;
 
   //! Returns the parametric surface associated with the passed coedge.
   //! \param[in] coedge coedge in question.
   //! \return host surface.
   asiEngine_EXPORT Handle(Geom_Surface)
-    GetSurface(const Handle(asiData_ReCoedgeNode)& coedge) const;
+    GetSurface(const Handle(asiData_ReCoEdgeNode)& coedge) const;
 
   //! Checks valence of the passed vertex, i.e., the number of edges which
   //! meet at this vertex.

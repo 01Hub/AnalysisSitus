@@ -306,7 +306,7 @@ Handle(asiData_ReEdgeNode)
 
 //-----------------------------------------------------------------------------
 
-Handle(asiData_ReCoedgeNode)
+Handle(asiData_ReCoEdgeNode)
   asiEngine_RE::Create_CoEdge(const Handle(asiData_RePatchNode)& patch,
                               const Handle(asiData_ReEdgeNode)&  edge,
                               const bool                         samesense)
@@ -316,15 +316,15 @@ Handle(asiData_ReCoedgeNode)
 
 //-----------------------------------------------------------------------------
 
-Handle(asiData_ReCoedgeNode)
+Handle(asiData_ReCoEdgeNode)
   asiEngine_RE::Create_CoEdge(const TCollection_ExtendedString&  name,
                               const Handle(asiData_RePatchNode)& patch,
                               const Handle(asiData_ReEdgeNode)&  edge,
                               const bool                         samesense)
 {
   // Add Node to Partition.
-  Handle(asiData_ReCoedgeNode)
-    coedge_n = Handle(asiData_ReCoedgeNode)::DownCast( asiData_ReCoedgeNode::Instance() );
+  Handle(asiData_ReCoEdgeNode)
+    coedge_n = Handle(asiData_ReCoEdgeNode)::DownCast( asiData_ReCoEdgeNode::Instance() );
   //
   m_model->Partition(asiEngine_Model::Partition_ReCoEdge)->AddNode(coedge_n);
 
@@ -416,8 +416,8 @@ void asiEngine_RE::CollectBoundaryPoints(const Handle(asiData_RePatchNode)& patc
   // Iterate over the coedges.
   for ( Handle(ActAPI_IChildIterator) cit = patch->GetChildIterator(); cit->More(); cit->Next() )
   {
-    Handle(asiData_ReCoedgeNode)
-      coedge = Handle(asiData_ReCoedgeNode)::DownCast( cit->Value() );
+    Handle(asiData_ReCoEdgeNode)
+      coedge = Handle(asiData_ReCoEdgeNode)::DownCast( cit->Value() );
     //
     if ( coedge.IsNull() || !coedge->IsWellFormed() )
       continue;
@@ -447,8 +447,8 @@ void asiEngine_RE::CollectVertexPoints(const Handle(asiData_RePatchNode)& patch,
   // Iterate over the coedges.
   for ( Handle(ActAPI_IChildIterator) cit = patch->GetChildIterator(); cit->More(); cit->Next() )
   {
-    Handle(asiData_ReCoedgeNode)
-      coedge = Handle(asiData_ReCoedgeNode)::DownCast( cit->Value() );
+    Handle(asiData_ReCoEdgeNode)
+      coedge = Handle(asiData_ReCoEdgeNode)::DownCast( cit->Value() );
     //
     if ( coedge.IsNull() || !coedge->IsWellFormed() )
       continue;
@@ -484,8 +484,8 @@ void asiEngine_RE::CollectContourTriangles(const Handle(asiData_RePatchNode)& pa
   // Iterate over the coedges.
   for ( Handle(ActAPI_IChildIterator) cit = patch->GetChildIterator(); cit->More(); cit->Next() )
   {
-    Handle(asiData_ReCoedgeNode)
-      coedge = Handle(asiData_ReCoedgeNode)::DownCast( cit->Value() );
+    Handle(asiData_ReCoEdgeNode)
+      coedge = Handle(asiData_ReCoEdgeNode)::DownCast( cit->Value() );
     //
     if ( coedge.IsNull() || !coedge->IsWellFormed() )
       continue;
@@ -726,8 +726,8 @@ bool
 
 bool
   asiEngine_RE::GetPatchesByEdge(const Handle(asiData_ReEdgeNode)& edge,
-                                 Handle(asiData_ReCoedgeNode)&     coedgeLeft,
-                                 Handle(asiData_ReCoedgeNode)&     coedgeRight,
+                                 Handle(asiData_ReCoEdgeNode)&     coedgeLeft,
+                                 Handle(asiData_ReCoEdgeNode)&     coedgeRight,
                                  Handle(asiData_RePatchNode)&      patchLeft,
                                  Handle(asiData_RePatchNode)&      patchRight) const
 {
@@ -743,7 +743,7 @@ bool
     Handle(ActData_ReferenceParameter) ref = ActParamTool::AsReference( rit.Value() );
 
     // Get owning Node for the reference.
-    Handle(asiData_ReCoedgeNode) coedge = Handle(asiData_ReCoedgeNode)::DownCast( ref->GetNode() );
+    Handle(asiData_ReCoEdgeNode) coedge = Handle(asiData_ReCoEdgeNode)::DownCast( ref->GetNode() );
     //
     if ( coedge.IsNull() )
       continue;
@@ -765,7 +765,7 @@ bool
 
 //-----------------------------------------------------------------------------
 
-bool asiEngine_RE::FillPatchCoons(const std::vector<Handle(asiData_ReCoedgeNode)>& coedges,
+bool asiEngine_RE::FillPatchCoons(const std::vector<Handle(asiData_ReCoEdgeNode)>& coedges,
                                   const int                                        minNumKnots,
                                   Handle(Geom_BSplineSurface)&                     surf) const
 {
@@ -783,7 +783,7 @@ bool asiEngine_RE::FillPatchCoons(const std::vector<Handle(asiData_ReCoedgeNode)
   // flags stored in coedges, so that the 4-sided contour is properly oriented.
   for ( size_t k = 0; k < coedges.size(); ++k )
   {
-    const Handle(asiData_ReCoedgeNode)& coedge = coedges[k];
+    const Handle(asiData_ReCoEdgeNode)& coedge = coedges[k];
     //
     if ( coedge.IsNull() || !coedge->IsWellFormed() )
     {
@@ -1023,17 +1023,17 @@ void asiEngine_RE::ReconnectSmoothenCornersFunc(const Handle(asiData_ReEdgeNode)
   /* Collect output arguments. */
 
   // Get coedges.
-  const Handle(asiData_ReCoedgeNode)& coedgeLeft     = jointAdt.GetCoedgeLeft();
-  const Handle(asiData_ReCoedgeNode)& coedgeLeftBot  = jointAdt.GetCoedgeLeftBot();
-  const Handle(asiData_ReCoedgeNode)& coedgeLeftTop  = jointAdt.GetCoedgeLeftTop();
-  const Handle(asiData_ReCoedgeNode)& coedgeRight    = jointAdt.GetCoedgeRight();
-  const Handle(asiData_ReCoedgeNode)& coedgeRightBot = jointAdt.GetCoedgeRightBot();
-  const Handle(asiData_ReCoedgeNode)& coedgeRightTop = jointAdt.GetCoedgeRightTop();
+  const Handle(asiData_ReCoEdgeNode)& coedgeLeft     = jointAdt.GetCoedgeLeft();
+  const Handle(asiData_ReCoEdgeNode)& coedgeLeftBot  = jointAdt.GetCoedgeLeftBot();
+  const Handle(asiData_ReCoEdgeNode)& coedgeLeftTop  = jointAdt.GetCoedgeLeftTop();
+  const Handle(asiData_ReCoEdgeNode)& coedgeRight    = jointAdt.GetCoedgeRight();
+  const Handle(asiData_ReCoEdgeNode)& coedgeRightBot = jointAdt.GetCoedgeRightBot();
+  const Handle(asiData_ReCoEdgeNode)& coedgeRightTop = jointAdt.GetCoedgeRightTop();
   //
-  Handle(asiData_ReCoedgeNode) coedgeLeftBotOpp  = coedgeLeftBot  ->GetOpposite();
-  Handle(asiData_ReCoedgeNode) coedgeRightBotOpp = coedgeRightBot ->GetOpposite();
-  Handle(asiData_ReCoedgeNode) coedgeLeftTopOpp  = coedgeLeftTop  ->GetOpposite();
-  Handle(asiData_ReCoedgeNode) coedgeRightTopOpp = coedgeRightTop ->GetOpposite();
+  Handle(asiData_ReCoEdgeNode) coedgeLeftBotOpp  = coedgeLeftBot  ->GetOpposite();
+  Handle(asiData_ReCoEdgeNode) coedgeRightBotOpp = coedgeRightBot ->GetOpposite();
+  Handle(asiData_ReCoEdgeNode) coedgeLeftTopOpp  = coedgeLeftTop  ->GetOpposite();
+  Handle(asiData_ReCoEdgeNode) coedgeRightTopOpp = coedgeRightTop ->GetOpposite();
 
   // The number of outputs is variable as not all edges have the equal number
   // of coedges (e.g., naked edges have one coedge, while shared edges have
@@ -1041,22 +1041,22 @@ void asiEngine_RE::ReconnectSmoothenCornersFunc(const Handle(asiData_ReEdgeNode)
   ActParamStream outputs;
   //
   if ( !coedgeLeft.IsNull() )
-    outputs << coedgeLeft->Parameter(asiData_ReCoedgeNode::PID_SameSense);
+    outputs << coedgeLeft->Parameter(asiData_ReCoEdgeNode::PID_SameSense);
   //
   if ( !coedgeRight.IsNull() )
-    outputs << coedgeRight->Parameter(asiData_ReCoedgeNode::PID_SameSense);
+    outputs << coedgeRight->Parameter(asiData_ReCoEdgeNode::PID_SameSense);
   //
   if ( !coedgeLeftBotOpp.IsNull() )
-    outputs << coedgeLeftBotOpp->Parameter(asiData_ReCoedgeNode::PID_SameSense);
+    outputs << coedgeLeftBotOpp->Parameter(asiData_ReCoEdgeNode::PID_SameSense);
   //
   if ( !coedgeRightBotOpp.IsNull() )
-    outputs << coedgeRightBotOpp->Parameter(asiData_ReCoedgeNode::PID_SameSense);
+    outputs << coedgeRightBotOpp->Parameter(asiData_ReCoEdgeNode::PID_SameSense);
   //
   if ( !coedgeLeftTopOpp.IsNull() )
-    outputs << coedgeLeftTopOpp->Parameter(asiData_ReCoedgeNode::PID_SameSense);
+    outputs << coedgeLeftTopOpp->Parameter(asiData_ReCoEdgeNode::PID_SameSense);
   //
   if ( !coedgeRightTopOpp.IsNull() )
-    outputs << coedgeRightTopOpp->Parameter(asiData_ReCoedgeNode::PID_SameSense);
+    outputs << coedgeRightTopOpp->Parameter(asiData_ReCoEdgeNode::PID_SameSense);
 
   /* Connect Tree Function. */
 
@@ -1085,10 +1085,10 @@ void asiEngine_RE::ReconnectBuildPatchFunc(const Handle(asiData_RePatchNode)& pa
   std::vector<Handle(asiData_ReEdgeNode)> edges;
   for ( Handle(ActAPI_IChildIterator) cit = patch->GetChildIterator(); cit->More(); cit->Next() )
   {
-    Handle(asiData_ReCoedgeNode)
-      coedge = Handle(asiData_ReCoedgeNode)::DownCast( cit->Value() );
+    Handle(asiData_ReCoEdgeNode)
+      coedge = Handle(asiData_ReCoEdgeNode)::DownCast( cit->Value() );
 
-    inputs << coedge->Parameter(asiData_ReCoedgeNode::PID_SameSense);
+    inputs << coedge->Parameter(asiData_ReCoEdgeNode::PID_SameSense);
 
     // Get reference to edge.
     edges.push_back( coedge->GetEdge() );
@@ -1121,7 +1121,7 @@ void asiEngine_RE::ReconnectSmoothenPatchesFunc(const Handle(asiData_ReEdgeNode)
 
   /* Collect input arguments. */
 
-  Handle(asiData_ReCoedgeNode) coedgeLeft, coedgeRight;
+  Handle(asiData_ReCoEdgeNode) coedgeLeft, coedgeRight;
   Handle(asiData_RePatchNode)  patchLeft,  patchRight;
   //
   if ( !this->GetPatchesByEdge(edge, coedgeLeft, coedgeRight, patchLeft, patchRight) )
@@ -1144,8 +1144,8 @@ void asiEngine_RE::ReconnectSmoothenPatchesFunc(const Handle(asiData_ReEdgeNode)
 
 //-----------------------------------------------------------------------------
 
-Handle(asiData_ReCoedgeNode)
-  asiEngine_RE::GetNext(const Handle(asiData_ReCoedgeNode)& current) const
+Handle(asiData_ReCoEdgeNode)
+  asiEngine_RE::GetNext(const Handle(asiData_ReCoEdgeNode)& current) const
 {
   // Get patch.
   Handle(asiData_RePatchNode)
@@ -1160,7 +1160,7 @@ Handle(asiData_ReCoedgeNode)
 
   // If the current coedge is the last one, the next will be the first one.
   if ( children->Last()->GetId() == current->GetId() )
-    return Handle(asiData_ReCoedgeNode)::DownCast( children->First() );
+    return Handle(asiData_ReCoEdgeNode)::DownCast( children->First() );
 
   // Find the current Node among the children.
   for ( ActAPI_HNodeList::Iterator it(*children); it.More(); it.Next() )
@@ -1168,7 +1168,7 @@ Handle(asiData_ReCoedgeNode)
     if ( it.Value()->GetId() == current->GetId() )
     {
       it.Next();
-      return Handle(asiData_ReCoedgeNode)::DownCast( it.Value() );
+      return Handle(asiData_ReCoEdgeNode)::DownCast( it.Value() );
     }
   }
 
@@ -1177,8 +1177,8 @@ Handle(asiData_ReCoedgeNode)
 
 //-----------------------------------------------------------------------------
 
-Handle(asiData_ReCoedgeNode)
-  asiEngine_RE::GetPrevious(const Handle(asiData_ReCoedgeNode)& current) const
+Handle(asiData_ReCoEdgeNode)
+  asiEngine_RE::GetPrevious(const Handle(asiData_ReCoEdgeNode)& current) const
 {
   // Get patch.
   Handle(asiData_RePatchNode)
@@ -1193,7 +1193,7 @@ Handle(asiData_ReCoedgeNode)
 
   // If the current coedge is the first one, the previous will be the last one.
   if ( children->First()->GetId() == current->GetId() )
-    return Handle(asiData_ReCoedgeNode)::DownCast( children->Last() );
+    return Handle(asiData_ReCoEdgeNode)::DownCast( children->Last() );
 
   // Find the current Node among the children.
   Handle(ActAPI_INode) prev;
@@ -1202,7 +1202,7 @@ Handle(asiData_ReCoedgeNode)
     Handle(ActAPI_INode) next = it.Value();
 
     if ( !prev.IsNull() && ( next->GetId() == current->GetId() ) )
-      return Handle(asiData_ReCoedgeNode)::DownCast(prev);
+      return Handle(asiData_ReCoEdgeNode)::DownCast(prev);
 
     prev = next;
   }
@@ -1213,7 +1213,7 @@ Handle(asiData_ReCoedgeNode)
 //-----------------------------------------------------------------------------
 
 Handle(Geom_Surface)
-  asiEngine_RE::GetSurface(const Handle(asiData_ReCoedgeNode)& coedge) const
+  asiEngine_RE::GetSurface(const Handle(asiData_ReCoEdgeNode)& coedge) const
 {
   // Get patch.
   Handle(asiData_RePatchNode)

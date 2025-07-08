@@ -112,7 +112,7 @@ Handle(asiData_RePatchNode) asiData_ReTopoNode::GetCurrentPatch() const
 
 //! Sets reference to the currently composed CoEdge.
 //! \param[in] coedge reference to set.
-void asiData_ReTopoNode::SetCurrentCoEdge(const Handle(asiData_ReCoedgeNode)& coedge)
+void asiData_ReTopoNode::SetCurrentCoEdge(const Handle(asiData_ReCoEdgeNode)& coedge)
 {
   if ( coedge.IsNull() )
     this->DisconnectReference(PID_CurrentCoEdgeRef);
@@ -121,18 +121,18 @@ void asiData_ReTopoNode::SetCurrentCoEdge(const Handle(asiData_ReCoedgeNode)& co
 }
 
 //! \return referenced CoEdge Node.
-Handle(asiData_ReCoedgeNode) asiData_ReTopoNode::GetCurrentCoEdge() const
+Handle(asiData_ReCoEdgeNode) asiData_ReTopoNode::GetCurrentCoEdge() const
 {
   Handle(ActAPI_IDataCursor)
     dc = ActParamTool::AsReference( this->Parameter(PID_CurrentCoEdgeRef) )->GetTarget();
   //
   if ( dc.IsNull() ||
       !dc->IsWellFormed() ||
-      !dc->IsInstance( STANDARD_TYPE(asiData_ReCoedgeNode) ) )
+      !dc->IsInstance( STANDARD_TYPE(asiData_ReCoEdgeNode) ) )
     //
     return nullptr;
 
-  return Handle(asiData_ReCoedgeNode)::DownCast(dc);
+  return Handle(asiData_ReCoEdgeNode)::DownCast(dc);
 }
 
 //! Sets reference to the first created Vertex.

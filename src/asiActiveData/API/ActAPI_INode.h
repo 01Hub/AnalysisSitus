@@ -269,7 +269,7 @@ public:
     RemoveChildNode(const Handle(ActAPI_INode)& theNode) = 0;
 
   virtual Handle(ActAPI_INode)
-    GetParentNode() = 0;
+    GetParentNode() const = 0;
 
 // Embedded Tree Function mechanism:
 public:

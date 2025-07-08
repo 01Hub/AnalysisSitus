@@ -160,17 +160,28 @@ Handle(asiData_GcsLineNode)
   //
   m_model->Partition(asiEngine_Model::Partition_GcsLine)->AddNode(N);
 
+  // Elements Node.
+  Handle(ActAPI_INode)
+    elemsNode = sketch->GetChildNode(asiData_GcsSketchNode::Child_Elements);
+
   // Generate unique name
   t_extString name = "l";
-  name = ActData_UniqueNodeName::Generate(ActData_SiblingNodes::CreateForChild(N, sketch), name);
+  name = ActData_UniqueNodeName::Generate(ActData_SiblingNodes::CreateForChild(N, elemsNode), name);
 
   // Initialize.
   N->Init();
   N->SetName(name);
   N->SetPoint1(P1);
   N->SetPoint2(P2);
-  //
-  sketch->AddChildNode(N);
+  N->SetUserFlags(NodeFlag_IsPresentedInPartView |
+                  NodeFlag_IsPresentationVisible |
+                  NodeFlag_IsStructural);
+
+  // Add under the "Elements" Node.
+  elemsNode->AddChildNode(N);
+
+  // Rebuild shape once the parent sketch plane is defined.
+  N->RebuildShape();
 
   return N;
 }

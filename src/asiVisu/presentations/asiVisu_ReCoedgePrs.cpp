@@ -51,8 +51,8 @@
 asiVisu_ReCoedgePrs::asiVisu_ReCoedgePrs(const Handle(ActAPI_INode)& N)
 : asiVisu_DefaultPrs(N)
 {
-  Handle(asiData_ReCoedgeNode)
-    coedge_n = Handle(asiData_ReCoedgeNode)::DownCast(N);
+  Handle(asiData_ReCoEdgeNode)
+    coedge_n = Handle(asiData_ReCoEdgeNode)::DownCast(N);
 
   // Create Data Providere.
   Handle(asiVisu_ReCoedgeDataProvider)

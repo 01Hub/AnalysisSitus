@@ -31,8 +31,15 @@
 // Own include
 #include "asiData_GcsLineNode.h"
 
+// asiData includes
+#include "asiData_GcsSketchNode.h"
+
 // Active Data includes
 #include <ActData_ParameterFactory.h>
+
+// OpenCascade includes
+#include <BRepBuilderAPI_MakeEdge.hxx>
+#include <ElSLib.hxx>
 
 //-----------------------------------------------------------------------------
 
@@ -41,6 +48,7 @@ asiData_GcsLineNode::asiData_GcsLineNode() : ActData_BaseNode()
   REGISTER_PARAMETER(Name,      PID_Name);
   REGISTER_PARAMETER(RealArray, PID_P1);
   REGISTER_PARAMETER(RealArray, PID_P2);
+  REGISTER_PARAMETER(Shape,     PID_Shape);
 }
 
 //-----------------------------------------------------------------------------
@@ -59,6 +67,9 @@ void asiData_GcsLineNode::Init()
   // The line segment is initially degenerated.
   P_RealArray(this, PID_P1)->SetArray(nullptr);
   P_RealArray(this, PID_P2)->SetArray(nullptr);
+
+  // Null shape in the beginning.
+  P_Shape(this, PID_Shape)->SetShape( TopoDS_Shape() );
 }
 
 //-----------------------------------------------------------------------------
@@ -98,7 +109,11 @@ void asiData_GcsLineNode::SetPoint1(const gp_XY& coords)
   arr->ChangeValue(0) = coords.X();
   arr->ChangeValue(1) = coords.Y();
 
+  // Set coordinates.
   P_RealArray(this, PID_P1)->SetArray(arr);
+
+  // Build edge.
+  this->RebuildShape();
 }
 
 //-----------------------------------------------------------------------------
@@ -124,5 +139,52 @@ void asiData_GcsLineNode::SetPoint2(const gp_XY& coords)
   arr->ChangeValue(0) = coords.X();
   arr->ChangeValue(1) = coords.Y();
 
+  // Set coordinates.
   P_RealArray(this, PID_P2)->SetArray(arr);
+
+  // Build edge.
+  this->RebuildShape();
+}
+
+//-----------------------------------------------------------------------------
+
+void asiData_GcsLineNode::RebuildShape()
+{
+  P_Shape(this, PID_Shape)->SetShape( this->makeEdge() );
+}
+
+//-----------------------------------------------------------------------------
+
+TopoDS_Shape asiData_GcsLineNode::makeEdge() const
+{
+  std::optional<gp_XY> P1 = this->GetPoint1();
+  std::optional<gp_XY> P2 = this->GetPoint2();
+  //
+  if ( !P1.has_value() || !P2.has_value() )
+    return TopoDS_Shape();
+
+  std::optional<gp_Ax3> ax;
+
+  // Step two levels up for the parent sketch.
+  Handle(ActAPI_INode) elemsNode = this->GetParentNode();
+  //
+  if ( elemsNode.IsNull() )
+    return TopoDS_Shape();
+  //
+  Handle(asiData_GcsSketchNode)
+    sketchNode = Handle(asiData_GcsSketchNode)::DownCast( elemsNode->GetParentNode() );
+  //
+  if ( sketchNode.IsNull() )
+    return TopoDS_Shape();
+
+  // Get the sketch definition plane.
+  sketchNode->GetPlane(ax);
+  //
+  if ( !ax.has_value() )
+    return TopoDS_Shape();
+
+  gp_Pnt P1_3d = ElSLib::PlaneValue(P1->X(), P1->Y(), *ax);
+  gp_Pnt P2_3d = ElSLib::PlaneValue(P2->X(), P2->Y(), *ax);
+
+  return BRepBuilderAPI_MakeEdge(P1_3d, P2_3d);
 }

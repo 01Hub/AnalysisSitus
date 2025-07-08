@@ -54,6 +54,7 @@
 #include <asiVisu_DeviationPrs.h>
 #include <asiVisu_DiscrFacePrs.h>
 #include <asiVisu_FaceDomainPrs.h>
+#include <asiVisu_GcsLinePrs.h>
 #include <asiVisu_GeomBoundaryEdgesPrs.h>
 #include <asiVisu_GeomCurvePrs.h>
 #include <asiVisu_GeomEdgePrs.h>
@@ -227,6 +228,7 @@ int main(int argc, char** argv)
   REGISTER_PRESENTATION(asiVisu_ReVertexPrs)
   REGISTER_PRESENTATION(asiVisu_ThicknessPrs)
   REGISTER_PRESENTATION(asiVisu_ClearancePrs)
+  REGISTER_PRESENTATION(asiVisu_GcsLinePrs)
 
   // Imperative viewer.
   REGISTER_PRESENTATION(asiVisu_IVAxesPrs)

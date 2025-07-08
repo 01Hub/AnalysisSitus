@@ -267,7 +267,7 @@ bool
 //-----------------------------------------------------------------------------
 
 Handle(Geom_Curve)
-  asiEngine_PatchJointAdaptor::getCoedgeCurveRepr(const Handle(asiData_ReCoedgeNode)& coedgeNode) const
+  asiEngine_PatchJointAdaptor::getCoedgeCurveRepr(const Handle(asiData_ReCoEdgeNode)& coedgeNode) const
 {
   // Get edge.
   Handle(asiData_ReEdgeNode)

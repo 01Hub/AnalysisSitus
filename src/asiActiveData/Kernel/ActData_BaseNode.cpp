@@ -489,7 +489,7 @@ Standard_Boolean ActData_BaseNode::RemoveChildNode(const Handle(ActAPI_INode)& t
 //! Returns parent Data Node for this one. If a parent does not exists, a NULL
 //! handle is returned.
 //! \return parent Data Node.
-Handle(ActAPI_INode) ActData_BaseNode::GetParentNode()
+Handle(ActAPI_INode) ActData_BaseNode::GetParentNode() const
 {
   // Access the internal Tree Node attribute
   Handle(TDataStd_TreeNode) aNodeAttr = m_paramScope.Meta->GetCAFTreeNode();

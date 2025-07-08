@@ -96,9 +96,9 @@ public:
     GetCurrentPatch() const;
 
   asiData_EXPORT void
-    SetCurrentCoEdge(const Handle(asiData_ReCoedgeNode)& coedge);
+    SetCurrentCoEdge(const Handle(asiData_ReCoEdgeNode)& coedge);
 
-  asiData_EXPORT Handle(asiData_ReCoedgeNode)
+  asiData_EXPORT Handle(asiData_ReCoEdgeNode)
     GetCurrentCoEdge() const;
 
   asiData_EXPORT void

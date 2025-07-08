@@ -348,7 +348,7 @@ public:
     RemoveChildNode(const Handle(ActAPI_INode)& theNode);
 
   ActData_EXPORT virtual Handle(ActAPI_INode)
-    GetParentNode();
+    GetParentNode() const;
 
 // OCAF internals:
 public:

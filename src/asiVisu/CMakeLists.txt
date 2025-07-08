@@ -158,6 +158,7 @@ set (presentations_H_FILES
   presentations/asiVisu_DeviationPrs.h
   presentations/asiVisu_DiscrFacePrs.h
   presentations/asiVisu_FaceDomainPrs.h
+  presentations/asiVisu_GcsLinePrs.h
   presentations/asiVisu_GeomBoundaryEdgesPrs.h
   presentations/asiVisu_GeomCurvePrs.h
   presentations/asiVisu_GeomEdgePrs.h
@@ -201,6 +202,7 @@ set (presentations_CPP_FILES
   presentations/asiVisu_DeviationPrs.cpp
   presentations/asiVisu_DiscrFacePrs.cpp
   presentations/asiVisu_FaceDomainPrs.cpp
+  presentations/asiVisu_GcsLinePrs.cpp
   presentations/asiVisu_GeomBoundaryEdgesPrs.cpp
   presentations/asiVisu_GeomCurvePrs.cpp
   presentations/asiVisu_GeomEdgePrs.cpp

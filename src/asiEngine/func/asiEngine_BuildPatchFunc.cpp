@@ -98,7 +98,7 @@ int asiEngine_BuildPatchFunc::execute(const Handle(ActAPI_HParameterList)& input
   }
 
   // Vector of coedges.
-  std::vector<Handle(asiData_ReCoedgeNode)> coedges;
+  std::vector<Handle(asiData_ReCoEdgeNode)> coedges;
 
   // Get Patch Node.
   Handle(asiData_RePatchNode)
@@ -143,8 +143,8 @@ int asiEngine_BuildPatchFunc::execute(const Handle(ActAPI_HParameterList)& input
 
     const Handle(ActAPI_IUserParameter)& uParam = it.Value();
     //
-    Handle(asiData_ReCoedgeNode)
-      coedge = Handle(asiData_ReCoedgeNode)::DownCast( uParam->GetNode() );
+    Handle(asiData_ReCoEdgeNode)
+      coedge = Handle(asiData_ReCoEdgeNode)::DownCast( uParam->GetNode() );
 
     if ( !coedge.IsNull() )
       coedges.push_back(coedge);

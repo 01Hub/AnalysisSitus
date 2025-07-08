@@ -53,7 +53,7 @@ public:
   //! Ctor.
   //! \param[in] N Edge Node to access the geometric data from.
   asiVisu_EXPORT
-    asiVisu_ReCoedgeDataProvider(const Handle(asiData_ReCoedgeNode)& N);
+    asiVisu_ReCoedgeDataProvider(const Handle(asiData_ReCoEdgeNode)& N);
 
 public:
 
@@ -93,7 +93,7 @@ protected:
 
 protected:
 
-  Handle(asiData_ReCoedgeNode) m_node; //!< Coedge Node.
+  Handle(asiData_ReCoEdgeNode) m_node; //!< Coedge Node.
 
 };
 

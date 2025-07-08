@@ -81,10 +81,10 @@ bool asiEngine_SmoothenCornersFunc::MustExecuteIntact(const Handle(ActAPI_HParam
     return false;
 
   // Get coedges.
-  const Handle(asiData_ReCoedgeNode)& coedgeLeftBot  = jointAdt.GetCoedgeLeftBot();
-  const Handle(asiData_ReCoedgeNode)& coedgeRightBot = jointAdt.GetCoedgeRightBot();
-  const Handle(asiData_ReCoedgeNode)& coedgeLeftTop  = jointAdt.GetCoedgeLeftTop();
-  const Handle(asiData_ReCoedgeNode)& coedgeRightTop = jointAdt.GetCoedgeRightTop();
+  const Handle(asiData_ReCoEdgeNode)& coedgeLeftBot  = jointAdt.GetCoedgeLeftBot();
+  const Handle(asiData_ReCoEdgeNode)& coedgeRightBot = jointAdt.GetCoedgeRightBot();
+  const Handle(asiData_ReCoEdgeNode)& coedgeLeftTop  = jointAdt.GetCoedgeLeftTop();
+  const Handle(asiData_ReCoEdgeNode)& coedgeRightTop = jointAdt.GetCoedgeRightTop();
 
   // Get referenced edges.
   Handle(asiData_ReEdgeNode) edgeLeftBot  = coedgeLeftBot  ->GetEdge();

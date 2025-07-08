@@ -39,7 +39,7 @@
 
 //-----------------------------------------------------------------------------
 
-asiVisu_ReCoedgeDataProvider::asiVisu_ReCoedgeDataProvider(const Handle(asiData_ReCoedgeNode)& N)
+asiVisu_ReCoedgeDataProvider::asiVisu_ReCoedgeDataProvider(const Handle(asiData_ReCoEdgeNode)& N)
 : asiVisu_DataProvider (),
   m_node               (N)
 {}
@@ -75,8 +75,8 @@ Handle(ActAPI_HParameterList)
   asiVisu_ReCoedgeDataProvider::translationSources() const
 {
   ActAPI_ParameterStream out;
-  out << m_node->Parameter(asiData_ReCoedgeNode::PID_EdgeRef)
-      << m_node->Parameter(asiData_ReCoedgeNode::PID_SameSense)
+  out << m_node->Parameter(asiData_ReCoEdgeNode::PID_EdgeRef)
+      << m_node->Parameter(asiData_ReCoEdgeNode::PID_SameSense)
       << m_node->GetParentNode()->Parameter(asiData_RePatchNode::PID_Surface);
 
   return out.List;

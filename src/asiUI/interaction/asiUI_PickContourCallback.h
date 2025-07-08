@@ -47,7 +47,7 @@
 
 class asiData_ReVertexNode;
 class asiData_RePatchNode;
-class asiData_ReCoedgeNode;
+class asiData_ReCoEdgeNode;
 class asiData_ReEdgeNode;
 
 //! Callback for interactive contour creation.
@@ -96,14 +96,14 @@ protected:
 // Non-transactional methods to operate with low-level data structure:
 protected:
 
-  Handle(asiData_ReCoedgeNode)
+  Handle(asiData_ReCoEdgeNode)
     buildNewEdge(const Handle(asiData_ReVertexNode)& target,
                  const bool                          doProjectLine);
 
-  Handle(asiData_ReCoedgeNode)
+  Handle(asiData_ReCoEdgeNode)
     buildNewEdge(const Handle(asiData_ReVertexNode)& target);
 
-  Handle(asiData_ReCoedgeNode)
+  Handle(asiData_ReCoEdgeNode)
     buildNewCoEdge(const Handle(asiData_ReEdgeNode)& edge,
                    const bool                        samesense);
 
@@ -123,11 +123,11 @@ protected:
                        const bool                               isSameSense,
                        std::vector<Handle(asiData_ReEdgeNode)>& candidates);
 
-  Handle(asiData_ReCoedgeNode)
+  Handle(asiData_ReCoEdgeNode)
     getPrevCoEdge(const Handle(asiData_ReEdgeNode)& currentEdge);
 
   gp_Vec
-    getCoEdgeTrailingDir(const Handle(asiData_ReCoedgeNode)& coedge);
+    getCoEdgeTrailingDir(const Handle(asiData_ReCoEdgeNode)& coedge);
 
   Handle(asiData_ReVertexNode)
     getPickedVertex(void* pCallData);
