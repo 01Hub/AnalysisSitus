@@ -64,6 +64,7 @@
 #include <asiData_ReVerticesNode.h>
 #include <asiData_RootNode.h>
 #include <asiData_SurfDeviationNode.h>
+#include <asiData_SurfNode.h>
 #include <asiData_ThicknessNode.h>
 
 // Active Data includes

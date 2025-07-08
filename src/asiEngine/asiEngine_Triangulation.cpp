@@ -34,6 +34,7 @@
 // asiData includes
 #include <asiData_DeviationNode.h>
 #include <asiData_IVPointSetNode.h>
+#include <asiData_PartNode.h>
 
 #if !defined BUILD_ALGO_ONLY
   // asiVisu includes
@@ -45,6 +46,7 @@
 #include <asiAlgo_CheckDeviations.h>
 #include <asiAlgo_FileFormat.h>
 #include <asiAlgo_Timer.h>
+#include <asiAlgo_Utils.h>
 
 #if defined USE_MOBIUS
   #include <mobius/cascade.h>
@@ -149,6 +151,7 @@ bool asiEngine_Triangulation::Import(const TCollection_AsciiString& filename)
   // Get Part Node.
   Handle(asiData_PartNode) partNode = m_model->GetPartNode();
   TCollection_AsciiString unitString = "mm";
+
   // Set filename and original units for reference.
   partNode->SetFilenameIn(filename);
   partNode->SetOriginalUnits(unitString);

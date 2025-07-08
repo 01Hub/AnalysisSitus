@@ -32,6 +32,7 @@
 #include "asiEngine_Features.h"
 
 // asiData includes
+#include <asiData_PartNode.h>
 #include <asiData_TriangulationNode.h>
 
 // asiAlgo includes

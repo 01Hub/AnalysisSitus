@@ -32,7 +32,10 @@
 #define asiEngine_IV_h
 
 // asiEngine includes
-#include <asiEngine_Base.h>
+#include "asiEngine_Base.h"
+
+// asiAlgo includes
+#include <asiAlgo_BaseCloud.h>
 
 #if !defined BUILD_ALGO_ONLY
   // asiVisu includes

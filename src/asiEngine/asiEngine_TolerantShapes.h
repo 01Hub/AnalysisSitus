@@ -32,10 +32,12 @@
 #define asiEngine_TolerantShapes_h
 
 // asiEngine includes
-#include <asiEngine_Base.h>
+#include "asiEngine_Base.h"
 
 // asiData includes
+#include <asiData_PartNode.h>
 #include <asiData_TolerantRangeNode.h>
+#include <asiData_TolerantShapesNode.h>
 
 #if !defined BUILD_ALGO_ONLY
   // asiVisu includes

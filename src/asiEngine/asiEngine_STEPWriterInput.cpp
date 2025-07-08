@@ -29,7 +29,10 @@
 //-----------------------------------------------------------------------------
 
 // Own include
-#include <asiEngine_STEPWriterInput.h>
+#include "asiEngine_STEPWriterInput.h"
+
+// asiData includes
+#include <asiData_PartNode.h>
 
 #if !defined BUILD_ALGO_ONLY
   // asiVisu includes

@@ -39,6 +39,7 @@
 
 // asiData includes
 #include <asiData_IVTopoItemNode.h>
+#include <asiData_PartNode.h>
 
 //-----------------------------------------------------------------------------
 

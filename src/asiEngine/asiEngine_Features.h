@@ -32,7 +32,10 @@
 #define asiEngine_Features_h
 
 // asiEngine includes
-#include <asiEngine_Base.h>
+#include "asiEngine_Base.h"
+
+// asiAlgo includes
+#include <asiAlgo_FeatureFaces.h>
 
 #if !defined BUILD_ALGO_ONLY
   // asiVisu includes
