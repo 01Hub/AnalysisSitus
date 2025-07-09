@@ -4435,8 +4435,7 @@ int ENGINE_CheckFacets(const Handle(asiTcl_Interp)& interp,
                        int                          argc,
                        const char**                 argv)
 {
-  (void) argc;
-  (void) argv;
+  const bool isFindSmall = interp->HasKeyword(argc, argv, "small");
 
   Handle(asiData_PartNode)
     partNode = cmdEngine::model->GetPartNode();
@@ -4459,7 +4458,7 @@ int ENGINE_CheckFacets(const Handle(asiTcl_Interp)& interp,
   asiAlgo_CheckValidity checker( interp->GetProgress(),
                                  interp->GetPlotter() );
 
-  const bool isOk = checker.CheckTriangulation(shape);
+  const bool isOk = checker.CheckTriangulation(shape, isFindSmall);
 
   if ( !isOk )
   {
@@ -5902,10 +5901,10 @@ void cmdEngine::Commands_Inspection(const Handle(asiTcl_Interp)&      interp,
   //-------------------------------------------------------------------------//
   interp->AddCommand("check-facets",
     //
-    "check-facets\n"
+    "check-facets [-small]\n"
     "\t Checks triangulation distributed by CAD faces. Returns 0 (zero) to the"
     "\t Tcl interpreter if the facets are broken and 1 if the facets"
-    "\t are good.",
+    "\t are good. Pass the '-small' keyword to find small triangles.",
     //
     __FILE__, group, ENGINE_CheckFacets);
 
