@@ -482,6 +482,54 @@ namespace asiAlgo_Utils
   //! Functions for verification of results.
   namespace Verify
   {
+    //! Compares two passed floating-point values.
+    //! \param[in] val1         the first value.
+    //! \param[in] val2         the second value.
+    //! \param[in] diff_percent the allowed difference in percentage regarding to
+    //!                         average value.
+    //! \param[in] resolution   the resolution for very small numbers (which are
+    //!                         impractical to compare: e.g. 0.0001 is 100% different from
+    //!                         0.0002, but both values are too small to consider this
+    //!                         difference as significant).
+    //! \return true in case of such fuzzy equality, false -- otherwise.
+    asiAlgo_EXPORT bool
+      AreEqual(const double val1,
+               const double val2,
+               const double diff_percent,
+               const double resolution);
+
+    //! Compares two passed coordinate triplets.
+    //! \param[in] coords1      the first coordinate triplet.
+    //! \param[in] coords2      the second coordinate triplet.
+    //! \param[in] diff_percent the allowed difference in percentage regarding to
+    //!                         average value.
+    //! \param[in] resolution   the resolution for very small numbers (which are
+    //!                         impractical to compare: e.g. 0.0001 is 100% different from
+    //!                         0.0002, but both values are too small to consider this
+    //!                         difference as significant).
+    //! \return true in case of such fuzzy equality, false -- otherwise.
+    asiAlgo_EXPORT bool
+      AreEqual(const gp_XYZ& coords1,
+               const gp_XYZ& coords2,
+               const double  diff_percent,
+               const double  resolution);
+
+    //! Compares two passed 3D points.
+    //! \param[in] P1           the first point.
+    //! \param[in] P2           the second point.
+    //! \param[in] diff_percent the allowed difference in percentage regarding to
+    //!                         average value.
+    //! \param[in] resolution   the resolution for very small numbers (which are
+    //!                         impractical to compare: e.g. 0.0001 is 100% different from
+    //!                         0.0002, but both values are too small to consider this
+    //!                         difference as significant).
+    //! \return true in case of such fuzzy equality, false -- otherwise.
+    asiAlgo_EXPORT bool
+      AreEqual(const gp_Pnt& P1,
+               const gp_Pnt& P2,
+               const double  diff_percent,
+               const double  resolution);
+
     //! Compares the two passed vectors by counting and matching occurrences
     //! of each element.
     //! \param[in] V1   the first vector.

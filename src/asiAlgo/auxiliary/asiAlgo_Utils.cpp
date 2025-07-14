@@ -1193,6 +1193,53 @@ std::string asiAlgo_Utils::Json::FromVector(const std::vector<int>& v)
 
 //-----------------------------------------------------------------------------
 
+bool asiAlgo_Utils::Verify::AreEqual(const double val1,
+                                     const double val2,
+                                     const double diff_percent,
+                                     const double resolution)
+{
+  if ( Abs(val1 - val2) < resolution )
+    return true;
+
+  const double avg    = (val1 + val2)/2.0;
+  const double actDev = Abs( (val1 - val2)/avg )*100.0;
+  //
+  return actDev < diff_percent;
+}
+
+//-----------------------------------------------------------------------------
+
+bool asiAlgo_Utils::Verify::AreEqual(const gp_XYZ& coords1,
+                                     const gp_XYZ& coords2,
+                                     const double  diff_percent,
+                                     const double  resolution)
+{
+  for ( int k = 1; k <= 3; ++k )
+  {
+    if ( !AreEqual(coords1.Coord(k),
+                   coords2.Coord(k),
+                   diff_percent,
+                   resolution) )
+    {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+//-----------------------------------------------------------------------------
+
+bool asiAlgo_Utils::Verify::AreEqual(const gp_Pnt& P1,
+                                     const gp_Pnt& P2,
+                                     const double  diff_percent,
+                                     const double  resolution)
+{
+  return AreEqual(P1.XYZ(), P2.XYZ(), diff_percent, resolution);
+}
+
+//-----------------------------------------------------------------------------
+
 bool asiAlgo_Utils::Verify::CompareOccurrences(const std::vector<double>& V1,
                                                const std::vector<double>& V2,
                                                const double               prec)
