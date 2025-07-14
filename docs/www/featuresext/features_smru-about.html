@@ -1,0 +1,475 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+ <head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <title>Analysis Situs: about SMRU (sheet metal recognition and unfolding SDK)</title>
+  <link rel="shortcut icon" type="image/png" href="../imgs/favicon.png"/>
+  <link rel="stylesheet" type="text/css" href="../css/situ-main-style.css">
+
+  <!-- [begin] Global site tag (gtag.js) - Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-112292727-2"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'UA-112292727-2');
+  </script>
+  <!-- [end] Google Analytics -->
+
+  <!--
+    Quick navigation script. Use a div with "toc-panel" class having a
+    nested div with "toc" id to place the navigation panel.
+  -->
+  <script src="../js/jquery-3.5.1.min.js"></script>
+  <script src="../js/toc.js"></script>
+
+  <!-- [begin] Code highlight -->
+  <link rel="stylesheet" href="../css/highlight.min.css">
+  <script src="../js/highlight.min.js"></script>
+  <!-- [end] Code highlight -->
+
+  <!-- [begin] Pseudocode -->
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
+          integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
+          crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+        tex2jax: {
+            inlineMath: [['$','$'], ['\\(','\\)']],
+            displayMath: [['$$','$$'], ['\\[','\\]']],
+            processEscapes: true,
+            processEnvironments: true,
+        }
+    });
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pseudocode@latest/build/pseudocode.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/pseudocode@latest/build/pseudocode.min.js"></script>
+  <!-- [end] Pseudocode -->
+
+</head>
+<body>
+
+<a name="top"></a> <!-- anchor for 'back to top' link -->
+<table width="100%"><tr><td>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td align="left" class="header">
+    <span class="header-logo"><a href="../index.html" class="header-href">Analysis&nbsp;Situs</a></span>
+    &nbsp;
+    ./<a class="header-href" href="../featuresext.html">extensions</a>/about SMRU
+  </td>
+</tr>
+</table>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td class="header-menu"><a href='https://analysissitus.org/forum/index.php?resources/analysis-situs.6/'>Download</a></td>
+  <td class="header-menu">
+    <div class="dropdown">
+      <button class="dropbtn">Features ...</button>
+      <div class="dropdown-content">
+        <a href="../features.html">Open source</a>
+        <a href="../featuresext.html">Commercial</a>
+      </div>
+    </div>
+  </td>
+  <td class="header-menu"><a href="https://gitlab.com/ssv/AnalysisSitus">Source code</a></td>
+  <td class="header-menu"><a href="http://analysissitus.org/forum/index.php">Forum</a></td>
+  <td class="header-menu"><a href="http://quaoar.su/blog/contact">Ask for support</a></td>
+</tr>
+</table>
+</td></tr></table>
+
+<div class="content-body">
+<!-- [BEGIN] contents -->
+
+<h1 id="smru-about-toc">Sheet Metal Recognition and Unfolding (SMRU)</h1>
+
+<div class="toc-panel"><div id="toc"></div></div>
+
+<h2 id="smru-about-overview">Overview</h2>
+
+<p>
+  Analysis Situs comes with a software development kit (SDK) for recognizing and unfolding sheet metal parts. This SDK has a long history, dating back to 2016, when we began developing a simple sheet metal unfolder for automated quotation. Since then, the approach has been revised and improved multiple times for better performance and accuracy. SMRU is being used by dozens of companies and individuals to recognize sheet metal parts, including flat and folded components, tubes, profiles, and bent tubes.
+</p>
+
+<p>
+  SMRU builds upon the open-sourced feature recognition framework of Analysis Situs. Some details on the processing of folded parts can be found in our journal paper [<a href="../references.html#slyadnev-bending-simulation-2025">Slyadnev 2025</a>] that gives a theoretical overview of the implemented algorithms related to press braking. In this volume of documentation, the essential features of SMRU and presented.
+</p>
+
+<h2 id="smru-about-types">Recognized types</h2>
+
+<p>
+  SMRU can recognize a variety of sheet metal types as digested in the following table.
+</p>
+
+<table align="center" style="border: 1px solid rgb(100, 100, 100);" cellpadding="5" cellspacing="0" width="100%">
+  <tr>
+    <td align="center" class="table-content-header" width="40%">
+      <div align="center"><a href="../imgs/ext/smru-flat-shape_03.png"><img src="../imgs/ext/smru-flat-shape_03.png" width="70%"/></a></div>
+    </td>
+    <td class="table-content-block">
+      <p>
+        <span class="code-inline">SHEET_METAL_FLAT</span>
+      </p>
+      <p>
+        Flat shapes are sheet metal parts that do not involve folding. Such parts can be carved with laser or waterjet cutting, which involves simple 2D routing over the outer contour. At the same time, these parts are allowed to have arbitrary milling features on the interior.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="40%">
+      <div align="center"><a href="../imgs/ext/smru-folded_01.png"><img src="../imgs/ext/smru-folded_01.png" width="100%"/></a></div>
+    </td>
+    <td class="table-content-block">
+      <p>
+        <span class="code-inline">SHEET_METAL_FOLDED</span>
+      </p>
+      <p>
+        Folded sheet metal parts may contain bending or rolling features. For such parts, SMRU automatically generates their flat patterns with the specified k-factor to control material deformation.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="40%">
+      <div align="center"><a href="../imgs/ext/smru-tube-rect.png"><img src="../imgs/ext/smru-tube-rect.png" width="70%"/></a></div>
+    </td>
+    <td class="table-content-block">
+      <p>
+        <span class="code-inline">TUBE_RECTANGULAR</span>
+      </p>
+      <p>
+        Rectangular tubes are occasionally referred to as "steel tubes," however we do not necessarily have to talk about material here. These parts have the same geometric features as folded sheet metal parts, but they are topologically closed. SMRU can tolerate missing inner or outer rounds at tube corners, but rounded corners must exist on at least one side.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="40%">
+      <div align="center"><a href="../imgs/ext/smru-tube-round.png"><img src="../imgs/ext/smru-tube-round.png" width="70%"/></a></div>
+    </td>
+    <td class="table-content-block">
+      <p>
+        <span class="code-inline">TUBE_ROUND</span>
+      </p>
+      <p>
+        Straight round tubes have two cylindrical sides and no open edges for unrolling.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="40%">
+      <div align="center"><a href="../imgs/ext/smru-profile.png"><img src="../imgs/ext/smru-profile.png" width="70%"/></a></div>
+    </td>
+    <td class="table-content-block">
+      <p>
+        <span class="code-inline">PROFILE</span>
+      </p>
+      <p>
+        Profiles are generalizations of straight tubes that do not require a part to be two-sided. It is also allowed to have uneven thickness at profile "flanges." Such parts tend to be made of extruded aluminum.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="40%">
+      <div align="center"><a href="../imgs/ext/smru-tube-other.png"><img src="../imgs/ext/smru-tube-other.png" width="70%"/></a></div>
+    </td>
+    <td class="table-content-block">
+      <p>
+        <span class="code-inline">TUBE_OTHER</span>
+      </p>
+      <p>
+        This is a rare type of a straight tube that has all features identical to <span class="code-inline">TUBE_RECTANGULAR</span> but not just four flanges.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="40%">
+      <div align="center"><a href="../imgs/versions/v2025.1/bent-tube-round.png"><img src="../imgs/versions/v2025.1/bent-tube-round.png" width="60%"/></a></div>
+    </td>
+    <td class="table-content-block">
+      <p>
+        <span class="code-inline">BENT_TUBE_ROUND</span>
+      </p>
+      <p>
+        Bent round tubes are thin profiles swept along a spatial path. They are normally composed of straight segments connected with round folds. For this type of geometry a medial axis path is automatically extracted.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="40%">
+      <div align="center"><a href="../imgs/versions/v2025.1/bent-tube-rectangular.png"><img src="../imgs/versions/v2025.1/bent-tube-rectangular.png" width="60%"/></a></div>
+    </td>
+    <td class="table-content-block">
+      <p>
+        <span class="code-inline">BENT_TUBE_RECTANGULAR</span>
+      </p>
+      <p>
+        Bent rectangular tubes resemble normal rectangular tubes: they have a four-sided profile and contain rounded fillet-like corners. For this type of geometry a medial axis path is automatically extracted.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="40%">
+      <div align="center"><a href="../imgs/versions/v2025.1/bent-wire.png"><img src="../imgs/versions/v2025.1/bent-wire.png" width="60%"/></a></div>
+    </td>
+    <td class="table-content-block">
+      <p>
+        <span class="code-inline">BENT_WIRE</span>
+      </p>
+      <p>
+        Bent wires are non-hollow objects swept along a spatial path.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="40%">
+      <div align="center"><a href="../imgs/versions/v2025.1/wire.png"><img src="../imgs/versions/v2025.1/wire.png" width="60%"/></a></div>
+    </td>
+    <td class="table-content-block">
+      <p>
+        <span class="code-inline">WIRE</span>
+      </p>
+      <p>
+        Wires are plain cylindrical non-hollow objects.
+      </p>
+    </td>
+  </tr>
+</table>
+
+<h2 id="smru-about-parameters">Parameters</h2>
+
+<p>
+ The following table enumerates different options that can be passed over to the sheet metal recognition and unfolding algorithms.
+</p>
+
+<table align="center" style="border: 1px solid rgb(100, 100, 100);" cellpadding="5" cellspacing="0" width="100%">
+  <tr>
+    <td align="center" class="table-content-header" width="200px">
+      <span class="code-inline">-aag</span>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Activates the serialization of <a href="../features/features_aag.html">Attributed Adjacency Graph</a> (AAG) into the target JSON file. This option may significantly increase the verbosity of the output, so it is disabled by default.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="200px">
+      <span class="code-inline">-step</span><br/>
+      <span class="code-inline">-stepWithColors</span><br/>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Instructs SMRU to export the final STEP files (without or with colors) of the geometry after recognition. Because of face maximization and other geometry normalization routines performed internally, the outcome STEP files do not necessarily have the same indexation of faces as the original files. The face IDs reported in the outcome JSONs should be interpreted with respect to these STEP files as exported with <span class="code-inline">-step</span> or <span class="code-inline">-stepWithColors</span> options.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="200px">
+      <span class="code-inline">-flat</span>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Dumps flat patterns for sheet metal parts in all supported formats: <a href="./features_smru-fp-structure.html">BREP</a>, <a href="./features_smru-dxf.html">DXF</a>, <a href="./features_smru-svg.html">SVG</a>.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="200px">
+      <span class="code-inline">-onlyCuttingLines</span>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Ignores bend lines on <a href="./features_smru-dxf.html">DXF export</a>. This mode is useful to prepare contours for 2D nesting.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="200px">
+      <span class="code-inline">-poly</span>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Converts all cutting contours to polygons. This mode is experimental and should be used with care.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="200px">
+      <span class="code-inline">-profile</span>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Enables the recognition of <span class="code-inline">PROFILE</span> shapes. This mode of processing is deliberately disabled by default because not every machine shop deals with generalized profiles.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="200px">
+      <span class="code-inline">-k</span>
+    </td>
+    <td class="table-content-block">
+      <p>
+        The <a href="./features_smru-k-factor.html">k-factor</a> coefficient to use for unfolding.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="200px">
+      <span class="code-inline">-seed</span>
+    </td>
+    <td class="table-content-block">
+      <p>
+        The ID of the face that would remain fixed on unfolding. This is also the face where the recognition process starts. If not provided, SMRU will apply different strategies to automatically define a seed face.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="200px">
+      <span class="code-inline">-image</span>
+    </td>
+    <td class="table-content-block">
+      <p>
+        This parameter allows to specify the filename of the thumbnail PNG image to be prepared in offscreen rendering mode.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="200px">
+      <span class="code-inline">-gltf</span><br/>
+      <span class="code-inline">-gltfWithColors</span><br/>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Instructs SMRU to export the glTF files without or with colors. The glTF files are often used for web-based visualization of sheet metal parts.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="200px">
+      <span class="code-inline">-gltfScaleCoeff</span><br/>
+    </td>
+    <td class="table-content-block">
+      <p>
+        The scaling coefficient to apply if either <span class="code-inline">-gltf</span> or <span class="code-inline">-gltfWithColors</span> option is used.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="200px">
+      <span class="code-inline">-segments</span><br/>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Enforces SMRU to extract more detalization for the cutting contours of sheet metal parts. Each contour (including the outer ones and cutouts) is represented as list of <a href="./features_smru-segments.html">segments</a> that give precise information about curve types, angles and local neighborhood. This mode is disabled by default as it tends to significantly increase the verbosity of the JSON output.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="200px">
+      <span class="code-inline">-expand</span><br/>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Automatically turns all compound parts into solid body parts.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="200px">
+      <span class="code-inline">-weldings</span><br/>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Enables welding identification mode. In this mode, all parts contained in the input assembly are analyzed pairwise. All pairs having contacts are reported together with the summary length of the contact curves.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="200px">
+      <span class="code-inline">-bentPipes</span><br/>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Enables the recognition of bent pipes, including such types as <span class="code-inline">BENT_TUBE_ROUND</span>, <span class="code-inline">BENT_TUBE_RECTANGULAR</span>, and <span class="code-inline">BENT_WIRE</span>.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="200px">
+      <span class="code-inline">-simulate</span><br/>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Enables bending feasibility analysis (see our paper [<a href="../references.html#slyadnev-bending-simulation-2025">Slyadnev 2025</a>] for details).
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="200px">
+      <span class="code-inline">-naming</span><br/>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Enables the topological naming service to enrich the recognition results with the corresponding face names. Unlike face IDs, names are more persistent and can be used to match the reported features with respect to the original geometry of a part.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="200px">
+      <span class="code-inline">-noorient</span><br/>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Turns off the <a href="./features_smru-orientation.html">smart orientation algorithm</a>.
+      </p>
+    </td>
+  </tr>
+</table>
+
+<h1 id="smru-executable">Executable</h1>
+
+<p>
+  Full CAD model inspection for both parts and assemblies can be launched via the <span class="code-inline">asiSheetMetalExe</span> executable with the following signature:
+</p>
+
+<pre>
+&lt;input-filename&gt; &lt;output-filename&gt;
+   [-aag]
+   [-step]
+   [{-gltf|-gltfWithColors} [-gltfScaleCoeff &lt;coeff&gt;]]
+   [-flat]
+   [-asm]
+   [-k {&lt;val&gt;|&lt;material id&gt;}]
+   [-seed &lt;seedFaceId&gt;]
+   [-image &lt;filename&gt;]
+   [-imagesForParts]
+   [-thumbnailColor rgb(&lt;red&gt;, &lt;green&gt;, &lt;blue&gt;)]
+   [-profile]
+   [-allowance &lt;value&gt;]
+   [-segments]
+   [-expandCompounds]
+   [-bentPipes]
+   [-maxEngravingDepth &lt;value&gt;]
+   [-weldings]
+   [-onlyCuttingLines]
+</pre>
+
+<!-- [END] contents -->
+</div>
+<br/>
+<table class="footer" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td>
+    <small>&copy; Quaoar&nbsp;Studio&nbsp;LLC 2015-present &nbsp; (Yerevan, Armenia)</small> | &nbsp; <a class="footer-href" href="#top">^^^</a>  &nbsp; | &nbsp; <a href="http://quaoar.su/blog/contact" class="footer-href">contact us</a> &nbsp; | &nbsp; <a href="https://www.youtube.com/channel/UCc0exKIoqbeOSqKoc1RnfBQ" class="icon brands fa-youtube"></a> &nbsp; | &nbsp; <a href="https://quaoar.su" class="icon brands fa-medium"></a> &nbsp; | &nbsp; <a href="https://www.linkedin.com/in/sergey-slyadnev-277496b1" class="icon brands fa-linkedin"></a>
+  </td>
+</tr>
+</table>
+
+<script>
+hljs.highlightAll();
+pseudocode.renderClass("pseudocode");
+</script>
+
+</body>
+</html>
