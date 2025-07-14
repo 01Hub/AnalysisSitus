@@ -76,6 +76,7 @@
 
 typedef TCollection_AsciiString    t_asciiString;
 typedef TCollection_ExtendedString t_extString;
+typedef TColStd_PackedMapOfInteger t_packedMap;
 
 //! \ingroup AD_DF
 //!

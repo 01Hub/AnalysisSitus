@@ -41,10 +41,10 @@
 //! Presentation class for sketch lines.
 class asiVisu_GcsLinePrs : public asiVisu_Prs
 {
-public:
-
   // OCCT RTTI
   DEFINE_STANDARD_RTTI_INLINE(asiVisu_GcsLinePrs, asiVisu_Prs)
+
+public:
 
   // Allows to register this Presentation class
   DEFINE_PRESENTATION_FACTORY(asiData_GcsLineNode, Instance)
@@ -72,13 +72,13 @@ private:
   virtual void afterInitPipelines();
   virtual void beforeUpdatePipelines() const;
   virtual void afterUpdatePipelines() const;
-  virtual void highlight(vtkRenderer* theRenderer,
-                         const Handle(asiVisu_ActorPickerResult)& thePickRes,
-                         const asiVisu_SelectionNature theSelNature) const;
-  virtual void unHighlight(vtkRenderer* theRenderer,
-                           const asiVisu_SelectionNature theSelNature) const;
-  virtual void renderPipelines(vtkRenderer* theRenderer) const;
-  virtual void deRenderPipelines(vtkRenderer* theRenderer) const;
+  virtual void highlight(vtkRenderer* renderer,
+                         const Handle(asiVisu_ActorPickerResult)& pickRes,
+                         const asiVisu_SelectionNature selNature) const;
+  virtual void unHighlight(vtkRenderer* renderer,
+                           const asiVisu_SelectionNature selNature) const;
+  virtual void renderPipelines(vtkRenderer* renderer) const;
+  virtual void deRenderPipelines(vtkRenderer* renderer) const;
 
 private:
 

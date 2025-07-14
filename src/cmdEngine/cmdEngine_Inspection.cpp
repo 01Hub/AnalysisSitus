@@ -1603,7 +1603,13 @@ int ENGINE_EvalSurf(const Handle(asiTcl_Interp)& interp,
         gp_Dir maxCurvatureDir, minCurvatureDir;
         slProps.CurvatureDirections(maxCurvatureDir, minCurvatureDir);
 
-        interp->GetPlotter().REDRAW_AXES("principalCurvatures", eval_P, maxCurvatureDir, minCurvatureDir, eval_D1u^eval_D1v, 1);
+        interp->GetPlotter().REDRAW_AXES("principalCurvatures",
+                                          eval_P,
+                                          maxCurvatureDir,
+                                          minCurvatureDir,
+                                          eval_D1u^eval_D1v,
+                                          1,
+                                          nullptr);
       }
     }
     else

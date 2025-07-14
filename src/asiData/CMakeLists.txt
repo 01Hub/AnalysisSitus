@@ -21,12 +21,14 @@ set (CPP_FILES
 #------------------------------------------------------------------------------
 
 set (gcs_H_FILES
+  gcs/asiData_GcsConstraintsNode.h
   gcs/asiData_GcsElemsNode.h
   gcs/asiData_GcsLineNode.h
   gcs/asiData_GcsSketchesNode.h
   gcs/asiData_GcsSketchNode.h
 )
 set (gcs_CPP_FILES
+  gcs/asiData_GcsConstraintsNode.cpp
   gcs/asiData_GcsElemsNode.cpp
   gcs/asiData_GcsLineNode.cpp
   gcs/asiData_GcsSketchesNode.cpp

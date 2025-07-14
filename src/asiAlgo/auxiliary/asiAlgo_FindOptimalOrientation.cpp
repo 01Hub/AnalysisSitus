@@ -107,7 +107,8 @@ bool asiAlgo_FindOptimalOrientation::Perform()
                               ax->XDirection(),
                               ax->YDirection(),
                               ax->Direction(),
-                              orient.GetExtents() );
+                              orient.GetExtents(),
+                              nullptr );
     }
   }
   else
@@ -120,6 +121,9 @@ bool asiAlgo_FindOptimalOrientation::Perform()
     //
     zTrsf = asiAlgo_Utils::GetAlignmentTrsf(XOY, ax.value());
   }
+
+  // Initialize placement of the local reference frame.
+  m_placement = *ax;
 
   TopoDS_Shape orientedShape;
 

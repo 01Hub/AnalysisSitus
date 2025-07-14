@@ -185,6 +185,7 @@ public:
     Partition_GcsSketch,
     Partition_GcsElems,
     Partition_GcsLine,
+    Partition_GcsConstraints,
   //---------------------------------------------------------------------------
     Partition_Triangulation,
     Partition_Tessellation,

@@ -138,9 +138,60 @@
   <li class="fancy_ul_item commit-msg-wip">[DXF] <a href='https://gitlab.com/ssv/AnalysisSitus_extensions/-/issues/1164'>#1164</a>: -explodeLayers mode of DXF processing should not skip a layer with bend lines.
   <li class="fancy_ul_item commit-msg-wip">[SMRU] <a href="https://gitlab.com/ssv/AnalysisSitus_extensions/-/issues/1165">#1165</a>: Bending simulator is incapable of finding a valid sequence for a part where such a sequence exists.
   <li class="fancy_ul_item commit-msg">[SMRU] #1170: Report lower and upper side sheet faces in JSON.
-  <li class="fancy_ul_item commit-msg-wip">[SMRU] #1171: Total cutting length for a round tube needs double-checking w.r.t. the sum of all individual cutting lengths.
-  <li class="fancy_ul_item commit-msg-wip">[SMRU] #1172: Update the list of error codes w.r.t. the present state of error reporting in SMRU.
+  <li class="fancy_ul_item commit-msg">[SMRU] #1171: Total cutting length for a round tube needs double-checking w.r.t. the sum of all individual cutting lengths.
+  <li class="fancy_ul_item commit-msg">[SMRU] #1172: Update the list of error codes w.r.t. the present state of error reporting in SMRU.
   <li class="fancy_ul_item commit-msg-wip">[SMRU] #1177: Facilitate DFM checks for grouped bends that are not necessarily constrained hard.
+  <li class="fancy_ul_item commit-msg">[SMRU] #1138, #1186: Report optimal orientation axes for a part to be used in the in-assembly context.
+  <li class="fancy_ul_item commit-msg-wip">[SMRU] #1187: Measure and report distances from holes and cutouts to the sheet borders (excluding bends).
+</ul>
+
+<h3 id="toc-details-1138">Optimal orientation axes</h3>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1138</td>
+</tr>
+</table>
+
+<p>
+  SMRU has long included an intelligent <a href="../features_smru-orientation.html">part reorientation algorithm</a> to ensure that recognized bodies are appropriately aligned before processing. While such alignment is not essential for feature detection, it is necessary for correctly orienting flat patterns and geometry views on drawings.
+</p>
+
+<p>
+  The new version of SMRU now reports these optimal orientation axes in the JSON outcome. An example of such reporting is given below:
+</p>
+
+<pre class="code">
+"localReferenceFrame": 
+  {
+    "origin": [92.4572, 107.173, -5.35534],
+    "axes": [[-0.0794593, -0.862372, -0.5], 
+             [0.612372, 0.353553, -0.707107], 
+             [0.786566, -0.362372, 0.5]]
+  }
+</pre>
+
+<p>
+  The local reference frame is pinned to a part in its original position. Passing the <span class="code-inline">-noorient</span> flag to SMRU, you can disable the smart orientation algorithm and therefore see the part in its as-designed position.
+</p>
+
+<p class="note">
+  It should be stressed that "as-designed" position does not imply "meaningful." The reason for this is that parts are frequently modeled in the context of bigger assemblies, with part bodies being repositioned to ensure good alignment with each other. SMRU must reverse these assembly constraints and bring back the analyzed parts to their local referentials.
+</p>
+
+<div align="center"><a href="../../imgs/ext/v2025.2/1138.gif"><img src="../../imgs/ext/v2025.2/1138.gif" width="60%"/></a></div>
+
+<p>
+  The animation above shows new interactive handlers that we added to the basic Analysis Situs workbench. By selecting the local reference frame of a part and clicking the "Align with global axes" action, you can see the effect of smart orientation algorithm. It is this small interactive reference frame whose axes and origin point are dumped to the JSON file.
+</p>
+
+<p>
+  The newly dumped information can be used in several contexts:
+</p>
+
+<ul>
+  <li class="fancy_ul_item">You may want to use the reported axes for the selection of grinding directions.</li>
+  <li class="fancy_ul_item">If the parts are analyzed in the bigger assembly, their glTF files are not automatically relocated (such relocation would break the mutual placements of assembly components). Still, you can use the reported <span class="code-inline">localReferenceFrame</span> property to switch between an "assembly view" and a "part view" if your application has such distinction. If so, then it is you who applies the corresponding transformation to get your parts [temporarily] aligned.</li>
 </ul>
 
 <h3 id="toc-details-1170">Sheet metal side faces</h3>

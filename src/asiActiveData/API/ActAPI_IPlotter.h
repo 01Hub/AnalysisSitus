@@ -32,7 +32,7 @@
 #define ActAPI_IPlotter_HeaderFile
 
 // Active Data (API) includes
-#include <ActAPI_Common.h>
+#include "ActAPI_Common.h"
 
 // OCCT includes
 #include <Quantity_Color.hxx>
@@ -47,6 +47,7 @@ class Geom_Plane;
 class Geom_Surface;
 class Poly_Triangulation;
 class ActData_Mesh;
+class ActAPI_INode;
 
 //-----------------------------------------------------------------------------
 
@@ -367,6 +368,7 @@ public:
               const gp_Dir&,
               const gp_Dir&,
               const double,
+              const Handle(ActAPI_INode)&,
               const t_extString&) {}
 
   virtual void
@@ -375,7 +377,8 @@ public:
                 const gp_Dir&,
                 const gp_Dir&,
                 const gp_Dir&,
-                const double) {}
+                const double,
+                const Handle(ActAPI_INode)&) {}
 
   //-------------------------------------------------------------------------//
 
@@ -1119,31 +1122,33 @@ public:
 //---------------------------------------------------------------------------//
 
   void
-    DRAW_AXES(const gp_Pnt&      origin,
-              const gp_Dir&      dx,
-              const gp_Dir&      dy,
-              const gp_Dir&      dz,
-              const double       scale,
-              const t_extString& name = "")
+    DRAW_AXES(const gp_Pnt&               origin,
+              const gp_Dir&               dx,
+              const gp_Dir&               dy,
+              const gp_Dir&               dz,
+              const double                scale,
+              const Handle(ActAPI_INode)& ref,
+              const t_extString&          name = "")
   {
     if ( m_iv.IsNull() ) return;
     //
-    m_iv->DRAW_AXES(origin, dx, dy, dz, scale, name);
+    m_iv->DRAW_AXES(origin, dx, dy, dz, scale, ref, name);
   }
 
 //---------------------------------------------------------------------------//
 
   void
-    REDRAW_AXES(const t_extString& name,
-                const gp_Pnt&      origin,
-                const gp_Dir&      dx,
-                const gp_Dir&      dy,
-                const gp_Dir&      dz,
-                const double       scale)
+    REDRAW_AXES(const t_extString&          name,
+                const gp_Pnt&               origin,
+                const gp_Dir&               dx,
+                const gp_Dir&               dy,
+                const gp_Dir&               dz,
+                const double                scale,
+                const Handle(ActAPI_INode)& ref)
   {
     if ( m_iv.IsNull() ) return;
     //
-    m_iv->REDRAW_AXES(name, origin, dx, dy, dz, scale);
+    m_iv->REDRAW_AXES(name, origin, dx, dy, dz, scale, ref);
   }
 
 //-------------------------------------------------------------------------//

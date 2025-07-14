@@ -40,13 +40,15 @@
 // Active Data includes
 #include <ActData_BaseNode.h>
 
-//! Data Node representing axes frame in IV (Imperative Viewer).
+//! Data Node representing an axes frame in IV (Imperative Viewer).
+//! This Node may optionally be attached to another Node by means
+//! of a dedicated reference Parameter.
 class asiData_IVAxesNode : public ActData_BaseNode
 {
-public:
-
   // OCCT RTTI
   DEFINE_STANDARD_RTTI_INLINE(asiData_IVAxesNode, ActData_BaseNode)
+
+public:
 
   // Automatic registration of Node type in global factory
   DEFINE_NODE_FACTORY(asiData_IVAxesNode, Instance)
@@ -67,6 +69,7 @@ public:
     PID_DX,           //!< DX direction.
     PID_DY,           //!< DY direction.
     PID_DZ,           //!< DZ direction.
+    PID_Reference,    //!< Optional referenced Node.
   //------------------//
   // Presentation     //
   //------------------//

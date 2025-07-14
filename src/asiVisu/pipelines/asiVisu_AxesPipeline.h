@@ -46,7 +46,7 @@ class asiVisu_AxesPipeline : public asiVisu_Pipeline
 public:
 
   asiVisu_EXPORT
-    asiVisu_AxesPipeline();
+    asiVisu_AxesPipeline(const bool useScalars = true);
 
 public:
 
@@ -66,6 +66,12 @@ private:
 
   //! Assignment prohibited.
   asiVisu_AxesPipeline& operator=(const asiVisu_AxesPipeline&);
+
+private:
+
+  //! Indicates whether scalars are to be used for giving individual axes
+  //! their distinct colors (red for X, green for Y, blue for Z).
+  bool m_bScalars;
 
 };
 

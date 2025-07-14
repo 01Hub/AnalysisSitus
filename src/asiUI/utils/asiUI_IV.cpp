@@ -56,6 +56,9 @@
 #include <asiAlgo_PointCloudUtils.h>
 #include <asiAlgo_Utils.h>
 
+// Active Data includes
+#include <ActData_ParameterFactory.h>
+
 // OCCT includes
 #include <GC_MakeSegment.hxx>
 #include <GCE2d_MakeSegment.hxx>
@@ -736,26 +739,28 @@ void asiUI_IV::REDRAW_VECTORS_AT(const t_extString&         name,
 
 //---------------------------------------------------------------------------//
 
-void asiUI_IV::DRAW_AXES(const gp_Pnt&      origin,
-                         const gp_Dir&      dx,
-                         const gp_Dir&      dy,
-                         const gp_Dir&      dz,
-                         const double       scale,
-                         const t_extString& name)
+void asiUI_IV::DRAW_AXES(const gp_Pnt&               origin,
+                         const gp_Dir&               dx,
+                         const gp_Dir&               dy,
+                         const gp_Dir&               dz,
+                         const double                scale,
+                         const Handle(ActAPI_INode)& ref,
+                         const t_extString&          name)
 {
-  this->draw_axes(origin, dx, dy, dz, scale, name, true);
+  this->draw_axes(origin, dx, dy, dz, scale, ref, name, true);
 }
 
 //---------------------------------------------------------------------------//
 
-void asiUI_IV::REDRAW_AXES(const t_extString& name,
-                           const gp_Pnt&      origin,
-                           const gp_Dir&      dx,
-                           const gp_Dir&      dy,
-                           const gp_Dir&      dz,
-                           const double       scale)
+void asiUI_IV::REDRAW_AXES(const t_extString&          name,
+                           const gp_Pnt&               origin,
+                           const gp_Dir&               dx,
+                           const gp_Dir&               dy,
+                           const gp_Dir&               dz,
+                           const double                scale,
+                           const Handle(ActAPI_INode)& ref)
 {
-  this->draw_axes(origin, dx, dy, dz, scale, name, false);
+  this->draw_axes(origin, dx, dy, dz, scale, ref, name, false);
 }
 
 //---------------------------------------------------------------------------//
@@ -2389,13 +2394,14 @@ void asiUI_IV::draw_text(const t_extString& text,
 
 //---------------------------------------------------------------------------//
 
-void asiUI_IV::draw_axes(const gp_Pnt&      origin,
-                         const gp_Dir&      dx,
-                         const gp_Dir&      dy,
-                         const gp_Dir&      dz,
-                         const double       scale,
-                         const t_extString& name,
-                         const bool         newPrimitive)
+void asiUI_IV::draw_axes(const gp_Pnt&               origin,
+                         const gp_Dir&               dx,
+                         const gp_Dir&               dy,
+                         const gp_Dir&               dz,
+                         const double                scale,
+                         const Handle(ActAPI_INode)& ref,
+                         const t_extString&          name,
+                         const bool                  newPrimitive)
 {
   // Open transaction
   bool isTx = false;
@@ -2426,6 +2432,16 @@ void asiUI_IV::draw_axes(const gp_Pnt&      origin,
 
     // Update the last created object
     m_lastObj = axes_n;
+  }
+
+  // Set the reference to the attached Node (if any)
+  if ( ref.IsNull() )
+  {
+    P_Reference(axes_n, asiData_IVAxesNode::PID_Reference)->RemoveTarget();
+  }
+  else
+  {
+    P_Reference(axes_n, asiData_IVAxesNode::PID_Reference)->SetTarget(ref);
   }
 
   // Commit transaction

@@ -54,6 +54,7 @@
 // asiData includes
 #include <asiData_ClearanceNode.h>
 #include <asiData_DeviationNode.h>
+#include <asiData_GcsConstraintsNode.h>
 #include <asiData_GcsElemsNode.h>
 #include <asiData_IVNode.h>
 #include <asiData_OctreeNode.h>
@@ -417,6 +418,7 @@ void asiEngine_Model::initPartitions()
   REGISTER_PARTITION(asiData_Partition<asiData_GcsSketchNode>,          Partition_GcsSketch);
   REGISTER_PARTITION(asiData_Partition<asiData_GcsElemsNode>,           Partition_GcsElems);
   REGISTER_PARTITION(asiData_Partition<asiData_GcsLineNode>,            Partition_GcsLine);
+  REGISTER_PARTITION(asiData_Partition<asiData_GcsConstraintsNode>,     Partition_GcsConstraints);
   //
   REGISTER_PARTITION(asiData_Partition<asiData_ReTopoNode>,             Partition_ReTopo);
   REGISTER_PARTITION(asiData_Partition<asiData_RePatchNode>,            Partition_RePatch);

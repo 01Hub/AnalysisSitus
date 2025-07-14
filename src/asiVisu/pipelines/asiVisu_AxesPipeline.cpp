@@ -34,6 +34,7 @@
 // asiVisu includes
 #include <asiVisu_AxesDataProvider.h>
 #include <asiVisu_AxesSource.h>
+#include <asiVisu_NodeInfo.h>
 #include <asiVisu_Utils.h>
 
 // VTK includes
@@ -44,9 +45,11 @@
 
 //-----------------------------------------------------------------------------
 
-asiVisu_AxesPipeline::asiVisu_AxesPipeline()
-  : asiVisu_Pipeline( vtkSmartPointer<vtkPolyDataMapper>::New(),
-                      vtkSmartPointer<vtkActor>::New() )
+asiVisu_AxesPipeline::asiVisu_AxesPipeline(const bool useScalars)
+//
+: asiVisu_Pipeline ( vtkSmartPointer<vtkPolyDataMapper>::New(),
+                     vtkSmartPointer<vtkActor>::New() ),
+  m_bScalars       ( useScalars )
 {
   // Set line width.
   this->Actor()->GetProperty()->SetLineWidth(3);
@@ -68,6 +71,9 @@ void asiVisu_AxesPipeline::SetInput(const Handle(asiVisu_DataProvider)& dataProv
 
   if ( DP->MustExecute( this->GetMTime() ) )
   {
+    // Bind to a Data Node using information key.
+    asiVisu_NodeInfo::Store( DP->GetNodeID(), this->Actor() );
+
     vtkSmartPointer<asiVisu_AxesSource>
       axesSrc = vtkSmartPointer<asiVisu_AxesSource>::New();
     //
@@ -99,6 +105,9 @@ void asiVisu_AxesPipeline::callback_remove_from_renderer(vtkRenderer* asiVisu_No
 
 void asiVisu_AxesPipeline::callback_update()
 {
-  vtkSmartPointer<vtkLookupTable> lookup = asiVisu_Utils::InitAxesLookupTable();
-  asiVisu_Utils::InitMapper(m_mapper, lookup, ARRNAME_AXES_SCALARS);
+  if ( m_bScalars )
+  {
+    vtkSmartPointer<vtkLookupTable> lookup = asiVisu_Utils::InitAxesLookupTable();
+    asiVisu_Utils::InitMapper(m_mapper, lookup, ARRNAME_AXES_SCALARS);
+  }
 }

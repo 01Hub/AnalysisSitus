@@ -3740,7 +3740,8 @@ int ENGINE_OrientPart(const Handle(asiTcl_Interp)& interp,
                                        ax->XDirection(),
                                        ax->YDirection(),
                                        ax->Direction(),
-                                       orient.GetExtents() );
+                                       orient.GetExtents(),
+                                       partNode );
   }
 
   return TCL_OK;
@@ -4877,10 +4878,8 @@ void cmdEngine::Commands_Editing(const Handle(asiTcl_Interp)&      interp,
   //-------------------------------------------------------------------------//
   interp->AddCommand("convert-to-bezier",
     //
-    "convert-to-c2 <name> [-toApprox]\n"
-    "\t Converts the curve or surface named <name> to C2 continuity class if possible.\n"
-    "\t You can pass the tolerance value via the '-tol' key to protect knot removal\n"
-    "\t operation from distorting the input geometry too much.",
+    "convert-to-bezier <name> [-toApprox]\n"
+    "\t Converts the curve or surface named <name> to Bezier representation.",
     //
     __FILE__, group, ENGINE_ConvertToBezier);
 }

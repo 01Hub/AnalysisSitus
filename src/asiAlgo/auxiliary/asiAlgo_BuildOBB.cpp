@@ -112,7 +112,8 @@ bool asiAlgo_BuildOBB::Perform()
                            ax->XDirection(),
                            ax->YDirection(),
                            ax->Direction(),
-                           scale);
+                           scale,
+                           nullptr);
     m_plotter.REDRAW_POINT("corner_min", corner_min, Color_Red);
     m_plotter.REDRAW_POINT("corner_max", corner_max, Color_Green);
   }

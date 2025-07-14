@@ -288,6 +288,7 @@ set (providers_H_FILES
   providers/asiVisu_ReEdgeShapeDataProvider.h
   providers/asiVisu_RePatchDataProvider.h
   providers/asiVisu_ReVertexDataProvider.h
+  providers/asiVisu_ShapeBboxDataProvider.h
   providers/asiVisu_ShapeBVHDataProvider.h
   providers/asiVisu_ShapeDataProvider.h
   providers/asiVisu_SphereDataProvider.h
@@ -337,6 +338,7 @@ set (providers_CPP_FILES
   providers/asiVisu_ReEdgeShapeDataProvider.cpp
   providers/asiVisu_RePatchDataProvider.cpp
   providers/asiVisu_ReVertexDataProvider.cpp
+  providers/asiVisu_ShapeBboxDataProvider.cpp
   providers/asiVisu_ShapeBVHDataProvider.cpp
   providers/asiVisu_ShapeDataProvider.cpp
   providers/asiVisu_SphereDataProvider.cpp

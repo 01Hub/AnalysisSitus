@@ -296,6 +296,7 @@ public:
               const gp_Dir&,
               const gp_Dir&,
               const double,
+              const Handle(ActAPI_INode)&,
               const t_extString&) override;
 
   asiUI_EXPORT virtual void
@@ -304,7 +305,8 @@ public:
                 const gp_Dir&,
                 const gp_Dir&,
                 const gp_Dir&,
-                const double) override;
+                const double,
+                const Handle(ActAPI_INode)&) override;
 
   asiUI_EXPORT virtual void
     DRAW_RECT(const gp_Pnt2d&,
@@ -890,13 +892,14 @@ protected:
               const bool         newPrimitive);
 
   asiUI_EXPORT void
-    draw_axes(const gp_Pnt&      origin,
-              const gp_Dir&      dx,
-              const gp_Dir&      dy,
-              const gp_Dir&      dz,
-              const double       scale,
-              const t_extString& name,
-              const bool         newPrimitive);
+    draw_axes(const gp_Pnt&               origin,
+              const gp_Dir&               dx,
+              const gp_Dir&               dy,
+              const gp_Dir&               dz,
+              const double                scale,
+              const Handle(ActAPI_INode)& ref,
+              const t_extString&          name,
+              const bool                  newPrimitive);
 
 protected:
 

@@ -54,6 +54,10 @@
 #include <asiAlgo_Utils.h>
 #include <asiAlgo_Join3dEdges.h>
 
+// asiData includes
+#include <asiData_IVAxesNode.h>
+#include <asiData_IVTopoItemNode.h>
+
 // asiEngine includes
 #include <asiEngine_Features.h>
 #include <asiEngine_IV.h>
@@ -63,9 +67,13 @@
 // asiVisu includes
 #include <asiVisu_PartNodeInfo.h>
 
+// Active Data includes
+#include <ActData_ParameterFactory.h>
+
 // OCCT includes
 #include <BRep_Builder.hxx>
 #include <BRepBuilderAPI_MakeEdge.hxx>
+#include <BRepBuilderAPI_Transform.hxx>
 #include <BRepExtrema_DistShapeShape.hxx>
 #include <BRepTools.hxx>
 #include <BRepTools_Modifier.hxx>
@@ -98,8 +106,33 @@
 
 namespace
 {
-#if defined USE_MOBIUS
+  Handle(asiData_IVAxesNode)
+    GetSelectedAxes(const Handle(ActAPI_IModel)&               M,
+                    const vtkSmartPointer<asiVisu_PrsManager>& prsMgr)
+  {
+    const asiVisu_ActualSelection&          sel     = prsMgr->GetCurrentSelection();
+    const Handle(asiVisu_CellPickerResult)& pickRes = sel.GetLastCellPickerResult(SelectionNature_Persistent);
+    //
+    asiVisu_NodeInfo*
+      nodeInfo = asiVisu_NodeInfo::Retrieve( pickRes->GetPickedActor() );
+    //
+    if ( !nodeInfo )
+      return nullptr;
 
+    const ActAPI_DataObjectId& id = nodeInfo->GetNodeId();
+    //
+    if ( id.IsEmpty() )
+      return nullptr;
+
+    Handle(ActAPI_INode) N = M->FindNode(id);
+    //
+    if ( N.IsNull() )
+      return nullptr;
+
+    return Handle(asiData_IVAxesNode)::DownCast(N);
+  }
+
+#if defined USE_MOBIUS
   Handle(Poly_Triangulation)
     ExtractRegion(const t_ptr<t_mesh>&              tris,
                   const TColStd_PackedMapOfInteger& ids)
@@ -154,7 +187,6 @@ namespace
     // Set result and return.
     return cascade::GetOpenCascadeMesh(region);
   }
-
 #endif
 
   //! Prepares one mesh out of the passed collection of faces.
@@ -596,6 +628,10 @@ void asiUI_ViewerPartListener::populateMenu(QMenu& menu)
   partApi.GetHighlightedVertices (vertIndices);
   trisApi.GetHighlightedFacets   (facetIndices);
 
+  // Check if any axes frame is selected.
+  Handle(asiData_IVAxesNode)
+    axesNode = ::GetSelectedAxes( m_model, m_pViewer->PrsMgr() );
+
   // Get Part Node.
   Handle(asiData_PartNode) part_n = m_model->GetPartNode();
   //
@@ -603,6 +639,12 @@ void asiUI_ViewerPartListener::populateMenu(QMenu& menu)
   {
     m_progress.SendLogMessage( LogErr(Normal) << "Part Node is null or bad-formed." );
     return;
+  }
+
+  if ( !axesNode.IsNull() )
+  {
+    menu.addSeparator();
+    m_pAlignWithGlobal = menu.addAction("Align with global axes");
   }
 
   // Prepare the context menu items.
@@ -1349,6 +1391,7 @@ void asiUI_ViewerPartListener::executeAction(QAction* pAction)
     m_progress.SendLogMessage( LogInfo(Normal) << "Thickness is %1."
                                                << minDist);
   }
+
   //---------------------------------------------------------------------------
   // ACTION: join edges
   //---------------------------------------------------------------------------
@@ -1385,8 +1428,8 @@ void asiUI_ViewerPartListener::executeAction(QAction* pAction)
     }
 
     /* ===================
-    *  Concatenate edges.
-    * =================== */
+     *  Concatenate edges.
+     * =================== */
 
     asiAlgo_Join3dEdges joiner(aag->GetMasterShape(), m_progress, m_plotter);
     //
@@ -1409,7 +1452,7 @@ void asiUI_ViewerPartListener::executeAction(QAction* pAction)
     m_pViewer->PrsMgr()->Actualize(part_n);
 
     m_progress.SendLogMessage( LogInfo(Normal) << "Join edges with ids %1, %2."
-      << edgeIndices.GetMinimalMapped() << edgeIndices.GetMaximalMapped());
+                                               << edgeIndices.GetMinimalMapped() << edgeIndices.GetMaximalMapped());
   }
 
 #if defined USE_MOBIUS
@@ -1431,6 +1474,7 @@ void asiUI_ViewerPartListener::executeAction(QAction* pAction)
     pDlgAppSurf->onEdgePicked();
     pDlgAppSurf->show();
   }
+
   //---------------------------------------------------------------------------
   // ACTION: build Gordon surface
   //---------------------------------------------------------------------------
@@ -1448,6 +1492,7 @@ void asiUI_ViewerPartListener::executeAction(QAction* pAction)
 
     pDlgAppSurf->show();
   }
+
   //---------------------------------------------------------------------------
   // ACTION: untrim surface
   //---------------------------------------------------------------------------
@@ -1465,6 +1510,7 @@ void asiUI_ViewerPartListener::executeAction(QAction* pAction)
 
     pDlgUntrimSurf->show();
   }
+
   //---------------------------------------------------------------------------
   // ACTION: join surfaces
   //---------------------------------------------------------------------------
@@ -1483,4 +1529,90 @@ void asiUI_ViewerPartListener::executeAction(QAction* pAction)
     pDlgJoinSurf->show();
   }
 #endif
+
+  //---------------------------------------------------------------------------
+  // ACTION: align with global axes
+  //---------------------------------------------------------------------------
+  else if ( pAction == m_pAlignWithGlobal )
+  {
+    Handle(asiData_IVAxesNode)
+      axesNode = ::GetSelectedAxes( m_model, m_pViewer->PrsMgr() );
+    //
+    if ( axesNode.IsNull() )
+      return;
+
+    // Get the associated geometry (if any).
+    Handle(ActAPI_INode)
+      refNode = Handle(ActAPI_INode)::DownCast( P_Reference(axesNode,
+                                                            asiData_IVAxesNode::PID_Reference)->GetTarget() );
+
+    gp_Pnt O  = axesNode->GetOrigin();
+    gp_Dir Dx = axesNode->GetDX();
+    gp_Dir Dz = axesNode->GetDZ();
+
+    // Compute the transformation matrix to move from the local reference frame of a part
+    // to the world axes.
+    gp_Ax3 placementAx(O, Dz, Dx);
+    gp_Trsf T = asiAlgo_Utils::GetAlignmentTrsf(gp_Ax3( gp::Origin(), gp::DZ() ), placementAx);
+    //
+    placementAx.Transform(T);
+
+    // Get the optional attached geometry.
+    TopoDS_Shape shape;
+    //
+    if ( refNode->IsKind( STANDARD_TYPE(asiData_PartNode) ) )
+    {
+      shape = Handle(asiData_PartNode)::DownCast(refNode)->GetShape();
+    }
+    else if ( refNode->IsKind( STANDARD_TYPE(asiData_IVTopoItemNode) ) )
+    {
+      shape = Handle(asiData_IVTopoItemNode)::DownCast(refNode)->GetShape();
+    }
+
+    // If there is geometry attached, apply transformation to it.
+    Handle(BRepTools_History) H;
+    TopoDS_Shape              copy;
+    //
+    if ( !shape.IsNull() )
+    {
+      TopTools_ListOfShape args;
+      args.Append(shape);
+
+      // Make another shape.
+      auto transform = BRepBuilderAPI_Transform(T);
+      transform.Perform(shape, true);
+      //
+      copy = transform.Shape();
+      H    = new BRepTools_History(args, transform);
+    }
+
+    // Modify Data Model.
+    m_model->OpenCommand();
+    {
+      // Update axes.
+      axesNode->SetOrigin ( placementAx.Location() );
+      axesNode->SetDX     ( placementAx.XDirection() );
+      axesNode->SetDY     ( placementAx.YDirection() );
+      axesNode->SetDZ     ( placementAx.Direction() );
+
+      // Update geometry holder.
+      if ( refNode->IsKind( STANDARD_TYPE(asiData_PartNode) ) )
+      {
+        asiEngine_Part(m_model).Update( copy, asiAlgo_History::Create(shape, H) );
+      }
+      else if ( refNode->IsKind( STANDARD_TYPE(asiData_IVTopoItemNode) ) )
+      {
+        Handle(asiData_IVTopoItemNode)::DownCast(refNode)->SetShape(copy);
+      }
+    }
+    m_model->CommitCommand();
+
+    // Actualize.
+    if ( !copy.IsNull() )
+    {
+      m_pViewer->PrsMgr()->Actualize(refNode);
+    }
+    //
+    m_pViewer->PrsMgr()->Actualize(axesNode);
+  }
 }

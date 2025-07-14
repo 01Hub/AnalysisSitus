@@ -575,14 +575,16 @@ int MISC_Fold(const Handle(asiTcl_Interp)& interp,
                                      btriLeft.V_x,
                                      btriLeft.V_y,
                                      btriLeft.V_z,
-                                     boxStock.scaleCoeff*0.33 );
+                                     boxStock.scaleCoeff*0.33,
+                                     nullptr );
 
   interp->GetPlotter().REDRAW_AXES( "btriRight",
                                      btriRight.V_origin,
                                      btriRight.V_x,
                                      btriRight.V_y,
                                      btriRight.V_z,
-                                     boxStock.scaleCoeff*0.33 );
+                                     boxStock.scaleCoeff*0.33,
+                                     nullptr );
 
   /* ================
    *  Apply rotation.
@@ -617,7 +619,8 @@ int MISC_Fold(const Handle(asiTcl_Interp)& interp,
   //                                   smAxes.XDirection(),
   //                                   smAxes.YDirection(),
   //                                   smAxes.Direction(),
-  //                                   boxStock.scaleCoeff*0.33 );
+  //                                   boxStock.scaleCoeff*0.33,
+  //                                   nullptr );
 
   // Prepare transformation by aligning the bend axis with origin
   // and applying half-angle rotation.

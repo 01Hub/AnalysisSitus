@@ -44,6 +44,7 @@ asiData_IVAxesNode::asiData_IVAxesNode() : ActData_BaseNode()
   REGISTER_PARAMETER(RealArray, PID_DX);
   REGISTER_PARAMETER(RealArray, PID_DY);
   REGISTER_PARAMETER(RealArray, PID_DZ);
+  REGISTER_PARAMETER(Reference, PID_Reference);
   REGISTER_PARAMETER(Group,     PID_GroupPrs);
   REGISTER_PARAMETER(Bool,      PID_DrawTip);
   REGISTER_PARAMETER(Int,       PID_ColorX);

@@ -178,6 +178,7 @@ protected:
   QAction* m_pGetSpannedAngle;
   QAction* m_pCheckThickness;
   QAction* m_pJoinEdges;
+  QAction* m_pAlignWithGlobal;
 
 };
 

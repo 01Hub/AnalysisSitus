@@ -32,7 +32,8 @@
 #define asiVisu_IVAxesPrs_h
 
 // asiVisu includes
-#include <asiVisu_DefaultPrs.h>
+#include <asiVisu_Prs.h>
+#include <asiVisu_Utils.h>
 
 // asiData includes
 #include <asiData_IVAxesNode.h>
@@ -40,12 +41,12 @@
 //-----------------------------------------------------------------------------
 
 //! Presentation class for IV axes.
-class asiVisu_IVAxesPrs : public asiVisu_DefaultPrs
+class asiVisu_IVAxesPrs : public asiVisu_Prs
 {
-public:
-
   // OCCT RTTI
-  DEFINE_STANDARD_RTTI_INLINE(asiVisu_IVAxesPrs, asiVisu_DefaultPrs)
+  DEFINE_STANDARD_RTTI_INLINE(asiVisu_IVAxesPrs, asiVisu_Prs)
+
+public:
 
   // Allows to register this Presentation class
   DEFINE_PRESENTATION_FACTORY(asiData_IVAxesNode, Instance)
@@ -55,7 +56,8 @@ public:
   //! Pipelines.
   enum PipelineId
   {
-    Pipeline_Main = 1
+    Pipeline_Main = 1,
+    Pipeline_RefGeometry
   };
 
 public:
@@ -65,6 +67,24 @@ public:
   //! \return new Presentation instance.
   asiVisu_EXPORT static Handle(asiVisu_Prs)
     Instance(const Handle(ActAPI_INode)& N);
+
+  asiVisu_EXPORT virtual bool
+    IsVisible() const;
+
+// Callbacks:
+private:
+
+  virtual void beforeInitPipelines();
+  virtual void afterInitPipelines();
+  virtual void beforeUpdatePipelines() const;
+  virtual void afterUpdatePipelines() const;
+  virtual void highlight(vtkRenderer* renderer,
+                         const Handle(asiVisu_ActorPickerResult)& pickRes,
+                         const asiVisu_SelectionNature selNature) const;
+  virtual void unHighlight(vtkRenderer* renderer,
+                           const asiVisu_SelectionNature selNature) const;
+  virtual void renderPipelines(vtkRenderer* renderer) const;
+  virtual void deRenderPipelines(vtkRenderer* renderer) const;
 
 private:
 

@@ -103,6 +103,12 @@ public:
     return m_history;
   }
 
+  //! \return the identified local reference frame of a body.
+  const gp_Ax3& GetLocalReferenceFrame() const
+  {
+    return m_placement;
+  }
+
 protected:
 
   TopoDS_Shape m_shape;            //!< Input shape.
@@ -110,9 +116,10 @@ protected:
   gp_Ax1       m_presetAxis;       //!< Preset axis. Fixed axis - necessary in case of turning.
 
   // Result.
-  gp_Trsf                 m_trsf;    //!< Transformation to optimal position.
-  TopoDS_Shape            m_result;  //!< Result shape.
-  Handle(asiAlgo_History) m_history; //!< History of modification.
+  gp_Ax3                  m_placement; //!< Placement of the local reference frame.
+  gp_Trsf                 m_trsf;      //!< Transformation to optimal position.
+  TopoDS_Shape            m_result;    //!< Result shape.
+  Handle(asiAlgo_History) m_history;   //!< History of modification.
 
 };
 
