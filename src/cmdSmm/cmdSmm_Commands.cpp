@@ -65,11 +65,11 @@ int SMM_MakeBlock(const Handle(asiTcl_Interp)& /*interp*/,
   // Dimensions.
   double dx = 100.0, dy = 100.0, dz = 10.0;
   //
-  if ( argc >= 3 )
+  if ( argc >= 4 )
   {
-    dx = atof(argv[0]);
-    dy = atof(argv[1]);
-    dz = atof(argv[2]);
+    dx = atof(argv[1]);
+    dy = atof(argv[2]);
+    dz = atof(argv[3]);
   }
 
   // Create and draw the box primitive.
