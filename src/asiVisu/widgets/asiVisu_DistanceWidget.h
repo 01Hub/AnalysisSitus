@@ -91,7 +91,7 @@ public:
   /**
    * Standard methods for a VTK class.
    */
-  vtkTypeMacro(asiVisu_DistanceWidget,vtkAbstractWidget);
+  vtkTypeMacro(asiVisu_DistanceWidget,vtkAbstractWidget)
   void PrintSelf(ostream& os, vtkIndent indent) override;
   //@}
 
