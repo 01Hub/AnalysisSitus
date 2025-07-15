@@ -1,0 +1,138 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+ <head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <title>Analysis Situs: about CNC feature recognition</title>
+  <link rel="shortcut icon" type="image/png" href="../imgs/favicon.png"/>
+  <link rel="stylesheet" type="text/css" href="../css/situ-main-style.css">
+
+  <!-- [begin] Global site tag (gtag.js) - Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-112292727-2"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'UA-112292727-2');
+  </script>
+  <!-- [end] Google Analytics -->
+
+  <!--
+    Quick navigation script. Use a div with "toc-panel" class having a
+    nested div with "toc" id to place the navigation panel.
+  -->
+  <script src="../js/jquery-3.5.1.min.js"></script>
+  <script src="../js/toc.js"></script>
+
+  <!-- [begin] Code highlight -->
+  <link rel="stylesheet" href="../css/highlight.min.css">
+  <script src="../js/highlight.min.js"></script>
+  <!-- [end] Code highlight -->
+
+  <!-- [begin] Pseudocode -->
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
+          integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
+          crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+        tex2jax: {
+            inlineMath: [['$','$'], ['\\(','\\)']],
+            displayMath: [['$$','$$'], ['\\[','\\]']],
+            processEscapes: true,
+            processEnvironments: true,
+        }
+    });
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pseudocode@latest/build/pseudocode.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/pseudocode@latest/build/pseudocode.min.js"></script>
+  <!-- [end] Pseudocode -->
+
+</head>
+<body>
+
+<a name="top"></a> <!-- anchor for 'back to top' link -->
+<table width="100%"><tr><td>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td align="left" class="header">
+    <span class="header-logo"><a href="../index.html" class="header-href">Analysis&nbsp;Situs</a></span>
+    &nbsp;
+    ./<a class="header-href" href="../featuresext.html">extensions</a>/about CNC
+  </td>
+</tr>
+</table>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td class="header-menu"><a href='https://analysissitus.org/forum/index.php?resources/analysis-situs.6/'>Download</a></td>
+  <td class="header-menu">
+    <div class="dropdown">
+      <button class="dropbtn">Features ...</button>
+      <div class="dropdown-content">
+        <a href="../features.html">Open source</a>
+        <a href="../featuresext.html">Commercial</a>
+      </div>
+    </div>
+  </td>
+  <td class="header-menu"><a href="https://gitlab.com/ssv/AnalysisSitus">Source code</a></td>
+  <td class="header-menu"><a href="http://analysissitus.org/forum/index.php">Forum</a></td>
+  <td class="header-menu"><a href="http://quaoar.su/blog/contact">Ask for support</a></td>
+</tr>
+</table>
+</td></tr></table>
+
+<div class="content-body">
+<!-- [BEGIN] contents -->
+
+<h1 id="cnc-about-toc">CNC Recognition SDK</h1>
+
+<div class="toc-panel"><div id="toc"></div></div>
+
+<h2 id="cnc-about-overview">Overview</h2>
+
+<p>
+  Analysis Situs includes a software development kit (SDK) to recognize machined parts, such as CNC milling, turning (lathing), and turning+milling processes. This SDK was primarily created to facilitate automatic pricing for typical machined parts. Automated quoting is possible if we know the machining time, setup time, and other non-geometric costs (materials, labor costs, etc.).
+</p>
+
+<p>
+  Later, the feature recognition toolset was expanded with DFM (design for manufacturability) assessments. We made a conference talk [<a href="../references.html#slyadnev-dfm-2022">Slyadnev and Voevodin 2022</a>] to provide an overview for the essential DFM tests, such as accessibility analysis, thickness, and clearance checks. The algorithms described in this NUMGRID study remain relevant today. The DFM component of the SDK was initially developed separately from the CNC component, but it eventually made its way into the feature recognition SDK. CNC and DFM are now part of the same toolbox.
+</p>
+
+<p>
+  We are seeing increasing demand in feature recognition and shape interrogation methods for machined parts. The CNC recognition SDK continues to evolve in the direction of more powerful feature recognition to unlock automatic quotation and DFM checks for highly complex shapes. For the parts of moderate complexity (2D and 2.5D), the recognition process can be automated up to the point when programming of cutting trajectories becomes possible.
+</p>
+
+<h2 id="cnc-about-AI">A note on AI</h2>
+
+<p>
+  Analysis Situs SDK does not restrict you from using artificial intelligence approaches to feature recognition. We published a <a href="https://quaoar.su/blog/page/interfacing-with-machine-learning-feature-recognition">technical study</a> explaining how to bridge our rule-based feature recognition with AI ecosystem. Having said that, it is important to note that Analysis Situs remains fully deterministic geometric modeling and shape interrogation core, where everything is based on computation geometry and topology. These are the "base principles" that we believe to be the proper tooling for processing CAD geometries.
+</p>
+
+<!-- Optional references to community resources -->
+<div class="mg">
+  <div class="mg-headline">Community reading:</div>
+  <ul>
+    <li class="fancy_ul_item">MG // <a href="https://quaoar.su/blog/page/to-the-automatic-milling-feature-recognition">Open challenges in automatic feature recognition</a>.</li>
+    <li class="fancy_ul_item">MG // <a href="https://quaoar.su/blog/page/interfacing-with-machine-learning-feature-recognition">Interfacing rule-based feature recognition with machine learning (AI) methods</a>.</li>
+    <li class="fancy_ul_item">MG // <a href="https://quaoar.su/blog/page/numgrid-2022-proceedings-got-published-finally">NUMGRID 2022 proceedings got published (finally)</a>.</li>
+    <li class="fancy_ul_item">MG // <a href="https://quaoar.su/blog/page/brand-new-outline-algorithm-has-been-open-sourced">Brand new Outline algorithm has been open-sourced</a>.</li>
+  </ul>
+</div>
+
+<!-- [END] contents -->
+</div>
+<br/>
+<table class="footer" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td>
+    <small>&copy; Quaoar&nbsp;Studio&nbsp;LLC 2015-present &nbsp; (Yerevan, Armenia)</small> | &nbsp; <a class="footer-href" href="#top">^^^</a>  &nbsp; | &nbsp; <a href="http://quaoar.su/blog/contact" class="footer-href">contact us</a> &nbsp; | &nbsp; <a href="https://www.youtube.com/channel/UCc0exKIoqbeOSqKoc1RnfBQ" class="icon brands fa-youtube"></a> &nbsp; | &nbsp; <a href="https://quaoar.su" class="icon brands fa-medium"></a> &nbsp; | &nbsp; <a href="https://www.linkedin.com/in/sergey-slyadnev-277496b1" class="icon brands fa-linkedin"></a>
+  </td>
+</tr>
+</table>
+
+<script>
+hljs.highlightAll();
+pseudocode.renderClass("pseudocode");
+</script>
+
+</body>
+</html>

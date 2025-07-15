@@ -157,13 +157,17 @@ int SMM_MakeEdgeFlange(const Handle(asiTcl_Interp)& interp,
   double flangeLength = 10.; // Default.
   interp->GetKeyValue(argc, argv, "length", flangeLength);
 
+  // Get the proximity relief.
+  double proximity = 0.; // Default.
+  interp->GetKeyValue(argc, argv, "proximity", proximity);
+
   // Initialize the flange builder tool.
   MakeEdgeFlange maker( partNode->GetAAG(),
                         interp->GetProgress(),
                         interp->HasKeyword(argc, argv, "draw") ? interp->GetPlotter() : nullptr );
 
   // Construct a flange.
-  if ( !maker.Build(eid, bendAngleDeg, flangeLength) )
+  if ( !maker.Build(eid, bendAngleDeg, flangeLength, proximity) )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "Failed to construct a flange of %1 mm length "
                                                            "under %2 degrees."
@@ -174,7 +178,89 @@ int SMM_MakeEdgeFlange(const Handle(asiTcl_Interp)& interp,
   // Update part.
   cmdSmm::model->OpenCommand();
   {
-    asiEngine_Part(cmdSmm::model).Update( maker.GetResult() );
+    asiEngine_Part(cmdSmm::model).Update( maker.GetResultShape() );
+  }
+  cmdSmm::model->CommitCommand();
+
+  // Update UI.
+  UpdateUi
+
+  return TCL_OK;
+}
+
+//-----------------------------------------------------------------------------
+
+int SMM_Trim(const Handle(asiTcl_Interp)& interp,
+             int                          argc,
+             const char**                 argv)
+{
+  Handle(asiEngine_Model)
+    M = Handle(asiEngine_Model)::DownCast( interp->GetModel() );
+
+  // Get part.
+  Handle(asiData_PartNode) partNode = M->GetPartNode();
+
+  // Attempt to get the highlighted sub-shapes.
+  TColStd_PackedMapOfInteger edgeIds;
+  //
+  if ( IsGui )
+  {
+    asiEngine_Part PartAPI( M,
+                            cmdSmm::cf->ViewerPart->PrsMgr(),
+                            interp->GetProgress(),
+                            interp->GetPlotter() );
+    //
+    PartAPI.GetHighlightedEdges(edgeIds);
+  }
+
+  // Get the ID of the seed edge.
+  int eid = 0;
+  //
+  if ( edgeIds.IsEmpty() )
+  {
+    interp->GetKeyValue(argc, argv, "eid", eid);
+  }
+  else
+  {
+    eid = edgeIds.GetMinimalMapped();
+  }
+
+  // Verify that we have an edge to proceed.
+  if ( !eid )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "Target edge is not provided.");
+    return TCL_ERROR;
+  }
+  //
+  interp->GetProgress().SendLogMessage(LogInfo(Normal) << "Target edge ID: %1."
+                                                       << eid);
+
+  // Get the proximity relief.
+  double proximity = 0.; // Default.
+  interp->GetKeyValue(argc, argv, "proximity", proximity);
+  //
+  if ( proximity < Precision::Confusion() )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "The provided proximity should be greater than zero.");
+    return TCL_ERROR;
+  }
+
+  // Initialize the flange builder tool.
+  MakeEdgeFlange maker( partNode->GetAAG(),
+                        interp->GetProgress(),
+                        interp->HasKeyword(argc, argv, "draw") ? interp->GetPlotter() : nullptr );
+
+  // Trim the automatically found thickness face.
+  if ( !maker.TrimThickness(eid, proximity) )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "Failed to trim a thickness face.");
+    return TCL_ERROR;
+  }
+
+  // Update part.
+  cmdSmm::model->OpenCommand();
+  {
+    asiEngine_Part(cmdSmm::model).Update( maker.GetBaseShape() );
   }
   cmdSmm::model->CommitCommand();
 
@@ -203,8 +289,15 @@ void cmdSmm::Commands(const Handle(asiTcl_Interp)&      interp,
   interp->AddCommand("smm-make-edge-flange",
     //
     "smm-make-edge-flange [-eid <eid>] [-length <h>] [-angle <angDeg>] [-draw]\n"
-    "\t Makes a flange starting from the given edge. The provided length\n"
-    "\t includes bend deduction contribution.",
+    "\t Makes a flange starting from the given edge.",
     //
     __FILE__, group, SMM_MakeEdgeFlange);
+
+  //-------------------------------------------------------------------------//
+  interp->AddCommand("smm-trim",
+    //
+    "smm-trim [-eid <eid>] -proximity <relief> [-draw]\n"
+    "\t Trims an automatically found thickness face with the given proximity.",
+    //
+    __FILE__, group, SMM_Trim);
 }

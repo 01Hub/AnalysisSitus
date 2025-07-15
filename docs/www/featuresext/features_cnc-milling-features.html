@@ -90,14 +90,73 @@
 <h2 id="toc-cnc-holes">Drilled holes</h2>
 
 <p>
-  TODO
+  Drilled holes are recognized with a generic rule that can handle compound drills and intersecting holes. The algorithm is two-fold:
 </p>
+
+<ul>
+  <li class="fancy_ul_item">First, the feature faces that constitute a hole are collected. This is done by the open-sourced framework of Analysis Situs &mdash; the <span class="code-inline"><a href="../commands.html#recognize-holes">recognize-holes</a></span> algorithm.</li>
+  <li class="fancy_ul_item">Second, all machining properties of a hole are extracted, including depth, countersinks, counterbores, bottom faces, axes, angles, etc.</li>
+</ul>
+
+<div align="center"><a href="../imgs/ext/cnc-milling_08.png"><img src="../imgs/ext/cnc-milling_08.png" width="50%"/></a></div>
+
+<p>
+  The following JSON snippet is an example of recognized properties:
+</p>
+
+<pre class="code">
+"holes": [
+  {
+    "faceIds": [14],
+    "fullyRecognized": true,
+    "totalDepth": 58.899999999999999,
+    "bores": [
+      {
+        "faceIds": [14],
+        "axis": [0, 0, 1],
+        "diameter": 26.199999999999999,
+        "depth": 58.899999999999999
+      }
+    ],
+    "bottom": null,
+    "countersinks": [
+    ],
+    "counterbores": [
+    ],
+    "threads": [
+    ]
+  },
+  ...
+]
+</pre>
+
+<p>
+  The recognized drilled holes may accommodate modeled threads. There is a specific subfeature named <span class="code-inline">"threads"</span> in the JSON format of a hole. The modeled threads are recognized together with their properties, such as minor and major diameters, pitch, and length:
+</p>
+
+<pre class="code">
+"threads": [
+  {
+    "faceIds": [1, 2, 3, ...],
+    "minorDiameter": 108.90479999999999,
+    "majorDiameter": 115.633,
+    "pitch": 5.99939206835748,
+    "length": 50,
+    "latheCoaxial": null
+  },
+  ...
+]
+</pre>
+
+<div align="center"><a href="../imgs/ext/cnc-milling_09.png"><img src="../imgs/ext/cnc-milling_09.png" width="50%"/></a></div>
 
 <h2 id="toc-cnc-free-flat">Free flat milling</h2>
 
 <p>
-  TODO
+  A free-flat face (FFF) is a planar feature face having all convex connections to other CAD faces. We call it "free" to emphasize that such faces do not pose any local restrictions on how they are approached. Such faces can be machined either by side milling or by (flat) face milling. Free flat faces are rendered in light-green color in the viewer of Analysis Situs, so you can quickly see them.
 </p>
+
+<div align="center"><a href="../imgs/ext/cnc-milling_10.png"><img src="../imgs/ext/cnc-milling_10.png" width="50%"/></a></div>
 
 <h2 id="toc-cnc-side-milling">Side milling</h2>
 

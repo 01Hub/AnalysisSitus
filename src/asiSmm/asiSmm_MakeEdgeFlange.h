@@ -75,62 +75,91 @@ public:
 
   //! Constructs feature shapes for the bend and the flange wall.
   //! This function is exposed publicly to be used for a preview.
-  //! \param[in]  eid      the numerical 1-based ID of the seed edge.
-  //! \param[in]  alphaDeg the desired bend angle (in degrees).
-  //! \param[in]  l        the desired flange length.
-  //! \param[out] bend     the bend solid.
-  //! \param[out] wall     the flange wall solid.
+  //! \param[in]  eid       the numerical 1-based ID of the seed edge.
+  //! \param[in]  alphaDeg  the desired bend angle (in degrees).
+  //! \param[in]  l         the desired flange length.
+  //! \param[in]  proximity the proximity gap to leave on the left and right.
+  //! \param[out] bend      the bend solid.
+  //! \param[out] wall      the flange wall solid.
   //! \return true in the case of success, false -- otherwise.
   asiSmm_EXPORT bool
     BuildFeatureSolids(const int     eid,
                        const double  alphaDeg,
                        const double  l,
+                       const double  proximity,
                        TopoDS_Solid& bend,
                        TopoDS_Solid& wall) const;
 
   //! Creates a flange starting from the given `edge` on the base shape.
-  //! \param[in] eid      the numerical 1-based ID of the seed edge.
-  //! \param[in] alphaDeg the desired bend angle (in degrees).
-  //! \param[in] l        the desired flange length.
+  //! \param[in] eid       the numerical 1-based ID of the seed edge.
+  //! \param[in] alphaDeg  the desired bend angle (in degrees).
+  //! \param[in] l         the desired flange length.
+  //! \param[in] proximity the proximity gap to leave on the left and right.
   //! \return true in the case of success, false -- otherwise.
   asiSmm_EXPORT bool
     Build(const int    eid,
           const double alphaDeg,
-          const double l);
+          const double l,
+          const double proximity);
+
+  //! Trims the automatically found thickness face to get it prepared for leaving bend
+  //! relief proximities.
+  //! \param[in] eid       the numerical 1-based ID of the seed edge.
+  //! \param[in] proximity the proximity gap to leave on the left and right.
+  //! \return true in the case of success, false -- otherwise.
+  asiSmm_EXPORT bool
+    TrimThickness(const int    eid,
+                  const double proximity);
 
 public:
 
-  //! \return the result shape.
-  const TopoDS_Shape& GetResult() const
+  //! \return the base shape.
+  const TopoDS_Shape& GetBaseShape() const
   {
-    return m_result;
+    return m_baseShape;
+  }
+
+  //! \return the result shape.
+  const TopoDS_Shape& GetResultShape() const
+  {
+    return m_resultShape;
   }
 
 protected:
 
-  //! Selects a face that would be used to generate a bend feature.
+  //! Selects a face that would be used to generate a bend feature. If the passed
+  //! proximity value is non-zero, this function will split a face to leave the
+  //! proximity paddings on the left and right.
   //! \param[in]  eid       the 1-based ID of the seed edge.
+  //! \param[in]  proximity the proximity gap to leave on the left and right.
   //! \param[out] thickness the computed material thickness.
-  //! \return the 1-based ID of the selected thickness face.
-  asiSmm_EXPORT int
-    findThicknessFace(const int eid,
-                      double&   thickness) const;
+  //! \param[out] trims     the constructed trimming edges.
+  //! \return the computed thickness face.
+  asiSmm_EXPORT TopoDS_Face
+    computeThicknessFace(const int                 eid,
+                         const double              proximity,
+                         double&                   thickness,
+                         std::vector<TopoDS_Edge>& trims) const;
 
   //! Probes thickness values at the passed face.
-  //! \param[in]  fid the ID of the face in question.
-  //! \param[in]  E   the seed edge.
-  //! \param[out] t   the measured thickness value.
+  //! \param[in]  fid       the ID of the face in question.
+  //! \param[in]  E         the seed edge.
+  //! \param[in]  proximity the proximity gap to leave on the left and right.
+  //! \param[out] t         the measured thickness value.
+  //! \param[out] trims     the constructed trimming edges.
   //! \return false if thickness cannot be figured out.
   asiSmm_EXPORT bool
-    probeThickness(const int          fid,
-                   const TopoDS_Edge& E,
-                   double&            t) const;
+    probeThickness(const int                 fid,
+                   const TopoDS_Edge&        E,
+                   const double              proximity,
+                   double&                   t,
+                   std::vector<TopoDS_Edge>& trims) const;
 
 protected:
 
-  TopoDS_Shape        m_baseShape; //!< Base shape before a flange is constructed.
-  Handle(asiAlgo_AAG) m_baseG;     //!< AAG of the base shape.
-  TopoDS_Shape        m_result;    //!< The result of modeling.
+  TopoDS_Shape        m_baseShape;   //!< Base shape before a flange is constructed.
+  Handle(asiAlgo_AAG) m_baseG;       //!< AAG of the base shape.
+  TopoDS_Shape        m_resultShape; //!< The result of modeling.
 
 };
 

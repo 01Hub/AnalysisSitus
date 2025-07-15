@@ -118,6 +118,7 @@ protected:
     asiUI_LineEdit* pEdges;        //!< Indices of edges.
     asiUI_Datum*    pAngleDeg;     //!< Bend angle.
     asiUI_Datum*    pFlangeLength; //!< Flange length.
+    asiUI_Datum*    pProximity;    //!< Relief/proximity.
 
     //! Bend angle gizmo.
     vtkSmartPointer<vtkSliderWidget> sliderAngle;
@@ -130,7 +131,8 @@ protected:
                   pClose        (nullptr),
                   pEdges        (nullptr),
                   pAngleDeg     (nullptr),
-                  pFlangeLength (nullptr)
+                  pFlangeLength (nullptr),
+                  pProximity    (nullptr)
     {}
 
     void Release()
@@ -140,6 +142,7 @@ protected:
       delete pEdges;        pEdges        = nullptr;
       delete pAngleDeg;     pAngleDeg     = nullptr;
       delete pFlangeLength; pFlangeLength = nullptr;
+      delete pProximity;    pProximity    = nullptr;
     }
   };
 

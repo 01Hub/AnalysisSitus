@@ -71,6 +71,7 @@ using namespace asiSmm;
 
 #define DefaultAngleDeg 90.
 #define DefaultFlangeLength 50.
+#define DefaultReliefProximity 0.
 
 //-----------------------------------------------------------------------------
 
@@ -197,9 +198,11 @@ asiUI_DialogMakeFlange::asiUI_DialogMakeFlange(const Handle(asiUI_CommonFaciliti
   // Datums for flange parameters.
   m_widgets.pAngleDeg     = cf->WidgetFactory->CreateEditor("SMM_BendAngle",    this, asiUI_Datum::All | asiUI_Datum::UseMinMaxRange);
   m_widgets.pFlangeLength = cf->WidgetFactory->CreateEditor("SMM_FlangeLength", this, asiUI_Datum::All | asiUI_Datum::UseMinMaxRange);
+  //m_widgets.pProximity    = cf->WidgetFactory->CreateEditor("SMM_Proximity",    this, asiUI_Datum::All | asiUI_Datum::UseMinMaxRange);
   //
-  m_widgets.pAngleDeg    ->SetValue(DefaultAngleDeg);
-  m_widgets.pFlangeLength->SetValue(DefaultFlangeLength);
+  m_widgets.pAngleDeg     ->SetValue(DefaultAngleDeg);
+  m_widgets.pFlangeLength ->SetValue(DefaultFlangeLength);
+  //m_widgets.pProximity    ->SetValue(DefaultReliefProximity);
 
   //---------------------------------------------------------------------------
   // Interactive sliders
@@ -318,8 +321,9 @@ asiUI_DialogMakeFlange::asiUI_DialogMakeFlange(const Handle(asiUI_CommonFaciliti
     pGridLayout->setSpacing(10);
     pGridLayout->setContentsMargins(10, 0, 10, 0);
     //
-    m_widgets.pAngleDeg    ->AddTo(pGridLayout, 0, 0);
-    m_widgets.pFlangeLength->AddTo(pGridLayout, 1, 0);
+    m_widgets.pAngleDeg     ->AddTo(pGridLayout, 0, 0);
+    m_widgets.pFlangeLength ->AddTo(pGridLayout, 1, 0);
+    //m_widgets.pProximity    ->AddTo(pGridLayout, 2, 0);
     //
     pGridLayout->setAlignment(Qt::AlignTop | Qt::AlignLeft);
     //
@@ -458,8 +462,9 @@ void asiUI_DialogMakeFlange::onApply()
   }
 
   // Read parameters.
-  const double bendAngleDeg = m_widgets.pAngleDeg->GetDouble();
-  const double flangeLength = m_widgets.pFlangeLength->GetDouble();
+  const double bendAngleDeg = m_widgets.pAngleDeg     ->GetDouble();
+  const double flangeLength = m_widgets.pFlangeLength ->GetDouble();
+  const double proximity    = 0.;//m_widgets.pProximity    ->GetDouble();
 
   // Let the algorithm talk.
   m_algo->SetProgress(m_progress);
@@ -469,13 +474,13 @@ void asiUI_DialogMakeFlange::onApply()
   {
     const int eid = eit.Key();
 
-    if ( !m_algo->Build(eid, bendAngleDeg, flangeLength) )
+    if ( !m_algo->Build(eid, bendAngleDeg, flangeLength, proximity) )
     {
       m_progress.SendLogMessage(LogErr(Normal) << "Failed to build feature solids for the edge %1."
                                                << eid);
     }
 
-    const TopoDS_Shape& result = m_algo->GetResult();
+    const TopoDS_Shape& result = m_algo->GetResultShape();
 
     // Update part.
     m_model->OpenCommand();
@@ -535,8 +540,9 @@ void asiUI_DialogMakeFlange::onPreview()
   m_widgets.sliderAngle->EnabledOn();
 
   // Read flange parameters.
-  const double bendAngleDeg = m_widgets.pAngleDeg->GetDouble();
-  const double flangeLength = m_widgets.pFlangeLength->GetDouble();
+  const double bendAngleDeg = m_widgets.pAngleDeg     ->GetDouble();
+  const double flangeLength = m_widgets.pFlangeLength ->GetDouble();
+  const double proximity    = 0.;//m_widgets.pProximity    ->GetDouble();
 
   /* ========================
    *  Preview feature solids.
@@ -556,7 +562,7 @@ void asiUI_DialogMakeFlange::onPreview()
 
     TopoDS_Solid bendSolid, wallSolid;
     //
-    if ( !m_algo->BuildFeatureSolids(eid, bendAngleDeg, flangeLength, bendSolid, wallSolid) )
+    if ( !m_algo->BuildFeatureSolids(eid, bendAngleDeg, flangeLength, proximity, bendSolid, wallSolid) )
     {
       m_progress.SendLogMessage(LogErr(Normal) << "Failed to build feature solids for the edge %1."
                                                << eid);

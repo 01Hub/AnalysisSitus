@@ -39,6 +39,8 @@
 #include <asiAlgo_FeatureAttrAdjacency.h>
 
 // OpenCascade includes
+#include <BRepAdaptor_Surface.hxx>
+#include <BRepBuilderAPI_MakeEdge.hxx>
 #include <BRepTools.hxx>
 #include <Geom2d_Line.hxx>
 #include <Geom2dAPI_InterCurveCurve.hxx>
@@ -87,6 +89,7 @@ void MakeEdgeFlange::Initialize(const TopoDS_Shape& baseShape)
 bool MakeEdgeFlange::BuildFeatureSolids(const int     eid,
                                         const double  alphaDeg,
                                         const double  l,
+                                        const double  proximity,
                                         TopoDS_Solid& bend,
                                         TopoDS_Solid& wall) const
 {
@@ -94,20 +97,18 @@ bool MakeEdgeFlange::BuildFeatureSolids(const int     eid,
    *  Find thickness face `F_t`.
    * =========================== */
 
-  double t     = 0.; // The automatically detected material thickness.
-  int    fid_t = this->findThicknessFace(eid, t);
+  std::vector<TopoDS_Edge> trims;
+  double                   t   = 0.; // The automatically detected material thickness.
+  TopoDS_Face              F_t = this->computeThicknessFace(eid, proximity, t, trims);
   //
-  if ( !fid_t )
+  if ( F_t.IsNull() )
   {
     m_progress.SendLogMessage(LogErr(Normal) << "Cannot automatically decide on a thickness face.");
     return false;
   }
 
-  m_progress.SendLogMessage(LogInfo(Normal) << "The automatically detected thickness face is %1 "
-                                               "with the computed material thickness of %2 mm."
-                                            << fid_t << t);
-
-  const TopoDS_Face& F_t = m_baseG->GetFace(fid_t);
+  m_progress.SendLogMessage(LogInfo(Normal) << "The automatically detected thickness is %1 mm."
+                                            << t);
 
   m_plotter.REDRAW_SHAPE( t_asciiString("F_t_eid_") + eid, F_t, Color_Red, 1. );
 
@@ -200,13 +201,14 @@ bool MakeEdgeFlange::BuildFeatureSolids(const int     eid,
 
 bool MakeEdgeFlange::Build(const int    eid,
                            const double alphaDeg,
-                           const double l)
+                           const double l,
+                           const double proximity)
 {
   /* Construct feature solids. */
 
   TopoDS_Solid bendSolid, wallSolid;
   //
-  this->BuildFeatureSolids(eid, alphaDeg, l, bendSolid, wallSolid);
+  this->BuildFeatureSolids(eid, alphaDeg, l, proximity, bendSolid, wallSolid);
 
   /* Fuse all solid bodies. */
 
@@ -218,23 +220,66 @@ bool MakeEdgeFlange::Build(const int    eid,
 
   Handle(BRepTools_History) H;
 
-  m_result = asiAlgo_Utils::BooleanFuse(args, false, H);
+  m_resultShape = asiAlgo_Utils::BooleanFuse(args, false, H);
 
   return true;
 }
 
 //-----------------------------------------------------------------------------
 
-int MakeEdgeFlange::findThicknessFace(const int eid,
-                                      double&   thickness) const
+bool MakeEdgeFlange::TrimThickness(const int    eid,
+                                   const double proximity)
 {
-  /* ==========================================================
-   *  Find an AAG arc that corresponds to the edge in question.
-   * ========================================================== */
+  std::vector<TopoDS_Edge> trims;
+  double                   t = 0;
+  TopoDS_Face              F_t = this->computeThicknessFace(eid, proximity, t, trims);
+  //
+  if ( F_t.IsNull() )
+    return false;
 
+  if ( trims.size() != 2 )
+    return false;
+
+  TopTools_ListOfShape args;
+  //
+  args.Append(m_baseShape);
+  args.Append(trims[0]);
+  args.Append(trims[1]);
+  //
+  m_baseShape = asiAlgo_Utils::BooleanGeneralFuse(args, 0., false);
+
+  if ( m_baseShape.ShapeType() == TopAbs_COMPOUND )
+  {
+    TopTools_IndexedMapOfShape solids;
+    TopExp::MapShapes(m_baseShape, TopAbs_SOLID, solids);
+    //
+    if ( solids.Extent() != 1 )
+      return false;
+
+    m_baseShape = solids(1);
+  }
+
+  // Reconstruct AAG for the base shape.
+  m_baseG = new asiAlgo_AAG(m_baseShape, true); // `allowSmooth` == true
+
+  return true;
+}
+
+//-----------------------------------------------------------------------------
+
+TopoDS_Face
+  MakeEdgeFlange::computeThicknessFace(const int                 eid,
+                                       const double              proximity,
+                                       double&                   thickness,
+                                       std::vector<TopoDS_Edge>& trims) const
+{
   const TopTools_IndexedMapOfShape& allEdges = m_baseG->RequestMapOfEdges();
   //
   const TopoDS_Edge& E = TopoDS::Edge( allEdges.FindKey(eid) );
+
+  /* ==========================================================
+   *  Find an AAG arc that corresponds to the edge in question.
+   * ========================================================== */
 
   std::optional<asiAlgo_AAG::t_arc> arc;
   bool                              isFound = false;
@@ -266,7 +311,7 @@ int MakeEdgeFlange::findThicknessFace(const int eid,
   }
 
   if ( !arc.has_value() )
-    return 0; // Cannot find an attribute.
+    return TopoDS_Face(); // Cannot find an attribute.
 
   /* ================================================================
    *  Between the two faces `F1` and `F2` that meet at the specified
@@ -277,50 +322,78 @@ int MakeEdgeFlange::findThicknessFace(const int eid,
 
   // Probe thickness at each face.
   double t[2] = {0., 0.};
-  bool   t_ok[2] = { this->probeThickness(arc->F1, E, t[0]),
-                     this->probeThickness(arc->F2, E, t[1]) };
+  std::vector<TopoDS_Edge> candidateTrims[2] = { {}, {} };
+  std::vector<TopoDS_Edge> chosenTrims;
+  //
+  bool t_ok[2] = { this->probeThickness(arc->F1, E, proximity, t[0], candidateTrims[0]),
+                   this->probeThickness(arc->F2, E, proximity, t[1], candidateTrims[1]) };
 
   if ( t_ok[0] && !t_ok[1] )
   {
-    fid_t     = arc->F1;
-    thickness = t[0];
+    fid_t       = arc->F1;
+    thickness   = t[0];
+    chosenTrims = candidateTrims[0];
   }
   else if ( !t_ok[0] && t_ok[1] )
   {
-    fid_t     = arc->F2;
-    thickness = t[1];
+    fid_t       = arc->F2;
+    thickness   = t[1];
+    chosenTrims = candidateTrims[1];
   }
   else if ( t_ok[0] && t_ok[1] )
   {
     if ( t[0] < t[1] )
     {
-      fid_t     = arc->F1;
-      thickness = t[0];
+      fid_t       = arc->F1;
+      thickness   = t[0];
+      chosenTrims = candidateTrims[0];
     }
     else
     {
-      fid_t     = arc->F2;
-      thickness = t[1];
+      fid_t       = arc->F2;
+      thickness   = t[1];
+      chosenTrims = candidateTrims[1];
     }
   }
   else
   {
-    return 0; // No probe is positive.
+    return TopoDS_Face(); // No probe is positive.
   }
 
-  return fid_t;
+  if ( !m_plotter.Access().IsNull() )
+  {
+    for ( size_t k = 0; k < chosenTrims.size(); ++k )
+    {
+      t_asciiString trimName("trim_");
+      trimName += fid_t;
+      trimName += "_";
+      trimName += (int) (k);
+
+      m_plotter.REDRAW_SHAPE( trimName,
+                              chosenTrims[k],
+                              Color_Red );
+    }
+  }
+
+  trims = chosenTrims;
+
+  return m_baseG->GetFace(fid_t);
 }
 
 //-----------------------------------------------------------------------------
 
-bool MakeEdgeFlange::probeThickness(const int          fid,
-                                    const TopoDS_Edge& E,
-                                    double&            t) const
+bool MakeEdgeFlange::probeThickness(const int                 fid,
+                                    const TopoDS_Edge&        E,
+                                    const double              proximity,
+                                    double&                   t,
+                                    std::vector<TopoDS_Edge>& trims) const
 {
   const TopoDS_Face& face = m_baseG->GetFace(fid);
   //
   if ( !asiAlgo_Utils::IsPlanar(face, false) )
     return false; // Limited with planar cases as of now.
+
+  BRepAdaptor_Surface bas(face, false);
 
   // Find parameters of the edge's pcurve.
   double E_f, E_l;
@@ -333,80 +406,105 @@ bool MakeEdgeFlange::probeThickness(const int          fid,
   if ( !asiAlgo_Utils::IsStraightPCurve(E_c2d, E_pcuLin, true) )
     return false;
 
-  // Probe a midpoint.
-  const double E_m = (E_f + E_l)*0.5;
-  //
-  gp_Pnt2d E_Pm;
-  gp_Vec2d E_Vm;
-  E_c2d->D1(E_m, E_Pm, E_Vm);
+  std::vector<double> probeParams;
 
-  // Normal vector is perpendicular to `Vm`, so we can take the coordinates of `Vm` swapped
-  // and one component inverted. This could be another "tip of the week".
-  gp_Dir2d E_Nm( E_Vm.Y(), -E_Vm.X() );
-
-  // Construct a line to be used for computing intersections.
-  gp_Lin2d ray(E_Pm, E_Nm);
-  //
-  Handle(Geom2d_TrimmedCurve )
-    rayCurve = new Geom2d_TrimmedCurve(new Geom2d_Line(E_Pm, E_Nm),
-                                      -MaxPossibleThickness,
-                                       MaxPossibleThickness);
-  //
-  /*if ( !m_plotter.Access().IsNull() )
+  if ( Abs(proximity) < Precision::Confusion() )
   {
-    t_asciiString linkName("rayCurve_");
-    linkName += fid;
-
-    m_plotter.REDRAW_CURVE2D( linkName,
-                              new Geom2d_TrimmedCurve(new Geom2d_Line(E_Pm, E_Nm), 0., MaxPossibleThickness),
-                              Color_White );
-  }*/
-
-  // Find intersections.
-  std::vector<gp_XY> ipts; // Intersection points.
-  //
-  for ( TopExp_Explorer eexp(face, TopAbs_EDGE); eexp.More(); eexp.Next() )
+    // Probe a midpoint.
+    probeParams.push_back( (E_f + E_l)*0.5 );
+  }
+  else
   {
-    const TopoDS_Edge& edge = TopoDS::Edge( eexp.Current() );
-    //
-    if ( edge.IsPartner(E) )
-      continue; // Skip the seed edge from iteration.
-
-    double f, l;
-    Handle(Geom2d_Curve)
-      c2d = BRep_Tool::CurveOnSurface(edge, face, f, l);
-
-    Geom2dAPI_InterCurveCurve intCC(rayCurve, c2d);
-
-    for ( int isol = 1; isol <= intCC.NbPoints(); ++isol )
-    {
-      const gp_XY ipt = intCC.Point(isol).Coord();
-      //
-      ipts.push_back(ipt);
-
-      //if ( !m_plotter.Access().IsNull() )
-      //{
-      //  t_asciiString isolName("isol_");
-      //  isolName += fid;
-      //  //
-      //  m_plotter.DRAW_POINT(ipt, Color_Red, isolName);
-      //}
-    }
+    probeParams.push_back( E_f + proximity );
+    probeParams.push_back( E_l - proximity );
   }
 
-  if ( ipts.empty() )
-    return false;
-
-  // Choose the max distance as a probed thickness to return.
   double maxThickness = -DBL_MAX;
-  //
-  for ( const auto& ipt : ipts )
+
+  for ( size_t k = 0; k < probeParams.size(); ++k )
   {
-    const double d = ( ipt - E_Pm.XY() ).Modulus();
+    gp_Pnt2d E_Pk;
+    gp_Vec2d E_Vk;
     //
-    if ( d > maxThickness )
+    E_c2d->D1(probeParams[k], E_Pk, E_Vk);
+
+    // Normal vector is perpendicular to `Vk`, so we can take the coordinates of `Vk` swapped
+    // and one component inverted. This could be another "tip of the week".
+    gp_Dir2d E_Nk( E_Vk.Y(), -E_Vk.X() );
+
+    // Construct a line to be used for computing intersections.
+    gp_Lin2d ray(E_Pk, E_Nk);
+    //
+    Handle(Geom2d_TrimmedCurve)
+      rayCurve = new Geom2d_TrimmedCurve(new Geom2d_Line(E_Pk, E_Nk),
+                                        -MaxPossibleThickness,
+                                         MaxPossibleThickness);
+    //
+    /*if ( !m_plotter.Access().IsNull() )
     {
-      maxThickness = d;
+      t_asciiString linkName("rayCurve_");
+      linkName += fid;
+
+      m_plotter.REDRAW_CURVE2D( linkName,
+                                new Geom2d_TrimmedCurve(new Geom2d_Line(E_Pm, E_Nm), 0., MaxPossibleThickness),
+                                Color_White );
+    }*/
+
+    // Find intersections.
+    std::vector<gp_XY> ipts; // Intersection points.
+    //
+    for ( TopExp_Explorer eexp(face, TopAbs_EDGE); eexp.More(); eexp.Next() )
+    {
+      const TopoDS_Edge& edge = TopoDS::Edge( eexp.Current() );
+      //
+      if ( edge.IsPartner(E) )
+        continue; // Skip the seed edge from iteration.
+
+      double f, l;
+      Handle(Geom2d_Curve)
+        c2d = BRep_Tool::CurveOnSurface(edge, face, f, l);
+
+      Geom2dAPI_InterCurveCurve intCC(rayCurve, c2d);
+
+      for ( int isol = 1; isol <= intCC.NbPoints(); ++isol )
+      {
+        const gp_XY ipt = intCC.Point(isol).Coord();
+        //
+        ipts.push_back(ipt);
+
+        //if ( !m_plotter.Access().IsNull() )
+        //{
+        //  t_asciiString isolName("isol_");
+        //  isolName += fid;
+        //  //
+        //  m_plotter.DRAW_POINT(ipt, Color_Red, isolName);
+        //}
+      }
+    }
+
+    if ( ipts.empty() )
+      return false;
+
+    // Choose the max distance as a probed thickness to return.
+    for ( const auto& ipt : ipts )
+    {
+      const double d = ( ipt - E_Pk.XY() ).Modulus();
+      //
+      if ( d > maxThickness )
+      {
+        maxThickness = d;
+      }
+    }
+
+    // Make a trim.
+    if ( Abs(proximity) > Precision::Confusion() )
+    {
+      BRepBuilderAPI_MakeEdge mkEdge( bas.Value( E_Pk.X(), E_Pk.Y() ),
+                                      bas.Value( ipts[0].X(), ipts[0].Y() ) );
+      //
+      const TopoDS_Edge& trim = mkEdge.Edge();
+      //
+      trims.push_back(trim);
     }
   }
 

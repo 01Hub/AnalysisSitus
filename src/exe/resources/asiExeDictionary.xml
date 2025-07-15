@@ -23,6 +23,15 @@
     <description>Flange length</description>
   </datum>
 
+  <datum id="SMM_Proximity" format="%5.3x" label="Relief">
+    <dimensions>
+      <dimension name="extra" value="mm" />
+    </dimensions>
+    <domain type="Float" min="-1e99" max="1e99" />
+    <ui widget="SpinBox" widgetParams="step=1.0" />
+    <description>Relief length</description>
+  </datum>
+
   <datum id="Part_Dxf" format="" label="Part">
     <domain type="String" />
     <ui widget="OpenFilePath" widgetParams="title=Select file..." />
