@@ -54,4 +54,6 @@ set (LIBS
   mobiusNest
 )
 
-ASITUS_INSTALL_3RDPARTY (LIBS "mobius")
+if (NOT BUILD_ALGO_ONLY)
+  ASITUS_INSTALL_3RDPARTY (LIBS "mobius")
+endif()
