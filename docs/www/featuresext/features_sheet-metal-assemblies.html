@@ -219,10 +219,28 @@
   The <span class="code-inline">sceneTree</span> object is the only distinction between the "assembly" and the default ("part") modes in the output JSON layout. Other reported properties are computed as usual, including the <a href="./features_smru-orientation.html">smart orientation algorithm</a> being applied to each individual body. The smart orientation algorithm reveals itself in the properties <span class="code-inline">bboxDx/bboxDy/bboxDx</span> reported per body level.
 </p>
 
-<h2 id="toc-sm-asm-mode-gltf">glTF meshes in "assembly" mode</h2>
+<h2 id="toc-sm-asm-mode-gltf">glTF meshes in "assembly" mode turned on/off</h2>
 
 <p>
-  TODO
+  If the "assembly" mode is activated, all parts are dumped to glTF files in their local referentials, i.e., without optimal transformation. This way, we make sure that by applying the transformations reported in the <span class="code-inline">sceneTree</span>, we obtain the expected positions of all assembly components.
+</p>
+
+<div align="center"><a href="../imgs/ext/sm-assembly_07.png"><img src="../imgs/ext/sm-assembly_07.png" width="60%"/></a></div>
+
+<p>
+  If the "assembly" mode is disabled (default behavior), then all parts are dumped to glTF with their optimal transformations applied. This mode is good for assessing the packaging volume, making thumbnail snapshots, and preparing technical drawings.
+</p>
+
+<div align="center"><a href="../imgs/ext/sm-assembly_08.png"><img src="../imgs/ext/sm-assembly_08.png" width="60%"/></a></div>
+
+<p class="note">
+  You should not mix both modes and apply assembly-level transformations to the optimally oriented parts. Doing so will result in wrong transformations for assembly components and the visual representation of a product will appear broken.
+</p>
+
+<h2 id="toc-sm-asm-mode-local-frame">Local reference frame</h2>
+
+<p>
+  Starting from the <a href="./releases/features_ext-release-notes_2025.2.html">ver.2025.2</a>, SMRU reports local reference frames for all processed part bodies.
 </p>
 
 <!-- [END] contents -->
