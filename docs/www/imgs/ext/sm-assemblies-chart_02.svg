@@ -1,0 +1,399 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="119.94121mm"
+   height="86.427696mm"
+   viewBox="0 0 119.94121 86.427696"
+   version="1.1"
+   id="svg5095"
+   inkscape:version="1.1 (c68e22c387, 2021-05-23)"
+   sodipodi:docname="sm-assemblies-chart_02.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview5097"
+     pagecolor="#ffffff"
+     bordercolor="#999999"
+     borderopacity="1"
+     inkscape:pageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="0"
+     inkscape:document-units="mm"
+     showgrid="false"
+     inkscape:zoom="1.5554293"
+     inkscape:cx="261.02119"
+     inkscape:cy="189.97971"
+     inkscape:window-width="2560"
+     inkscape:window-height="1361"
+     inkscape:window-x="-9"
+     inkscape:window-y="-9"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1" />
+  <defs
+     id="defs5092">
+    <marker
+       inkscape:stockid="TriangleOutM"
+       orient="auto"
+       refY="0"
+       refX="0"
+       id="TriangleOutM-2"
+       style="overflow:visible"
+       inkscape:isstock="true">
+      <path
+         inkscape:connector-curvature="0"
+         id="path963-4"
+         d="M 5.77,0 -2.88,5 V -5 Z"
+         style="fill:#000000;fill-opacity:1;fill-rule:evenodd;stroke:#000000;stroke-width:1pt;stroke-opacity:1"
+         transform="scale(0.4)" />
+    </marker>
+    <marker
+       inkscape:stockid="TriangleOutM"
+       orient="auto"
+       refY="0"
+       refX="0"
+       id="TriangleOutM-2-6"
+       style="overflow:visible"
+       inkscape:isstock="true">
+      <path
+         inkscape:connector-curvature="0"
+         id="path963-4-9"
+         d="M 5.77,0 -2.88,5 V -5 Z"
+         style="fill:#000000;fill-opacity:1;fill-rule:evenodd;stroke:#000000;stroke-width:1pt;stroke-opacity:1"
+         transform="scale(0.4)" />
+    </marker>
+    <marker
+       inkscape:stockid="TriangleOutM"
+       orient="auto"
+       refY="0"
+       refX="0"
+       id="TriangleOutM-2-6-3"
+       style="overflow:visible"
+       inkscape:isstock="true">
+      <path
+         inkscape:connector-curvature="0"
+         id="path963-4-9-3"
+         d="M 5.77,0 -2.88,5 V -5 Z"
+         style="fill:#000000;fill-opacity:1;fill-rule:evenodd;stroke:#000000;stroke-width:1pt;stroke-opacity:1"
+         transform="scale(0.4)" />
+    </marker>
+    <marker
+       inkscape:stockid="TriangleOutM"
+       orient="auto"
+       refY="0"
+       refX="0"
+       id="TriangleOutM-2-6-7"
+       style="overflow:visible"
+       inkscape:isstock="true">
+      <path
+         inkscape:connector-curvature="0"
+         id="path963-4-9-9"
+         d="M 5.77,0 -2.88,5 V -5 Z"
+         style="fill:#000000;fill-opacity:1;fill-rule:evenodd;stroke:#000000;stroke-width:1pt;stroke-opacity:1"
+         transform="scale(0.4)" />
+    </marker>
+    <marker
+       inkscape:stockid="TriangleOutM"
+       orient="auto"
+       refY="0"
+       refX="0"
+       id="TriangleOutM-5"
+       style="overflow:visible"
+       inkscape:isstock="true">
+      <path
+         inkscape:connector-curvature="0"
+         id="path963-43"
+         d="M 5.77,0 -2.88,5 V -5 Z"
+         style="fill:#000000;fill-opacity:1;fill-rule:evenodd;stroke:#000000;stroke-width:1pt;stroke-opacity:1"
+         transform="scale(0.4)" />
+    </marker>
+    <marker
+       inkscape:stockid="TriangleOutM"
+       orient="auto"
+       refY="0"
+       refX="0"
+       id="TriangleOutM-2-6-3-0"
+       style="overflow:visible"
+       inkscape:isstock="true">
+      <path
+         inkscape:connector-curvature="0"
+         id="path963-4-9-3-4"
+         d="M 5.77,0 -2.88,5 V -5 Z"
+         style="fill:#000000;fill-opacity:1;fill-rule:evenodd;stroke:#000000;stroke-width:1pt;stroke-opacity:1"
+         transform="scale(0.4)" />
+    </marker>
+    <marker
+       inkscape:stockid="TriangleOutM"
+       orient="auto"
+       refY="0"
+       refX="0"
+       id="TriangleOutM-2-6-6"
+       style="overflow:visible"
+       inkscape:isstock="true">
+      <path
+         inkscape:connector-curvature="0"
+         id="path963-4-9-93"
+         d="M 5.77,0 -2.88,5 V -5 Z"
+         style="fill:#000000;fill-opacity:1;fill-rule:evenodd;stroke:#000000;stroke-width:1pt;stroke-opacity:1"
+         transform="scale(0.4)" />
+    </marker>
+  </defs>
+  <g
+     inkscape:label="Слой 1"
+     inkscape:groupmode="layer"
+     id="layer1"
+     transform="translate(-41.070637,-38.775846)">
+    <g
+       id="g5494">
+      <rect
+         style="fill:#dedede;fill-opacity:1;stroke:none;stroke-width:0.154661;stroke-linecap:round;stroke-miterlimit:4;stroke-dasharray:0.309322, 0.309322;stroke-dashoffset:5.85321;stroke-opacity:1"
+         id="rect7078"
+         width="119.00417"
+         height="59.75877"
+         x="42.007671"
+         y="50.732704"
+         ry="0.79815823" />
+      <flowRoot
+         xml:space="preserve"
+         id="flowRoot1754"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:40px;line-height:125%;font-family:'Segoe UI';-inkscape-font-specification:'Segoe UI';letter-spacing:0px;word-spacing:0px;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1.33417;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+         transform="matrix(0.18441187,0,0,0.18441187,21.022569,-16.313876)"><flowRegion
+           id="flowRegion1756"
+           style="stroke-width:1.33417;stroke-miterlimit:4;stroke-dasharray:none"><rect
+             id="rect1758"
+             width="262"
+             height="87"
+             x="107"
+             y="276.51968"
+             style="stroke-width:1.3341732;stroke-miterlimit:4;stroke-dasharray:none" /></flowRegion><flowPara
+           id="flowPara1760"
+           style="font-size:18.6667px;stroke-width:1.33417;stroke-miterlimit:4;stroke-dasharray:none">D (XDE document)</flowPara></flowRoot>
+      <rect
+         style="fill:#ffffff;fill-opacity:1;stroke:#000000;stroke-width:0.209097;stroke-linecap:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+         id="rect1752-3"
+         width="33.763542"
+         height="8.1756496"
+         x="64.407547"
+         y="54.176155"
+         ry="0.68117964" />
+      <g
+         id="g1789"
+         transform="matrix(0.69698975,0,0,0.69698975,41.452949,23.839994)">
+        <circle
+           r="5.37359"
+           cy="49.349998"
+           cx="30.42708"
+           id="path1783"
+           style="opacity:1;fill:#ffffff;fill-opacity:1;stroke:#000000;stroke-width:0.3;stroke-linecap:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" />
+        <g
+           style="stroke-width:6.20148;stroke-miterlimit:4;stroke-dasharray:none"
+           transform="matrix(0.04837555,0,0,0.04837555,26.168555,42.347747)"
+           id="g1199">
+          <path
+             style="opacity:1;fill:none;fill-opacity:1;stroke:#000000;stroke-width:6.20148;stroke-linecap:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+             d="m 78.644157,87.619792 c 18.964166,-4.291683 39.649123,0.9449 54.413963,15.709748 22.87938,22.87938 22.87938,59.97417 0,82.85355 -22.87937,22.87937 -59.97417,22.87938 -82.853547,0 -18.936706,-18.93671 -22.199958,-47.61165 -9.789756,-69.90462"
+             id="path815"
+             inkscape:connector-curvature="0"
+             sodipodi:nodetypes="csssc" />
+          <path
+             style="fill:#0d0000;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:6.20148;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+             d="m 22.862197,117.55186 25.947388,-15.39395 0.679205,29.93928 z"
+             id="path1174"
+             inkscape:connector-curvature="0"
+             sodipodi:nodetypes="cccc" />
+        </g>
+      </g>
+      <path
+         style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.209097;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#TriangleOutM-2)"
+         d="m 69.301459,40.342044 h 3.27331 v 11.92536"
+         id="path1791-7"
+         inkscape:connector-curvature="0"
+         sodipodi:nodetypes="ccc" />
+      <flowRoot
+         xml:space="preserve"
+         id="flowRoot1754-1"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:40px;line-height:125%;font-family:'Segoe UI';-inkscape-font-specification:'Segoe UI';letter-spacing:0px;word-spacing:0px;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1.33417;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+         transform="matrix(0.18441187,0,0,0.18441187,48.867749,1.4354244)"><flowRegion
+           id="flowRegion1756-9"
+           style="stroke-width:1.33417;stroke-miterlimit:4;stroke-dasharray:none"><rect
+             id="rect1758-7"
+             width="262"
+             height="87"
+             x="107"
+             y="276.51968"
+             style="stroke-width:1.3341732;stroke-miterlimit:4;stroke-dasharray:none" /></flowRegion><flowPara
+           id="flowPara1760-8"
+           style="font-size:18.6667px;stroke-width:1.33417;stroke-miterlimit:4;stroke-dasharray:none">P = next-part(R)</flowPara></flowRoot>
+      <path
+         style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.209097;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#TriangleOutM-2-6)"
+         d="M 98.236689,58.120384 H 101.51 v 8.9118"
+         id="path1791-7-1"
+         inkscape:connector-curvature="0"
+         sodipodi:nodetypes="ccc" />
+      <rect
+         style="fill:#ffffff;fill-opacity:1;stroke:#000000;stroke-width:0.209097;stroke-linecap:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+         id="rect1752-3-8"
+         width="33.763542"
+         height="8.1756496"
+         x="103.32999"
+         y="67.769356"
+         ry="0.68117964" />
+      <rect
+         style="fill:#f1f1f1;fill-opacity:1;stroke:#000000;stroke-width:0.156594;stroke-linecap:round;stroke-miterlimit:4;stroke-dasharray:0.46978, 0.46978;stroke-dashoffset:0;stroke-opacity:1;paint-order:stroke markers fill"
+         id="rect43597-8-2"
+         width="38.282433"
+         height="27.724825"
+         x="120.79074"
+         y="78.321663"
+         rx="0.69719112"
+         ry="0.87929511" />
+      <g
+         id="g1789-4"
+         transform="matrix(0.69698975,0,0,0.69698975,80.375399,37.433224)">
+        <circle
+           r="5.37359"
+           cy="49.349998"
+           cx="30.42708"
+           id="path1783-1"
+           style="opacity:1;fill:#ffffff;fill-opacity:1;stroke:#000000;stroke-width:0.3;stroke-linecap:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" />
+        <g
+           style="stroke-width:6.20148;stroke-miterlimit:4;stroke-dasharray:none"
+           transform="matrix(0.04837555,0,0,0.04837555,26.168555,42.347747)"
+           id="g1199-3">
+          <path
+             style="opacity:1;fill:none;fill-opacity:1;stroke:#000000;stroke-width:6.20148;stroke-linecap:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+             d="m 78.644157,87.619792 c 18.964166,-4.291683 39.649123,0.9449 54.413963,15.709748 22.87938,22.87938 22.87938,59.97417 0,82.85355 -22.87937,22.87937 -59.97417,22.87938 -82.853547,0 -18.936706,-18.93671 -22.199958,-47.61165 -9.789756,-69.90462"
+             id="path815-5"
+             inkscape:connector-curvature="0"
+             sodipodi:nodetypes="csssc" />
+          <path
+             style="fill:#0d0000;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:6.20148;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+             d="m 22.862197,117.55186 25.947388,-15.39395 0.679205,29.93928 z"
+             id="path1174-9"
+             inkscape:connector-curvature="0"
+             sodipodi:nodetypes="cccc" />
+        </g>
+      </g>
+      <flowRoot
+         xml:space="preserve"
+         id="flowRoot1754-1-8"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:40px;line-height:125%;font-family:'Segoe UI';-inkscape-font-specification:'Segoe UI';letter-spacing:0px;word-spacing:0px;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1.33417;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+         transform="matrix(0.18441187,0,0,0.18441187,87.929089,15.305264)"><flowRegion
+           id="flowRegion1756-9-5"
+           style="stroke-width:1.33417;stroke-miterlimit:4;stroke-dasharray:none"><rect
+             id="rect1758-7-9"
+             width="262"
+             height="87"
+             x="107"
+             y="276.51968"
+             style="stroke-width:1.3341732;stroke-miterlimit:4;stroke-dasharray:none" /></flowRegion><flowPara
+           id="flowPara1760-8-6"
+           style="font-size:18.6667px;stroke-width:1.33417;stroke-miterlimit:4;stroke-dasharray:none">S = next-body(P)</flowPara></flowRoot>
+      <path
+         style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.209097;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#TriangleOutM-2-6-3)"
+         d="m 97.799359,71.945084 h -35.14029 v -8.72739"
+         id="path1791-7-1-5"
+         inkscape:connector-curvature="0"
+         sodipodi:nodetypes="ccc" />
+      <path
+         style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.209097;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#TriangleOutM-2-6-7)"
+         d="m 137.1015,71.812974 h 3.27331 v 8.91179"
+         id="path1791-7-1-8"
+         inkscape:connector-curvature="0"
+         sodipodi:nodetypes="ccc" />
+      <rect
+         style="fill:#ffffff;fill-opacity:1;stroke:#000000;stroke-width:0.209;stroke-linecap:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+         id="rect1752-3-8-3"
+         width="32.379173"
+         height="8.1787157"
+         x="123.94618"
+         y="81.65522"
+         ry="0.68143505" />
+      <flowRoot
+         xml:space="preserve"
+         id="flowRoot1754-1-8-3"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:40px;line-height:125%;font-family:'Segoe UI';-inkscape-font-specification:'Segoe UI';letter-spacing:0px;word-spacing:0px;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1.33417;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+         transform="matrix(0.18441187,0,0,0.18441187,107.27578,29.106814)"><flowRegion
+           id="flowRegion1756-9-5-6"
+           style="stroke-width:1.33417;stroke-miterlimit:4;stroke-dasharray:none"><rect
+             id="rect1758-7-9-0"
+             width="262"
+             height="87"
+             x="107"
+             y="276.51968"
+             style="stroke-width:1.3341732;stroke-miterlimit:4;stroke-dasharray:none" /></flowRegion><flowPara
+           id="flowPara1760-8-6-7"
+           style="font-size:18.6667px;stroke-width:1.33417;stroke-miterlimit:4;stroke-dasharray:none">S = preprocess(S)</flowPara></flowRoot>
+      <path
+         style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.209097;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#TriangleOutM-5)"
+         d="m 140.37481,89.807054 v 5.15075"
+         id="path1791-6"
+         inkscape:connector-curvature="0" />
+      <rect
+         style="fill:#ffffff;fill-opacity:1;stroke:#000000;stroke-width:0.209;stroke-linecap:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+         id="rect1752-3-8-3-1"
+         width="32.531944"
+         height="8.1652679"
+         x="123.96448"
+         y="95.94593"
+         ry="0.68031466" />
+      <flowRoot
+         xml:space="preserve"
+         id="flowRoot1754-1-8-3-4"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:40px;line-height:125%;font-family:'Segoe UI';-inkscape-font-specification:'Segoe UI';letter-spacing:0px;word-spacing:0px;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1.33417;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+         transform="matrix(0.18441187,0,0,0.18441187,108.35488,43.259674)"><flowRegion
+           id="flowRegion1756-9-5-6-9"
+           style="stroke-width:1.33417;stroke-miterlimit:4;stroke-dasharray:none"><rect
+             id="rect1758-7-9-0-7"
+             width="262"
+             height="87"
+             x="107"
+             y="276.51968"
+             style="stroke-width:1.3341732;stroke-miterlimit:4;stroke-dasharray:none" /></flowRegion><flowPara
+           id="flowPara1760-8-6-7-9"
+           style="font-size:18.6667px;stroke-width:1.33417;stroke-miterlimit:4;stroke-dasharray:none">process-body(S)</flowPara></flowRoot>
+      <path
+         style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.209097;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#TriangleOutM-2-6-3-0)"
+         d="m 140.31249,104.11963 v 3.91876 H 101.51 V 76.621604"
+         id="path1791-7-1-5-0"
+         inkscape:connector-curvature="0"
+         sodipodi:nodetypes="cccc" />
+      <path
+         style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.209097;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;marker-end:url(#TriangleOutM-2-6-6)"
+         d="m 58.849419,58.149324 h -3.27331 V 112.1966 l 7.08296,1e-5 v 3.57183"
+         id="path1791-7-1-7"
+         inkscape:connector-curvature="0"
+         sodipodi:nodetypes="ccccc" />
+      <rect
+         style="fill:#ffffff;fill-opacity:1;stroke:#000000;stroke-width:0.209097;stroke-linecap:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+         id="rect1752-3-8-3-1-5"
+         width="32.531944"
+         height="8.1652679"
+         x="48.292171"
+         y="116.93372"
+         ry="0.68031466" />
+      <flowRoot
+         xml:space="preserve"
+         id="flowRoot1754-1-8-3-4-1"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:40px;line-height:125%;font-family:'Segoe UI';-inkscape-font-specification:'Segoe UI';letter-spacing:0px;word-spacing:0px;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1.33417;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+         transform="matrix(0.18441187,0,0,0.18441187,33.003909,64.097884)"><flowRegion
+           id="flowRegion1756-9-5-6-9-0"
+           style="stroke-width:1.33417;stroke-miterlimit:4;stroke-dasharray:none"><rect
+             id="rect1758-7-9-0-7-4"
+             width="262"
+             height="87"
+             x="107"
+             y="276.51968"
+             style="stroke-width:1.3341732;stroke-miterlimit:4;stroke-dasharray:none" /></flowRegion><flowPara
+           id="flowPara1760-8-6-7-9-7"
+           style="font-size:18.6667px;stroke-width:1.33417;stroke-miterlimit:4;stroke-dasharray:none">prepare-output</flowPara></flowRoot>
+      <path
+         style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:0.170548;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:0.341096, 0.341096;stroke-dashoffset:1.70548;stroke-opacity:1"
+         d="M 41.810509,110.49149 H 160.89353"
+         id="path7061-3"
+         inkscape:connector-curvature="0" />
+    </g>
+  </g>
+</svg>
