@@ -34,6 +34,9 @@
 // asiAlgo includes
 #include <asiAlgo_Utils.h>
 
+// asiData includes
+#include <asiData_PartNode.h>
+
 // Active Data includes
 #include <ActData_ParameterFactory.h>
 
@@ -60,6 +63,17 @@ asiVisu_ShapeBboxDataProvider::asiVisu_ShapeBboxDataProvider(const ActAPI_DataOb
 TopoDS_Shape asiVisu_ShapeBboxDataProvider::GetShape() const
 {
   TopoDS_Shape shape = ActParamTool::AsShape( m_params->Value(1) )->GetShape();
+
+  // Part Node as a special case.
+  Handle(asiData_PartNode)
+    N = Handle(asiData_PartNode)::DownCast( m_params->Value(1)->GetNode() );
+  //
+  if ( !N.IsNull() )
+  {
+    gp_Trsf T = N->GetTransformationMx();
+    //
+    shape.Move(T);
+  }
 
   Bnd_Box bbox;
   asiAlgo_Utils::Bounds(shape, true, 0., bbox);
