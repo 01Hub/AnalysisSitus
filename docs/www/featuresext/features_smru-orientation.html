@@ -91,6 +91,28 @@
   SMRU comes with predefined rules for automatic alignment of parts in 3D space. Normally, feature recognition operates in the part's as-designed position, and once the features are identified, their attributes are used to move the geometry in a more appropriate location. The relocation rules depend on the body type. The following paragraphs give some more information on these rules.
 </p>
 
+<h2 id="toc-smru-orientation-workflow">Workflow</h2>
+
+<p>
+  The illustration below depicts the automatic orientation logic utilized in SMRU. At the first stage, the algorithm evaluates if a part may be considered aligned or not. SMRU does not realign parts arbitrarily, considering that parts are often designed in their expected place and orientation. The principles for determining if a part is aligned are heuristic. They are described in the following subsections.
+</p>
+
+<div align="center"><a href="../imgs/ext/part-alignment-workflow.svg"><img src="../imgs/ext/part-alignment-workflow.svg" width="80%"/></a></div>
+
+<p>
+  If a part turns out to be tilted (not aligned), the algorithm finds the best way to correct it. In simple cases, the reorientation logic may be a "one-shot" transition from the tilted to the aligned state. This is the case for parts with distinctive features, such as folded sheet metal parts or tubes. For flat shapes, the orientation logic is more of an iterative approach that tries to minimize the bounding rectangle of a part by "rotating calipers" method.
+</p>
+
+<p>
+  Regardless of whether a part was reoriented or not, the algorithm selects a local reference frame for that part. The reference frame is chosen from the sides of a shape's bounding box after the optional reorientation. If a shape has been automatically reoriented, its axis-aligned bounding box becomes tight. If a shape was not reoriented, we presume that the part's original location was optimal and its axis-aligned bounding box is already tight. To compute a part's reference frame in the part's original location, the inverse transformation is used.
+</p>
+
+<div align="center"><a href="../imgs/ext/dx-dy-dz-convention.png"><img src="../imgs/ext/dx-dy-dz-convention.png" width="50%"/></a></div>
+
+<p>
+  The JSON properties <span class="code-inline">bboxDx/bboxDy/bboxDz</span> refer to the computed local reference frame. The X direction is the longest, the Y direction is medium, and the Z direction corresponds to the shortest dimension of the oriented bounding box.
+</p>
+
 <h2 id="toc-smru-orientation-flat">Flat shapes</h2>
 
 <p>
