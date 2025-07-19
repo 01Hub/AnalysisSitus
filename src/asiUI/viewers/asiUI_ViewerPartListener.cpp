@@ -1562,7 +1562,7 @@ void asiUI_ViewerPartListener::executeAction(QAction* pAction)
     //
     if ( refNode->IsKind( STANDARD_TYPE(asiData_PartNode) ) )
     {
-      shape = Handle(asiData_PartNode)::DownCast(refNode)->GetShape();
+      shape = Handle(asiData_PartNode)::DownCast(refNode)->GetShape(true); // with transformation
     }
     else if ( refNode->IsKind( STANDARD_TYPE(asiData_IVTopoItemNode) ) )
     {
