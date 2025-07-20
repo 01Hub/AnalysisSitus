@@ -88,11 +88,11 @@
 <div class="toc-panel"><div id="toc"></div></div>
 
 <p>
-  This guide walks you through the workflow for processing sheet metal assemblies in SMRU. We describe how this scenario is different from single-part processing and how to look over multiple placement-dependent features presented in the JSON output.
+  This guide walks you through the workflow for processing sheet metal assemblies in SMRU. We describe how this scenario is different from single-part processing and how to look over multiple placement-dependent features presented in the outputs.
 </p>
 
 <p>
-  Consider the <a href="https://gitlab.com/ssv/AnalysisSitus/-/blob/master/data/public/cad/assemblies/sm_01.stp?ref_type=heads">sm_1</a> assembly as an example. This assembly contains six first-level components (instances) that correspond to four distinct solid bodies. Three components were built in such a way that they did not align with the world axes. In Inventor 2024, the components were restricted together, with each smaller bracket in contact with a larger sheet metal part. Once exported to STEP format, the assembly constraints were lost, but the components remained in their proper relative placements.
+  Consider the <a href="https://gitlab.com/ssv/AnalysisSitus/-/blob/master/data/public/cad/assemblies/sm_01.stp?ref_type=heads">sm_1</a> assembly as an example. This assembly contains six first-level components (instances) that correspond to four distinct solid bodies. Three components were built in such a way that they did not align with the world axes. The components were restricted together in Inventor 2024, with each smaller bracket placed in contact with a larger sheet metal part. Once exported to STEP format, the assembly constraints were lost, but the components remained in their proper relative placements.
 </p>
 
 <p>
@@ -131,7 +131,7 @@
 <h2 id="toc-sm-inspect-hierarchy">Looking at the hierarchy</h2>
 
 <p>
-  The "Set as active part" context menu action in the assembly browser allows you to view a part in its local referental: this is exactly how the corresponding PRODUCT entity is specified in the STEP file. All instances are defined at the assembly level by stacking child-parent relations with their corresponding transformation matrices. The image below depicts a part body that is aligned with the global axes in its local reference frame. When assembly transformations take place, the part get relocated in the scene with a different transformation while still having the geometry "pointer" to the original "prototype" part.
+  The "Set as active part" context menu action in the assembly browser allows you to view a part in its local referential: this is exactly how the corresponding PRODUCT entity is specified in the STEP file. All instances are defined at the assembly level by stacking child-parent relations with their corresponding transformation matrices. The image below depicts a part body that is aligned with the global axes in its local reference frame. When assembly transformations take place, the part gets relocated in the scene with a different transformation while still having the geometry "pointer" to the original "prototype" part.
 </p>
 
 <div align="center"><a href="../imgs/ext/sm-assembly_04.png"><img src="../imgs/ext/sm-assembly_04.png" width="70%"/></a></div>
@@ -149,7 +149,7 @@
 <h2 id="toc-sm-generic-workflow">Generic processing workflow</h2>
 
 <p>
-  By default, SMRU extracts a "geometric BOM" for an assembly by collecting all unique bodies and their quantities from the input product structure. Regardless of whether the input CAD file contains one or more bodies, the assembly hierarchy is reduced to a plain list of bodies for processing. But before that, the CAD data is loaded into an <a href="../features/features_asm-xde-document.html">OCAF/XDE</a> document. The following chart illustrates different source formats all imported into an XDE medium structure that is maintained by the algorithm:
+  By default, SMRU extracts a "geometric BOM" for an assembly by collecting all unique bodies and their quantities from the input product structure. Regardless of whether the input CAD file contains one or more bodies, the assembly hierarchy is reduced to a plain list of bodies for processing. But before that, the CAD data is loaded into an <a href="../features/features_asm-xde-document.html">OCAF/XDE</a> document. The following diagram illustrates different source formats all imported into an XDE medium structure that is maintained by the algorithm:
 </p>
 
 <div align="center"><a href="../imgs/ext/sm-assemblies-chart_01.svg"><img src="../imgs/ext/sm-assemblies-chart_01.png" width="50%"/></a></div>
@@ -216,7 +216,7 @@
 <div align="center"><a href="../imgs/ext/sm-assembly_06.png"><img src="../imgs/ext/sm-assembly_06.png" width="60%"/></a></div>
 
 <p>
-  The <span class="code-inline">sceneTree</span> object is the only distinction between the "assembly" and the default ("part") modes in the output JSON layout. Other reported properties are computed as usual, including the <a href="./features_smru-orientation.html">smart orientation algorithm</a> being applied to each individual body. The smart orientation algorithm reveals itself in the properties <span class="code-inline">bboxDx/bboxDy/bboxDx</span> reported per body level.
+  The <span class="code-inline">sceneTree</span> object is the only difference between the "assembly" and the default ("part") modes in the output JSON layout. Other reported properties are computed as usual, including the <a href="./features_smru-orientation.html">smart orientation algorithm</a> being applied to each individual body. The smart orientation algorithm reveals itself in the properties <span class="code-inline">bboxDx/bboxDy/bboxDz</span> reported per body level. These dimensions are computed with respect to the local reference frame: the X direction is the longest, the Y direction is medium, and the Z direction corresponds to the shortest dimension of the oriented bounding box.
 </p>
 
 <h2 id="toc-sm-asm-mode-gltf">glTF meshes in "assembly" mode turned on/off</h2>
@@ -237,10 +237,14 @@
   You should not mix both modes and apply assembly-level transformations to the optimally oriented parts. Doing so will result in wrong transformations for assembly components and the visual representation of a product will appear broken.
 </p>
 
-<h2 id="toc-sm-asm-mode-local-frame">Local reference frame</h2>
+<p>
+  Starting from the <a href="./releases/features_ext-release-notes_2025.2.html">ver.2025.2</a>, SMRU reports local reference frames for all processed part bodies. In the "part" mode, all glTF files are aligned but SMRU does not ensure to align the local reference frame of a part with the global axes. E.g., in the following image the part is aligned but LX-SZ (longest X, shortest Z) convention is not satisfied by default:
+</p>
+
+<div align="center"><a href="../imgs/ext/sm-assembly_09.png"><img src="../imgs/ext/sm-assembly_09.png" width="60%"/></a></div>
 
 <p>
-  Starting from the <a href="./releases/features_ext-release-notes_2025.2.html">ver.2025.2</a>, SMRU reports local reference frames for all processed part bodies.
+  To make sure that the longest dimension of a part is always along the global X axis, and the shortest dimension of the part is always along the global Z axis, you may want to compute a transformation matrix from the local reference frame to the global axes manually. You can check the implementation of <a href="https://gitlab.com/ssv/AnalysisSitus/-/blob/master/src/asiAlgo/auxiliary/asiAlgo_Utils.cpp?ref_type=heads#L2987"><span class="code-inline">asiAlgo_Utils::GetAlignmentTrsf()</span></a> function to see how to compute this transform.
 </p>
 
 <!-- [END] contents -->

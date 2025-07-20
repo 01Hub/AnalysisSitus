@@ -147,6 +147,7 @@
   <li class="fancy_ul_item commit-msg-wip">[SMRU] #1191: Add possibility to override inner bend radii.
   <li class="fancy_ul_item commit-msg">[SMRU] #1193: Non-isolated cutouts at bend features remain listed in the array of thickness faces.
   <li class="fancy_ul_item commit-msg-wip">[SMRU] #1194: Associate SVG primitives with holes on a flat pattern by tagging them correspondingly
+  <li class="fancy_ul_item commit-msg-wip">[SMRU] #1196: JSON output gets trimmed for large perforated parts leading to JSON outcomes with broken syntax.
 </ul>
 
 <h3 id="toc-details-1138">Optimal orientation axes</h3>
@@ -176,7 +177,7 @@
 </pre>
 
 <p>
-  The local reference frame is pinned to a part in its original position. Passing the <span class="code-inline">-noorient</span> flag to SMRU, you can disable the smart orientation algorithm and therefore see the part in its as-designed position.
+  The local reference frame is "rigidly pinned" to a part. Passing the <span class="code-inline">-noorient</span> flag to SMRU, you can disable the smart orientation algorithm and therefore see the part in its as-designed position.
 </p>
 
 <p class="note">
@@ -199,6 +200,10 @@
   <li class="fancy_ul_item">You may want to use the reported axes for the selection of grinding directions.</li>
   <li class="fancy_ul_item">If the parts are analyzed in the bigger assembly, their glTF files are not automatically relocated (such relocation would break the mutual placements of assembly components). Still, you can use the reported <span class="code-inline">localReferenceFrame</span> property to switch between an "assembly view" and a "part view" if your application has such distinction. If so, then it is you who applies the corresponding transformation to get your parts [temporarily] aligned.</li>
 </ul>
+
+<p>
+  The body-level JSON properties <span class="code-inline">bboxDx/bboxDy/bboxDz</span> now refer to the computed local reference frame. The X direction is the longest, the Y direction is medium, and the Z direction corresponds to the shortest dimension of the oriented bounding box.
+</p>
 
 <h3 id="toc-details-1170">Sheet metal side faces</h3>
 
