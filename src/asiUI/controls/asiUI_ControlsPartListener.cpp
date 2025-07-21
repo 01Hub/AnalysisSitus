@@ -92,8 +92,8 @@ void asiUI_ControlsPartListener::Connect()
   connect( m_wControls, SIGNAL ( partLoaded(const QString&) ),
            this,        SLOT   ( onPartLoaded(const QString&) ) );
   //
-  connect( m_wControls, SIGNAL ( partAdded(const QString&) ),
-           this,        SLOT   ( onPartAdded(const QString&) ) );
+  connect( m_wControls, SIGNAL ( partsAdded(const QStringList&) ),
+           this,        SLOT   ( onPartsAdded(const QStringList&) ) );
   //
   connect( m_wControls, SIGNAL ( partModified() ),
            this,        SLOT   ( onPartModified() ) );
@@ -125,8 +125,8 @@ void asiUI_ControlsPartListener::onPartLoaded(const QString& filename)
 
 //-----------------------------------------------------------------------------
 
-//! Reaction on part adding.
-void asiUI_ControlsPartListener::onPartAdded(const QString&)
+//! Reaction on adding multiples bodies into a part.
+void asiUI_ControlsPartListener::onPartsAdded(const QStringList&)
 {
   this->reinitializeEverything(false, true);
 

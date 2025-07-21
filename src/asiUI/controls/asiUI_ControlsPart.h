@@ -92,7 +92,7 @@ public slots:
 signals:
 
   void partLoaded          (const QString&);
-  void partAdded           (const QString&);
+  void partsAdded          (const QStringList&);
   void partSaved           ();
   void partModified        ();
   void selectionFacesOn    ();

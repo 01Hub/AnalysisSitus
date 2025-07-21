@@ -56,13 +56,22 @@ QString asiUI_Common::selectGraphicsFile(const OpenSaveAction action)
 QString asiUI_Common::selectBRepFile(const OpenSaveAction action,
                                      const QString&       preferredName)
 {
-  QString filter = "BREP (*.brep *.bin *.binbrep)";
+  QString filter = "BREP (*.brep *.bin *.binbrep *.brp)";
   //
   return selectFile(filter,
                    "Select BREP file",
                    "Save BREP file",
                     preferredName,
                     action);
+}
+
+//! Allows to select filename for B-Rep format.
+//! \param preferredName [in] preferred filename.
+//! \return selected filenames.
+QStringList asiUI_Common::selectBRepFiles(const QString& preferredName)
+{
+  QString filter = "BREP (*.brep *.bin *.binbrep *.brp)";
+  return selectFiles(filter, "Select BREP files", preferredName);
 }
 
 //! Allows to select filename for IGES format.
@@ -243,6 +252,36 @@ QString asiUI_Common::selectFile(const QString&       filter,
   QString dir;
 
   return selectFile(filter, openTitle, saveTitle, dir, action);
+}
+
+//-----------------------------------------------------------------------------
+
+//! Selects multiple files for opening.
+//! \param filter        [in] filter for extensions.
+//! \param openTitle     [in] title for open dialog.
+//! \param preferredName [in] preferred filename.
+//! \return selected filenames.
+QStringList asiUI_Common::selectFiles(const QString& filter,
+                                      const QString& dialogTitle,
+                                      const QString& preferredName)
+{
+  QStringList filenames;
+
+  try
+  {
+    filenames = QFileDialog::getOpenFileNames(
+        nullptr, dialogTitle, preferredName, filter, nullptr
+#ifndef WIN32
+        , QFileDialog::DontUseNativeDialog
+#endif
+     );
+  }
+  catch (...)
+  {
+    return {};
+  }
+
+  return filenames;
 }
 
 //-----------------------------------------------------------------------------

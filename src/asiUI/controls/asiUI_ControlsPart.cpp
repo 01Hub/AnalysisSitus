@@ -172,59 +172,80 @@ void asiUI_ControlsPart::onLoadFromBRep()
 //! On BREP adding.
 void asiUI_ControlsPart::onLoadFromBRepAppend()
 {
-  QString filename = asiUI_Common::selectBRepFile(asiUI_Common::OpenSaveAction_Open);
+  QStringList filenames = asiUI_Common::selectBRepFiles(); // Multiple selection.
   //
-  if ( filename.isEmpty() )
+  if ( filenames.isEmpty() )
     return;
 
   m_notifier.SetMessageKey("Add BREP");
   m_notifier.Init(2);
 
-  // Read BREP
-  TopoDS_Shape shape;
-  if ( !asiAlgo_Utils::ReadBRep(QStr2AsciiStr(filename), shape) )
+  // Create a compound shape to hold all new shapes.
+  TopoDS_Compound combinedNewShapes;
+  BRep_Builder builder;
+  builder.MakeCompound(combinedNewShapes);
+
+  // Load each file separately and put it into a compound.
+  bool allSuccess = true;
+  //
+  for ( const QString& filename : filenames )
   {
-    m_notifier.SendLogMessage(LogErr(Normal) << "Cannot read BREP file.");
+    TopoDS_Shape shape;
+    //
+    if ( !asiAlgo_Utils::ReadBRep(QStr2AsciiStr(filename), shape) )
+    {
+      m_notifier.SendLogMessage( LogErr(Normal) << "Cannot read BREP file '%1'." << QStr2AsciiStr(filename) );
+      //
+      allSuccess = false;
+      continue;
+    }
+
+    m_notifier.SendLogMessage( LogNotice(Normal) << "Shape loaded from BREP file '%1'." << QStr2AsciiStr(filename) );
+    //
+    builder.Add(combinedNewShapes, shape);
+  }
+
+  if ( combinedNewShapes.IsNull() )
+  {
     m_notifier.SetProgressStatus(Progress_Failed);
     return;
   }
-  m_notifier.SendLogMessage( LogNotice(Normal) << "Part added from BREP file %1" << QStr2AsciiStr(filename) );
+
   m_notifier.StepProgress(1);
   m_notifier.SetMessageKey("Update accelerating structures");
 
-  // Get existing CAD part
+  // Get existing part shape
   TopoDS_Shape partShape = asiEngine_Part(m_model).GetShape();
 
-  // Compose a new shape.
+  // Final shape to update the model with
   TopoDS_Shape updatedShape;
   //
   if ( !partShape.IsNull() )
   {
-    // Build a compound of two shapes
-    TopoDS_Compound comp;
-    BRep_Builder().MakeCompound(comp);
-    BRep_Builder().Add(comp, partShape);
-    BRep_Builder().Add(comp, shape);
+    TopoDS_Compound finalCompound;
+    builder.MakeCompound(finalCompound);
+    builder.Add(finalCompound, partShape);
+    builder.Add(finalCompound, combinedNewShapes);
 
-    updatedShape = comp;
+    updatedShape = finalCompound;
   }
   else
   {
-    updatedShape = shape;
+    updatedShape = combinedNewShapes;
   }
 
-  // Update part
+  // Update the model.
   m_model->OpenCommand(); // tx start
   {
     asiEngine_Part(m_model).Update( updatedShape, nullptr, !m_model->GetPartNode()->IsKeepTessParams() );
   }
   m_model->CommitCommand(); // tx commit
-  //
-  m_notifier.StepProgress(1);
-  m_notifier.SetProgressStatus(Progress_Succeeded);
 
-  // Notify
-  emit partAdded(filename);
+  m_notifier.StepProgress(1);
+  m_notifier.SetProgressStatus(allSuccess ? Progress_Succeeded : Progress_Failed);
+
+  // Notify for all files.
+  emit partsAdded(filenames);
 }
 
 //-----------------------------------------------------------------------------

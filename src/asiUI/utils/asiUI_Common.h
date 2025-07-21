@@ -251,6 +251,9 @@ public:
     selectBRepFile(const OpenSaveAction action,
                    const QString&       preferredName = "");
 
+  asiUI_EXPORT static QStringList
+    selectBRepFiles(const QString& preferredName = "");
+
   asiUI_EXPORT static QString
     selectIGESFile(const OpenSaveAction action);
 
@@ -298,6 +301,11 @@ public:
                const QString&       saveTitle,
                const QString&       preferredName,
                const OpenSaveAction action);
+
+  asiUI_EXPORT static QStringList
+    selectFiles(const QString& filter,
+                const QString& dialogTitle,
+                const QString& preferredName);
 
 public:
 

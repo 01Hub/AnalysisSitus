@@ -72,7 +72,7 @@ public:
 protected slots:
 
   void onPartLoaded          (const QString&);
-  void onPartAdded           (const QString&);
+  void onPartsAdded          (const QStringList&);
   void onPartModified        ();
   void onSelectionFacesOn    ();
   void onSelectionEdgesOn    ();
