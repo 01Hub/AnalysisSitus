@@ -255,7 +255,11 @@ int main(int argc, char** argv)
   std::string
     pluginsDir = asiAlgo_Utils::Str::Slashed(workdir) + "asi-plugins";
   //
+#if defined _WIN32
   qputenv(RuntimePathVar, qgetenv(RuntimePathVar) + ";" + pluginsDir.c_str());
+#else
+  qputenv(RuntimePathVar, qgetenv(RuntimePathVar) + ":" + pluginsDir.c_str());
+#endif
   //
   std::cout << RuntimePathVar
             << " = "
