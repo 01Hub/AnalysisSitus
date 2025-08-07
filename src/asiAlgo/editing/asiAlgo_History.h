@@ -92,9 +92,10 @@ public:
     bool                 IsActive;     //!< Indicates whether this sub-shape is alive in the model.
     std::vector<t_item*> Generated;    //!< List of items generated from this one.
     std::vector<t_item*> Modified;     //!< List of items substituted this one.
+    int                  ItIdx;        //!< Iteration index.
 
     //! Constructor.
-    t_item() : Op(0), IsDeleted(false), IsActive(false) {}
+    t_item() : Op(0), IsDeleted(false), IsActive(false), ItIdx(-1) {}
 
     //! Destructor.
     ~t_item()
@@ -119,6 +120,7 @@ public:
       pCopy->TransientPtr = this->TransientPtr;
       pCopy->IsDeleted    = this->IsDeleted;
       pCopy->IsActive     = this->IsActive;
+      pCopy->ItIdx        = this->ItIdx;
       //
       itemMap.Add(pCopy->TransientPtr, pCopy);
 
@@ -328,6 +330,20 @@ public:
 
 public:
 
+  //! Sets the progress notifier to use.
+  void SetProgress(ActAPI_ProgressEntry progress)
+  {
+    m_progress = progress;
+  }
+
+  //! \return the used progress notifier.
+  ActAPI_ProgressEntry GetProgress() const
+  {
+    return m_progress;
+  }
+
+public:
+
   //! Checks whether the passed item is root in the history graph or not.
   //! \param[in] pItem item to check.
   //! \return true/false.
@@ -529,6 +545,12 @@ public:
   asiAlgo_EXPORT bool
     IsActive(const TopoDS_Shape& shape) const;
 
+  //! Checks if the passed item is a leaf in the history tree.
+  //! \param[in] pItem the item to check.
+  //! \return true/false.
+  asiAlgo_EXPORT bool
+    IsLeaf(t_item* pItem) const;
+
   //! \brief Gathers all leaf items from the history graph.
   //!
   //! \param[out] leafItems leaf items of the history graph.
@@ -548,6 +570,12 @@ public:
   //! \return the converted map.
   asiAlgo_EXPORT Handle(BRepTools_History)
     ConvertToOcc() const;
+
+  //! Checks if the tracked history items are all "alive" w.r.t. the passed shape.
+  //! \param[in] partShape the part shape to check this history against.
+  //! \return true if all active items are alive in the passed model.
+  asiAlgo_EXPORT bool
+    CheckConsistency(const TopoDS_Shape& partShape) const;
 
 public:
 

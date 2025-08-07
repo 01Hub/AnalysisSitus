@@ -92,10 +92,12 @@ int ENGINE_ShowHistory(const Handle(asiTcl_Interp)& interp,
                        int                          argc,
                        const char**                 argv)
 {
-  if ( argc != 1 )
+  if ( (argc != 1) && (argc != 2) )
   {
     return interp->ErrorOnWrongArgs(argv[0]);
   }
+
+  const bool withEdges = interp->HasKeyword(argc, argv, "withEdges");
 
   // Get Part Node and its history (from naming)
   Handle(asiData_PartNode) part_n = cmdEngine::model->GetPartNode();
@@ -111,6 +113,7 @@ int ENGINE_ShowHistory(const Handle(asiTcl_Interp)& interp,
   asiUI_HistoryGraph*
     pGraph = new asiUI_HistoryGraph( cmdEngine::model,
                                      naming,
+                                     withEdges,
                                      interp->GetProgress(),
                                      interp->GetPlotter() );
   //
@@ -422,8 +425,10 @@ void cmdEngine::Commands_Viewer(const Handle(asiTcl_Interp)&      interp,
   //-------------------------------------------------------------------------//
   interp->AddCommand("show-history",
     //
-    "show-history\n"
-    "\t Shows modification history associated with the active part.",
+    "show-history [-withEdges]\n"
+    "\t Shows the modification history associated with the active part. If the\n"
+    "\t '-withEdges' flag is passed, the evolution trackers for edges will be visualized.\n"
+    "\t By default, only the face evolution trackers are rendered for brevity.",
     //
     __FILE__, group, ENGINE_ShowHistory);
 

@@ -976,6 +976,7 @@ int ENGINE_SuppressFeatures(const Handle(asiTcl_Interp)& interp,
       asiUI_HistoryGraph*
         pGraph = new asiUI_HistoryGraph( cmdEngine::model,
                                          H,
+                                         false, // without edge trackers
                                          interp->GetProgress(),
                                          interp->GetPlotter() );
       //
@@ -3323,8 +3324,9 @@ int ENGINE_Sew(const Handle(asiTcl_Interp)& interp,
     interp->GetProgress().SendLogMessage(LogInfo(Normal) << "Sewing tolerance: %1." << toler);
     //
     TopoDS_Shape sewnPart;
+    Handle(asiAlgo_History) history;
     //
-    if ( !asiAlgo_Utils::Sew(shape, toler, sewnPart) )
+    if ( !asiAlgo_Utils::Sew(shape, toler, sewnPart, history) )
     {
       interp->GetProgress().SendLogMessage(LogErr(Normal) << "Sewing failed.");
       //
@@ -3332,7 +3334,69 @@ int ENGINE_Sew(const Handle(asiTcl_Interp)& interp,
       return TCL_ERROR;
     }
     //
-    asiEngine_Part(cmdEngine::model).Update(sewnPart);
+    if ( partNode->HasNaming() )
+      partNode->GetNaming()->SetHistory(history);
+    //
+    asiEngine_Part(cmdEngine::model).Update(sewnPart, history);
+  }
+  cmdEngine::model->CommitCommand();
+
+  // Update UI.
+  if ( cmdEngine::cf && cmdEngine::cf->ViewerPart )
+    cmdEngine::cf->ViewerPart->PrsMgr()->Actualize(partNode);
+
+  return TCL_OK;
+}
+
+//-----------------------------------------------------------------------------
+
+int ENGINE_SewMaximize(const Handle(asiTcl_Interp)& interp,
+                       int                          argc,
+                       const char**                 argv)
+{
+  // Get Part Node.
+  Handle(asiData_PartNode) partNode = cmdEngine::model->GetPartNode();
+  //
+  if ( partNode.IsNull() || !partNode->IsWellFormed() )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "Part Node is null or ill-defined.");
+    return TCL_ERROR;
+  }
+  //
+  TopoDS_Shape shape = partNode->GetShape();
+
+  // Get the sewing tolerance.
+  double toler = Precision::Confusion();
+  //
+  interp->GetKeyValue(argc, argv, "toler", toler);
+
+  // Sew and maximize the part.
+  cmdEngine::model->OpenCommand();
+  {
+    interp->GetProgress().SendLogMessage(LogInfo(Normal) << "Sewing tolerance: %1." << toler);
+
+    TopoDS_Shape sewnPart;
+    Handle(asiAlgo_History) history;
+    //
+    bool isOk = asiAlgo_Utils::SewMaximize( shape,
+                                            toler,
+                                            sewnPart,
+                                            history,
+                                            interp->GetProgress(),
+                                            interp->GetPlotter() );
+    //
+    if ( !isOk )
+    {
+      interp->GetProgress().SendLogMessage(LogErr(Normal) << "Sewing/maximization failed.");
+      //
+      cmdEngine::model->AbortCommand();
+      return TCL_ERROR;
+    }
+    //
+    if ( partNode->HasNaming() )
+      partNode->GetNaming()->SetHistory(history);
+    //
+    asiEngine_Part(cmdEngine::model).Update(sewnPart, history);
   }
   cmdEngine::model->CommitCommand();
 
@@ -4763,6 +4827,14 @@ void cmdEngine::Commands_Editing(const Handle(asiTcl_Interp)&      interp,
     "\t is passed, the default value 1.e-7 is used.",
     //
     __FILE__, group, ENGINE_Sew);
+
+  //-------------------------------------------------------------------------//
+  interp->AddCommand("sew-maximize",
+    //
+    "sew-maximize [-toler <toler>]\n"
+    "\t Performs face stitching and maximization in a row.",
+    //
+    __FILE__, group, ENGINE_SewMaximize);
 
   //-------------------------------------------------------------------------//
   interp->AddCommand("maximize-faces",

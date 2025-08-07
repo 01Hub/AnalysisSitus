@@ -58,14 +58,16 @@ public:
   asiUI_EXPORT
     asiUI_HistoryGraph(const Handle(asiEngine_Model)& model,
                        const Handle(asiAlgo_Naming)&  naming,
-                       ActAPI_ProgressEntry           progress,
-                       ActAPI_PlotterEntry            plotter);
+                       const bool                     withEdges,
+                       ActAPI_ProgressEntry           progress = nullptr,
+                       ActAPI_PlotterEntry            plotter  = nullptr);
 
   asiUI_EXPORT
     asiUI_HistoryGraph(const Handle(asiEngine_Model)& model,
                        const Handle(asiAlgo_History)& history,
-                       ActAPI_ProgressEntry           progress,
-                       ActAPI_PlotterEntry            plotter);
+                       const bool                     withEdges,
+                       ActAPI_ProgressEntry           progress = nullptr,
+                       ActAPI_PlotterEntry            plotter  = nullptr);
 
   asiUI_EXPORT
     ~asiUI_HistoryGraph();
@@ -73,7 +75,7 @@ public:
 public:
 
   asiUI_EXPORT void
-    Render();
+    Render(const std::string& title = "");
 
   asiUI_EXPORT void
     RenderEventCallback();
@@ -95,6 +97,7 @@ protected:
   Handle(asiEngine_Model) m_model;    //!< Data Model instance.
   Handle(asiAlgo_Naming)  m_naming;   //!< Naming service (optional).
   Handle(asiAlgo_History) m_history;  //!< Modification history.
+  bool                    m_bEdges;   //!< Edges mode on/off.
   ActAPI_ProgressEntry    m_progress; //!< Progress notifier.
   ActAPI_PlotterEntry     m_plotter;  //!< Imperative plotter.
 

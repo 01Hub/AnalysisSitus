@@ -49,13 +49,15 @@ class asiUI_HistoryGraphAdaptor
 public:
 
   //! Converts history graph to VTK presentable form.
-  //! \param[in] history  history graph to convert.
-  //! \param[in] naming   optional naming service.
-  //! \param[in] progress progress notifier.
+  //! \param[in] history   history graph to convert.
+  //! \param[in] naming    optional naming service.
+  //! \param[in] withEdges edges mode on/off.
+  //! \param[in] progress  progress notifier.
   //! \return VTK graph.
   static vtkSmartPointer<vtkMutableDirectedGraph>
     Convert(const Handle(asiAlgo_History)& history,
             const Handle(asiAlgo_Naming)&  naming,
+            const bool                     withEdges,
             ActAPI_ProgressEntry           progress);
 };
 

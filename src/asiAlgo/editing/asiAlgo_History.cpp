@@ -50,10 +50,32 @@ Handle(asiAlgo_History)
 
   Handle(asiAlgo_History) res = new asiAlgo_History;
 
+  // Fill history by faces.
   TopExp_Explorer expShF(initShape, TopAbs_FACE);
   for ( ; expShF.More(); expShF.Next() )
   {
     const TopoDS_Shape& subshape = expShF.Value();
+
+    if ( occHistory->IsRemoved(subshape) )
+    {
+      res->SetDeleted(subshape);
+    }
+    else
+    {
+      const TopTools_ListOfShape& images = occHistory->Modified(subshape);
+      //
+      for ( TopTools_ListOfShape::Iterator iit(images); iit.More(); iit.Next() )
+      {
+        res->AddModified( subshape, iit.Value() );
+      }
+    }
+  }
+
+  // Fill history by edges.
+  TopExp_Explorer expShE(initShape, TopAbs_EDGE);
+  for ( ; expShE.More(); expShE.Next() )
+  {
+    const TopoDS_Shape& subshape = expShE.Value();
 
     if ( occHistory->IsRemoved(subshape) )
     {
@@ -370,6 +392,16 @@ bool asiAlgo_History::IsActive(const TopoDS_Shape& shape) const
 
 //-----------------------------------------------------------------------------
 
+bool asiAlgo_History::IsLeaf(t_item* pItem) const
+{
+  if ( !pItem->Generated.size() && !pItem->Modified.size() ) // leaf as there are no successive item.
+    return true;
+
+  return false;
+}
+
+//-----------------------------------------------------------------------------
+
 void asiAlgo_History::GetLeaves(std::vector<t_item*>&  leafItems,
                                 const TopAbs_ShapeEnum shapeType) const
 {
@@ -381,7 +413,7 @@ void asiAlgo_History::GetLeaves(std::vector<t_item*>&  leafItems,
     if ( !pItem )
       continue; // just in case...
 
-    if ( !pItem->Generated.size() && !pItem->Modified.size() ) // leaf as there are no successive item.
+    if ( !pItem->Generated.size() && !pItem->Modified.size() ) // leaf as there are no successive items.
     {
       bool isAllowed = true;
       //
@@ -432,10 +464,13 @@ void asiAlgo_History::Concatenate(const Handle(asiAlgo_History)& other)
         if ( !mergedRoots.Contains(pOtherRoot) )
           mergedRoots.Add(pOtherRoot);
 
-        if ( pThisLeaf->TransientPtr.ShapeType() == TopAbs_FACE )
+        if ( (pThisLeaf->TransientPtr.ShapeType() == TopAbs_FACE) ||
+             (pThisLeaf->TransientPtr.ShapeType() == TopAbs_EDGE) )
+        {
           m_progress.SendLogMessage(LogInfo(Normal) << "Knitting history at %1 -> %2."
                                                     << asiAlgo_Utils::ShapeAddrWithPrefix(pThisLeaf->TransientPtr).c_str()
                                                     << asiAlgo_Utils::ShapeAddrWithPrefix(pOtherRoot->TransientPtr).c_str() );
+        }
 
         ++numJoints;
       }
@@ -482,6 +517,27 @@ Handle(BRepTools_History) asiAlgo_History::ConvertToOcc() const
   }
 
   return result;
+}
+
+//-----------------------------------------------------------------------------
+
+bool asiAlgo_History::CheckConsistency(const TopoDS_Shape& partShape) const
+{
+  std::vector<t_item*> leaves;
+  this->GetLeaves(leaves);
+
+  for ( const auto& leaf : leaves )
+  {
+    if ( !leaf->IsActive )
+      continue;
+
+    // If here, then the item should be alive, so let's check its real status
+    // w.r.t. the passed shape.
+    if ( !asiAlgo_Utils::Contains(partShape, leaf->TransientPtr) )
+      return false;
+  }
+
+  return true;
 }
 
 //-----------------------------------------------------------------------------

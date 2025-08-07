@@ -75,12 +75,14 @@
 //-----------------------------------------------------------------------------
 
 //! Constructor.
-//! \param[in] model    Data Model instance.
-//! \param[in] naming   naming service.
-//! \param[in] progress progress notifier.
-//! \param[in] plotter  imperative plotter.
+//! \param[in] model     Data Model instance.
+//! \param[in] naming    naming service.
+//! \param[in] withEdges edges mode on/off.
+//! \param[in] progress  progress notifier.
+//! \param[in] plotter   imperative plotter.
 asiUI_HistoryGraph::asiUI_HistoryGraph(const Handle(asiEngine_Model)& model,
                                        const Handle(asiAlgo_Naming)&  naming,
+                                       const bool                     withEdges,
                                        ActAPI_ProgressEntry           progress,
                                        ActAPI_PlotterEntry            plotter)
 : m_pWidget    ( nullptr ),
@@ -88,6 +90,7 @@ asiUI_HistoryGraph::asiUI_HistoryGraph(const Handle(asiEngine_Model)& model,
   m_model      ( model ),
   m_naming     ( naming ),
   m_history    ( naming->GetHistory() ),
+  m_bEdges     ( withEdges ),
   m_progress   ( progress ),
   m_plotter    ( plotter )
 {}
@@ -95,18 +98,21 @@ asiUI_HistoryGraph::asiUI_HistoryGraph(const Handle(asiEngine_Model)& model,
 //-----------------------------------------------------------------------------
 
 //! Constructor.
-//! \param[in] model    Data Model instance.
-//! \param[in] history  modification history.
-//! \param[in] progress progress notifier.
-//! \param[in] plotter  imperative plotter.
+//! \param[in] model     Data Model instance.
+//! \param[in] history   modification history.
+//! \param[in] withEdges edges mode on/off.
+//! \param[in] progress  progress notifier.
+//! \param[in] plotter   imperative plotter.
 asiUI_HistoryGraph::asiUI_HistoryGraph(const Handle(asiEngine_Model)& model,
                                        const Handle(asiAlgo_History)& history,
+                                       const bool                     withEdges,
                                        ActAPI_ProgressEntry           progress,
                                        ActAPI_PlotterEntry            plotter)
 : m_pWidget    (nullptr),
   m_textWidget (nullptr),
   m_model      (model),
   m_history    (history),
+  m_bEdges     (withEdges),
   m_progress   (progress),
   m_plotter    (plotter)
 {}
@@ -120,7 +126,7 @@ asiUI_HistoryGraph::~asiUI_HistoryGraph()
 //-----------------------------------------------------------------------------
 
 //! Renders history graph.
-void asiUI_HistoryGraph::Render()
+void asiUI_HistoryGraph::Render(const std::string& title)
 {
   /* ===================================
    *  Prepare structures for attributes
@@ -207,7 +213,7 @@ void asiUI_HistoryGraph::Render()
    * =================== */
 
   renderWindow->SetLineSmoothing(true);
-  renderWindow->SetWindowName("Modification history");
+  renderWindow->SetWindowName( title.empty() ? "Modification history" : title.c_str() );
   //
   graphItem->StartLayoutAnimation( m_pWidget->GetInteractor() );
   //
@@ -235,7 +241,7 @@ void asiUI_HistoryGraph::RenderEventCallback()
 vtkSmartPointer<vtkGraph> asiUI_HistoryGraph::convertToGraph()
 {
   vtkSmartPointer<vtkGraph>
-    result = asiUI_HistoryGraphAdaptor::Convert(m_history, m_naming, m_progress);
+    result = asiUI_HistoryGraphAdaptor::Convert(m_history, m_naming, m_bEdges, m_progress);
 
   return result;
 }
@@ -273,11 +279,13 @@ void asiUI_HistoryGraph::onVertexPicked(const int       graphItemId,
   if ( asiAlgo_Utils::Contains(masterCAD, pItem->TransientPtr) )
   {
     m_plotter.REDRAW_SHAPE("historyItem", pItem->TransientPtr, Color_Green);
-    m_progress.SendLogMessage(LogInfo(Normal) << "Sub-shape is ALIVE in the part shape.");
+    m_progress.SendLogMessage( LogInfo(Normal) << "Sub-shape is ALIVE in the part shape (leaf: %1, iteration ID: %2)."
+                                               << m_history->IsLeaf(pItem) << pItem->ItIdx );
   }
   else
   {
-    m_plotter.REDRAW_SHAPE("historyItem", pItem->TransientPtr, Color_White);
-    m_progress.SendLogMessage(LogInfo(Normal) << "Sub-shape is ABSENT in the part shape.");
+    m_plotter.REDRAW_SHAPE("historyItem", pItem->TransientPtr, Color_Blue);
+    m_progress.SendLogMessage( LogInfo(Normal) << "Sub-shape is ABSENT in the part shape (leaf: %1, iteration ID: %2)."
+                                               << m_history->IsLeaf(pItem) << pItem->ItIdx );
   }
 }

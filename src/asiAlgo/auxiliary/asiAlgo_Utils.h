@@ -1785,14 +1785,44 @@ namespace asiAlgo_Utils
   asiAlgo_EXPORT TopoDS_Shape
     MakeSkin(const TopTools_SequenceOfShape& wires);
 
-  //! Performs sewing.
-  //! \param[in] shape     shape to sew.
-  //! \param[in] tolerance sewing tolerance.
+  //! Performs sewing (face stitching).
+  //! \param[in]  shape     the shape to sew.
+  //! \param[in]  tolerance the sewing tolerance.
+  //! \param[out] result    the resulting shape.
+  //! \param[out] history   the collected sewing history.
   //! \return true in case of success, false -- otherwise.
   asiAlgo_EXPORT bool
-    Sew(const TopoDS_Shape& shape,
-        const double        tolerance,
-        TopoDS_Shape&       result);
+    Sew(const TopoDS_Shape&      shape,
+        const double             tolerance,
+        TopoDS_Shape&            result,
+        Handle(asiAlgo_History)& history);
+
+  //! Performs sewing and face maximization operations one after another.
+  //! The history of modifications is the concatentation of two history
+  //! trackers.
+  //! \param[in]  nonmaximized the input shape.
+  //! \param[in]  sewingTol    the sewing tolerance.
+  //! \param[out] maximized    the resulting shape.
+  //! \param[out] history      the resulting history.
+  //! \param[in]  progress     the progress notifier.
+  //! \param[in]  plotter      the imperative plotter.
+  //! \return true in the case of success, false -- otherwise.
+  asiAlgo_EXPORT bool
+    SewMaximize(const TopoDS_Shape&      nonmaximized,
+                const double             sewingTol,
+                TopoDS_Shape&            maximized,
+                Handle(asiAlgo_History)& history,
+                ActAPI_ProgressEntry     progress = nullptr,
+                ActAPI_PlotterEntry      plotter  = nullptr);
+
+  //! Maximizes all faces in the provided shape and returns the corresponding
+  //! history tracker.
+  //! \param[in,out] shape   the shape to maximize.
+  //! \param[in,out] history the corresponding history tracker.
+  //! \return true in the case of success, false -- otherwise.
+  asiAlgo_EXPORT bool
+    MaximizeFaces(TopoDS_Shape&            shape,
+                  Handle(asiAlgo_History)& history);
 
   //! Performs "same domain" expansion on faces and edges.
   //! \param[in,out] shape    the shape to modify.

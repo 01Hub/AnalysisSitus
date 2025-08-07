@@ -49,6 +49,7 @@
 vtkSmartPointer<vtkMutableDirectedGraph>
   asiUI_HistoryGraphAdaptor::Convert(const Handle(asiAlgo_History)& history,
                                      const Handle(asiAlgo_Naming)&  naming,
+                                     const bool                     withEdges,
                                      ActAPI_ProgressEntry           progress)
 {
   vtkSmartPointer<vtkMutableDirectedGraph>
@@ -90,11 +91,19 @@ vtkSmartPointer<vtkMutableDirectedGraph>
     const TopoDS_Shape& shape = hit.GetShape();
     //
     const int itemId = hit.GetIndex();
+    //
+    pItem->ItIdx = itemId; // For debugging.
 
-    ///
-    if ( shape.ShapeType() != TopAbs_FACE )
+    if ( (shape.ShapeType() != TopAbs_FACE) &&
+         (shape.ShapeType() != TopAbs_EDGE) )
+    {
       continue;
-    ///
+    }
+
+    if ( (shape.ShapeType() == TopAbs_EDGE) && !withEdges )
+    {
+      continue;
+    }
 
     // Register id
     idsArr->InsertNextValue(itemId);

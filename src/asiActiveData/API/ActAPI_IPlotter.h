@@ -179,6 +179,10 @@ public:
   virtual void
     FIT3D() {}
 
+  virtual void
+    SHOW_HISTORY(const t_extString&,
+                 const Handle(Standard_Transient)&) {};
+
 // GEOMETRY:
 public:
 
@@ -783,6 +787,17 @@ public:
     if ( m_iv.IsNull() ) return;
     //
     m_iv->FIT3D();
+  }
+
+//---------------------------------------------------------------------------//
+
+  void
+    SHOW_HISTORY(const t_extString&                title,
+                 const Handle(Standard_Transient)& history)
+  {
+    if ( m_iv.IsNull() ) return;
+    //
+    m_iv->SHOW_HISTORY(title, history);
   }
 
 public:

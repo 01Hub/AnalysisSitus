@@ -78,6 +78,8 @@
 
 <h1>History of modifications</h1>
 
+<h2>Motivation</h2>
+
 <p>
   Analysis Situs implements history of modifications as a graph. The history data structure of Analysis Situs <a href="https://gitlab.com/ssv/AnalysisSitus/-/blob/master/src/asiAlgo/editing/asiAlgo_History.h?ref_type=heads"><span class="code-inline">asiAlgo_History</span></a> is bidirectionally compatible with OpenCascade's native <a href="https://gitlab.com/ssv/opencascade-analysis-situs/-/blob/main/src/BRepTools/BRepTools_History.hxx?ref_type=heads"><span class="code-inline">BRepTools_History</span></a>. Our data structure is inspired by the paper of J. Kripac [<a href="../references.html#kripac-1997">Kripac, 1997</a>]. One issue with the history of modifications that motivated our implementation of an explicit graph-based data structure is the difficulty to debug and maintain such data structures throughout the modeling process. It is known from practice that history chains may easily break if one or another modeling algorithm in a raw fails to track shape evolution consistently. Unlike shapes, history data structures are not visual, so it is not immediately evident if something is wrong with the accumulated history of subshapes.
 </p>
@@ -112,6 +114,21 @@ Handle(%%asiAlgo_History)
 
 <p>
   This example populates the history of modifications of Analysis Situs from the face stitching tool of OpenCascade. Cyclic dependencies, including self-loops should be avoided as their presence would not allow for properly tracing subshape evolution threads.
+</p>
+
+<h2>Visual debugging</h2>
+
+<p>
+  There are two ways to see the history graph in the UI:
+</p>
+
+<ul>
+<li class="fancy_ul_item">Using the <span class="code-inline"><a href="../commands.html#show-history">show-history</a></span> command for the active Part.</li>
+<li class="fancy_ul_item">Using the <span class="code-inline">SHOW_HISTORY()</span> function of <span class="code-inline">%%ActAPI_IPlotter</span> interface (<a href="./features_imperative-plotter.html">imperative plotter</a>).</li>
+</ul>
+
+<p>
+  In the first case, it is your responsibility to set the history tracker explicitly to the Part Node. However, when prototyping, it is often way more convenient to dump the history of modifications as it is accumulated at a present step of a modeling workflow. In such situations, using the <span class="code-inline">SHOW_HISTORY()</span> function of the imperative plotter is more helpful.
 </p>
 
 <!-- [END] contents -->

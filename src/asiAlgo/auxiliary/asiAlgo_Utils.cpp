@@ -477,6 +477,52 @@ namespace
   {
     return format_fortran_float(buff, ASI_FORTRAN_BUFSIZE, val);
   }
+
+  //! Populates the native history tracker of Analysis Situs from the evolution records
+  //! available in the sewing tool of OpenCascade.
+  //!
+  //! Read more: https://quaoar.su/blog/page/tip-of-the-week-007-modification-history-in-sewing
+  Handle(asiAlgo_History)
+    BuildSewingHistory(const TopoDS_Shape&          shape,
+                       const BRepBuilderAPI_Sewing& tool)
+  {
+    Handle(asiAlgo_History) history = new asiAlgo_History();
+
+    // Shells, compounds and wires are not supported by BRepTools_History.
+    if ( BRepTools_History::IsSupportedType(shape) && tool.IsModified(shape) )
+    {
+      history->AddModified(shape.Located(TopLoc_Location()), tool.Modified(shape));
+    }
+
+    // Add faces.
+    for ( TopExp_Explorer faceIt(shape, TopAbs_FACE); faceIt.More(); faceIt.Next() )
+    {
+      const TopoDS_Shape& oldShape = faceIt.Current();
+
+      // Find modified face.
+      TopoDS_Shape newShape;
+      if ( tool.IsModifiedSubShape(oldShape) )
+        newShape = tool.ModifiedSubShape(oldShape);
+      if ( !newShape.IsNull() )
+        history->AddModified(oldShape.Located(TopLoc_Location()), newShape);
+    }
+
+    // Add edges.
+    for ( TopExp_Explorer edgeIt(shape, TopAbs_EDGE); edgeIt.More(); edgeIt.Next() )
+    {
+      const TopoDS_Shape& oldShape = edgeIt.Current();
+
+      // Find modified edge.
+      TopoDS_Shape newShape;
+      if ( tool.IsModifiedSubShape(oldShape) )
+        newShape = tool.ModifiedSubShape(oldShape);
+      if ( !newShape.IsNull() )
+        history->AddModified(oldShape.Located(TopLoc_Location()), newShape);
+    }
+
+    return history;
+  }
+
 }
 
 //-----------------------------------------------------------------------------
@@ -3518,16 +3564,96 @@ TopoDS_Shape asiAlgo_Utils::MakeSkin(const TopTools_SequenceOfShape& wires)
 
 //-----------------------------------------------------------------------------
 
-bool asiAlgo_Utils::Sew(const TopoDS_Shape& shape,
-                        const double        tolerance,
-                        TopoDS_Shape&       result)
+bool asiAlgo_Utils::Sew(const TopoDS_Shape&      shape,
+                        const double             tolerance,
+                        TopoDS_Shape&            result,
+                        Handle(asiAlgo_History)& history)
 {
   BRepBuilderAPI_Sewing Sewer(tolerance);
   Sewer.Load(shape);
 
-  // Perform sewing
+  // Perform sewing.
   Sewer.Perform();
   result = Sewer.SewedShape();
+
+  // Fill history tracker.
+  history = ::BuildSewingHistory(shape, Sewer);
+
+  return true;
+}
+
+//-----------------------------------------------------------------------------
+
+bool asiAlgo_Utils::SewMaximize(const TopoDS_Shape&      nonmaximized,
+                                const double             sewingTol,
+                                TopoDS_Shape&            maximized,
+                                Handle(asiAlgo_History)& history,
+                                ActAPI_ProgressEntry     progress,
+                                ActAPI_PlotterEntry      plotter)
+{
+  Handle(asiAlgo_History) H1;
+  Sew(nonmaximized, Max(1.e-2, sewingTol), maximized, H1);
+
+  H1->SetProgress(progress);
+  //
+  plotter.SHOW_HISTORY("H1", H1);
+
+#ifdef _DEBUG
+  Standard_ASSERT_RAISE( H1->CheckConsistency(maximized), "Inconsistent history H1." );
+#endif
+
+  plotter.DRAW_SHAPE(maximized, "maximized before");
+
+  // Attempt to maximize flat pattern.
+  Handle(asiAlgo_History) H2;
+  //
+  if ( !MaximizeFaces(maximized, H2) )
+  {
+    return false;
+  }
+
+  H2->SetProgress(progress);
+  //
+  plotter.SHOW_HISTORY("H2", H2);
+
+#ifdef _DEBUG
+  Standard_ASSERT_RAISE( H2->CheckConsistency(maximized), "Inconsistent history H2." );
+#endif
+
+  H1->Concatenate(H2);
+
+  plotter.SHOW_HISTORY("H1-H2", H1);
+
+  history = H1;
+
+  //plotter.DRAW_SHAPE(maximized, "maximized after");
+
+  // For one-face shells, take just the 1-st face as the maximized shape.
+  TopTools_IndexedMapOfShape maximizedFaces;
+  TopExp::MapShapes(maximized, TopAbs_FACE, maximizedFaces);
+  //
+  if ( maximizedFaces.Extent() == 1 )
+  {
+    maximized = maximizedFaces(1);
+  }
+  else
+  {
+    progress.SendLogMessage(LogWarn(Normal) << "Maximization is not successful.");
+
+    // Compose a shell for this faulty condition. This is a to satisfy a "contract check" for
+    // a dependent microservice.
+    TopoDS_Shell fpShell;
+    BRep_Builder bbuilder;
+    bbuilder.MakeShell(fpShell);
+    //
+    for ( int ff = 1; ff <= maximizedFaces.Extent(); ++ff )
+    {
+      bbuilder.Add( fpShell, maximizedFaces(ff) );
+    }
+    //
+    maximized = fpShell;
+  }
+
   return true;
 }
 
@@ -3564,6 +3690,39 @@ bool asiAlgo_Utils::MaximizeFaces(TopoDS_Shape&              shape,
   shape   = Unify.Shape();
   history = Unify.History();
   //
+  return true;
+}
+
+//-----------------------------------------------------------------------------
+
+bool asiAlgo_Utils::MaximizeFaces(TopoDS_Shape&            shape,
+                                  Handle(asiAlgo_History)& history)
+{
+  TopoDS_Shape initShape = shape;
+
+  bool isMaximizationDone = false;
+  asiAlgo_UnifySameDomain maximizeFaces(shape,
+                                        true, // maximize edges
+                                        true, // maximize faces
+                                        false); // do not touch splines
+  //
+  maximizeFaces.SetAngularTolerance(1.*M_PI/180.); // Less precise, though more practical.
+  //
+  try
+  {
+    isMaximizationDone = maximizeFaces.Build();
+  }
+  catch ( ... )
+  {
+    return false;
+  }
+
+  if ( isMaximizationDone )
+  {
+    shape   = maximizeFaces.Shape();
+    history = asiAlgo_History::Create( initShape, maximizeFaces.History() );
+  }
+
   return true;
 }
 
@@ -4532,8 +4691,8 @@ Handle(Geom2d_BSplineCurve)
 bool asiAlgo_Utils::Contains(const TopoDS_Shape& shape,
                              const TopoDS_Shape& subShape)
 {
-  TopTools_IndexedMapOfShape allSubShapes;
-  TopExp::MapShapes(shape, allSubShapes);
+  asiAlgo_IndexedMapOfTShape allSubShapes;
+  asiAlgo_Utils::MapTShapes(shape, allSubShapes);
 
   return allSubShapes.Contains(subShape);
 }

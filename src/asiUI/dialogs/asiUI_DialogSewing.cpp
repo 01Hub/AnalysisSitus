@@ -170,9 +170,10 @@ void asiUI_DialogSewing::onPerform()
     //
     m_progress.SendLogMessage(LogInfo(Normal) << "Sewing tolerance: %1." << toler);
     //
+    Handle(asiAlgo_History) H;
     TopoDS_Shape sewnPart;
     //
-    if ( !asiAlgo_Utils::Sew(part, toler, sewnPart) )
+    if ( !asiAlgo_Utils::Sew(part, toler, sewnPart, H) )
     {
       m_progress.SendLogMessage(LogErr(Normal) << "Sewing failed.");
 

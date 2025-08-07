@@ -61,6 +61,7 @@
 
 class asiUI_ObjectBrowser;
 class asiVisu_PrsManager;
+class asiAlgo_History;
 
 //-----------------------------------------------------------------------------
 
@@ -115,6 +116,10 @@ public:
 
   asiUI_EXPORT virtual void
     ERASE(const t_extString&) override;
+
+  asiUI_EXPORT virtual void
+    SHOW_HISTORY(const t_extString&,
+                 const Handle(Standard_Transient)&) override;
 
 public:
 

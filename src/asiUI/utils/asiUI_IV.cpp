@@ -33,6 +33,7 @@
 
 // asiUI includes
 #include "asiUI_Common.h"
+#include "asiUI_HistoryGraph.h"
 #include "asiUI_ObjectBrowser.h"
 
 // asiVisu includes
@@ -299,6 +300,27 @@ void asiUI_IV::ERASE(const t_extString& name)
   //
   if ( isTx )
     m_model->CommitCommand();
+}
+
+//---------------------------------------------------------------------------//
+
+void asiUI_IV::SHOW_HISTORY(const t_extString&                title,
+                            const Handle(Standard_Transient)& baseHistory)
+{
+  Handle(asiAlgo_History) H = Handle(asiAlgo_History)::DownCast(baseHistory);
+  //
+  if ( H.IsNull() )
+    return; // Unsupported type.
+
+  // Visualize history in graph view
+  asiUI_HistoryGraph*
+    pGraph = new asiUI_HistoryGraph( m_model,
+                                     H,
+                                     true,
+                                     H->GetProgress(),
+                                     ActAPI_PlotterEntry(this) );
+  //
+  pGraph->Render( ExtStr2StdStr(title) );
 }
 
 //---------------------------------------------------------------------------//
