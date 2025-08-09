@@ -514,48 +514,6 @@ namespace svg
 
   //-----------------------------------------------------------------------------
 
-  std::string exportEdges(const TopoDS_Shape& input,
-                          const double        angDef,
-                          const double        linDef,
-                          const double        s,
-                          ActAPI_PlotterEntry plotter  = nullptr)
-  {
-    std::stringstream result;
-
-    TopExp_Explorer edges( input, TopAbs_EDGE );
-
-    for ( int i = 1; edges.More(); edges.Next(), ++i )
-    {
-      const TopoDS_Edge& edge = TopoDS::Edge( edges.Current() );
-
-      BRepAdaptor_Curve adapt( edge );
-      if ( adapt.GetType() == GeomAbs_Circle )
-      {
-        printCircle( adapt, s, result, plotter );
-      }
-      else if ( adapt.GetType() == GeomAbs_Ellipse )
-      {
-        printEllipse( adapt, i, angDef, linDef, s, result, plotter );
-      }
-      else if ( adapt.GetType() == GeomAbs_BSplineCurve )
-      {
-        printBSpline( adapt, i, angDef, linDef, s, result, plotter );
-      }
-      else if ( adapt.GetType() == GeomAbs_BezierCurve )
-      {
-        printBezier( adapt, i, angDef, linDef, s, result, plotter );
-      }
-      else
-      {
-        printGeneric( adapt, i, angDef, linDef, s, result, plotter );
-      }
-    }
-
-    return result.str();
-  }
-
-  //-----------------------------------------------------------------------------
-
   const TopoDS_Shape& build3dCurves(const TopoDS_Shape &shape)
   {
     TopExp_Explorer it;
@@ -567,44 +525,24 @@ namespace svg
     return shape;
   }
 
-  //-----------------------------------------------------------------------------
-
-  void printEdges(const TopoDS_Shape& shape,
-                  const double        lineWidth,
-                  const double        angDef,
-                  const double        linDef,
-                  const double        s,
-                  std::stringstream&  result,
-                  ActAPI_PlotterEntry plotter = nullptr)
-  {
-    if ( shape.IsNull() )
-    {
-      return;
-    }
-
-    std::string style =
-      "<g fill = \"none\""
-      " stroke=\"rgb(0, 0, 0)\""
-      " stroke-linecap=\"round\""
-      " stroke-linejoin=\"round\""
-      " stroke-width=\"" + std::to_string(lineWidth) + "\">\n";
-
-    result << style.c_str()
-           << exportEdges(shape, angDef, linDef, s, plotter)
-           << "</g>"
-           << std::endl;
-  }
 }
 
 //-----------------------------------------------------------------------------
 
-bool asiAlgo_WriteSVG::WriteWithHLR(const TopoDS_Shape&            shape,
-                                    const gp_Dir&                  dir,
-                                    const TCollection_AsciiString& path,
-                                    const double                   tol,
-                                    const t_drawingStyle&          style,
-                                    ActAPI_ProgressEntry           progress,
-                                    ActAPI_PlotterEntry            plotter)
+asiAlgo_WriteSVG::asiAlgo_WriteSVG(ActAPI_ProgressEntry progress,
+                                   ActAPI_PlotterEntry  plotter)
+//
+: ActAPI_IAlgorithm(progress, plotter)
+{
+}
+
+//-----------------------------------------------------------------------------
+
+bool asiAlgo_WriteSVG::WriteWithHLR(const TopoDS_Shape&   shape,
+                                    const gp_Dir&         dir,
+                                    const t_asciiString&  path,
+                                    const double          tol,
+                                    const t_drawingStyle& style)
 {
   TIMER_NEW
   TIMER_GO
@@ -614,7 +552,7 @@ bool asiAlgo_WriteSVG::WriteWithHLR(const TopoDS_Shape&            shape,
   //
   if ( !buildHLR.Perform(dir, asiAlgo_BuildHLR::Mode_Precise) )
   {
-    std::cout << "Error: cannot build HLR presentation." << std::endl;
+    m_progress.SendLogMessage(LogErr(Normal) << "Cannot build HLR presentation.");
     return false;
   }
 
@@ -637,16 +575,15 @@ bool asiAlgo_WriteSVG::WriteWithHLR(const TopoDS_Shape&            shape,
 
   TopoDS_Shape V = svg::build3dCurves(hlrResult);
 
-  return Write(V, path, tol, style, plotter);
+  return Write(V, path, tol, style);
 }
 
 //-----------------------------------------------------------------------------
 
-bool asiAlgo_WriteSVG::Write(const TopoDS_Shape&            shape,
-                             const TCollection_AsciiString& path,
-                             const double                   tol,
-                             const t_drawingStyle&          style,
-                             ActAPI_PlotterEntry            plotter)
+bool asiAlgo_WriteSVG::Write(const TopoDS_Shape&   shape,
+                             const t_asciiString&  path,
+                             const double          tol,
+                             const t_drawingStyle& style)
 {
   double xMin, yMin, zMin, xMax, yMax, zMax;
   asiAlgo_Utils::Bounds(shape, xMin, yMin, zMin, xMax, yMax, zMax, tol, false);
@@ -688,17 +625,16 @@ bool asiAlgo_WriteSVG::Write(const TopoDS_Shape&            shape,
   //
   try
   {
-    svg::printEdges(shape,
+    this->serialize(shape,
                     scaledLineWidth,
                     style.DiscrCurveAngDefl,
                     style.DiscrCurveLinDefl,
                     scaleCoeff,
-                    result,
-                    plotter);
+                    result);
   }
   catch ( ... )
   {
-    std::cout << "Error: cannot print edges to SVG." << std::endl;
+    m_progress.SendLogMessage(LogErr(Normal) << "Cannot print edges to SVG.");
     return false;
   }
 
@@ -708,7 +644,7 @@ bool asiAlgo_WriteSVG::Write(const TopoDS_Shape&            shape,
   //
   if ( !FILE.is_open() )
   {
-    std::cout << "Error: cannot open file for SVG export." << std::endl;
+    m_progress.SendLogMessage(LogErr(Normal) << "Cannot open file for SVG export.");
     return false;
   }
 
@@ -733,4 +669,74 @@ bool asiAlgo_WriteSVG::Write(const TopoDS_Shape&            shape,
        << "\n\n</svg>\n";
 
   return true;
+}
+
+//-----------------------------------------------------------------------------
+
+void asiAlgo_WriteSVG::serialize(const TopoDS_Shape& shape,
+                                 const double        lineWidth,
+                                 const double        angDef,
+                                 const double        linDef,
+                                 const double        scale,
+                                 std::stringstream&  out)
+{
+  if ( shape.IsNull() )
+  {
+    return;
+  }
+
+  std::string style =
+    "<g fill=\"none\""
+    " stroke=\"rgb(0, 0, 0)\""
+    " stroke-linecap=\"round\""
+    " stroke-linejoin=\"round\""
+    " stroke-width=\"" + std::to_string(lineWidth) + "\">\n";
+
+  out << style.c_str()
+      << this->exportEdges(shape, angDef, linDef, scale)
+      << "</g>"
+      << std::endl;
+}
+
+//-----------------------------------------------------------------------------
+
+std::string
+  asiAlgo_WriteSVG::exportEdges(const TopoDS_Shape& input,
+                                const double        angDef,
+                                const double        linDef,
+                                const double        scale)
+{
+  std::stringstream result;
+
+  TopExp_Explorer edges( input, TopAbs_EDGE );
+
+  for ( int i = 1; edges.More(); edges.Next(), ++i )
+  {
+    const TopoDS_Edge& edge = TopoDS::Edge( edges.Current() );
+
+    BRepAdaptor_Curve adapt( edge );
+
+    if ( adapt.GetType() == GeomAbs_Circle )
+    {
+      svg::printCircle( adapt, scale, result, m_plotter );
+    }
+    else if ( adapt.GetType() == GeomAbs_Ellipse )
+    {
+      svg::printEllipse( adapt, i, angDef, linDef, scale, result, m_plotter );
+    }
+    else if ( adapt.GetType() == GeomAbs_BSplineCurve )
+    {
+      svg::printBSpline( adapt, i, angDef, linDef, scale, result, m_plotter );
+    }
+    else if ( adapt.GetType() == GeomAbs_BezierCurve )
+    {
+      svg::printBezier( adapt, i, angDef, linDef, scale, result, m_plotter );
+    }
+    else
+    {
+      svg::printGeneric( adapt, i, angDef, linDef, scale, result, m_plotter );
+    }
+  }
+
+  return result.str();
 }

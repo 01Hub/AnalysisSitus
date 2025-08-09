@@ -753,7 +753,9 @@ void asiUI_ObjectBrowser::onSaveToSVG()
   QString
     filename = asiUI_Common::selectGraphicsFile(asiUI_Common::OpenSaveAction_Save);
 
-  if ( !asiAlgo_WriteSVG::Write( curvesComp, QStr2AsciiStr(filename), 1e-3 ) )
+  asiAlgo_WriteSVG writer;
+
+  if ( !writer.Write( curvesComp, QStr2AsciiStr(filename), 1e-3 ) )
   {
     m_progress.SendLogMessage(LogErr(Normal) << "Failed to save SVG.");
   }

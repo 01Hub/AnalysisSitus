@@ -35,8 +35,7 @@
 #include "asiAlgo.h"
 
 // Active Data includes
-#include <ActAPI_IProgressNotifier.h>
-#include <ActAPI_IPlotter.h>
+#include <ActAPI_IAlgorithm.h>
 
 // OCCT includes
 #include <TCollection_AsciiString.hxx>
@@ -47,9 +46,14 @@
 
 //! \ingroup ASI_INTEROP
 //!
-//! Services to save a drawing as an SVG file.
-namespace asiAlgo_WriteSVG
+//! Service tool to save a drawing as an SVG file.
+class asiAlgo_WriteSVG : public ActAPI_IAlgorithm
 {
+  // OpenCascade RTTI
+  DEFINE_STANDARD_RTTI_INLINE(asiAlgo_WriteSVG, ActAPI_IAlgorithm)
+
+public:
+
   //! Auxiliary structure to control drawing settings.
   struct t_drawingStyle
   {
@@ -62,40 +66,81 @@ namespace asiAlgo_WriteSVG
     std::optional<double> CanvasMaxDim; //!< Max canvas dimension (optional).
   };
 
-  //! Saves the passed data to SVG after preprocessing it with HLR algorithm.
-  //! \param[in] shape   the shape to dump to SVG.
-  //! \param[in] dir     the projection direction.
-  //! \param[in] path    the SVG path to save to.
-  //! \param[in] tol     the discretization tolerance for edges.
-  //! \param[in] style   the drawing settings.
-  //! \param[in] plotter imperative plotter.
-  //! \return true if SVG file was saved, false -- otherwise.
-  asiAlgo_EXPORT bool
-    WriteWithHLR(const TopoDS_Shape&            shape,
-                 const gp_Dir&                  dir,
-                 const TCollection_AsciiString& path,
-                 const double                   tol,
-                 const t_drawingStyle&          style    = t_drawingStyle(),
-                 ActAPI_ProgressEntry           progress = nullptr,
-                 ActAPI_PlotterEntry            plotter  = nullptr);
+public:
 
-  //! Saves the passed data to SVG.
+  //! Ctor.
+  asiAlgo_EXPORT
+    asiAlgo_WriteSVG(ActAPI_ProgressEntry progress = nullptr,
+                     ActAPI_PlotterEntry  plotter  = nullptr);
+
+public:
+
+  //! Saves the passed shape to SVG after preprocessing it with the HLR algorithm.
+  //! \param[in] shape the shape to dump to SVG.
+  //! \param[in] dir   the projection direction.
+  //! \param[in] path  the SVG path to save to.
+  //! \param[in] tol   the discretization tolerance for edges.
+  //! \param[in] style the drawing settings.
+  //! \return true if the SVG file was saved, false -- otherwise.
+  asiAlgo_EXPORT bool
+    WriteWithHLR(const TopoDS_Shape&   shape,
+                 const gp_Dir&         dir,
+                 const t_asciiString&  path,
+                 const double          tol,
+                 const t_drawingStyle& style = t_drawingStyle());
+
+  //! Saves the passed shape to SVG.
   //! The given shape is expected to be planar and located in XOY plane. If not,
   //! make sure to relocate the drawing to XOY before using this function.
   //!
-  //! \param[in] shape   the shape to dump to SVG.
-  //! \param[in] path    the SVG path to save to.
-  //! \param[in] tol     the discretization tolerance for edges.
-  //! \param[in] style   the drawing settings.
-  //! \param[in] plotter imperative plotter.
-  //! \return true if SVG file was saved, false -- otherwise.
+  //! \param[in] shape the shape to dump to SVG.
+  //! \param[in] path  the SVG path to save to.
+  //! \param[in] tol   the discretization tolerance for edges.
+  //! \param[in] style the drawing settings.
+  //! \return true if the SVG file was saved, false -- otherwise.
   asiAlgo_EXPORT bool
-    Write(const TopoDS_Shape&            shape,
-          const TCollection_AsciiString& path,
-          const double                   tol,
-          const t_drawingStyle&          style   = t_drawingStyle(),
-          ActAPI_PlotterEntry            plotter = nullptr);
+    Write(const TopoDS_Shape&   shape,
+          const t_asciiString&  path,
+          const double          tol,
+          const t_drawingStyle& style = t_drawingStyle());
 
-}
+protected:
+
+  //! Serializes the provided shape to SVG format. The default implementation iterates
+  //! over all of the edges of the given shape and dumps them in one of various ways,
+  //! depending on the analytical type of associated curve. You may want to override
+  //! this function to modify the default behavior, e.g., add grouping of some entities
+  //! using unique IDs.
+  //!
+  //! \param[in] shape     the shape to serialize.
+  //! \param[in] lineWidth the desired line width.
+  //! \param[in] angDef    the angular deflection for discretization of edges.
+  //! \param[in] linDef    the linear deflection for discretization of edges.
+  //! \param[in] scale     the scaling coefficient.
+  //! \param[in] out       the output (target) stream.
+  asiAlgo_EXPORT virtual void
+    serialize(const TopoDS_Shape& shape,
+              const double        lineWidth,
+              const double        angDef,
+              const double        linDef,
+              const double        scale,
+              std::stringstream&  out);
+
+  //! Breaks down the passed shape into its edges and serializes them one after another
+  //! in the order of topology exploration.
+  //!
+  //! \param[in] shape  the shape to serialize.
+  //! \param[in] angDef the angular deflection for discretization of edges.
+  //! \param[in] linDef the linear deflection for discretization of edges.
+  //! \param[in] scale  the scaling coefficient.
+  //!
+  //! \return the string representation of the shape in SVG format.
+  asiAlgo_EXPORT std::string
+    exportEdges(const TopoDS_Shape& shape,
+                const double        angDef,
+                const double        linDef,
+                const double        scale);
+
+};
 
 #endif // asiAlgo_WriteSVG_h
