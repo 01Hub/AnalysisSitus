@@ -57,13 +57,37 @@ public:
   //! Auxiliary structure to control drawing settings.
   struct t_drawingStyle
   {
-    int    CanvasPadding       = 25;
-    double PaddingScaleCoeff   = 0.01f; //!< Coeff controlling a ratio between padding and canvas size.
-    double LineWidthScaleCoeff = 0.3f;  //!< Coeff controlling a line width which is defined as a ratio between image and canvas sizes
-    double DiscrCurveLinDefl   = 0.1f;
-    double DiscrCurveAngDefl   = (float)(1.0 * M_PI / 180.0);
+    int    CanvasPadding;
+    double PaddingScaleCoeff;   //!< Coeff controlling a ratio between padding and canvas size.
+    double LineWidthScaleCoeff; //!< Coeff controlling a line width which is defined as a ratio between image and canvas sizes
+    double DiscrCurveLinDefl;
+    double DiscrCurveAngDefl;
 
     std::optional<double> CanvasMaxDim; //!< Max canvas dimension (optional).
+
+    //! Default ctor.
+    t_drawingStyle()
+    //
+    : CanvasPadding       ( 25 ),
+      PaddingScaleCoeff   ( 0.01f ),
+      LineWidthScaleCoeff ( 0.3f ),
+      DiscrCurveLinDefl   ( 0.1f ),
+      DiscrCurveAngDefl   ( (float)(1.0 * M_PI / 180.0) )
+    {}
+
+    //! Complete ctor.
+    t_drawingStyle(const int    canvasPadding,
+                   const double paddingScaleCoeff,
+                   const double lineWidthScaleCoeff,
+                   const double discrCurveLinDefl,
+                   const double discrCurveAngDefl)
+    //
+    : CanvasPadding       ( canvasPadding ),
+      PaddingScaleCoeff   ( paddingScaleCoeff ),
+      LineWidthScaleCoeff ( lineWidthScaleCoeff ),
+      DiscrCurveLinDefl   ( discrCurveLinDefl ),
+      DiscrCurveAngDefl   ( discrCurveAngDefl )
+    {}
   };
 
 public:

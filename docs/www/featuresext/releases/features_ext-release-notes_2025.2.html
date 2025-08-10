@@ -160,22 +160,29 @@
 </table>
 
 <p>
-  SMRU provides the <a href="../../features/features_history.html">history of modifications</a> for the unfolding algorithm. This history service has been long used to map 3D flanges and bends to the constructed flat pattern. What was missing is the mapping of features to the flat pattern contours.</p>
+  SMRU provides the <a href="../../features/features_history.html">history of modifications</a> for the unfolding algorithm. This history service has long been used to map 3D flanges and bends onto a flat pattern. What was missing was a mapping of features to flat pattern contours.
+</p>
 
 <p>
-  With the new release, SMRU introduces automatic mapping of drilled holes to the flat pattern contours. This functionality can be used to let the users work with a two-dimensional shape, which is, at times, more convenient (e.g., to mark holes for tapping). Each drilled hole reports its 2D contour in the corresponding element of the <span class="code-inline">holeLocations</span> array.
+  With the new release, SMRU now supports automatic mapping of drilled holes to flat pattern contours. This functionality allows users to deal with a two-dimensional shape, which is sometimes more convenient (for example, marking holes for tapping). The <span class="code-inline">holeLocations</span> array now contains a property named <span class="code-inline">flatPatternWireIndex</span>, which indicates the 2D contour for each drilled hole.
 </p>
 
 <div align="center"><a href="../../imgs/versions/v2025.2/hole-locations-changes.png"><img src="../../imgs/versions/v2025.2/hole-locations-changes.png" width="60%"/></a></div>
 
 <p>
-  The value of the <span class="code-inline">flatPatternWireIndex</span> property may appear to be <span class="code-inline">null</span> if, for example, a hole does not have any image on the flat pattern. The latter is the case when a hole is made in the thickness of the material, which is not prohibitied for thick enough parts (e.g., those done with waterjet cutting).
+  The value of the <span class="code-inline">flatPatternWireIndex</span> property may appear to be <span class="code-inline">null</span> if, for example, a hole does not have any image on the flat pattern. The latter occurs when a hole is drilled through the material's thickness, which is not prohibited for thick enough pieces (e.g., those created by waterjet cutting).
 </p>
 
 <div align="center"><a href="../../imgs/versions/v2025.2/hole-locations-mapping.png"><img src="../../imgs/versions/v2025.2/hole-locations-mapping.png" width="60%"/></a></div>
 
 <p>
-  The reported <span class="code-inline">flatPatternWireIndex</span> should be interpreted w.r.t. the maximized face (MFACE) of the flat pattern. This index is the 1-based serial index of the corresponding flat WIRE.
+  The provided <span class="code-inline">flatPatternWireIndex</span> should be read with reference to the flat pattern's maximum face (MFACE). This index is a 1-based serial index for the associated flat wire.
+</p>
+
+<div align="center"><a href="../../imgs/ext/v2025.2/svg-wires.gif"><img src="../../imgs/ext/v2025.2/svg-wires.gif" width="90%"/></a></div>
+
+<p>
+  The identified indices are not only included in the JSON output, but they are also used to group the corresponding primitives in SVG images for flat patterns. All wires on a maximum face are reported as distinct groups, while everything else is ungrouped.
 </p>
 
 <h3 id="toc-details-1138">Optimal orientation axes</h3>
