@@ -66,19 +66,18 @@
 </table>
 <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
 <tr>
-  <td class="header-menu"><a href='https://analysissitus.org/forum/index.php?resources/analysis-situs.6/'>Download</a></td>
+  <td class="header-menu"><a href="../get_started.html">Get started</a></td>
   <td class="header-menu">
     <div class="dropdown">
-      <button class="dropbtn">Features ...</button>
+      <button class="dropbtn">Features &rarr;</button>
       <div class="dropdown-content">
         <a href="../features.html">Open source</a>
         <a href="../featuresext.html">Commercial</a>
       </div>
     </div>
   </td>
-  <td class="header-menu"><a href="https://gitlab.com/ssv/AnalysisSitus">Source code</a></td>
   <td class="header-menu"><a href="http://analysissitus.org/forum/index.php">Forum</a></td>
-  <td class="header-menu"><a href="http://quaoar.su/blog/contact">Ask for support</a></td>
+  <td class="header-menu"><a href="../contact_us.html">Contact us</a></td>
 </tr>
 </table>
 </td></tr></table>
@@ -105,15 +104,15 @@
 </p>
 
 <ol>
-  <li class="text-block"><b>Manufacturability analysis.</b> Before passing a CAD part to a machining shop, one has to be sure that this part can be fabricated in the first place. The manufacturability analysis can be conducted to assess all holes, pockets, slots, fillets and chamfers on a CAD part for accessibility and fitting the manufacturing constraints.</li>
+  <li><b>Manufacturability analysis.</b> Before passing a CAD part to a machining shop, one has to be sure that this part can be fabricated in the first place. The manufacturability analysis can be conducted to assess all holes, pockets, slots, fillets and chamfers on a CAD part for accessibility and fitting the manufacturing constraints.</li>
 
-  <li class="text-block"><b>Direct editing.</b> Direct editing is opposed to history-based editing in the sense that direct editing operations (push/pull, face tweaking, etc.) do not rely on the availability of design features somewhere in a feature tree. Instead, direct editing operators perform local feature recognition in the affected area. Knowing local features allows for changing the part's geometry without corrupting its original design intent.</li>
+  <li><b>Direct editing.</b> Direct editing is opposed to history-based editing in the sense that direct editing operations (push/pull, face tweaking, etc.) do not rely on the availability of design features somewhere in a feature tree. Instead, direct editing operators perform local feature recognition in the affected area. Knowing local features allows for changing the part's geometry without corrupting its original design intent.</li>
 
-  <li class="text-block"><b>CAD part simplification (defeaturing).</b> Strictly speaking, simplification (or "defeaturing") is yet another type of direct editing. Simplification is often used to prepare design models for numerical simulation or consumption by downstream systems that do not speak the "CAD language" natively (e.g., for gaming engines). To simplify a feature (e.g., to removal a drilled hole), one needs to recognize that feature in the CAD part in the first place.</li>
+  <li><b>CAD part simplification (defeaturing).</b> Strictly speaking, simplification (or "defeaturing") is yet another type of direct editing. Simplification is often used to prepare design models for numerical simulation or consumption by downstream systems that do not speak the "CAD language" natively (e.g., for gaming engines). To simplify a feature (e.g., to removal a drilled hole), one needs to recognize that feature in the CAD part in the first place.</li>
 
-  <li class="text-block"><b>Manufacturing cost estimation.</b> Digital manufacturing (or "Manufacturing as a Service") is a growing industry. It is often necessary to assess the expected production costs for a CAD part before placing the order. Those costs would naturally include the milling, turning or 3D printing time that highly correlates with the part's features. Therefore, feature recognition is required for accurate machining time estimation.</li>
+  <li><b>Manufacturing cost estimation.</b> Digital manufacturing (or "Manufacturing as a Service") is a growing industry. It is often necessary to assess the expected production costs for a CAD part before placing the order. Those costs would naturally include the milling, turning or 3D printing time that highly correlates with the part's features. Therefore, feature recognition is required for accurate machining time estimation.</li>
 
-  <li class="text-block"><b>Manufacturing planning.</b> Even if the design features are known from the originating CAD system (and that is often not the case), automated CNC manufacturing would require specific <i>manufacturing features</i> instead of "form" as-designed features.</li>
+  <li><b>Manufacturing planning.</b> Even if the design features are known from the originating CAD system (and that is often not the case), automated CNC manufacturing would require specific <i>manufacturing features</i> instead of "form" as-designed features.</li>
 </ol>
 
 <p>
@@ -163,11 +162,11 @@
 </p>
 
 <ol>
-  <li class="text-block">Attributes holder. This data structure is aimed at storing all the geometric cues and "knowledge" about the CAD features as they are being extracted by the recognition algorithms progressively.</li>
+  <li>Attributes holder. This data structure is aimed at storing all the geometric cues and "knowledge" about the CAD features as they are being extracted by the recognition algorithms progressively.</li>
 
-  <li class="text-block">Adjacency graphs. These graph data structures allow us to focus on the topological relationships between the boundary elements (and possibly features) and formalize the connectivity of shapes without much care of their geometry.</li>
+  <li>Adjacency graphs. These graph data structures allow us to focus on the topological relationships between the boundary elements (and possibly features) and formalize the connectivity of shapes without much care of their geometry.</li>
 
-  <li class="text-block">Iterators. It is critical to have efficient iterators over the B-rep elements to be able to query, for example, all parent faces for the given edge.</li>
+  <li>Iterators. It is critical to have efficient iterators over the B-rep elements to be able to query, for example, all parent faces for the given edge.</li>
 </ol>
 
 <p>
@@ -251,11 +250,11 @@
 <h2 id="toc-graphbased-aag-api">AAG API</h2>
 
 <p>
-  To construct AAG, use the ctor of <span class="code-inline">%%asiAlgo_AAG</span> class passing there the <span class="code-inline">TopoDS_Shape</span> data structure as an argument. At construction time, the AAG will index your topology to assign a unique 1-based index with each face. Other exploration maps can be requested by explicit invocations, such as of <span class="code-inline">%%asiAlgo_AAG::RequestMapOf*()</span>. At construction time, the graph is build and the dihedral angle attributes are associated with the graph arcs.
+  To construct AAG, use the ctor of <span class="code-inline"><a href='https://analysissitus.org/refdoc/classasi_algo___a_a_g.html'>asiAlgo_AAG</a></span> class passing there the <span class="code-inline">TopoDS_Shape</span> data structure as an argument. At construction time, the AAG will index your topology to assign a unique 1-based index with each face. Other exploration maps can be requested by explicit invocations, such as of <span class="code-inline"><a href='https://analysissitus.org/refdoc/classasi_algo___a_a_g.html'>asiAlgo_AAG</a>::RequestMapOf*()</span>. At construction time, the graph is build and the dihedral angle attributes are associated with the graph arcs.
 </p>
 
 <div class="code">
-  Handle(%%asiAlgo_AAG) aag = new %%asiAlgo_AAG(shape);
+  Handle(<a href='https://analysissitus.org/refdoc/classasi_algo___a_a_g.html'>asiAlgo_AAG</a>) aag = new <a href='https://analysissitus.org/refdoc/classasi_algo___a_a_g.html'>asiAlgo_AAG</a>(shape);
 </div>
 
 <p>
@@ -271,7 +270,7 @@
 </p>
 
 <p>
-  To access the initial shape from AAG, use its <span class="code-inline">%%asiAlgo_AAG::GetMasterShape()</span> method. You can always dump the contents of your AAG to a text stream calling its <span class="code-inline">%%asiAlgo_AAG::DumpJSON()</span> method.
+  To access the initial shape from AAG, use its <span class="code-inline"><a href='https://analysissitus.org/refdoc/classasi_algo___a_a_g.html'>asiAlgo_AAG</a>::GetMasterShape()</span> method. You can always dump the contents of your AAG to a text stream calling its <span class="code-inline"><a href='https://analysissitus.org/refdoc/classasi_algo___a_a_g.html'>asiAlgo_AAG</a>::DumpJSON()</span> method.
 </p>
 
 <pre class="code">
@@ -296,14 +295,14 @@ filestream.close();
 </p>
 
 <pre class="code">
-!!asiAlgo_Feature feature;
+<a href='https://analysissitus.org/refdoc/group___a_s_i___a_f_r.html#gad7c43d5647b6c43cb716c21c97147e2f'>asiAlgo_Feature</a> feature;
 //
 feature.Add(10);
 feature.Add(20);
 feature.Add(13);
 // ...
   
-aag->!!PushSubgraph(feature);
+aag-><a href='https://analysissitus.org/refdoc/classasi_algo___a_a_g.html#a97f8eedd15ee9b4e072b87ce949acb1e'>PushSubgraph</a>(feature);
 {
   std::vector&lt;asiAlgo_Feature&gt; ccomps;
   aag->GetConnectedComponents(ccomps);
@@ -314,28 +313,28 @@ aag->!!PushSubgraph(feature);
     // Do something...
   }
 }
-aag->!!PopSubgraph();
+aag-><a href='https://analysissitus.org/refdoc/classasi_algo___a_a_g.html#a83167be261ef2eea0afada57622e4c84'>PopSubgraph</a>();
 </pre>
 
 <p>
-  The <span class="code-inline">%%asiAlgo_AAG::!!PopSubgraph()</span> invocation restores the previous state of the graph available on the stack. This push/pop pair of functions is pretty instrumental as it allows to capture only the faces of interest and then undo the modification.
+  The <span class="code-inline"><a href='https://analysissitus.org/refdoc/classasi_algo___a_a_g.html'>asiAlgo_AAG</a>::<a href='https://analysissitus.org/refdoc/classasi_algo___a_a_g.html#a83167be261ef2eea0afada57622e4c84'>PopSubgraph</a>()</span> invocation restores the previous state of the graph available on the stack. This push/pop pair of functions is pretty instrumental as it allows to capture only the faces of interest and then undo the modification.
 </p>
 
 <p>
-  To iterate over AAG, you can use one of the available subclasses of <span class="code-inline">%%asiAlgo_AAGIterator</span>. The following code illustrates how to iterate all the faces in the graph. For each face, we also check its neighbors in the loop using the <span class="code-inline">%%asiAlgo_AAG::GetNeighbors()</span> function.
+  To iterate over AAG, you can use one of the available subclasses of <span class="code-inline"><a href='https://analysissitus.org/refdoc/classasi_algo___a_a_g_iterator.html'>asiAlgo_AAGIterator</a></span>. The following code illustrates how to iterate all the faces in the graph. For each face, we also check its neighbors in the loop using the <span class="code-inline"><a href='https://analysissitus.org/refdoc/classasi_algo___a_a_g.html'>asiAlgo_AAG</a>::GetNeighbors()</span> function.
 </p>
 
 <pre class="code">
-for ( %%asiAlgo_AAGRandomIterator it(aag); it.More(); it.Next() )
+for ( <a href='https://analysissitus.org/refdoc/classasi_algo___a_a_g_random_iterator.html'>asiAlgo_AAGRandomIterator</a> it(aag); it.More(); it.Next() )
 {
   const int              fid  = it.GetFaceId();
-  const !!asiAlgo_Feature& nids = aag->GetNeighbors(fid);
+  const <a href='https://analysissitus.org/refdoc/group___a_s_i___a_f_r.html#gad7c43d5647b6c43cb716c21c97147e2f'>asiAlgo_Feature</a>& nids = aag->GetNeighbors(fid);
   // ...
 }
 </pre>
 
 <p>
-  If you want to virtually suppress some faces in the AAG while keeping the incident arcs stitched, use <span class="code-inline">%%asiAlgo_AAG::Collapse()</span> function. This function is useful if, for example, you want to check the neighbor faces across blends and chamfers while ignoring the latter (see the image below).
+  If you want to virtually suppress some faces in the AAG while keeping the incident arcs stitched, use <span class="code-inline"><a href='https://analysissitus.org/refdoc/classasi_algo___a_a_g.html'>asiAlgo_AAG</a>::Collapse()</span> function. This function is useful if, for example, you want to check the neighbor faces across blends and chamfers while ignoring the latter (see the image below).
 </p>
 
 <div align="center"><img src="../imgs/collapsed-blends.png"/></div>
@@ -346,7 +345,7 @@ for ( %%asiAlgo_AAGRandomIterator it(aag); it.More(); it.Next() )
 <table class="footer" cellpadding="0" cellspacing="0" width="100%">
 <tr>
   <td>
-    <small>&copy; Quaoar&nbsp;Studio&nbsp;LLC 2015-present &nbsp; (Yerevan, Armenia)</small> | &nbsp; <a class="footer-href" href="#top">^^^</a>  &nbsp; | &nbsp; <a href="http://quaoar.su/blog/contact" class="footer-href">contact us</a> &nbsp; | &nbsp; <a href="https://www.youtube.com/channel/UCc0exKIoqbeOSqKoc1RnfBQ" class="icon brands fa-youtube"></a> &nbsp; | &nbsp; <a href="https://quaoar.su" class="icon brands fa-medium"></a> &nbsp; | &nbsp; <a href="https://www.linkedin.com/in/sergey-slyadnev-277496b1" class="icon brands fa-linkedin"></a>
+    <small>&copy; Quaoar&nbsp;Studio&nbsp;LLC 2015-present &nbsp; (Yerevan, Armenia)</small> | &nbsp; <a class="footer-href" href="#top">^^^</a>  &nbsp; | &nbsp; <a href="../contact_us.html" class="footer-href">contact us</a> &nbsp; | &nbsp; <a href="https://www.youtube.com/channel/UCc0exKIoqbeOSqKoc1RnfBQ" class="icon brands fa-youtube"></a> &nbsp; | &nbsp; <a href="https://quaoar.su" class="icon brands fa-medium"></a> &nbsp; | &nbsp; <a href="https://www.linkedin.com/in/sergey-slyadnev-277496b1" class="icon brands fa-linkedin"></a>
   </td>
 </tr>
 </table>

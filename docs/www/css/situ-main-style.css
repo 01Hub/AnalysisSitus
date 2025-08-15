@@ -1,64 +1,150 @@
 @import url(fontawesome-all.min.css);
 
+html {
+  font-family: source-serif-pro, Georgia, Cambria, "Times New Roman", Times, serif;
+  font-size: 11px;
+}
+
 body {
-  font-family: medium-content-serif-font, Georgia, Cambria, "Times New Roman", Times, serif;
-  font-size: 18px;
+  font-size: 1.66rem;
   color: rgb(40, 40, 40);
-  margin-top: 0px;
+  margin-top: 1.5rem;
   margin: auto;
   line-height: 1.5;
   max-width: 1000px;
 }
+
+li,
 p {
-  margin-bottom: 20px;
+  line-height: 1.5;
 }
+
+dd,
+dt {
+  line-height: 1.5;
+}
+
+ol li {
+  margin-bottom: 0.8rem;
+}
+
+dt {
+  margin: 1.5rem 0 1.5rem 0;
+  font-weight: bold;
+}
+
+ul {
+  list-style-type: square;
+  list-style-position: inside;
+}
+
+a {
+  color: #447790;
+  text-decoration: none;
+}
+
+a.header-href {
+  color: rgb(230, 230, 230);
+  text-decoration: none;
+}
+
+td.header-menu a{
+  color: rgb(30, 30, 30);
+  text-decoration: none;
+}
+
+a:hover {
+  color: #FD711F;
+  text-underline-offset: 1pt;
+  text-decoration: underline;
+}
+
+a.header-href:hover {
+  text-decoration: none;
+}
+
+a:visited {
+  color: #447790;
+}
+
+a.header-href:visited {
+  color: rgb(230, 230, 230);
+}
+
+td.header-menu a:visited {
+  color: rgb(30, 30, 30);
+}
+
+a:visited:hover {
+  color: #FF9655;
+}
+
+td.header-menu a:visited:hover {
+  color: #FF9655;
+}
+
+h1 {
+  color: rgb(20, 20, 20);
+  font-size: 2.5rem;
+  padding: 0px;
+}
+
+h2 {
+  color: rgb(30, 30, 30);
+  font-size: 2rem;
+  border-bottom: 1px dashed rgb(150, 150, 150);
+}
+
+h3 {
+  color: rgb(50, 50, 50);
+  font-size: 2rem;
+  font-style: italic;
+}
+
+pre {
+  background-color: rgb(245, 245, 245);
+  overflow-x: auto; /* For long lines of code */
+}
+
+code {
+  font-size: 1.4rem;
+}
+
+/* -----------------
+/* Specific classes
+/* ----------------- */
+
 .content-body {
   margin-left: 4%;
   margin-right: 4%;
 }
-a {
-  color: #447790;
+
+.citeus, .bibtex {
+  padding: 0.5rem 1rem;
+  background-color: rgb(245, 245, 245);
+  font-size: 1.5rem;
 }
-a.header-href {
-  color: #CFCFCF;
-  text-decoration: none;
-}
-a:hover {
- color: #FD711F
-}
-a:visited {
- color: #243F4B
-}
-a.header-href:visited {
- color: #CFCFCF
-}
-a:visited:hover {
- color: #FF9655
-}
-.citeus {
-  padding: 5px 10px;
-  background-color: rgb(240, 240, 240);
-  border: 1px solid rgb(210, 210, 210);
-  font-size: 16px;
-}
+
 .quote {
-  padding-left: 20px;
-  box-shadow: rgb(141, 141, 141) 3px 0px 0px 0px inset;
+  margin-top: 3rem;
+  margin-bottom: 3rem;
+  padding-left: 2rem;
+  box-shadow: rgb(200, 200, 200) 1px 0px 0px 0px inset;
+  font-size: 1.5rem;
   font-style: italic;
 }
-.note {
-  padding-left: 15px;
-  padding-right: 15px;
-  padding-top: 10px;
-  padding-bottom: 10px;
-  margin-right: 25%;
-  background-color: rgb(255, 246, 227);
-  border: 1px dotted rgb(100, 87, 71);
-  font-size: 18px;
+
+.note, .alert {
+  padding: 1rem 1.5rem 1rem 1.5rem;
+  /* margin-right: 25%; */
+  background-color: rgb(255, 247, 228);
+  font-size: 1.5rem;
 }
+
 .alert {
-  background-color: rgb(250, 200, 200);
+  background-color: rgb(255, 230, 230);
 }
+
 .open-source {
   background-color: rgb(166, 227, 100);
   color: black;
@@ -70,6 +156,7 @@ a:visited:hover {
   border-radius: 4px;
   padding: 5px;
 }
+
 .commercial {
   background-color: rgb(126, 218, 243);
   color: black;
@@ -81,61 +168,59 @@ a:visited:hover {
   border-radius: 4px;
   padding: 5px;
 }
+
 .marginated {
   padding: 10px;
   margin: 10px;
 }
+
 .marginated-foss {
   padding: 10px;
   margin: 10px;
   background-color: rgb(166, 227, 100);
 }
+
 .faq {
-  padding-left: 15px;
-  padding-right: 15px;
-  padding-top: 10px;
-  padding-bottom: 10px;
-  margin-right: 20px;
-  margin-left: 20px;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+  margin-right: 2rem;
+  margin-left: 2rem;
   background-color: rgb(245, 245, 245);
-  border: 1px dotted rgb(100, 87, 71);
-  font-size: 18px;
 }
+
 .bib {
   margin: 0 0 8px 0
 }
-.bibtex {
-  padding-left: 10px;
-  background-color: rgb(240, 240, 240);
-  border: 1px solid rgb(210, 210, 210);
-  font-size: 12pt;
-}
+
 .mg {
-  padding-left: 0px;
-  background-color: rgb(240, 240, 240);
-  border: 1px solid rgb(210, 210, 210);
-  font-size: 12pt;
+  background-color: rgb(245, 245, 245);
 }
+
+.mg ul {
+  margin: 0rem;
+  padding: 1rem;
+}
+
 .mg-headline {
-  margin: 0px;
-  padding: 10px;
+  padding: 1rem;
   background-color: rgb(220, 240, 150);
-  border: 0px;
-  font-size: 14pt;
 }
+
 .header, .header-logo {
-  padding-left: 15px;
-  padding-top: 15px;
-  padding-bottom: 15px;
+  padding: 1.5rem 0rem 1.5rem 1.5rem;
   background-color: rgb(60, 60, 60);
   color: rgb(230, 230, 230);
+  font-size: 1.5rem;
   font-family: Menlo, Monaco, "Courier New", Courier, monospace;
 }
+
 .header-logo {
-  color: rgb(230, 230, 230);
-  font-size: 38pt;
+  font-size: 4rem;
   font-family: medium-content-serif-font, Georgia, Cambria, "Times New Roman", Times, serif;
 }
+
 .footer {
   padding-left: 25px;
   padding-top: 15px;
@@ -143,38 +228,46 @@ a:visited:hover {
   background-color: rgb(60, 60, 60);
   border-bottom: 10px solid rgb(80, 80, 80);
   color: rgb(230, 230, 230);
-  font-size: 12pt;
+  font-size: 1.5rem;
   font-family: Menlo, Monaco, "Courier New", Courier, monospace;
 }
+
 a.footer-href {
   color: rgb(230, 230, 230);
   text-decoration: underline;
-  font-size: 12pt;
+  font-size: 1.5rem;
   font-family: Menlo, Monaco, "Courier New", Courier, monospace;
 }
-.header-menu {
-  padding: 10px 25px;
+
+.header-menu, .dropbtn {
+  padding: 5px 15px 5px 25px;
   margin: 10px 0;
   background-color: rgb(220, 220, 220);
   color: rgb(30, 30, 30);
-  font-size: 18px;
+  font-size: 1.3rem;
+  /* font-weight: 500; */
+  /* font-family: Menlo, Monaco, "Courier New", Courier, monospace; */
+  font-family: Consolas, Monaco, 'Andale Mono', 'Ubuntu Mono', monospace;
+  text-transform: uppercase;
 }
+
 .table-content-header {
-  padding-left: 10px;
-  padding-right: 10px;
-  padding-top: 5px;
-  padding-bottom: 5px;
-  background-color: rgb(230, 230, 230);
+  padding-left: 1rem;
+  padding-right: 1rem;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+  background-color: rgb(245, 245, 245);
   color: rgb(30, 30, 30);
-  font-size: 18px;
+  font-weight: bold;
 }
+
 .table-content-block {
   color: rgb(30, 30, 30);
-  border-bottom: 1px dotted rgb(150, 150, 150);
-  font-size: 18px;
-  padding-left: 10px;
-  padding-right: 10px;
+  border-bottom: 0.1rem dotted rgb(150, 150, 150);
+  padding-left: 1rem;
+  padding-right: 1rem;
 }
+
 .table-story-header {
   color: rgb(250, 250, 250);
   border-left: 4px solid rgb(100, 100, 100);
@@ -184,6 +277,7 @@ a.footer-href {
   font-weight: normal;
   text-align: center;
 }
+
 .table-story-block {
   color: rgb(0, 0, 0);
   border-bottom: 1px dotted rgb(200, 200, 200);
@@ -192,22 +286,27 @@ a.footer-href {
   padding-left: 25px;
   padding-right: 25px;
 }
+
 .command-tr {
   border-bottom: 1px dotted rgb(200, 200, 200);
   padding-top: 15px;
   padding-bottom: 15px;
 }
+
 .command-td-cell {
   vertical-align: top;
 }
+
 .command-td-cell-help {
   padding-left: 15px;
   vertical-align: top;
 }
+
 #id-commands {
   margin-top: 10px;
   padding: 0px;
 }
+
 .code-cell {
   padding-left: 15px;
   padding-right: 15px;
@@ -217,91 +316,73 @@ a.footer-href {
   font-size: 18px;
   font-family: Consolas, Monaco, 'Andale Mono', 'Ubuntu Mono', monospace;
 }
+
 .code {
-  padding-left: 15px;
-  padding-right: 15px;
-  padding-top: 5px;
-  padding-bottom: 5px;
-  background-color: rgb(240, 240, 240);
-  border: 1px solid rgb(210, 210, 210);
-  font-size: 16px;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+  background-color:rgb(245, 245, 245);
+  font-size: 1.4rem;
   font-family: Consolas, Monaco, 'Andale Mono', 'Ubuntu Mono', monospace;
 }
-.navigation {
-  padding-left: 15px;
-  padding-right: 15px;
-  padding-top: 5px;
-  padding-bottom: 5px;
-  background-color: rgb(255, 255, 255);
-  border-top: 1px dashed rgb(210, 210, 210);
-  font-size: 18px;
-  font-family: Menlo, Monaco, "Courier New", Courier, monospace;
+
+.code pre {
+  font-size: 1.4rem;
 }
+
 .code-margin {
-  margin-top: 10px;
-  margin-bottom: 10px;
+  margin-top: 1rem;
+  margin-bottom: 1rem;
 }
+
 .code-inline {
-  padding: 3px;
-  padding-top: 0px;
-  padding-bottom: 0px;
-  background-color: rgb(240, 240, 240);
-  border: 1px solid rgb(210, 210, 210);
+  padding: 0.3rem;
+  padding-top: 0rem;
+  padding-bottom: 0rem;
+  background-color: rgb(245, 245, 245);
+  border: 0.1rem solid rgb(210, 210, 210);
   font-family: Menlo, Monaco, "Courier New", Courier, monospace;
 }
+
 .license {
-  padding-left: 15px;
-  padding-right: 15px;
-  padding-top: 5px;
-  padding-bottom: 5px;
-  margin-left: 20px;
-  margin-right: 20px;
-  background-color: rgb(240, 240, 240);
-  border: 1px solid rgb(210, 210, 210);
-  font-size: 16px;
+  padding: 0.5rem 1.5rem 0.5rem 1.5rem;
+  margin-left: 2rem;
+  margin-right: 2rem;
+  background-color: rgb(245, 245, 245);
+  font-size: 1.4rem;
   font-family: Menlo, Monaco, "Courier New", Courier, monospace;
 }
-li.text-block {
-  margin: 30px 0;
-}
-h1 {
-  color: rgb(0, 0, 0);
-  background-color: rgb(215, 215, 215);
-  font-size: 26px;
-  padding: 10px;
-}
-h2 {
-  color: rgb(30, 30, 30);
-  font-size: 24px;
-  border-bottom: 1px dashed rgb(150, 150, 150);
-}
-h3 {
-  color: rgb(50, 50, 50);
-  font-size: 22px;
-  font-style: italic;
-}
+
 :target {
   background-color: #ffa;
 }
-.toc-panel
-{
+
+.toc-panel {
+  padding: 2rem 2rem 2rem 0rem;
   float: right;
-  padding-left: 5px;
+  background-color: rgb(245, 245, 245);
+  list-style-type: none;
+  font-size: 1.5rem;
 }
-#toc {
-  border: 1px solid black;
-  border-radius: 5px;
-  padding: 20px;
-  margin: 10px;
-  float: right;
-  background-color: rgb(240, 240, 240);
+
+.toc-panel a {
+  text-decoration: none;
 }
+
+.ul-toc {
+  list-style-type: none;
+  margin: 0rem;
+  padding-left: 2rem
+}
+
 .icon.brands:before {
   color: rgb(230, 230, 230);
   font-weight: 400;
   line-height: 1;
   font-family: 'Font Awesome 5 Brands';
 }
+
 .form-control {
   display: inline-block;
   vertical-align: middle;
@@ -391,26 +472,17 @@ h3 {
   border-radius: 4px;
 }
 
-.ui-control {
-  background-color: rgb(44, 48, 50);
-  border-radius: 4px;
-  color: white;
-  padding: 5px;
-  font-family: Menlo, Monaco, "Courier New", Courier, monospace;
-}
-
 /* ================
  *  Drop-down menu.
 /* ================ */
 
 .dropbtn {
-  background-color: rgb(220, 220, 220);
-  font-family: medium-content-serif-font, Georgia, Cambria, "Times New Roman", Times, serif;
-  font-size: 18px;
-  text-decoration: underline;
-  color: rgb(0, 96, 186);
-  padding: 0px;
+  padding: 0;
   border: none;
+}
+
+button.dropbtn:hover {
+  color: #FD711F; /* Highlight text color on hover */
 }
 
 /* Container <div> to nest the drop-down items */
@@ -425,23 +497,23 @@ h3 {
   position: absolute;
   background-color: #f1f1f1;
   min-width: 160px;
-  box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
   z-index: 1;
 }
 
 /* Hyperlinks inside the drop-down menu */
 .dropdown-content a {
-  color: black;
-  padding: 12px 16px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+  padding-left: 16px;
   text-decoration: none;
   display: block;
 }
 
 /* Changing hyperlink color */
-.dropdown-content a:hover {background-color: #ddd;}
+/* .dropdown-content a:hover {background-color: #ddd;} */
 
 /* Show drop-down menu on mouse hover */
 .dropdown:hover .dropdown-content {display: block;}
 
 /* Изменение цвета фона кнопки раскрывающегося списка при отображении содержимого раскрывающегося списка */
-.dropdown:hover .dropbtn {background-color: rgb(200, 200, 200);}
+/* .dropdown:hover .dropbtn {background-color: rgb(200, 200, 200);} */

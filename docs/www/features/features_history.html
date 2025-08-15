@@ -56,19 +56,18 @@
 </table>
 <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
 <tr>
-  <td class="header-menu"><a href='https://analysissitus.org/forum/index.php?resources/analysis-situs.6/'>Download</a></td>
+  <td class="header-menu"><a href="../get_started.html">Get started</a></td>
   <td class="header-menu">
     <div class="dropdown">
-      <button class="dropbtn">Features ...</button>
+      <button class="dropbtn">Features &rarr;</button>
       <div class="dropdown-content">
         <a href="../features.html">Open source</a>
         <a href="../featuresext.html">Commercial</a>
       </div>
     </div>
   </td>
-  <td class="header-menu"><a href="https://gitlab.com/ssv/AnalysisSitus">Source code</a></td>
   <td class="header-menu"><a href="http://analysissitus.org/forum/index.php">Forum</a></td>
-  <td class="header-menu"><a href="http://quaoar.su/blog/contact">Ask for support</a></td>
+  <td class="header-menu"><a href="../contact_us.html">Contact us</a></td>
 </tr>
 </table>
 </table></tr></td>
@@ -89,11 +88,11 @@
 </p>
 
 <pre class="code">
-Handle(%%asiAlgo_History)
+Handle(<a href='https://analysissitus.org/refdoc/classasi_algo___history.html'>asiAlgo_History</a>)
   BuildSewingHistory(const TopoDS_Shape&          shape,
                      const BRepBuilderAPI_Sewing& tool)
 {
-  Handle(%%asiAlgo_History) history = new %%asiAlgo_History();
+  Handle(<a href='https://analysissitus.org/refdoc/classasi_algo___history.html'>asiAlgo_History</a>) history = new <a href='https://analysissitus.org/refdoc/classasi_algo___history.html'>asiAlgo_History</a>();
 
   // Add faces.
   for ( TopExp_Explorer faceIt(shape, TopAbs_FACE); faceIt.More(); faceIt.Next() )
@@ -105,7 +104,7 @@ Handle(%%asiAlgo_History)
     if ( tool.IsModifiedSubShape(oldShape) )
       newShape = tool.ModifiedSubShape(oldShape);
     if ( !newShape.IsNull() )
-      history->!!AddModified(oldShape.Located(TopLoc_Location()), newShape);
+      history-><a href='https://analysissitus.org/refdoc/classasi_algo___history.html#a545ea1041d93322ef5b4fa24343d3546'>AddModified</a>(oldShape.Located(TopLoc_Location()), newShape);
   }
 
   return history;
@@ -124,7 +123,7 @@ Handle(%%asiAlgo_History)
 
 <ul>
 <li class="fancy_ul_item">Using the <span class="code-inline"><a href="../commands.html#show-history">show-history</a></span> command for the active Part.</li>
-<li class="fancy_ul_item">Using the <span class="code-inline">SHOW_HISTORY()</span> function of <span class="code-inline">%%ActAPI_IPlotter</span> interface (<a href="./features_imperative-plotter.html">imperative plotter</a>).</li>
+<li class="fancy_ul_item">Using the <span class="code-inline">SHOW_HISTORY()</span> function of <span class="code-inline"><a href='https://analysissitus.org/refdoc/class_act_a_p_i___i_plotter.html'>ActAPI_IPlotter</a></span> interface (<a href="./features_imperative-plotter.html">imperative plotter</a>).</li>
 </ul>
 
 <p>
@@ -137,7 +136,7 @@ Handle(%%asiAlgo_History)
 <table class="footer" cellpadding="0" cellspacing="0" width="100%">
 <tr>
   <td>
-    <small>&copy; Quaoar&nbsp;Studio&nbsp;LLC 2015-present &nbsp; (Yerevan, Armenia)</small> | &nbsp; <a class="footer-href" href="#top">^^^</a>  &nbsp; | &nbsp; <a href="http://quaoar.su/blog/contact" class="footer-href">contact us</a> &nbsp; | &nbsp; <a href="https://www.youtube.com/channel/UCc0exKIoqbeOSqKoc1RnfBQ" class="icon brands fa-youtube"></a> &nbsp; | &nbsp; <a href="https://quaoar.su" class="icon brands fa-medium"></a> &nbsp; | &nbsp; <a href="https://www.linkedin.com/in/sergey-slyadnev-277496b1" class="icon brands fa-linkedin"></a>
+    <small>&copy; Quaoar&nbsp;Studio&nbsp;LLC 2015-present &nbsp; (Yerevan, Armenia)</small> | &nbsp; <a class="footer-href" href="#top">^^^</a>  &nbsp; | &nbsp; <a href="../contact_us.html" class="footer-href">contact us</a> &nbsp; | &nbsp; <a href="https://www.youtube.com/channel/UCc0exKIoqbeOSqKoc1RnfBQ" class="icon brands fa-youtube"></a> &nbsp; | &nbsp; <a href="https://quaoar.su" class="icon brands fa-medium"></a> &nbsp; | &nbsp; <a href="https://www.linkedin.com/in/sergey-slyadnev-277496b1" class="icon brands fa-linkedin"></a>
   </td>
 </tr>
 </table>

@@ -4,7 +4,7 @@ function buildToc(container) {
     var $this = $(this);
     var level = this.tagName.match(/H(\d)/)[1];
     if (lastLevel < level) {
-      html += "<ul class='light'>";
+      html += "<ul class='ul-toc'>";
     }
     if (lastLevel > level)  {
       html += "</ul>";
@@ -22,7 +22,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Add a header.
   tocHeader = document.createElement("b");
-  tocHeader.innerText = "Quick navigation";
+  tocHeader.innerText = "";
   toc.appendChild(tocHeader);
 
   // Build ToC.

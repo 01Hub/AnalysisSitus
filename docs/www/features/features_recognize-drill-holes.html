@@ -57,19 +57,18 @@
 </table>
 <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
 <tr>
-  <td class="header-menu"><a href='https://analysissitus.org/forum/index.php?resources/analysis-situs.6/'>Download</a></td>
+  <td class="header-menu"><a href="../get_started.html">Get started</a></td>
   <td class="header-menu">
     <div class="dropdown">
-      <button class="dropbtn">Features ...</button>
+      <button class="dropbtn">Features &rarr;</button>
       <div class="dropdown-content">
         <a href="../features.html">Open source</a>
-        <a href="../featuresext.html">Commercial</a>
+        <a href="./featuresext.html">Commercial</a>
       </div>
     </div>
   </td>
-  <td class="header-menu"><a href="https://gitlab.com/ssv/AnalysisSitus">Source code</a></td>
   <td class="header-menu"><a href="http://analysissitus.org/forum/index.php">Forum</a></td>
-  <td class="header-menu"><a href="http://quaoar.su/blog/contact">Ask for support</a></td>
+  <td class="header-menu"><a href="../contact_us.html">Contact us</a></td>
 </tr>
 </table>
 </table></tr></td>
@@ -104,14 +103,14 @@ Since all B-rep faces have their attached UV spaces where all trimming contours 
 <p>Seemingly simple, this approach requires a lot of care to be implemented correctly. Just a couple of things to consider:</p>
 
 <ol>
-  <li class="text-block">The circles imprinted into the parametric space are constructed by a surface-surface intersection algorithm. Sometimes, depending on whatever reasons, a modeler might prefer creating a spline curve instead of a clean circle. As a result, the recognition attempt based on checking the analytical type of geometry is doomed to fail. To solve that, you should employ a sort of canonical geometry recognition.</li>
-  <li class="text-block">Even with canonical recognition plugged in, you are not secured because:
+  <li>The circles imprinted into the parametric space are constructed by a surface-surface intersection algorithm. Sometimes, depending on whatever reasons, a modeler might prefer creating a spline curve instead of a clean circle. As a result, the recognition attempt based on checking the analytical type of geometry is doomed to fail. To solve that, you should employ a sort of canonical geometry recognition.</li>
+  <li>Even with canonical recognition plugged in, you are not secured because:
     <ul>
-      <li class="text-block">Circle fitting is the approximation problem with its inherent inaccuracy. As a result, you will not be able to extract perfect diameters in round numbers. The effects like 6.1 [mm] diameters start to show up.</li>
-      <li class="text-block">Well, sometimes you do not even have circles. For example, the intersection curve between two cylinders (imagine you drill a hole in a round tube) is a <a href='https://mathcurve.com/courbes3d.gb/bicylindric/bicylindric.shtml'>Steinmetz curve</a>, not a circle at all. Not to mention other types of objects you drill.</li>
+      <li>Circle fitting is the approximation problem with its inherent inaccuracy. As a result, you will not be able to extract perfect diameters in round numbers. The effects like 6.1 [mm] diameters start to show up.</li>
+      <li>Well, sometimes you do not even have circles. For example, the intersection curve between two cylinders (imagine you drill a hole in a round tube) is a <a href='https://mathcurve.com/courbes3d.gb/bicylindric/bicylindric.shtml'>Steinmetz curve</a>, not a circle at all. Not to mention other types of objects you drill.</li>
     </ul>
   </li>
-  <li class="text-block">Composite features like countersunk or counterbored holes could not be captured this way.</li>
+  <li>Composite features like countersunk or counterbored holes could not be captured this way.</li>
 </ol>
 
 <div class="note">
@@ -139,8 +138,8 @@ Since all B-rep faces have their attached UV spaces where all trimming contours 
 </p>
 
 <ol>
-  <li class="text-block">Extract all isolated groups of faces that look like holes. These faces should have some specific symmetries, such as coaxial cylinders (for counterbored holes) or coaxial cones and cylinders (for countersunk holes).</li>
-  <li class="text-block">Deduce the type of a drilled hole by matching its faces over one of the predefined patterns.</li>
+  <li>Extract all isolated groups of faces that look like holes. These faces should have some specific symmetries, such as coaxial cylinders (for counterbored holes) or coaxial cones and cylinders (for countersunk holes).</li>
+  <li>Deduce the type of a drilled hole by matching its faces over one of the predefined patterns.</li>
 </ol>
 
 <p>
@@ -206,7 +205,7 @@ Since all B-rep faces have their attached UV spaces where all trimming contours 
 <table class="footer" cellpadding="0" cellspacing="0" width="100%">
 <tr>
   <td>
-    <small>&copy; Quaoar&nbsp;Studio&nbsp;LLC 2015-present &nbsp; (Yerevan, Armenia)</small> | &nbsp; <a class="footer-href" href="#top">^^^</a>  &nbsp; | &nbsp; <a href="http://quaoar.su/blog/contact" class="footer-href">contact us</a> &nbsp; | &nbsp; <a href="https://www.youtube.com/channel/UCc0exKIoqbeOSqKoc1RnfBQ" class="icon brands fa-youtube"></a> &nbsp; | &nbsp; <a href="https://quaoar.su" class="icon brands fa-medium"></a> &nbsp; | &nbsp; <a href="https://www.linkedin.com/in/sergey-slyadnev-277496b1" class="icon brands fa-linkedin"></a>
+    <small>&copy; Quaoar&nbsp;Studio&nbsp;LLC 2015-present &nbsp; (Yerevan, Armenia)</small> | &nbsp; <a class="footer-href" href="#top">^^^</a>  &nbsp; | &nbsp; <a href="../contact_us.html" class="footer-href">contact us</a> &nbsp; | &nbsp; <a href="https://www.youtube.com/channel/UCc0exKIoqbeOSqKoc1RnfBQ" class="icon brands fa-youtube"></a> &nbsp; | &nbsp; <a href="https://quaoar.su" class="icon brands fa-medium"></a> &nbsp; | &nbsp; <a href="https://www.linkedin.com/in/sergey-slyadnev-277496b1" class="icon brands fa-linkedin"></a>
   </td>
 </tr>
 </table>
