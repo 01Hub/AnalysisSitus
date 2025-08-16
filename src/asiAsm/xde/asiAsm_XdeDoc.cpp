@@ -39,9 +39,10 @@
 #include <asiAsm_XdePartRepr.h>
 
 // asiAlgo includes
-#include <asiAlgo_FileFormat.h>
-#include <asiAlgo_Version.h>
 #include <asiAlgo_CascadeMessageIndicator.h>
+#include <asiAlgo_FileFormat.h>
+#include <asiAlgo_Timer.h>
+#include <asiAlgo_Version.h>
 
 // OpenCascade includes
 #include <APIHeaderSection_MakeHeader.hxx>
@@ -389,6 +390,9 @@ bool Doc::LoadSTEP(const TCollection_AsciiString& filename,
   // To read sub-shape names from 'Name' attributes of STEP Representation Items
   Interface_Static::SetIVal("read.stepcaf.subshapes.name", readSubshapes);
 
+  TIMER_NEW
+  TIMER_GO
+
   // Read CAD and associated data from file.
   try
   {
@@ -425,14 +429,17 @@ bool Doc::LoadSTEP(const TCollection_AsciiString& filename,
     }
 
     this->clearSession(WS);
-    //
-    m_progress.SendLogMessage(LogInfo(Normal) << "File '%1' loaded." << filename);
   }
   catch ( ... )
   {
     m_progress.SendLogMessage( LogErr(Normal) << "STEP reader failed (exception on reading STEP file)." );
     return false;
   }
+
+  TIMER_FINISH
+
+  m_progress.SendLogMessage( LogInfo(Normal) << "File '%1' loaded in %2 sec." << filename
+                                             << (__aux_debug_Seconds + __aux_debug_Minutes*60 + __aux_debug_Hours*60*60) );
 
   // Get units used in CAD file.
   TColStd_SequenceOfAsciiString lengthNames, angleNames, solidAngleNames;

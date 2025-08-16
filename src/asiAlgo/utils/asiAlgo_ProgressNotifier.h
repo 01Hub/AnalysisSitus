@@ -138,6 +138,14 @@ public:
   asiAlgo_EXPORT virtual void
     ProcessEvents() const;
 
+  //! Enables progress reporting.
+  asiAlgo_EXPORT virtual void
+    SetProgressOn();
+
+  //! Disables progress reporting.
+  asiAlgo_EXPORT virtual void
+    SetProgressOff();
+
 // Methods to be used by parallel algorithms (should be thread-safe):
 public:
 
@@ -197,7 +205,11 @@ private:
   //! Progress status.
   ActAPI_ProgressStatus m_status;
 
-  bool m_SendLogMessageCalled;
+  //! Indicates whether a message is logged.
+  bool m_bSendLogMessageCalled;
+
+  //! Indicates whether progress reporting is on.
+  bool m_bProgressOn;
 
 private:
 

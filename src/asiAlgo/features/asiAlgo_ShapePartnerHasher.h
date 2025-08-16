@@ -39,7 +39,7 @@
 
 //-----------------------------------------------------------------------------
 
-//! \ingroup ASI_AFR
+//! \ingroup ASI_CORE
 //!
 //! Hasher which does not take into account neither locations nor
 //! orientations of shapes.

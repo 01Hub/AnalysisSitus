@@ -43,7 +43,10 @@
 
 asiUI_BatchNotifier::asiUI_BatchNotifier(const Handle(ActAPI_ILogger)& logger)
 : ActAPI_IProgressNotifier (),
-  m_logger                 (logger)
+  m_iProgress              (0),
+  m_logger                 (logger),
+  m_iCapacity              (0),
+  m_bProgressOn            (true)
 {
   this->Reset();
 }
@@ -58,16 +61,20 @@ asiUI_BatchNotifier::asiUI_BatchNotifier(const Handle(ActAPI_ILogger)& logger)
 
 void asiUI_BatchNotifier::Reset()
 {
-  m_status     = Progress_Undefined;
-  m_iCapacity  = 0;
-  m_msgKey     = TCollection_AsciiString();
-  m_iProgress  = 0;
+  m_status      = Progress_Undefined;
+  m_iCapacity   = 0;
+  m_msgKey      = TCollection_AsciiString();
+  m_iProgress   = 0;
+  m_bProgressOn = true;
 }
 
 //-----------------------------------------------------------------------------
 
 void asiUI_BatchNotifier::Init(const int capacity)
 {
+  if ( !m_bProgressOn )
+    return;
+
   m_status    = Progress_Running;
   m_iCapacity = capacity;
   m_iProgress = 0;
@@ -105,6 +112,9 @@ TCollection_AsciiString asiUI_BatchNotifier::MessageKey() const
 
 void asiUI_BatchNotifier::SetProgressStatus(const ActAPI_ProgressStatus status)
 {
+  if ( !m_bProgressOn )
+    return;
+
   m_status = status;
 
   if ( m_status >= Progress_Succeeded )
@@ -182,8 +192,25 @@ void asiUI_BatchNotifier::ProcessEvents() const
 
 //-----------------------------------------------------------------------------
 
+void asiUI_BatchNotifier::SetProgressOn()
+{
+  m_bProgressOn = true;
+}
+
+//-----------------------------------------------------------------------------
+
+void asiUI_BatchNotifier::SetProgressOff()
+{
+  m_bProgressOn = false;
+}
+
+//-----------------------------------------------------------------------------
+
 void asiUI_BatchNotifier::StepProgress(const int stepProgress)
 {
+  if ( !m_bProgressOn )
+    return;
+
   m_iProgress += stepProgress;
 }
 
@@ -191,6 +218,9 @@ void asiUI_BatchNotifier::StepProgress(const int stepProgress)
 
 void asiUI_BatchNotifier::SetProgress(const int progress)
 {
+  if ( !m_bProgressOn )
+    return;
+
   m_iProgress = progress;
 }
 

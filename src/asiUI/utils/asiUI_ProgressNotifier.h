@@ -110,6 +110,12 @@ public:
   asiUI_EXPORT virtual void
     ProcessEvents() const;
 
+  asiUI_EXPORT virtual void
+    SetProgressOn();
+
+  asiUI_EXPORT virtual void
+    SetProgressOff();
+
 public:
 
   //! \return internal algorithmic Logger instance.
@@ -179,6 +185,9 @@ private:
 
   //! Signal notifier.
   Signal* m_pSignal;
+
+  //! Indicates whether progress reporting is on.
+  bool m_bProgressOn;
 
 };
 

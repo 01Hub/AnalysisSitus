@@ -45,9 +45,10 @@
 //-----------------------------------------------------------------------------
 
 asiAlgo_ProgressNotifier::asiAlgo_ProgressNotifier(Standard_OStream& os)
-: ActAPI_IProgressNotifier(),
-  m_out(os),
-  m_SendLogMessageCalled(true)
+: ActAPI_IProgressNotifier (),
+  m_out                    (os),
+  m_bSendLogMessageCalled  (true),
+  m_bProgressOn            (true)
 {
   this->Reset();
 }
@@ -62,17 +63,21 @@ asiAlgo_ProgressNotifier::asiAlgo_ProgressNotifier(Standard_OStream& os)
 
 void asiAlgo_ProgressNotifier::Reset()
 {
-  m_status               = Progress_Undefined;
-  m_iCapacity            = 0;
-  m_msgKey               = TCollection_AsciiString();
-  m_SendLogMessageCalled = true;
-  m_iProgress            = 0;
+  m_status                = Progress_Undefined;
+  m_iCapacity             = 0;
+  m_msgKey                = TCollection_AsciiString();
+  m_bSendLogMessageCalled = true;
+  m_bProgressOn           = true;
+  m_iProgress             = 0;
 }
 
 //-----------------------------------------------------------------------------
 
 void asiAlgo_ProgressNotifier::Init(const int capacity)
 {
+  if ( !m_bProgressOn )
+    return;
+
   m_status    = Progress_Running;
   m_iCapacity = capacity;
   m_iProgress = 0;
@@ -110,6 +115,9 @@ TCollection_AsciiString asiAlgo_ProgressNotifier::MessageKey() const
 
 void asiAlgo_ProgressNotifier::SetProgressStatus(const ActAPI_ProgressStatus status)
 {
+  if ( !m_bProgressOn )
+    return;
+
   m_status = status;
 
   if ( m_status >= Progress_Succeeded )
@@ -147,6 +155,9 @@ ActAPI_ProgressStatus asiAlgo_ProgressNotifier::ProgressStatus() const
 
 void asiAlgo_ProgressNotifier::Cancel()
 {
+  if ( !m_bProgressOn )
+    return;
+
   m_status = Progress_Canceled;
 }
 
@@ -187,8 +198,25 @@ void asiAlgo_ProgressNotifier::ProcessEvents() const
 
 //-----------------------------------------------------------------------------
 
+void asiAlgo_ProgressNotifier::SetProgressOn()
+{
+  m_bProgressOn = true;
+}
+
+//-----------------------------------------------------------------------------
+
+void asiAlgo_ProgressNotifier::SetProgressOff()
+{
+  m_bProgressOn = false;
+}
+
+//-----------------------------------------------------------------------------
+
 void asiAlgo_ProgressNotifier::StepProgress(const int stepProgress)
 {
+  if ( !m_bProgressOn )
+    return;
+
   m_iProgress += stepProgress;
 
 #ifdef USE_TBB
@@ -196,7 +224,7 @@ void asiAlgo_ProgressNotifier::StepProgress(const int stepProgress)
   tbb::spin_mutex::scoped_lock lock(MUTEX); // Lock mutex and output some messages
 #endif
 
-  m_SendLogMessageCalled = false;
+  m_bSendLogMessageCalled = false;
 
   // Output current status (percentage or number of completed steps)
   int status;
@@ -219,6 +247,9 @@ void asiAlgo_ProgressNotifier::StepProgress(const int stepProgress)
 
 void asiAlgo_ProgressNotifier::SetProgress(const int progress)
 {
+  if ( !m_bProgressOn )
+    return;
+
   m_iProgress = progress;
 }
 
@@ -292,9 +323,9 @@ void asiAlgo_ProgressNotifier::SendLogMessage(const std::string&              me
     }
   }
 
-  if (!m_SendLogMessageCalled)
+  if ( !m_bSendLogMessageCalled )
   {
-    m_SendLogMessageCalled = true;
+    m_bSendLogMessageCalled = true;
   }
 
   // Since carriage is returned in progress reporting by StepProgress() method,

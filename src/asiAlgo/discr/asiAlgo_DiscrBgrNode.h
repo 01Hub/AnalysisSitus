@@ -170,7 +170,7 @@ inline BgrNode& BgrNode::operator=(const BgrNode& other)
 
 inline void BgrNode::SetIsNearBoundary(const bool isNearBoundary) const
 {
-  ((BgrNode *) this)->m_bNearBoundary = isNearBoundary ? 1:0;
+  ((BgrNode*) this)->m_bNearBoundary = isNearBoundary ? 1:0;
 }
 
 }

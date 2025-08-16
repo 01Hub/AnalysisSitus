@@ -34,8 +34,13 @@
 // Qt includes
 #include <QCoreApplication>
 
-//! ctor.
+//! Ctor.
 asiUI_ProgressNotifier::asiUI_ProgressNotifier()
+//
+: m_iCapacity       (0),
+  m_bIsCancellation (false),
+  m_pSignal         (nullptr),
+  m_bProgressOn     (true)
 {
   m_pSignal = new Signal();
   m_logger  = new asiAlgo_Logger();
@@ -62,6 +67,7 @@ void asiUI_ProgressNotifier::Reset()
   m_msgKey          = TCollection_AsciiString();
   m_bIsCancellation = false;
   m_iProgress       = 0;
+  m_bProgressOn     = true;
 
   // Inform observers that progress is reset
   m_pSignal->EmitStatusChanged(Progress_Undefined);
@@ -73,6 +79,9 @@ void asiUI_ProgressNotifier::Reset()
 //! \param capacity [in] capacity value to set.
 void asiUI_ProgressNotifier::Init(const int capacity)
 {
+  if ( !m_bProgressOn )
+    return;
+
   // NOTICE:
   // --------------------------------------------------------------------
   // Notice that we do not clean up the internal Logger here as it might
@@ -123,6 +132,9 @@ TCollection_AsciiString asiUI_ProgressNotifier::MessageKey() const
 //! \param status [in] progress status to set.
 void asiUI_ProgressNotifier::SetProgressStatus(const ActAPI_ProgressStatus status)
 {
+  if ( !m_bProgressOn )
+    return;
+
   m_status = status;
 
   // Inform observers that progress status is changed
@@ -138,6 +150,9 @@ ActAPI_ProgressStatus asiUI_ProgressNotifier::ProgressStatus() const
 //! Sends cancellation requests to the task context.
 void asiUI_ProgressNotifier::Cancel()
 {
+  if ( !m_bProgressOn )
+    return;
+
   m_bIsCancellation = true;
 }
 
@@ -175,11 +190,23 @@ void asiUI_ProgressNotifier::ProcessEvents() const
   QCoreApplication::processEvents();
 }
 
+void asiUI_ProgressNotifier::SetProgressOn()
+{
+  m_bProgressOn = true;
+}
+
+void asiUI_ProgressNotifier::SetProgressOff()
+{
+  m_bProgressOn = false;
+}
 
 //! Use this method to report the next progress value.
 //! \param stepProgress [in] next progress value.
 void asiUI_ProgressNotifier::StepProgress(const int stepProgress)
 {
+  if ( !m_bProgressOn )
+    return;
+
   m_iProgress += stepProgress;
 
   // Inform observers that progress value is updated
@@ -190,6 +217,9 @@ void asiUI_ProgressNotifier::StepProgress(const int stepProgress)
 //! \param progress [in] next progress value.
 void asiUI_ProgressNotifier::SetProgress(const int progress)
 {
+  if ( !m_bProgressOn )
+    return;
+
   m_iProgress = progress;
 
   // Inform observers that progress value is updated

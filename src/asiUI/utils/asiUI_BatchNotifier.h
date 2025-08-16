@@ -133,6 +133,14 @@ public:
   asiUI_EXPORT virtual void
     ProcessEvents() const;
 
+  //! Enables progress reporting.
+  asiUI_EXPORT virtual void
+    SetProgressOn();
+
+  //! Disables progress reporting.
+  asiUI_EXPORT virtual void
+    SetProgressOff();
+
 // Methods to be used by parallel algorithms (should be thread-safe):
 public:
 
@@ -184,6 +192,9 @@ private:
 
   //! Progress status.
   ActAPI_ProgressStatus m_status;
+
+  //! Indicates whether progress reporting is on.
+  bool m_bProgressOn;
 
 private:
 

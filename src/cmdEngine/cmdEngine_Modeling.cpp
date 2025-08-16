@@ -587,7 +587,7 @@ int ENGINE_MakeFace(const Handle(asiTcl_Interp)& interp,
   }
   else
   {
-    interp->GetProgress().SendLogMessage(LogErr(Normal) << "Cannot create face: invalid arguments.");
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "Cannot create face.");
     return TCL_ERROR;
   }
 
@@ -2598,8 +2598,8 @@ void cmdEngine::Commands_Modeling(const Handle(asiTcl_Interp)&      interp,
   //-------------------------------------------------------------------------//
   interp->AddCommand("make-point",
     //
-    "make-point [<pointName> <x> <y> <z>]\n"
-    "\t Creates a point with the passed coordinates. If nothing is passed, the\n"
+    "make-point <pointName> [<x> <y> <z>]\n"
+    "\t Creates a point with the passed coordinates. If no coordinates are passed, the\n"
     "\t point is created using the coordinates of the selected vertex.",
     //
     __FILE__, group, ENGINE_MakePoint);

@@ -157,6 +157,14 @@ public:
   virtual Standard_Integer
     CurrentProgress() const = 0;
 
+  //! Enables progress reporting.
+  virtual void
+    SetProgressOn() = 0;
+
+  //! Disables progress reporting.
+  virtual void
+    SetProgressOff() = 0;
+
 public:
 
   //! Callback to let the algorithmic thread pause so that
@@ -359,6 +367,20 @@ public:
   {
     if ( !m_PNotifier.IsNull() )
       m_PNotifier->ProcessEvents();
+  }
+
+  //! Enables progress reporting.
+  virtual void SetProgressOn()
+  {
+    if ( !m_PNotifier.IsNull() )
+      m_PNotifier->SetProgressOn();
+  }
+
+  //! Disables progress reporting.
+  virtual void SetProgressOff()
+  {
+    if ( !m_PNotifier.IsNull() )
+      m_PNotifier->SetProgressOff();
   }
 
   //! Accessor for the underlying Progress Notifier.
