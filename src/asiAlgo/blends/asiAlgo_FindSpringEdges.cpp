@@ -236,7 +236,7 @@ bool asiAlgo_FindSpringEdges::PerformForFace(const int                         f
 
     // Self-curvature test: a2 is greater than a1 in magnitude (i.e., blend
     // curvature dominates).
-    if ( Abs(a2) > Abs(a1) )
+    if ( ( Abs(a2) > Abs(a1) ) && ( Abs(a2 - a1) > Precision::Confusion() ) )
     {
       // Neighbor-curvature test. The coefficient here is used to give a
       // magnitude how much more curved the blend face is supposed to be.
