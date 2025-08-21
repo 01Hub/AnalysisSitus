@@ -93,7 +93,7 @@ namespace svg
       out << "  <circle cx =\""
           << p.X()  << "\" cy =\""
           << -p.Y() << "\" r =\""
-          << r      << "\" />";
+          << r      << "\" />" << std::endl;
     }
     // Arc of circle.
     else
@@ -108,7 +108,7 @@ namespace svg
           << ( ( l - f > M_PI ) ? '1' : '0' ) << " " // Large-arc-flag.
           << ( ( a < 0 ) ? '1' : '0' ) << " " // Sweep-flag, i.e. clockwise (0) or counter-clockwise (1).
           << e.X() << " "
-          << -e.Y() << "\" />";
+          << -e.Y() << "\" />" << std::endl;
     }
   }
 
