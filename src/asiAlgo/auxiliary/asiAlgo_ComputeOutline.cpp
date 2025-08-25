@@ -1740,22 +1740,44 @@ bool asiAlgo_ComputeOutline::Perform(const gp_Dir&    _dir,
       return false;
     }
 
-    // Fix wires.
-    for ( auto& W : outlineWiresVec )
-    {
-      ShapeFix_Wire fixWire;
-      fixWire.Load( W );
-
-      fixWire.FixIntersectingEdgesMode() = 1;
-      fixWire.FixSelfIntersectingEdgeMode() = 1;
-      fixWire.FixSelfIntersectionMode() = 1;
-      fixWire.FixSmallMode() = 1;
-
-      if ( fixWire.Perform() )
-      {
-        W = fixWire.WireAPIMake();
-      }
-    }
+//    // Fix wires.
+//    for ( auto& W : outlineWiresVec )
+//    {
+//      TopTools_IndexedMapOfShape wireEdges;
+//      TopExp::MapShapes(W, TopAbs_EDGE, wireEdges);
+//      //
+//      if ( wireEdges.Extent() == 1 )
+//        continue;
+//
+//      std::cout << "Edges in wire: " << wireEdges.Extent() << std::endl;
+//
+//      ShapeFix_Wire fixWire;
+//      fixWire.Load( W );
+//
+//      fixWire.FixIntersectingEdgesMode() = 1;
+//      fixWire.FixSelfIntersectingEdgeMode() = 1;
+//      fixWire.FixSelfIntersectionMode() = 1;
+//      fixWire.FixSmallMode() = 1;
+//
+//      if ( fixWire.Perform() )
+//      {
+//        TopoDS_Wire fixedWire;
+//
+//        try
+//        {
+//          fixedWire = fixWire.WireAPIMake();
+//        }
+//        catch ( ... )
+//        {
+//          std::cout << "Crash in wire maker used by outline construction algorithm" << std::endl;
+//
+//          fixedWire.Nullify();
+//        }
+//
+//        if ( !fixedWire.IsNull() )
+//          W = fixedWire;
+//      }
+//    }
 
     // Extract outlines.
     TopoDS_Compound WC;
