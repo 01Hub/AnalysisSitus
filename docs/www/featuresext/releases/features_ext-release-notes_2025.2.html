@@ -63,7 +63,7 @@
 </table>
 <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
 <tr>
-  <td class="header-menu"><a href="../get_started.html">Get started</a></td>
+  <td class="header-menu"><a href="../../get_started.html">Get started</a></td>
   <td class="header-menu">
     <div class="dropdown">
       <button class="dropbtn">Features &rarr;</button>
@@ -74,7 +74,7 @@
     </div>
   </td>
   <td class="header-menu"><a href="http://analysissitus.org/forum/index.php">Forum</a></td>
-  <td class="header-menu"><a href="../contact_us.html">Contact us</a></td>
+  <td class="header-menu"><a href="../../contact_us.html">Contact us</a></td>
 </tr>
 </table>
 </td></tr></table>
@@ -342,6 +342,8 @@ $$
   <li class="fancy_ul_item commit-msg">[CNC] #1159: Unexpected difference between the globally reported Z depth of a 2D part and local depths of features.
   <li class="fancy_ul_item commit-msg-wip">[CNC] Recognize keyway features like in {Ext}/data/cnc/public/jovanni_noSlice03.step
   <li class="fancy_ul_item commit-msg-wip">[CNC] #1168: Add more digits to the reported pointwise depths and clearances.
+  <li class="fancy_ul_item commit-msg">[CNC] Improve stability of CNC recognition on Linux platforms.
+  <li class="fancy_ul_item commit-msg">[CNC] Rework computation of max concave curvatures for vertex blends.
 </ul>
 
 <h3 id="toc-details-1144">Recognize concentric pockets (c-pockets)</h3>
@@ -351,6 +353,18 @@ $$
   <td class="code-cell commercial">#1144</td>
 </tr>
 </table>
+
+<h3 id="toc-details-vbf">Better max concave curvature computation</h3>
+
+<p>
+  CNC recognition now comes with a refined processing of toroidal and freeform surfaces that model vertex blends and 3D-milled fillets. A blend is considered to be concave if it has local concavity at the arbitrarily chosen probe points.
+</p>
+
+<div align="center"><a href="../../imgs/ext/v2025.2/cnc-vbf-vexity.png"><img src="../../imgs/ext/v2025.2/cnc-vbf-vexity.png" width="50%"/></a></div>
+
+<p>
+  Accurate probing of surface curvatures is required for proper tooling. However, it is necessary to make probing strategy stable, so that it behaves identically on different platforms (Linux, Windows). In the new version of the CNC recognition engine, we now have a deterministic strategy of choosing curvature probe points.
+</p>
 
 <h2 id="toc-changelog-alm">ALM</h2>
 
