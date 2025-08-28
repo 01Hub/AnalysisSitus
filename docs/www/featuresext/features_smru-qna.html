@@ -55,6 +55,7 @@
   </td>
 </tr>
 </table>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
 <tr>
   <td class="header-menu"><a href="../get_started.html">Get started</a></td>
   <td class="header-menu">
@@ -62,7 +63,7 @@
       <button class="dropbtn">Features &rarr;</button>
       <div class="dropdown-content">
         <a href="../features.html">Open source</a>
-        <a href="./featuresext.html">Commercial</a>
+        <a href="../featuresext.html">Commercial</a>
       </div>
     </div>
   </td>
@@ -235,6 +236,70 @@
     Yes, since the angle is measured within the enclosed material, angles more than 180 degrees are perfectly allowed. They would correspond to vertices like here:
   </p>
   <div align="center"><a href="../imgs/ext/smru-qna_07.png"><img src="../imgs/ext/smru-qna_07.png" width="60%"/></a></div>
+</div>
+
+<br/>
+
+<div class="faq" id="q10">
+  <b>Question:</b> Is it correct that the value of <span class="code-inline">flatObbWidth</span> is always less than the value of <span class="code-inline">flatObbLength</span> property reported for the flat pattern regardless of the shape orientation?
+  <hr>
+  <b>Answer:</b>
+  <p>
+    Yes, that is correct. To compute these values, the recognition algorithm first optimally orients the flat pattern and then computes a tight bounding rectangle for it. The dimensions of the computed rectangle are sorted with the stable sort algorithm (that works identically for different operating systems). The minimal computed dimension is taken as the <span class="code-inline">flatObbWidth</span> value and the maximal one becomes the <span class="code-inline">flatObbLength</span>.
+  </p>
+  <p>
+    The following picture illustrates the originally tilted sheet metal part and its two flat patterns. The green one is used to compute the properties you are asking about:
+  </p>
+  <div align="center"><a href="../imgs/ext/smru-qna_08.png"><img src="../imgs/ext/smru-qna_08.png" width="60%"/></a></div>
+</div>
+
+<br/>
+
+<div class="faq" id="q11">
+  <b>Question:</b> What is the difference between <span class="code-inline">codes</span> and <span class="code-inline">semanticCodes</span> properties reported by SMRU? If no codes are reported, would that mean that everything is fine with the design?
+  <hr>
+  <b>Answer:</b>
+  <p>
+    The properties <span class="code-inline">codes</span> and <span class="code-inline">semanticCodes</span> can appear at both the assembly level (i.e., before the <span class="code-inline">parts</span> array) and the level of a single body within a part. The distinction between a "code" and a "semantic code" is that the latter is linked to a specific geometric primitive (typically a face index or an array of face indices), whereas the former is a generic error with no geometric semantics attached. You should take care of both to avoid missing any significant diagnostics presented by the recognition algorithm. If these arrays are not present, the algorithm did not discover any mistakes with the geometry of a part. Still, there could be manufacturing concerns that should be decided upon based on the reported numerical values in the rest of the JSON outcome.
+  </p>
+</div>
+
+<br/>
+
+<div class="faq" id="q10">
+  <b>Question:</b> Can SMRU measure the minimal flange length? From the JSON output we see only the <span class="code-inline">maximumFlangeLength</span> property reported.
+  <hr>
+  <b>Answer:</b>
+  <p>
+    For each flange with respect to a bend edge, we take the measurement to the closest point, which is reported as <span class="code-inline">closestPoint</span> property that has the following interpretation geometrically:
+  </p>
+  <div align="center"><a href="../imgs/ext/smru-qna_09.png"><img src="../imgs/ext/smru-qna_09.png" width="80%"/></a></div>
+  <p>
+    You can read more about the taken measurements in the "<a href="./features_smru-clearances.html">SMRU flange checks</a>" chapter of our documentation.
+  </p>
+</div>
+
+<br/>
+
+<div class="faq" id="q10">
+  <b>Question:</b> What is the convention used for reporting bend angles? In one of my parts, I see SMRU reporting 45 degrees, while I would assume it to be 135 degrees, i.e., 180 - 45.
+  <hr>
+  <b>Answer:</b>
+  <p>
+    Let's take a simple folded part as an illustration:
+  </p>
+  <div align="center"><a href="../imgs/ext/smru-qna_10.png"><img src="../imgs/ext/smru-qna_10.png" width="60%"/></a></div>
+  <p>
+    The recognition algorithm reports 45 degrees DOWN for the bend feature here. This is because in order to fold the part, you must form a 45-degree angle with respect to the bottom face chosen as the reference one.
+  </p>
+  <div align="center"><a href="../imgs/ext/smru-qna_11.png"><img src="../imgs/ext/smru-qna_11.png" width="60%"/></a></div>
+  <p>
+    The situation at 135 degrees will look like this, as we need to fold the part more:
+  </p>
+  <div align="center"><a href="../imgs/ext/smru-qna_12.png"><img src="../imgs/ext/smru-qna_12.png" width="60%"/></a></div>
+  <p>
+    So these angles are evaluated in relation to the bend's locally flattened state and reveal how much folding is required to achieve the final shape of a flange. If a flange deviates little from its flat state, the resulting angle is also small. Highly folded flanges generate large angles.
+  </p>
 </div>
 
 <!-- [END] contents -->
