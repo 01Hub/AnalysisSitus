@@ -141,10 +141,8 @@ asiUI_Console::asiUI_Console(const Handle(asiTcl_Interp)& interp,
    *  Add initialization text.
    * ========================= */
 
-  this->addText( QString("OpenCascade version: %1.%2.%3\n")
-                 .arg(OCC_VERSION_MAJOR)
-                 .arg(OCC_VERSION_MINOR)
-                 .arg(OCC_VERSION_MAINTENANCE), false, false );
+  this->addText( QString("OpenCascade version: %1\n")
+                 .arg(OCC_VERSION_COMPLETE), false, false );
 
   this->addText( QString("Tcl version: %1 [%2.%3.%4.%5]\n"
                          "Type 'show-commands' to display available commands.\n***")
