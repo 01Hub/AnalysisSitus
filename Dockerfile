@@ -92,12 +92,13 @@ RUN apt-get install -y libfreetype6-dev
 # =======================
 
 # Copy sources of Analysis Situs
-COPY cmake           /as/cmake
-COPY src             /as/src
-COPY data            /as/data
-COPY asiExe.sh       /as
-COPY asiExeServer.sh /as
-COPY CMakeLists.txt  /as
+COPY cmake              /as/cmake
+COPY src                /as/src
+COPY data               /as/data
+COPY asiExe.sh          /as
+COPY asiExeOffscreen.sh /as
+COPY asiExeServer.sh    /as
+COPY CMakeLists.txt     /as
 
 # Analysis Situs dependencies
 RUN apt-get -y install libeigen3-dev rapidjson-dev
@@ -142,6 +143,7 @@ RUN make -j8 install
 
 WORKDIR /usr/local/bin/analysissitus/bin
 
-CMD ./asiExe.sh
-
 ### Run with: docker run --rm -it -e DISPLAY=192.168.1.42:0.0 analysis-situs:latest
+
+### Headless run:
+### ./asiExeOffscreen.sh "/runcommand='make-box a 0 0 0 1 1 1; set-as-part a; save-step s.stp'"

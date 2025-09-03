@@ -147,6 +147,8 @@
   <li class="fancy_ul_item commit-msg">[SMRU] #1196: JSON output gets trimmed for large perforated parts leading to JSON outcomes with broken syntax.
   <li class="fancy_ul_item commit-msg-wip">[SMRU] #1198: Ignore tiny faces in 3202 ("complex inside feature") check.
   <li class="fancy_ul_item commit-msg">[SMRU] Refine the angular tolerance for checking alignment of parts from 0.1 deg. to 0.05 deg.
+  <li class="fancy_ul_item commit-msg-i">[SMRU] #1031: Optimize processing (STEP import, feature recognition, STEP export) of perforated sheets.
+  <li class="fancy_ul_item commit-msg-wip">[SMRU] #1205: Distinguish blind holes from through holes to report that the former ones cannot be done with a laser.
 </ul>
 
 <h3 id="toc-details-1194">Hole mapping between 3D and 2D</h3>
@@ -325,6 +327,28 @@ $$
 
 <p>
   In particular, all drilled holes with collapsed bores due to large countersinks now have the correct axes and locations reported.
+</p>
+
+<h3 id="toc-details-1031">Optimize processing of perforated sheets</h3>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1031</td>
+</tr>
+</table>
+
+<p>
+  SMRU has been optimized for more efficient processing of perforated sheet metal parts. These are the parts that contain hundreds if not thousands of holes and cutouts. Our analysis revealed the following central hotspots in the algorithm:
+</p>
+
+<ul>
+  <li class="fancy_ul_item">STEP import.</li>
+  <li class="fancy_ul_item">Recognition of drilled holes.</li>
+  <li class="fancy_ul_item">STEP export.</li>
+</ul>
+
+<p>
+  All three problemstic spots have been carefully reviewed and optimized. Read more on our blog: "<a href="https://quaoar.su/blog/page/perforated-sheet-metals">Perforated sheet metals and performance of the OpenCascade STEP translator</a>."
 </p>
 
 <h2 id="toc-changelog-cnc">CNC</h2>
