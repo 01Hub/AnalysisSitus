@@ -401,6 +401,65 @@ int ENGINE_GlInfo(const Handle(asiTcl_Interp)& interp,
 
 //-----------------------------------------------------------------------------
 
+int ENGINE_GlDump(const Handle(asiTcl_Interp)& interp,
+                  int                          argc,
+                  const char**                 argv)
+{
+  if ( cmdEngine::cf.IsNull() )
+    return TCL_OK;
+
+  // Read the target filename.
+  std::string filename;
+  //
+  if ( !interp->GetKeyValue(argc, argv, "filename", filename) )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "Filename is not provided.");
+    return TCL_ERROR;
+  }
+
+  // Read shape color.
+  double shapeRgb[3] = { asiAlgo_Utils::Graphics::CompColorOfShape(),
+                         asiAlgo_Utils::Graphics::CompColorOfShape(),
+                         asiAlgo_Utils::Graphics::CompColorOfShape() };
+  int k = -1;
+  //
+  if ( interp->HasKeyword(argc, argv, "color", k) )
+  {
+    shapeRgb[0] = atof(argv[++k]);
+    shapeRgb[1] = atof(argv[++k]);
+    shapeRgb[2] = atof(argv[++k]);
+  }
+
+  // Read background color.
+  double bgRgb[3] = { asiAlgo_Utils::Graphics::CompColorOfBg(),
+                      asiAlgo_Utils::Graphics::CompColorOfBg(),
+                      asiAlgo_Utils::Graphics::CompColorOfBg() };
+  k = -1;
+  //
+  if ( interp->HasKeyword(argc, argv, "bgcolor", k) )
+  {
+    bgRgb[0] = atof(argv[++k]);
+    bgRgb[1] = atof(argv[++k]);
+    bgRgb[2] = atof(argv[++k]);
+  }
+
+  asiEngine_Part partApi( cmdEngine::model, cmdEngine::cf->ViewerPart->PrsMgr() );
+
+  asiAlgo_Utils::Graphics::GeneratePicture(partApi.GetShape(),
+                                           600,
+                                           600,
+                                           filename,
+                                           Quantity_Color(shapeRgb[0], shapeRgb[1], shapeRgb[2],
+                                                          Quantity_TOC_RGB),
+                                           Quantity_Color(bgRgb[0], bgRgb[1], bgRgb[2],
+                                                          Quantity_TOC_RGB),
+                                           Graphic3d_TypeOfShadingModel_DEFAULT);
+
+  return TCL_OK;
+}
+
+//-----------------------------------------------------------------------------
+
 void cmdEngine::Commands_Viewer(const Handle(asiTcl_Interp)&      interp,
                                 const Handle(Standard_Transient)& cmdEngine_NotUsed(data))
 {
@@ -523,10 +582,20 @@ void cmdEngine::Commands_Viewer(const Handle(asiTcl_Interp)&      interp,
     __FILE__, group, ENGINE_UnfreezeViewer);
 
   //-------------------------------------------------------------------------//
-  interp->AddCommand("vglinfo",
+  interp->AddCommand("vgl-info",
     //
-    "vglinfo\n"
+    "vgl-info\n"
     "\t Prints information about OpenGL.\n",
     //
     __FILE__, group, ENGINE_GlInfo);
+
+  //-------------------------------------------------------------------------//
+  interp->AddCommand("vgl-dump",
+    //
+    "vgl-dump -filename <filename> [-color <r> <g> <b>] [-bgcolor <r> <g> <b>]\n"
+    "\t Dumps OpenGL frame buffer to a file with the given filename.\n"
+    "\t The geometry to dump is taken from the active part.\n"
+    "\t Use this function for the headless (offscreen) rendering.",
+    //
+    __FILE__, group, ENGINE_GlDump);
 }

@@ -596,12 +596,19 @@ namespace asiAlgo_Utils
       return 200.0 / 255.0;
     }
 
+    //! Default color of background for offscreen rendering.
+    static constexpr double CompColorOfBg()
+    {
+      return 255.0 / 255.0;
+    }
+
     //! Generates the picture of the given shape from the axonometric camera view.
     //! The off-screen rendering technique is used.
     //! \param[in] shape      the shape to screeenshot.
     //! \param[in] width      the target width of the output image.
     //! \param[in] height     the target height of the output image.
     //! \param[in] shapeColor the color of the shape in RGB.
+    //! \param[in] bgColor    the color of the background in RGB.
     //! \param[in] dm         the shading display mode.
     //! \return the generated in-memory pixmap.
     asiAlgo_EXPORT Handle(Image_AlienPixMap)
@@ -612,6 +619,10 @@ namespace asiAlgo_Utils
                                                                                     CompColorOfShape(),
                                                                                     CompColorOfShape(),
                                                                                     Quantity_TOC_RGB),
+                     const Quantity_Color&              bgColor = Quantity_Color(CompColorOfBg(),
+                                                                                 CompColorOfBg(),
+                                                                                 CompColorOfBg(),
+                                                                                 Quantity_TOC_RGB),
                      const Graphic3d_TypeOfShadingModel dm = Graphic3d_TypeOfShadingModel_DEFAULT);
 
     //! Generates the picture of the given shape from the axonometric camera view.
@@ -621,6 +632,7 @@ namespace asiAlgo_Utils
     //! \param[in] height     the target height of the output image.
     //! \param[in] filename   the outcome filename.
     //! \param[in] shapeColor the color of the shape in RGB.
+    //! \param[in] bgColor    the color of the background.
     //! \param[in] dm         the shading display mode.
     //! \return true in case of success, false -- otherwise.
     asiAlgo_EXPORT bool
@@ -632,6 +644,10 @@ namespace asiAlgo_Utils
                                                                                      CompColorOfShape(),
                                                                                      CompColorOfShape(),
                                                                                      Quantity_TOC_RGB),
+                      const Quantity_Color&              bgColor = Quantity_Color(CompColorOfBg(),
+                                                                                  CompColorOfBg(),
+                                                                                  CompColorOfBg(),
+                                                                                  Quantity_TOC_RGB),
                       const Graphic3d_TypeOfShadingModel dm = Graphic3d_TypeOfShadingModel_DEFAULT);
   } // Graphics namespace.
 
@@ -2353,6 +2369,15 @@ namespace asiAlgo_Utils
   //! \param[in] shape shape to refine.
   asiAlgo_EXPORT void
     RebuildBounds(TopoDS_Shape& shape);
+
+  //! Gets a free edge that belongs to passed face and shares with
+  //! it the given vertex.
+  //! \param[in] EF   edges-faces map.
+  //! \param[in] hint vertex to resolve ambiguity.
+  //! \return found free edge.
+  asiAlgo_EXPORT TopoDS_Edge
+    GetFreeEdge(const TopTools_IndexedDataMapOfShapeListOfShape& EF,
+                const TopoDS_Vertex&                             hint);
 
   //! Gets common (shared) edge between the two passed faces.
   //! \param[in]  F              first face.

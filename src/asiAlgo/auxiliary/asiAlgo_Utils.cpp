@@ -5432,6 +5432,31 @@ void asiAlgo_Utils::RebuildBounds(TopoDS_Shape& shape)
 
 //-----------------------------------------------------------------------------
 
+TopoDS_Edge asiAlgo_Utils::GetFreeEdge(const TopTools_IndexedDataMapOfShapeListOfShape& EF,
+                                       const TopoDS_Vertex&                             hint)
+{
+  // Take an edge that contains the passed "hint" vertex and belongs to one face.
+  for ( int k = 1; k <= EF.Extent(); ++k )
+  {
+    const TopoDS_Edge&          E  = TopoDS::Edge( EF.FindKey(k) );
+    const TopTools_ListOfShape& Fs = EF.FindFromIndex(k);
+    //
+    if ( Fs.Extent() != 1 )
+      continue; // We are looking for free edges.
+
+    // The vertex "hint" should belong to the edge.
+    TopoDS_Vertex Vs[2];
+    TopExp::Vertices(E, Vs[0], Vs[1]);
+    //
+    if ( Vs[0].IsPartner(hint) || Vs[1].IsPartner(hint) )
+      return E;
+  }
+
+  return TopoDS_Edge();
+}
+
+//-----------------------------------------------------------------------------
+
 TopoDS_Edge asiAlgo_Utils::GetCommonEdge(const TopoDS_Shape&         F,
                                          const TopoDS_Shape&         G,
                                          TopTools_IndexedMapOfShape& allCommonEdges,
@@ -6831,6 +6856,7 @@ Handle(Image_AlienPixMap)
                                           const int                          width,
                                           const int                          height,
                                           const Quantity_Color&              shapeColor,
+                                          const Quantity_Color&              bgColor,
                                           const Graphic3d_TypeOfShadingModel dm)
 {
   Handle(Aspect_DisplayConnection)
@@ -6848,7 +6874,7 @@ Handle(Image_AlienPixMap)
 
   //* Viewer setup
   Handle(V3d_Viewer) viewer = new V3d_Viewer(graphicDriver);
-  Quantity_Color bgColor(255. / 255, 255. / 255, 255. / 255, Quantity_TOC_RGB);
+  //
   viewer->SetDefaultBackgroundColor(bgColor);
 
   // Lightning
@@ -6929,10 +6955,11 @@ bool asiAlgo_Utils::Graphics::GeneratePicture(const TopoDS_Shape&               
                                               const int                          height,
                                               const std::string&                 filename,
                                               const Quantity_Color&              shapeColor,
+                                              const Quantity_Color&              bgColor,
                                               const Graphic3d_TypeOfShadingModel dm)
 {
   Handle(Image_AlienPixMap)
-    pixmap = GeneratePixmap(shape, width, height, shapeColor, dm);
+    pixmap = GeneratePixmap(shape, width, height, shapeColor, bgColor, dm);
 
   if ( pixmap.IsNull() )
     return false;

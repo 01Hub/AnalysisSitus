@@ -266,7 +266,7 @@
 
 <br/>
 
-<div class="faq" id="q10">
+<div class="faq" id="q12">
   <b>Question:</b> Can SMRU measure the minimal flange length? From the JSON output we see only the <span class="code-inline">maximumFlangeLength</span> property reported.
   <hr>
   <b>Answer:</b>
@@ -281,7 +281,7 @@
 
 <br/>
 
-<div class="faq" id="q10">
+<div class="faq" id="q13">
   <b>Question:</b> What is the convention used for reporting bend angles? In one of my parts, I see SMRU reporting 45 degrees, while I would assume it to be 135 degrees, i.e., 180 - 45.
   <hr>
   <b>Answer:</b>
@@ -300,6 +300,18 @@
   <p>
     So these angles are evaluated in relation to the bend's locally flattened state and reveal how much folding is required to achieve the final shape of a flange. If a flange deviates little from its flat state, the resulting angle is also small. Highly folded flanges generate large angles.
   </p>
+</div>
+
+<br/>
+
+<div class="faq" id="q14">
+  <b>Question:</b> What is the difference between the reported <span class="code-inline">closestParallel</span> and <span class="code-inline">distancesToParallelBends</span> properties?
+  <hr>
+  <b>Answer:</b>
+  <p>
+    The <span class="code-inline">closestParallel</span> distance is measured from the bend EDGE to any straight segment on a flange, be it a cutout or the opposite side of the flange (i.e., another bend edge). In contrast, the <span class="code-inline">distancesToParallelBends</span> is measured between the bend lines over a flat pattern and therefore depends on the applied k-factor. The following picture illustrates both: 
+  </p>
+  <div align="center"><a href="../imgs/ext/smru-qna_13.png"><img src="../imgs/ext/smru-qna_13.png" width="60%"/></a></div>
 </div>
 
 <!-- [END] contents -->

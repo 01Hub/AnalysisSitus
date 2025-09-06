@@ -78,6 +78,10 @@ double asiAlgo_MeshGen::AutoSelectLinearDeflection(const TopoDS_Shape& shape)
 {
   double linDefl = asiAlgo_LINDEFL_MIN;
   AutoSelectLinearDeflection(shape, linDefl);
+  //
+  if ( linDefl < asiAlgo_LINDEFL_MIN )
+    linDefl = asiAlgo_LINDEFL_MIN;
+
   return linDefl;
 }
 
