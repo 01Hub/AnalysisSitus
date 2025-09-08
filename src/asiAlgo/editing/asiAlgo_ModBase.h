@@ -60,20 +60,7 @@ public:
     asiAlgo_ModBase(ActAPI_ProgressEntry notifier,
                     ActAPI_PlotterEntry  plotter);
 
-public:
-
-  //! Initializes Modification.
-  //! \param[in] target shape being modified.
-  //! \return true in case of success, false -- otherwise.
-  virtual bool
-    Init(const TopoDS_Shape& target) = 0;
-
 protected:
-
-  asiAlgo_EXPORT bool
-    intersectSurfaces(const TopoDS_Face&                   F1,
-                      const TopoDS_Face&                   F2,
-                      Handle(asiAlgo_IntersectionCurveSS)& res) const;
 
   asiAlgo_EXPORT bool
     intersectCurves(const Handle(Geom_Curve)&            C1,

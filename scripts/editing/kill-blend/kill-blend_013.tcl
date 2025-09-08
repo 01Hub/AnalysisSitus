@@ -20,7 +20,7 @@ if { [check-euler 0] != 1 } {
 }
 
 # Perform topological operator.
-kill-blend 5
+kill-blend -fid 5
 
 # Check Euler-Poincare property of the manifold.
 if { [check-euler 0] != 1 } {

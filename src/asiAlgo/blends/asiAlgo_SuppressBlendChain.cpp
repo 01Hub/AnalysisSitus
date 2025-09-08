@@ -29,16 +29,19 @@
 //-----------------------------------------------------------------------------
 
 // Own include
-#include <asiAlgo_SuppressBlendChain.h>
+#include "asiAlgo_SuppressBlendChain.h"
 
 // asiAlgo includes
 #include <asiAlgo_AAGIterator.h>
 #include <asiAlgo_AttrBlendCandidate.h>
 #include <asiAlgo_BlendTopoConditionFFIsolated.h>
+#include <asiAlgo_BlendTopoConditionFFIsolatedShellComplex.h>
 #include <asiAlgo_BlendTopoConditionFFOrdinaryEBF.h>
 #include <asiAlgo_BlendTopoConditionFFOrdinaryVBF.h>
 #include <asiAlgo_CheckValidity.h>
 #include <asiAlgo_RebuildEdge.h>
+#include <asiAlgo_RebuildIsolatedEdgeShell.h>
+#include <asiAlgo_SuppressBlendShell.h>
 #include <asiAlgo_Timer.h>
 
 #undef COUT_DEBUG
@@ -134,6 +137,12 @@ namespace asiAlgo_AAGIterationRule
           //
           Handle(asiAlgo_BlendTopoConditionFFOrdinaryVBF)
             cond3 = new asiAlgo_BlendTopoConditionFFOrdinaryVBF(m_aag, m_progress, m_plotter);
+          //
+          Handle(asiAlgo_BlendTopoConditionFFIsolatedShell)
+            cond4 = new asiAlgo_BlendTopoConditionFFIsolatedShell(m_aag, m_progress, m_plotter);
+          //
+          Handle(asiAlgo_BlendTopoConditionFFIsolatedShellComplex)
+            cond5 = new asiAlgo_BlendTopoConditionFFIsolatedShellComplex(m_aag, m_progress, m_plotter);
 
           // Attempt to identify a topological condition.
           if ( cond1->Initialize(bcAttr) )
@@ -166,6 +175,24 @@ namespace asiAlgo_AAGIterationRule
             cond3->Dump(m_plotter);
             //
             m_faceInfo->Bind(next, cond3);
+
+            return false; // Allow further iteration.
+          }
+          else if ( cond4->Initialize(bcAttr) )
+          {
+            m_progress.SendLogMessage( LogNotice(Normal) << "Confirmed condition: %1."
+                                                         << cond4->DynamicType()->Name() );
+
+            m_faceInfo->Bind(next, cond4);
+
+            return false; // Allow further iteration.
+          }
+          else if ( cond5->Initialize(bcAttr) )
+          {
+            m_progress.SendLogMessage( LogNotice(Normal) << "Confirmed condition: %1."
+                                                         << cond5->DynamicType()->Name() );
+
+            m_faceInfo->Bind(next, cond5);
 
             return false; // Allow further iteration.
           }
@@ -232,7 +259,8 @@ asiAlgo_SuppressBlendChain::asiAlgo_SuppressBlendChain(const Handle(asiAlgo_AAG)
 : ActAPI_IAlgorithm   (progress, plotter),
   m_aag               (aag),
   m_history           (history),
-  m_iSuppressedChains (0)
+  m_iSuppressedChains (0),
+  m_bEulerOnly        (false)
 {}
 
 //-----------------------------------------------------------------------------
@@ -243,7 +271,8 @@ asiAlgo_SuppressBlendChain::asiAlgo_SuppressBlendChain(const Handle(asiAlgo_AAG)
 //
 : ActAPI_IAlgorithm   (progress, plotter),
   m_aag               (aag),
-  m_iSuppressedChains (0)
+  m_iSuppressedChains (0),
+  m_bEulerOnly        (false)
 {
   m_history = new asiAlgo_History;
 }
@@ -255,7 +284,7 @@ bool asiAlgo_SuppressBlendChain::Perform(const int faceId)
   m_iSuppressedChains = 0;
 
   /* ===================================
-   *  Initialize topological conditions
+   *  Initialize topological conditions.
    * =================================== */
 
   TIMER_NEW
@@ -269,20 +298,51 @@ bool asiAlgo_SuppressBlendChain::Perform(const int faceId)
   TIMER_COUT_RESULT_NOTIFIER(m_progress, "Initialize topo conditions")
 
   /* =======================================================
-   *  Check if the chain in question is suppressible or not
+   *  Check if the chain in question is suppressible or not.
    * ======================================================= */
 
   TIMER_RESET
   TIMER_GO
 
-   if ( !this->checkChainSuppressible() )
-     return false;
+  if ( !this->checkChainSuppressible() )
+    return false;
 
   TIMER_FINISH
   TIMER_COUT_RESULT_NOTIFIER(m_progress, "Check if chain is suppressible")
 
+  /* ========================
+   *  Special case treatment.
+   * ======================== */
+
+  // Special case for isolated blends on shells.
+  Handle(asiAlgo_BlendTopoConditionFFIsolatedShellComplex) ffIsolatedShell;
+  //
+  if ( this->isIsolatedBlendShell(ffIsolatedShell) )
+  {
+    m_progress.SendLogMessage(LogInfo(Normal) << "Special case for a complex blend on a shell.");
+
+    // Perform suppression.
+    asiAlgo_SuppressBlendShell suppressor(m_aag,
+                                          m_progress,
+                                          m_plotter);
+    //
+    if ( !suppressor.Perform(faceId) )
+    {
+      m_progress.SendLogMessage(LogErr(Normal) << "Blend suppression failed.");
+      //
+      return false;
+    }
+
+    // Set output.
+    m_result            = suppressor.GetResult();
+    m_history           = suppressor.GetHistory();
+    m_iSuppressedChains = 1;
+
+    return true;
+  }
+
   /* ================================
-   *  Perform topological operations
+   *  Perform topological operations.
    * ================================ */
 
   TIMER_RESET
@@ -293,11 +353,23 @@ bool asiAlgo_SuppressBlendChain::Perform(const int faceId)
   if ( !this->performTopoOperations(targetShape) )
     return false;
 
+  // Exit earlier in the Euler mode (for debugging).
+  if ( m_bEulerOnly )
+  {
+    // Set output.
+    m_result = targetShape;
+
+    // Set history.
+    m_history->AddModified(m_aag->GetMasterShape(), m_result);
+
+    return true;
+  }
+
   TIMER_FINISH
   TIMER_COUT_RESULT_NOTIFIER(m_progress, "Topological reduction")
 
   /* ==============================
-   *  Perform geometric operations
+   *  Perform geometric operations.
    * ============================== */
 
   TIMER_RESET
@@ -310,7 +382,7 @@ bool asiAlgo_SuppressBlendChain::Perform(const int faceId)
   TIMER_COUT_RESULT_NOTIFIER(m_progress, "Rebuild edges")
 
   /* =========================================================
-   *  Check if the affected faces are valid after suppression
+   *  Check if the affected faces are valid after suppression.
    * ========================================================= */
 
   TIMER_RESET
@@ -333,7 +405,7 @@ bool asiAlgo_SuppressBlendChain::Perform(const int faceId)
     {
       m_plotter.REDRAW_SHAPE("affectedFace_INVALID", affectedFace, Color_Red);
       m_progress.SendLogMessage(LogWarn(Normal) << "One of the affected faces becomes invalid "
-                                                   "after processing. Abort is required.");
+                                                    "after processing. Abort is required.");
       return false;
     }
   }
@@ -342,7 +414,7 @@ bool asiAlgo_SuppressBlendChain::Perform(const int faceId)
   TIMER_COUT_RESULT_NOTIFIER(m_progress, "Check validity of faces")
 
   /* ==========
-   *  Finalize
+   *  Finalize.
    * ========== */
 
   // Set output.
@@ -421,9 +493,9 @@ bool
   {
     int kk = 1;
     TCollection_AsciiString problemFacesStr;
-    const TColStd_PackedMapOfInteger& problemFaces = itRule->GetProblematicFaces();
+    const asiAlgo_Feature& problemFaces = itRule->GetProblematicFaces();
     //
-    for ( TColStd_MapIteratorOfPackedMapOfInteger fit(problemFaces); fit.More(); fit.Next(), ++kk )
+    for ( asiAlgo_Feature::Iterator fit(problemFaces); fit.More(); fit.Next(), ++kk )
     {
       problemFacesStr += fit.Key();
 
@@ -505,40 +577,66 @@ bool
 {
   const int numEdges = m_workflow.edges2Rebuild.edges.Extent();
 
-  m_progress.SendLogMessage(LogInfo(Normal) << "There are %1 edges to rebuild"
+  m_progress.SendLogMessage(LogInfo(Normal) << "There are %1 edges to rebuild."
                                             << numEdges);
 
+  // Special case for isolated blends on shells.
+  Handle(asiAlgo_BlendTopoConditionFFIsolatedShell) ffIsolatedShell;
+
   // Normalize geometry.
-  for ( int k = 1; k <= m_workflow.edges2Rebuild.edges.Extent(); ++k )
+  if ( this->isIsolatedBlendShell(ffIsolatedShell) )
   {
-    // Update from history as the edge could have been modified by rebuilder
-    // on previous iterations.
-    if ( k > 1 )
-      this->updateEdges2Rebuild(m_history);
+    m_progress.SendLogMessage(LogInfo(Normal) << "Special case for a single blend on a shell.");
 
-    const TopoDS_Edge& edge2Rebuild = m_workflow.edges2Rebuild.edges(k).edge;
+    asiAlgo_RebuildIsolatedEdgeShell rebuildEdges(targetShape, m_progress, m_plotter);
     //
-    if ( edge2Rebuild.IsNull() )
-      continue; // Null image of the next edge to rebuild.
-    //
-    m_plotter.DRAW_SHAPE(edge2Rebuild, Color_Magenta, 1.0, true, "edge2Rebuild");
-
-    // Prepare algorithm.
-    asiAlgo_RebuildEdge rebuildEdge(targetShape, m_progress, m_plotter);
-    //
-    rebuildEdge.SetHistory(m_history);
-    rebuildEdge.SetFrozenVertices(m_workflow.edges2Rebuild.edges(k).frozenVertices);
+    rebuildEdges.SetHistory(m_history);
 
     // Apply geometric operator.
-    if ( !rebuildEdge.Perform(edge2Rebuild) )
+    if ( !rebuildEdges.Perform(ffIsolatedShell) )
     {
-      m_plotter.DRAW_SHAPE(edge2Rebuild, Color_Red, 1.0, true, "edge2Rebuild_failed");
-      m_progress.SendLogMessage(LogWarn(Normal) << "Cannot rebuild edge.");
+      m_progress.SendLogMessage(LogWarn(Normal) << "Cannot rebuild edges.");
       return false;
     }
 
     // Update working part.
-    targetShape = rebuildEdge.GetResult();
+    targetShape = rebuildEdges.GetResult();
+  }
+  else
+  {
+    /* Normal case with solid geometry and manifold edges. */
+
+    for ( int k = 1; k <= m_workflow.edges2Rebuild.edges.Extent(); ++k )
+    {
+      // Update from history as the edge could have been modified by rebuilder
+      // on previous iterations.
+      if ( k > 1 )
+        this->updateEdges2Rebuild(m_history);
+
+      const TopoDS_Edge& edge2Rebuild = m_workflow.edges2Rebuild.edges(k).edge;
+      //
+      if ( edge2Rebuild.IsNull() )
+        continue; // Null image of the next edge to rebuild.
+      //
+      m_plotter.DRAW_SHAPE(edge2Rebuild, Color_Magenta, 1.0, true, "edge2Rebuild");
+
+      // Prepare algorithm.
+      asiAlgo_RebuildEdge rebuildEdge(targetShape, m_progress, m_plotter);
+      //
+      rebuildEdge.SetHistory(m_history);
+      rebuildEdge.SetFrozenVertices(m_workflow.edges2Rebuild.edges(k).frozenVertices);
+
+      // Apply geometric operator.
+      if ( !rebuildEdge.Perform(edge2Rebuild) )
+      {
+        m_plotter.DRAW_SHAPE(edge2Rebuild, Color_Red, 1.0, true, "edge2Rebuild_failed");
+        m_progress.SendLogMessage(LogWarn(Normal) << "Cannot rebuild edge.");
+        return false;
+      }
+
+      // Update working part.
+      targetShape = rebuildEdge.GetResult();
+    }
   }
 
   return true;

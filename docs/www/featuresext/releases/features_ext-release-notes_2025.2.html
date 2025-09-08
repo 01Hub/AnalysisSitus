@@ -108,48 +108,74 @@
 <h2 id="toc-changelog-smru-dxf">SMRU, DXF</h2>
 
 <ul>
-  <li class="fancy_ul_item commit-msg-wip">[SMRU] Report face IDs of the base faces a hole belongs to.
-  <li class="fancy_ul_item commit-msg-wip">[SMRU] Incremental mode of bending sequence simulation if bend groups cannot be unfolded.
-  <li class="fancy_ul_item commit-msg-wip">[SMRU] <a href="https://gitlab.com/ssv/AnalysisSitus_extensions/-/issues/1152">#1152</a>: Animation file for bending sequence simulation.
-  <li class="fancy_ul_item commit-msg-wip">[SMRU] Instability of test cases on Linux.
-  <li class="fancy_ul_item commit-msg-wip">[SMRU] CI/CD for linux builds.
-  <li class="fancy_ul_item commit-msg-wip">[SMRU] Advanced algorithm for laser-cut parts having machining features.
-  <li class="fancy_ul_item commit-msg-wip">[SMRU] #1060: Face IDs of the closest cutout are demanded for better DFM reporting.
-  <li class="fancy_ul_item commit-msg-wip">[SMRU] #1063: The flat pattern appeared to be messed up after unfolding.
-  <li class="fancy_ul_item commit-msg-wip">[SMRU] #1034: Compute and report the convex hull of a flat pattern.
-  <li class="fancy_ul_item commit-msg">[SMRU] #1069: Holes that have full-depth countersinks not having a correct hole location.
-  <li class="fancy_ul_item commit-msg-wip">[SMRU] #1070: An inconsistent assembly item ID is reported for a welding candidate component.
-  <li class="fancy_ul_item commit-msg-wip">[SMRU] #1072: Flat hem detection affects extreme cases only.
-  <li class="fancy_ul_item commit-msg-wip">[SMRU] #1056: Distances between features.
-  <li class="fancy_ul_item commit-msg-wip">[SMRU] #1120: Profile remains unrecognized because of a large cut.
-  <li class="fancy_ul_item commit-msg-wip">[SMRU] #1121: Introduce a Boolean flag to indicate that the "extruded aluminum" profile is of rectangular type.
-  <li class="fancy_ul_item commit-msg-wip">[SMRU] #1126: Add compensation for countersunk and counterbored drilled holes for the sake of more precise reporting of 3208.
-  <li class="fancy_ul_item commit-msg-wip">[SMRU] Add defeaturing to bending sequence simulation.
-  <li class="fancy_ul_item commit-msg-wip">[SMRU] #1140, ...: Improve recognition of thick plates.
-  <li class="fancy_ul_item commit-msg-wip">[DXF] #1143: Dangling elements show up on DXF processing when exported to SVG and glTF.
-  <li class="fancy_ul_item commit-msg-wip">[SMRU] #1146: Recognize notches in sheet metal parts.
-  <li class="fancy_ul_item commit-msg-i">[SMRU] #1118: Make feature recognition report the named B-rep entities corresponding to the serial face IDs (for running feature recognition from native CAD systems).
-  <li class="fancy_ul_item commit-msg-wip">[SMRU] #1153: Folded sheet metal part with a small aligned flange is reported to be globally aligned while it is not.
-  <li class="fancy_ul_item commit-msg-wip">[SMRU] #1154: Profile with many cuts remains unrecognized.
-  <li class="fancy_ul_item commit-msg-wip">[SMRU] #1162: Different number of cutting contours is reported by SMRU and by a real manufacturer.
-  <li class="fancy_ul_item commit-msg-wip">[DXF] <a href='https://gitlab.com/ssv/AnalysisSitus_extensions/-/issues/1164'>#1164</a>: -explodeLayers mode of DXF processing should not skip a layer with bend lines.
-  <li class="fancy_ul_item commit-msg-wip">[SMRU] <a href="https://gitlab.com/ssv/AnalysisSitus_extensions/-/issues/1165">#1165</a>: Bending simulator is incapable of finding a valid sequence for a part where such a sequence exists.
-  <li class="fancy_ul_item commit-msg">[SMRU] #1170: Report lower and upper side sheet faces in JSON.
-  <li class="fancy_ul_item commit-msg">[SMRU] #1171: Total cutting length for a round tube needs double-checking w.r.t. the sum of all individual cutting lengths.
-  <li class="fancy_ul_item commit-msg">[SMRU] #1172: Update the list of error codes w.r.t. the present state of error reporting in SMRU.
-  <li class="fancy_ul_item commit-msg-wip">[SMRU] #1177: Facilitate DFM checks for grouped bends that are not necessarily constrained hard.
-  <li class="fancy_ul_item commit-msg">[SMRU] #1138, #1186: Report optimal orientation axes for a part to be used in the in-assembly context.
-  <li class="fancy_ul_item commit-msg-wip">[SMRU] #1187: Measure and report distances from holes and cutouts to the sheet borders (excluding bends).
-  <li class="fancy_ul_item commit-msg">[SMRU] #1111: Add another (3-rd) attempt to find the opposite side face if previous two have failed.
-  <li class="fancy_ul_item commit-msg-wip">[SMRU] #1191: Add possibility to override inner bend radii.
-  <li class="fancy_ul_item commit-msg">[SMRU] #1193: Non-isolated cutouts at bend features remain listed in the array of thickness faces.
-  <li class="fancy_ul_item commit-msg-i">[SMRU] #1194: Associate SVG primitives with holes on a flat pattern by tagging them correspondingly
-  <li class="fancy_ul_item commit-msg">[SMRU] #1196: JSON output gets trimmed for large perforated parts leading to JSON outcomes with broken syntax.
-  <li class="fancy_ul_item commit-msg-wip">[SMRU] #1198: Ignore tiny faces in 3202 ("complex inside feature") check.
-  <li class="fancy_ul_item commit-msg">[SMRU] Refine the angular tolerance for checking alignment of parts from 0.1 deg. to 0.05 deg.
-  <li class="fancy_ul_item commit-msg-i">[SMRU] #1031: Optimize processing (STEP import, feature recognition, STEP export) of perforated sheets.
-  <li class="fancy_ul_item commit-msg-wip">[SMRU] #1205: Distinguish blind holes from through holes to report that the former ones cannot be done with a laser.
+  <li class="no_bullet commit-msg-wip">[SMRU] Report face IDs of the base faces a hole belongs to.
+  <li class="no_bullet commit-msg-wip">[SMRU] Incremental mode of bending sequence simulation if bend groups cannot be unfolded.
+  <li class="no_bullet commit-msg-wip">[SMRU] <a href="https://gitlab.com/ssv/AnalysisSitus_extensions/-/issues/1152">#1152</a>: Animation file for bending sequence simulation.
+  <li class="no_bullet commit-msg-wip">[SMRU] Instability of test cases on Linux.
+  <li class="no_bullet commit-msg-wip">[SMRU] CI/CD for linux builds.
+  <li class="no_bullet commit-msg-wip">[SMRU] Advanced algorithm for laser-cut parts having machining features.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1060: Face IDs of the closest cutout are demanded for better DFM reporting.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1063: The flat pattern appeared to be messed up after unfolding.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1034: Compute and report the convex hull of a flat pattern.
+  <li class="no_bullet commit-msg">[SMRU] #1069: Holes that have full-depth countersinks not having a correct hole location.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1070: An inconsistent assembly item ID is reported for a welding candidate component.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1072: Flat hem detection affects extreme cases only.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1056: Distances between features.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1120: Profile remains unrecognized because of a large cut.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1121: Introduce a Boolean flag to indicate that the "extruded aluminum" profile is of rectangular type.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1126: Add compensation for countersunk and counterbored drilled holes for the sake of more precise reporting of 3208.
+  <li class="no_bullet commit-msg-wip">[SMRU] Add defeaturing to bending sequence simulation.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1140, ...: Improve recognition of thick plates.
+  <li class="no_bullet commit-msg-wip">[DXF] #1143: Dangling elements show up on DXF processing when exported to SVG and glTF.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1146: Recognize notches in sheet metal parts.
+  <li class="no_bullet commit-msg-i">[SMRU] #1118: Make feature recognition report the named B-rep entities corresponding to the serial face IDs (for running feature recognition from native CAD systems).
+  <li class="no_bullet commit-msg-wip">[SMRU] #1153: Folded sheet metal part with a small aligned flange is reported to be globally aligned while it is not.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1154: Profile with many cuts remains unrecognized.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1162: Different number of cutting contours is reported by SMRU and by a real manufacturer.
+  <li class="no_bullet commit-msg-wip">[DXF] <a href='https://gitlab.com/ssv/AnalysisSitus_extensions/-/issues/1164'>#1164</a>: -explodeLayers mode of DXF processing should not skip a layer with bend lines.
+  <li class="no_bullet commit-msg-wip">[SMRU] <a href="https://gitlab.com/ssv/AnalysisSitus_extensions/-/issues/1165">#1165</a>: Bending simulator is incapable of finding a valid sequence for a part where such a sequence exists.
+  <li class="no_bullet commit-msg">[SMRU] #1170: Report lower and upper side sheet faces in JSON.
+  <li class="no_bullet commit-msg">[SMRU] #1171: Total cutting length for a round tube needs double-checking w.r.t. the sum of all individual cutting lengths.
+  <li class="no_bullet commit-msg">[SMRU] #1172: Update the list of error codes w.r.t. the present state of error reporting in SMRU.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1177: Facilitate DFM checks for grouped bends that are not necessarily constrained hard.
+  <li class="no_bullet commit-msg">[SMRU] #1138, #1186: Report optimal orientation axes for a part to be used in the in-assembly context.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1187: Measure and report distances from holes and cutouts to the sheet borders (excluding bends).
+  <li class="no_bullet commit-msg">[SMRU] #1111: Add another (3-rd) attempt to find the opposite side face if previous two have failed.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1191: Add possibility to override inner bend radii.
+  <li class="no_bullet commit-msg">[SMRU] #1193: Non-isolated cutouts at bend features remain listed in the array of thickness faces.
+  <li class="no_bullet commit-msg-i">[SMRU] #1194: Associate SVG primitives with holes on a flat pattern by tagging them correspondingly
+  <li class="no_bullet commit-msg">[SMRU] #1196: JSON output gets trimmed for large perforated parts leading to JSON outcomes with broken syntax.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1198: Ignore tiny faces in 3202 ("complex inside feature") check.
+  <li class="no_bullet commit-msg">[SMRU] Refine the angular tolerance for checking alignment of parts from 0.1 deg. to 0.05 deg.
+  <li class="no_bullet commit-msg-i">[SMRU] #1031: Optimize processing (STEP import, feature recognition, STEP export) of perforated sheets.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1205: Distinguish blind holes from through holes to report that the former ones cannot be done with a laser.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1213: Introduce warning code for the presence of nonmanifold edges.
+  <li class="no_bullet commit-msg-i">[SMRU] #1209, #90: Automatically perform canonical conversion (CANCONV) before sheet metal processing.
+  <li class="no_bullet commit-msg">[SMRU] #1214: Non-sheet parts representing "hardware" accessories are misrecognized as sheet metal profiles.
 </ul>
+
+<h3 id="toc-details-1209">Automatic canonical conversion</h3>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1209, #90</td>
+</tr>
+</table>
+
+<p>
+  SMRU now makes sure to convert all spline geometries of a CAD part to canonical form whenever possible. This modification has the following important implications:
+</p>
+
+<ul>
+  <li class="fancy_ul_item">More parts now get recognized.</li>
+  <li class="fancy_ul_item">Some folded sheet metal parts with spline bends will now be recognized as <span class="code-inline">SHEET_METAL_FOLDED</span> instead of being of <span class="code-inline">PROFILE</span> type.</li>
+  <li class="fancy_ul_item">Some previously "arbitrary" cutouts and "complex" holes will turn into plain cylindrical holes if they were represented with splines that allow for simplification to cylinders.</li>
+  <li class="fancy_ul_item">Bend clearance measurements will get more precise and report "support" and "closest parallel" properties more adequately.</li>
+</ul>
+
+<p>
+  All in all, the introduction of canonical conversion is an important improvement for the entire workflow.
+</p>
 
 <h3 id="toc-details-1194">Hole mapping between 3D and 2D</h3>
 
@@ -351,24 +377,48 @@ $$
   All three problemstic spots have been carefully reviewed and optimized. Read more on our blog: "<a href="https://quaoar.su/blog/page/perforated-sheet-metals">Perforated sheet metals and performance of the OpenCascade STEP translator</a>."
 </p>
 
+<h3 id="toc-details-1214">Misrecognition of CNC parts as profiles</h3>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1214</td>
+</tr>
+</table>
+
+<p>
+  The following image is a good illustration of a typical "purchased" subassembly that could be encountered in a sheet metal assembly together with normal sheet metal parts:
+</p>
+
+<div align="center"><a href="../../imgs/ext/v2025.2/miscrecognized-profiles.png"><img src="../../imgs/ext/v2025.2/miscrecognized-profiles.png" width="40%"/></a></div>
+
+<p>
+  The job of the feature recognizer is to leave such parts "UNRECOGNIZED" as otherwise they might be messed up with the parts targeted for fabrication. In the release 2025.2, SMRU adds a couple of strong heuristics to make <a href="https://quaoar.su/blog/page/profile-recognition">PROFILE recognition</a> more reliable and avoid false-positives for such typical hardware parts as depicted above. What SMRU does from now on is it applies the following extra rules:
+</p>
+
+<ul>
+  <li class="fancy_ul_item">A part should not contain any explicit <a href="https://quaoar.su/blog/page/recognition-of-shafts-has-been-open-sourced">shafts</a>.</li>
+  <li class="fancy_ul_item">It is usual for profiles to have secondary features, such as blends or chamfers all the way along the extrusion axis. Still, we would like to be sure that the chord lengths of such rounded corners do not massively exceed the max thickness of the material. This check is now conducted at the end of the PROFILE recognition to verify its results.</li>
+</ul>
+
 <h2 id="toc-changelog-cnc">CNC</h2>
 
 <ul>
-  <li class="fancy_ul_item commit-msg-wip">[CNC] [<a href="https://gitlab.com/ssv/AnalysisSitus_extensions/-/milestones/66#tab-issues">Milestone</a>] Introduce strategies for negative volumes: off, regular polygons, raw prisms, normalized point clouds.
-  <li class="fancy_ul_item commit-msg-wip">[CNC] #1104: A planar face for a simple CNC part does not get side-milling type of a feature
-  <li class="fancy_ul_item commit-msg-wip">[CNC] #1105: Add missing accessibility test for through holes.
-  <li class="fancy_ul_item commit-msg-wip">[CNC] Find a way to match the MTS faces with the original CAD faces of a turned+milled part and this way simplify the relationships between the reported entities.  
-  <li class="fancy_ul_item commit-msg-wip">[CNC] #1123: Crash in H tessellator for a turned part if executed in batch mode (without part visualization)
-  <li class="fancy_ul_item commit-msg-wip">[CNC] Keep fillet and chamfer chains grouped.
-  <li class="fancy_ul_item commit-msg-wip">[CNC] Parallel processing for thickness?
-  <li class="fancy_ul_item commit-msg-i">[CNC] #1144: Introduce concentric pocket (c-pocket) recognizer for turned+milled parts.
-  <li class="fancy_ul_item commit-msg-wip">[CNC] Introduce optional machining ops (setup finder).
-  <li class="fancy_ul_item commit-msg-i">[CNC] #1118: Make feature recognition report the named B-rep entities corresponding to the serial face IDs (for running feature recognition from native CAD systems).
-  <li class="fancy_ul_item commit-msg">[CNC] #1159: Unexpected difference between the globally reported Z depth of a 2D part and local depths of features.
-  <li class="fancy_ul_item commit-msg-wip">[CNC] Recognize keyway features like in {Ext}/data/cnc/public/jovanni_noSlice03.step
-  <li class="fancy_ul_item commit-msg-wip">[CNC] #1168: Add more digits to the reported pointwise depths and clearances.
-  <li class="fancy_ul_item commit-msg">[CNC] Improve stability of CNC recognition on Linux platforms.
-  <li class="fancy_ul_item commit-msg">[CNC] Rework computation of max concave curvatures for vertex blends.
+  <li class="no_bullet commit-msg-wip">[CNC] [<a href="https://gitlab.com/ssv/AnalysisSitus_extensions/-/milestones/66#tab-issues">Milestone</a>] Introduce strategies for negative volumes: off, regular polygons, raw prisms, normalized point clouds.
+  <li class="no_bullet commit-msg-wip">[CNC] #1104: A planar face for a simple CNC part does not get side-milling type of a feature
+  <li class="no_bullet commit-msg-wip">[CNC] #1105: Add missing accessibility test for through holes.
+  <li class="no_bullet commit-msg-wip">[CNC] Find a way to match the MTS faces with the original CAD faces of a turned+milled part and this way simplify the relationships between the reported entities.  
+  <li class="no_bullet commit-msg-wip">[CNC] #1123: Crash in H tessellator for a turned part if executed in batch mode (without part visualization)
+  <li class="no_bullet commit-msg-wip">[CNC] Keep fillet and chamfer chains grouped.
+  <li class="no_bullet commit-msg-wip">[CNC] Parallel processing for thickness?
+  <li class="no_bullet commit-msg-i">[CNC] #1144: Introduce concentric pocket (c-pocket) recognizer for turned+milled parts.
+  <li class="no_bullet commit-msg-wip">[CNC] Introduce optional machining ops (setup finder).
+  <li class="no_bullet commit-msg-i">[CNC] #1118: Make feature recognition report the named B-rep entities corresponding to the serial face IDs (for running feature recognition from native CAD systems).
+  <li class="no_bullet commit-msg">[CNC] #1159: Unexpected difference between the globally reported Z depth of a 2D part and local depths of features.
+  <li class="no_bullet commit-msg-wip">[CNC] Recognize keyway features like in {Ext}/data/cnc/public/jovanni_noSlice03.step
+  <li class="no_bullet commit-msg-wip">[CNC] #1168: Add more digits to the reported pointwise depths and clearances.
+  <li class="no_bullet commit-msg">[CNC] Improve stability of CNC recognition on Linux platforms.
+  <li class="no_bullet commit-msg">[CNC] Rework computation of max concave curvatures for vertex blends.
+  <li class="no_bullet commit-msg">[CNC] #1208: Dump AAG alongside feature recognition results in JSON.
 </ul>
 
 <h3 id="toc-details-1144">Recognize concentric pockets (c-pockets)</h3>
@@ -391,28 +441,74 @@ $$
   Accurate probing of surface curvatures is required for proper tooling. However, it is necessary to make probing strategy stable, so that it behaves identically on different platforms (Linux, Windows). In the new version of the CNC recognition engine, we now have a deterministic strategy of choosing curvature probe points.
 </p>
 
+<h3 id="toc-details-1208">Dump AAG</h3>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1208</td>
+</tr>
+</table>
+
+<p>
+  The CNC recognition SDK now allows to dump the attributed adjacency graph (AAG) alongside recognition results in JSON.
+</p>
+
+<div align="center"><a href="../../imgs/ext/v2025.2/cnc-aag.png"><img src="../../imgs/ext/v2025.2/cnc-aag.png" width="50%"/></a></div>
+
+<p>
+  Having AAG in a serialized form, you are free to reconstruct the formal adjacency graph of a CAD body in your preferred environment (e.g., some of our clients do this in Python to train AI).
+</p>
+
+<table align="center" style="border: 1px solid rgb(220, 220, 220);" cellpadding="5" cellspacing="0" width="100%">
+  <tr>
+    <td align="center" class="table-content-header" width="40%">
+      Distribution
+    </td>
+    <td class="table-content-header">
+      Activation
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-block" width="40%">
+      CLI/Executable
+    </td>
+    <td class="table-content-block code">
+      -aag
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-block" width="40%">
+      C++/C#
+    </td>
+    <td class="table-content-block code">
+      InspectFile::SetDumpAAG()
+    </td>
+  </tr>
+</table>
+
 <h2 id="toc-changelog-alm">ALM</h2>
 
 <ul>
-  <li class="fancy_ul_item commit-msg-wip">[ALM] Add thickness analysis as an option for 3D printing toolbox.
+  <li class="no_bullet commit-msg-wip">[ALM] Add thickness analysis as an option for 3D printing toolbox.
 </ul>
 
 <h2 id="toc-changelog-common">Common</h2>
 
 <ul>
-  <li class="fancy_ul_item commit-msg-wip">[Common] Sphere-based thickness analysis.
-  <li class="fancy_ul_item commit-msg-wip">[Common] Enable parallel face discretization in Faceter.
-  <li class="fancy_ul_item commit-msg-wip">[Common] PDF report generator.
-  <li class="fancy_ul_item commit-msg-wip">[Common] #1182: Rename FeatureTypeUtils to FeatureUtils.
-  <li class="fancy_ul_item commit-msg-wip">[Common] #1183: Introduce a semantic code for license check failure.
-  <li class="fancy_ul_item commit-msg-wip">[Common] #1184: Remove Get/SetShape methods.
-  <li class="fancy_ul_item commit-msg-wip">[Common] #1185: FeatureUtils misses names for some features.
+  <li class="no_bullet commit-msg-wip">[Common] Sphere-based thickness analysis.
+  <li class="no_bullet commit-msg-wip">[Common] Enable parallel face discretization in Faceter.
+  <li class="no_bullet commit-msg-wip">[Common] PDF report generator.
+  <li class="no_bullet commit-msg-wip">[Common] #1182: Rename FeatureTypeUtils to FeatureUtils.
+  <li class="no_bullet commit-msg-wip">[Common] #1183: Introduce a semantic code for license check failure.
+  <li class="no_bullet commit-msg-wip">[Common] #1184: Remove Get/SetShape methods.
+  <li class="no_bullet commit-msg-wip">[Common] #1185: FeatureUtils misses names for some features.
+  <li class="no_bullet commit-msg">[Common] #1207: Add possibility to set custom background color for thumbnail images.
 </ul>
 
 <h2 id="toc-changelog-simpl">Simplification</h2>
 
 <ul>
-  <li class="fancy_ul_item commit-msg-started">[Simplification] Introduce simplification SDK.
+  <li class="no_bullet commit-msg-started">[Simplification] Introduce simplification SDK.
 </ul>
 
 <!-- [END] contents -->

@@ -39,6 +39,7 @@
 #include <asiAlgo_FeatureAngleType.h>
 #include <asiAlgo_FeatureFaces.h>
 #include <asiAlgo_FileFormat.h>
+#include <asiAlgo_IntersectionCurveSS.h>
 #include <asiAlgo_Naming.h>
 #include <asiAlgo_TopoSummary.h>
 
@@ -2372,12 +2373,15 @@ namespace asiAlgo_Utils
 
   //! Gets a free edge that belongs to passed face and shares with
   //! it the given vertex.
-  //! \param[in] EF   edges-faces map.
-  //! \param[in] hint vertex to resolve ambiguity.
+  //! \param[in] EF      the edges-faces map.
+  //! \param[in] hint    the vertex to resolve ambiguity.
+  //! \param[in] exclude the edge to exclude from consideration to
+  //!                    further resolve ambiguity.
   //! \return found free edge.
   asiAlgo_EXPORT TopoDS_Edge
     GetFreeEdge(const TopTools_IndexedDataMapOfShapeListOfShape& EF,
-                const TopoDS_Vertex&                             hint);
+                const TopoDS_Vertex&                             hint,
+                const TopoDS_Edge&                               exclude);
 
   //! Gets common (shared) edge between the two passed faces.
   //! \param[in]  F              first face.
@@ -2827,6 +2831,16 @@ namespace asiAlgo_Utils
     GetVerticalEdges(const int                  fid,
                      const Handle(asiAlgo_AAG)& aag,
                      const double               tolAngDeg);
+
+  //! Intersects the host surfaces of the passed pair of faces.
+  //! \param[in]  F1  the first face to intersect.
+  //! \param[in]  F2  the second face to intersect.
+  //! \param[out] res the intersection curve.
+  //! \return true in the case of success, false -- otherwise.
+  asiAlgo_EXPORT bool
+    IntersectSurfaces(const TopoDS_Face&                   F1,
+                      const TopoDS_Face&                   F2,
+                      Handle(asiAlgo_IntersectionCurveSS)& res);
 
 } // asiAlgo_Utils namespace.
 

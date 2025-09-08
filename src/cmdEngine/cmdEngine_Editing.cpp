@@ -29,7 +29,7 @@
 //-----------------------------------------------------------------------------
 
 // cmdEngine includes
-#include <cmdEngine.h>
+#include "cmdEngine.h"
 
 // asiEngine includes
 #include <asiEngine_Part.h>
@@ -59,6 +59,7 @@
 #include <asiAlgo_RepatchFaces.h>
 #include <asiAlgo_SmallEdges.h>
 #include <asiAlgo_SuppressBlendChain.h>
+#include <asiAlgo_SuppressBlendShell.h>
 #include <asiAlgo_SuppressBlendsInc.h>
 #include <asiAlgo_SuppressFeatures.h>
 #include <asiAlgo_Timer.h>
@@ -1432,45 +1433,31 @@ int ENGINE_RebuildEdge(const Handle(asiTcl_Interp)& interp,
                        int                          argc,
                        const char**                 argv)
 {
-  if ( argc != 2 && argc != 3 )
-  {
-    return interp->ErrorOnWrongArgs(argv[0]);
-  }
-
   // Get Part Node and shape.
   Handle(asiData_PartNode) part_n    = cmdEngine::model->GetPartNode();
   TopoDS_Shape             partShape = part_n->GetShape();
 
   // Check whether naming service is active.
-  const bool hasNaming = !part_n->GetNaming().IsNull();
+  std::string name;
+  const bool hasName = interp->GetKeyValue(argc, argv, "name", name);
 
   // Edge to rebuild.
   TopoDS_Edge edge;
 
   // Check if naming service is active. If so, the user may ask to access
   // a sub-shape in question by its unique name.
-  if ( hasNaming && argc == 3 )
+  if ( hasName )
   {
-    if ( !interp->IsKeyword(argv[1], "name") )
+    TopoDS_Shape subshape = part_n->GetNaming()->GetShape( name.c_str() );
+    //
+    if ( subshape.IsNull() || subshape.ShapeType() != TopAbs_EDGE )
     {
-      interp->GetProgress().SendLogMessage(LogErr(Normal) << "Keyword '-name' is expected.");
-      return TCL_ERROR;
+      interp->GetProgress().SendLogMessage(LogErr(Normal) << "The passed sub-shape is null "
+                                                             "or not of a proper type.");
+      return TCL_OK;
     }
-    else
-    {
-      TCollection_AsciiString name(argv[2]);
-      //
-      TopoDS_Shape subshape = part_n->GetNaming()->GetShape(name);
-      //
-      if ( subshape.IsNull() || subshape.ShapeType() != TopAbs_EDGE )
-      {
-        interp->GetProgress().SendLogMessage(LogErr(Normal) << "The passed sub-shape is null "
-                                                               "or not of a proper type.");
-        return TCL_OK;
-      }
-      //
-      edge = TopoDS::Edge(subshape);
-    }
+    //
+    edge = TopoDS::Edge(subshape);
   }
   else // Naming is not used to access the argument.
   {
@@ -1499,10 +1486,11 @@ int ENGINE_RebuildEdge(const Handle(asiTcl_Interp)& interp,
 
   // Prepare algorithm.
   asiAlgo_RebuildEdge oper( part_n->GetShape(),
-                            interp->GetProgress()/*,
-                            interp->GetPlotter()*/ );
+                            interp->GetProgress(),
+                            interp->HasKeyword(argc, argv, "draw") ? interp->GetPlotter()
+                                                                   : nullptr );
   //
-  if ( hasNaming )
+  if ( hasName )
     oper.SetHistory( part_n->GetNaming()->GetHistory() );
 
   // Apply geometric operator.
@@ -2092,11 +2080,12 @@ int ENGINE_Repatch(const Handle(asiTcl_Interp)& interp,
 
 //-----------------------------------------------------------------------------
 
-int ENGINE_KillBlend(const Handle(asiTcl_Interp)& interp,
-                     int                          argc,
-                     const char**                 argv)
+int ENGINE_KillBendShell(const Handle(asiTcl_Interp)& interp,
+                         int                          argc,
+                         const char**                 argv)
 {
-  const bool isInteractive = (argc == 1);
+  int fid = 0;
+  const bool isInteractive = !interp->GetKeyValue(argc, argv, "fid", fid);
 
   // Get Part Node to access the selected faces.
   Handle(asiData_PartNode) partNode = cmdEngine::model->GetPartNode();
@@ -2110,8 +2099,6 @@ int ENGINE_KillBlend(const Handle(asiTcl_Interp)& interp,
   TopoDS_Shape        shape = partNode->GetShape();
 
   // Get index of the base face.
-  int fid = 0;
-  //
   if ( isInteractive )
   {
     TColStd_PackedMapOfInteger fids;
@@ -2129,16 +2116,93 @@ int ENGINE_KillBlend(const Handle(asiTcl_Interp)& interp,
   }
   else
   {
-    TCollection_AsciiString argStr(argv[1]);
-    //
-    if ( !argStr.IsIntegerValue() )
+    if ( !partNode->GetAAG()->HasFace(fid) )
     {
-      interp->GetProgress().SendLogMessage(LogErr(Normal) << "The passed face ID is not an integer value.");
+      interp->GetProgress().SendLogMessage(LogErr(Normal) << "Face %1 does not exist in the working part."
+                                                          << fid);
       return TCL_ERROR;
     }
+  }
 
-    fid = atoi(argv[1]);
+  TIMER_NEW
+  TIMER_GO
+
+  // Perform suppression.
+  asiAlgo_SuppressBlendShell suppressor( partNode->GetAAG(),
+                                         interp->GetProgress(),
+                                         interp->HasKeyword(argc, argv, "draw") ? interp->GetPlotter()
+                                                                                : nullptr );
+  //
+  if ( !suppressor.Perform(fid) )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "Suppression failed.");
+
+    *interp << false;
+    return TCL_OK;
+  }
+  //
+  const TopoDS_Shape&            result  = suppressor.GetResult();
+  const Handle(asiAlgo_History)& history = suppressor.GetHistory();
+
+  TIMER_FINISH
+  TIMER_COUT_RESULT_NOTIFIER(interp->GetProgress(), "kill-blend")
+
+  // Modify Data Model.
+  cmdEngine::model->OpenCommand();
+  {
+    asiEngine_Part partApi(cmdEngine::model);
     //
+    partApi.Update(result, history);
+    partApi.StoreHistory(history);
+  }
+  cmdEngine::model->CommitCommand();
+
+  // Update UI.
+  if ( cmdEngine::cf && cmdEngine::cf->ViewerPart )
+    cmdEngine::cf->ViewerPart->PrsMgr()->Actualize(partNode);
+
+  *interp << true;
+  return TCL_OK;
+}
+
+//-----------------------------------------------------------------------------
+
+int ENGINE_KillBlend(const Handle(asiTcl_Interp)& interp,
+                     int                          argc,
+                     const char**                 argv)
+{
+  int fid = 0;
+  const bool isInteractive = !interp->GetKeyValue(argc, argv, "fid", fid);
+
+  // Get Part Node to access the selected faces.
+  Handle(asiData_PartNode) partNode = cmdEngine::model->GetPartNode();
+  //
+  if ( partNode.IsNull() || !partNode->IsWellFormed() )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "Part Node is null or ill-defined.");
+    return TCL_ERROR;
+  }
+  Handle(asiAlgo_AAG) aag   = partNode->GetAAG();
+  TopoDS_Shape        shape = partNode->GetShape();
+
+  // Get index of the base face.
+  if ( isInteractive )
+  {
+    TColStd_PackedMapOfInteger fids;
+    //
+    asiEngine_Part partAPI( cmdEngine::model, cmdEngine::cf->ViewerPart->PrsMgr() );
+    partAPI.GetHighlightedFaces(fids);
+
+    if ( fids.Extent() != 1 )
+    {
+      interp->GetProgress().SendLogMessage(LogErr(Normal) << "Please, select a single 'guess face'.");
+      return TCL_ERROR;
+    }
+    //
+    fid = fids.GetMinimalMapped();
+  }
+  else
+  {
     if ( !partNode->GetAAG()->HasFace(fid) )
     {
       interp->GetProgress().SendLogMessage(LogErr(Normal) << "Face %1 does not exist in the working part."
@@ -2165,8 +2229,11 @@ int ENGINE_KillBlend(const Handle(asiTcl_Interp)& interp,
 
   // Perform suppression.
   asiAlgo_SuppressBlendChain suppressor( recognizer.GetAAG(),
-                                         interp->GetProgress()/*,
-                                         interp->GetPlotter()*/ );
+                                         interp->GetProgress(),
+                                         interp->HasKeyword(argc, argv, "draw") ? interp->GetPlotter()
+                                                                                : nullptr );
+  //
+  suppressor.SetEulerOnly( interp->HasKeyword(argc, argv, "euler") );
   //
   if ( !suppressor.Perform(fid) )
   {
@@ -4573,7 +4640,7 @@ void cmdEngine::Commands_Editing(const Handle(asiTcl_Interp)&      interp,
   //-------------------------------------------------------------------------//
   interp->AddCommand("rebuild-edge",
     //
-    "rebuild-edge {<edgeIndex> | -name <edgeName>}\n"
+    "rebuild-edge {<edgeIndex> | -name <edgeName>} [-draw]\n"
     "\t Rebuilds edge with the given ID or name.",
     //
     __FILE__, group, ENGINE_RebuildEdge);
@@ -4659,11 +4726,21 @@ void cmdEngine::Commands_Editing(const Handle(asiTcl_Interp)&      interp,
     __FILE__, group, ENGINE_Repatch);
 
   //-------------------------------------------------------------------------//
+  interp->AddCommand("kill-bend-shell",
+    //
+    "kill-bend-shell [-fid <fid>] [-draw]\n"
+    "\t Attempts to defeature a bend face on a shell model.",
+    //
+    __FILE__, group, ENGINE_KillBendShell);
+
+  //-------------------------------------------------------------------------//
   interp->AddCommand("kill-blend",
     //
-    "kill-blend [<fid>]\n"
+    "kill-blend [-fid <fid>] [-draw] [-euler]\n"
     "\t Attempts to defeature a fillet starting from the face selected\n"
-    "\t interactively or specified as 1-based face ID.",
+    "\t interactively or specified as 1-based face ID. If the '-euler' flag\n"
+    "\t is passed, this function applies only Euler ops and skips geometry\n"
+    "\t normalization process. The latter mode is only useful for debugging.",
     //
     __FILE__, group, ENGINE_KillBlend);
 

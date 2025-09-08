@@ -20,7 +20,7 @@ if { [check-euler 34] != 1 } {
 }
 
 # Perform topological operator.
-if { [kill-blend 2] != 1 } {
+if { [kill-blend -fid 2] != 1 } {
   error "Unexpected result of command."
 }
 

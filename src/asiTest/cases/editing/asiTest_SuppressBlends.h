@@ -130,6 +130,26 @@ public:
               << &testSuppressBlend057
               << &testSuppressBlend058
               << &testSuppressBlend059
+              << &testSuppressBlend060
+              << &testSuppressBlend061
+              << &testSuppressBlend062
+              << &testSuppressBlend063
+              << &testSuppressBlend064
+              << &testSuppressBlend065
+              << &testSuppressBlend066
+              << &testSuppressBlend067
+              << &testSuppressBlend068
+              << &testSuppressBlend069
+              << &testSuppressBlend070
+              << &testSuppressBlend071
+              << &testSuppressBlend072
+              << &testSuppressBlend073
+              << &testSuppressBlend074
+              << &testSuppressBlend075
+              << &testSuppressBlend076
+              << &testSuppressBlend077
+              << &testSuppressBlend078
+              << &testSuppressBlend079
     ; // Put semicolon here for convenient adding new functions above ;)
   }
 
@@ -203,6 +223,26 @@ private:
   static outcome testSuppressBlend057(const int funcID, const bool);
   static outcome testSuppressBlend058(const int funcID, const bool);
   static outcome testSuppressBlend059(const int funcID, const bool);
+  static outcome testSuppressBlend060(const int funcID, const bool);
+  static outcome testSuppressBlend061(const int funcID, const bool);
+  static outcome testSuppressBlend062(const int funcID, const bool);
+  static outcome testSuppressBlend063(const int funcID, const bool);
+  static outcome testSuppressBlend064(const int funcID, const bool);
+  static outcome testSuppressBlend065(const int funcID, const bool);
+  static outcome testSuppressBlend066(const int funcID, const bool);
+  static outcome testSuppressBlend067(const int funcID, const bool);
+  static outcome testSuppressBlend068(const int funcID, const bool);
+  static outcome testSuppressBlend069(const int funcID, const bool);
+  static outcome testSuppressBlend070(const int funcID, const bool);
+  static outcome testSuppressBlend071(const int funcID, const bool);
+  static outcome testSuppressBlend072(const int funcID, const bool);
+  static outcome testSuppressBlend073(const int funcID, const bool);
+  static outcome testSuppressBlend074(const int funcID, const bool);
+  static outcome testSuppressBlend075(const int funcID, const bool);
+  static outcome testSuppressBlend076(const int funcID, const bool);
+  static outcome testSuppressBlend077(const int funcID, const bool);
+  static outcome testSuppressBlend078(const int funcID, const bool);
+  static outcome testSuppressBlend079(const int funcID, const bool);
 
 };
 

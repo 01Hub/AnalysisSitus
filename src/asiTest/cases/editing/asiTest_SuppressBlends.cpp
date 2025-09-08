@@ -102,9 +102,6 @@ outcome asiTest_SuppressBlends::runTest(const int   funcID,
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 001.
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend001(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_001.tcl");
@@ -112,9 +109,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend001(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 002.
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend002(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_002.tcl");
@@ -122,9 +116,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend002(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 003.
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend003(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_003.tcl");
@@ -132,9 +123,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend003(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 004.
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend004(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_004.tcl");
@@ -142,9 +130,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend004(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 005.
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend005(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_005.tcl");
@@ -152,9 +137,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend005(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 006.
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend006(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_006.tcl");
@@ -162,9 +144,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend006(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 007.
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend007(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_007.tcl");
@@ -172,9 +151,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend007(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 008.
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend008(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_008.tcl");
@@ -182,9 +158,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend008(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 009.
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend009(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_009.tcl");
@@ -192,9 +165,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend009(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 010.
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend010(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_010.tcl");
@@ -202,9 +172,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend010(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 011.
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend011(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_011.tcl");
@@ -212,9 +179,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend011(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 012.
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend012(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_012.tcl");
@@ -222,9 +186,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend012(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 013.
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend013(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_013.tcl");
@@ -232,9 +193,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend013(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 014.
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend014(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_014.tcl");
@@ -242,9 +200,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend014(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 015.
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend015(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_015.tcl");
@@ -252,9 +207,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend015(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 016.
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend016(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_016.tcl");
@@ -262,9 +214,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend016(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 017.
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend017(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_017.tcl");
@@ -272,9 +221,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend017(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 018.
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend018(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_018.tcl");
@@ -282,9 +228,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend018(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 019.
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend019(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_019.tcl");
@@ -292,9 +235,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend019(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 020.
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend020(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_020.tcl");
@@ -302,11 +242,8 @@ outcome asiTest_SuppressBlends::testSuppressBlend020(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 021. In this test case, skipping frozen vertices at the
+//! In this test case, skipping frozen vertices at the
 //! edge normalization stage allows to avoid inaccuracy.
-//!
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend021(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_021.tcl");
@@ -314,10 +251,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend021(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 022.
-//!
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend022(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_022.tcl");
@@ -325,10 +258,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend022(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 023.
-//!
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend023(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_023.tcl");
@@ -336,10 +265,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend023(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 024.
-//!
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend024(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_024.tcl");
@@ -347,10 +272,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend024(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 025.
-//!
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend025(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_025.tcl");
@@ -358,10 +279,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend025(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 026.
-//!
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend026(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_026.tcl");
@@ -369,10 +286,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend026(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 027.
-//!
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend027(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_027.tcl");
@@ -380,10 +293,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend027(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 028.
-//!
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend028(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_028.tcl");
@@ -391,10 +300,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend028(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 029.
-//!
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend029(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_029.tcl");
@@ -402,10 +307,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend029(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 030.
-//!
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend030(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_030.tcl");
@@ -413,10 +314,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend030(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 031.
-//!
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend031(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_031.tcl");
@@ -424,10 +321,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend031(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 032.
-//!
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend032(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_032.tcl");
@@ -435,10 +328,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend032(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 033.
-//!
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend033(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_033.tcl");
@@ -446,10 +335,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend033(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 034.
-//!
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend034(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_034.tcl");
@@ -457,10 +342,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend034(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 035.
-//!
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend035(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_035.tcl");
@@ -468,10 +349,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend035(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 036.
-//!
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend036(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_036.tcl");
@@ -479,10 +356,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend036(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 037.
-//!
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend037(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_037.tcl");
@@ -490,10 +363,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend037(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 038.
-//!
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend038(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_038.tcl");
@@ -501,10 +370,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend038(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 039.
-//!
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend039(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_039.tcl");
@@ -512,10 +377,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend039(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 040.
-//!
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend040(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_040.tcl");
@@ -523,10 +384,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend040(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 041.
-//!
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend041(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_041.tcl");
@@ -534,10 +391,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend041(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 042.
-//!
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend042(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_042.tcl");
@@ -545,10 +398,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend042(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 043.
-//!
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend043(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_043.tcl");
@@ -556,10 +405,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend043(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 044.
-//!
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend044(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_044.tcl");
@@ -567,10 +412,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend044(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 045.
-//!
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend045(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_045.tcl");
@@ -578,10 +419,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend045(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 046.
-//!
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend046(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_046.tcl");
@@ -589,10 +426,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend046(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 047.
-//!
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend047(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_047_metadata.tcl");
@@ -600,10 +433,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend047(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 048.
-//!
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend048(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_048_metadata.tcl");
@@ -611,10 +440,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend048(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 049.
-//!
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend049(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_049_metadata.tcl");
@@ -622,10 +447,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend049(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 050.
-//!
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend050(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_050_metadata.tcl");
@@ -633,10 +454,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend050(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 051.
-//!
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend051(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_051.tcl");
@@ -644,10 +461,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend051(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 052.
-//!
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend052(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_052.tcl");
@@ -655,10 +468,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend052(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 053.
-//!
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend053(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_053.tcl");
@@ -666,10 +475,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend053(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 054.
-//!
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend054(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_054.tcl");
@@ -677,10 +482,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend054(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 055.
-//!
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend055(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_055.tcl");
@@ -688,10 +489,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend055(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 056.
-//!
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend056(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_056.tcl");
@@ -699,10 +496,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend056(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 057.
-//!
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend057(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_057.tcl");
@@ -710,10 +503,6 @@ outcome asiTest_SuppressBlends::testSuppressBlend057(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 058.
-//!
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend058(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_058.tcl");
@@ -721,11 +510,147 @@ outcome asiTest_SuppressBlends::testSuppressBlend058(const int funcID, const boo
 
 //-----------------------------------------------------------------------------
 
-//! Test scenario 059.
-//!
-//! \param[in] funcID ID of the Test Function.
-//! \return true in case of success, false -- otherwise.
 outcome asiTest_SuppressBlends::testSuppressBlend059(const int funcID, const bool)
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_059.tcl");
+}
+
+//-----------------------------------------------------------------------------
+
+outcome asiTest_SuppressBlends::testSuppressBlend060(const int funcID, const bool)
+{
+  return runTestScript(funcID, "editing/kill-blend/kill-blend_060.tcl");
+}
+
+//-----------------------------------------------------------------------------
+
+outcome asiTest_SuppressBlends::testSuppressBlend061(const int funcID, const bool)
+{
+  return runTestScript(funcID, "editing/kill-blend/kill-blend_061.tcl");
+}
+
+//-----------------------------------------------------------------------------
+
+outcome asiTest_SuppressBlends::testSuppressBlend062(const int funcID, const bool)
+{
+  return runTestScript(funcID, "editing/kill-blend/kill-blend_062.tcl");
+}
+
+//-----------------------------------------------------------------------------
+
+outcome asiTest_SuppressBlends::testSuppressBlend063(const int funcID, const bool)
+{
+  return runTestScript(funcID, "editing/kill-blend/kill-blend_063.tcl");
+}
+
+//-----------------------------------------------------------------------------
+
+outcome asiTest_SuppressBlends::testSuppressBlend064(const int funcID, const bool)
+{
+  return runTestScript(funcID, "editing/kill-blend/kill-blend_064.tcl");
+}
+
+//-----------------------------------------------------------------------------
+
+outcome asiTest_SuppressBlends::testSuppressBlend065(const int funcID, const bool)
+{
+  return runTestScript(funcID, "editing/kill-blend/kill-blend_065.tcl");
+}
+
+//-----------------------------------------------------------------------------
+
+outcome asiTest_SuppressBlends::testSuppressBlend066(const int funcID, const bool)
+{
+  return runTestScript(funcID, "editing/kill-blend/kill-blend_066.tcl");
+}
+
+//-----------------------------------------------------------------------------
+
+outcome asiTest_SuppressBlends::testSuppressBlend067(const int funcID, const bool)
+{
+  return runTestScript(funcID, "editing/kill-blend/kill-blend_067.tcl");
+}
+
+//-----------------------------------------------------------------------------
+
+outcome asiTest_SuppressBlends::testSuppressBlend068(const int funcID, const bool)
+{
+  return runTestScript(funcID, "editing/kill-blend/kill-blend_068.tcl");
+}
+
+//-----------------------------------------------------------------------------
+
+outcome asiTest_SuppressBlends::testSuppressBlend069(const int funcID, const bool)
+{
+  return runTestScript(funcID, "editing/kill-blend/kill-blend_069.tcl");
+}
+
+//-----------------------------------------------------------------------------
+
+outcome asiTest_SuppressBlends::testSuppressBlend070(const int funcID, const bool)
+{
+  return runTestScript(funcID, "editing/kill-blend/kill-blend_070.tcl");
+}
+
+//-----------------------------------------------------------------------------
+
+outcome asiTest_SuppressBlends::testSuppressBlend071(const int funcID, const bool)
+{
+  return runTestScript(funcID, "editing/kill-blend/kill-blend_071.tcl");
+}
+
+//-----------------------------------------------------------------------------
+
+outcome asiTest_SuppressBlends::testSuppressBlend072(const int funcID, const bool)
+{
+  return runTestScript(funcID, "editing/kill-blend/kill-blend_072.tcl");
+}
+
+//-----------------------------------------------------------------------------
+
+outcome asiTest_SuppressBlends::testSuppressBlend073(const int funcID, const bool)
+{
+  return runTestScript(funcID, "editing/kill-blend/kill-blend_073.tcl");
+}
+
+//-----------------------------------------------------------------------------
+
+outcome asiTest_SuppressBlends::testSuppressBlend074(const int funcID, const bool)
+{
+  return runTestScript(funcID, "editing/kill-blend/kill-blend_074.tcl");
+}
+
+//-----------------------------------------------------------------------------
+
+outcome asiTest_SuppressBlends::testSuppressBlend075(const int funcID, const bool)
+{
+  return runTestScript(funcID, "editing/kill-blend/kill-blend_075.tcl");
+}
+
+//-----------------------------------------------------------------------------
+
+outcome asiTest_SuppressBlends::testSuppressBlend076(const int funcID, const bool)
+{
+  return runTestScript(funcID, "editing/kill-blend/kill-blend_076.tcl");
+}
+
+//-----------------------------------------------------------------------------
+
+outcome asiTest_SuppressBlends::testSuppressBlend077(const int funcID, const bool)
+{
+  return runTestScript(funcID, "editing/kill-blend/kill-blend_077.tcl");
+}
+
+//-----------------------------------------------------------------------------
+
+outcome asiTest_SuppressBlends::testSuppressBlend078(const int funcID, const bool)
+{
+  return runTestScript(funcID, "editing/kill-blend/kill-blend_078.tcl");
+}
+
+//-----------------------------------------------------------------------------
+
+outcome asiTest_SuppressBlends::testSuppressBlend079(const int funcID, const bool)
+{
+  return runTestScript(funcID, "editing/kill-blend/kill-blend_079.tcl");
 }

@@ -531,6 +531,12 @@ bool asiAlgo_History::CheckConsistency(const TopoDS_Shape& partShape) const
     if ( !leaf->IsActive )
       continue;
 
+    if ( (leaf->TransientPtr.ShapeType() != TopAbs_FACE) &&
+         (leaf->TransientPtr.ShapeType() != TopAbs_EDGE) )
+    {
+      continue;
+    }
+
     // If here, then the item should be alive, so let's check its real status
     // w.r.t. the passed shape.
     if ( !asiAlgo_Utils::Contains(partShape, leaf->TransientPtr) )

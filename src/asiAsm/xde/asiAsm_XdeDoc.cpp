@@ -50,11 +50,15 @@
 #include <CDM_MetaData.hxx>
 #include <gp_Quaternion.hxx>
 #include <IGESCAFControl_Reader.hxx>
+#include <Interface_EntityIterator.hxx>
+#include <Interface_Graph.hxx>
 #include <Interface_Static.hxx>
 #include <Quantity_ColorRGBA.hxx>
 #include <STEPCAFControl_Reader.hxx>
 #include <STEPCAFControl_Writer.hxx>
 #include <STEPControl_Controller.hxx>
+#include <StepData_StepModel.hxx>
+#include <StepShape_AdvancedFace.hxx>
 #include <TColStd_HSequenceOfExtendedString.hxx>
 #include <TDataStd_ChildNodeIterator.hxx>
 #include <TDataStd_Name.hxx>
@@ -68,6 +72,8 @@
 #include <TNaming_Tool.hxx>
 #include <TopExp_Explorer.hxx>
 #include <TopTools_MapOfOrientedShape.hxx>
+#include <Transfer_TransientProcess.hxx>
+#include <TransferBRep.hxx>
 #include <XCAFDoc.hxx>
 #include <XCAFDoc_ColorTool.hxx>
 #include <XCAFDoc_DocumentTool.hxx>
@@ -416,11 +422,11 @@ bool Doc::LoadSTEP(const TCollection_AsciiString& filename,
       return false;
     }
 
-    if (m_progress.IsCancelling())
+    if ( m_progress.IsCancelling() )
       return false;
 
     // Transfer data.
-    if ( !xdeReader.Transfer(m_doc, scope.Next()) )
+    if ( !xdeReader.Transfer( m_doc, scope.Next() ) )
     {
       m_progress.SendLogMessage(LogErr(Normal) << "STEP reader failed (error occurred transferring STEP model to XDE)." );
       //
@@ -428,7 +434,6 @@ bool Doc::LoadSTEP(const TCollection_AsciiString& filename,
       return false;
     }
 
-    this->clearSession(WS);
   }
   catch ( ... )
   {
@@ -447,6 +452,64 @@ bool Doc::LoadSTEP(const TCollection_AsciiString& filename,
   units       = lengthNames.IsEmpty() ? "" : lengthNames.First().ToCString();
   scaleFactor = lengthNames.IsEmpty() ? 1.0
                                       : fromSiName(lengthNames.First());
+
+  if ( readSubshapes )
+  {
+    // Get STEP model.
+    Handle(StepData_StepModel)
+      stepModel = xdeReader.Reader().StepModel();
+
+    const Handle(Transfer_TransientProcess)&
+      TP = xdeReader.Reader().WS()->TransferReader()->TransientProcess();
+
+    // Iterate all entities.
+    int count = 0;
+    Interface_EntityIterator entIt = stepModel->Entities();
+    //
+    for ( ; entIt.More(); entIt.Next() )
+    {
+      const Handle(Standard_Transient)& ent = entIt.Value();
+
+      if ( ent->IsInstance( STANDARD_TYPE(StepShape_AdvancedFace) ) )
+      {
+        ++count;
+
+        Handle(StepShape_AdvancedFace)
+          faceEnt = Handle(StepShape_AdvancedFace)::DownCast(ent);
+
+        Handle(Transfer_Binder) binder = TP->Find(faceEnt);
+        //
+        if ( binder.IsNull() )
+          continue;
+
+        TopoDS_Shape subShape = TransferBRep::ShapeResult(binder);
+        //
+        if ( subShape.IsNull() )
+          continue;
+
+        TDF_Label subShapeLab;
+        //
+        this->GetShapeTool()->Search(subShape, subShapeLab);
+        //
+        if ( subShapeLab.IsNull() )
+          continue;
+
+        Handle(TDF_Attribute) A;
+        //
+        if ( !subShapeLab.FindAttribute(TDataStd_Name::GetID(), A) )
+        {
+          t_asciiString name = TP->Graph().Model()->StringLabel(faceEnt)->String();
+          name += ":";
+          name += count;
+          //
+          TDataStd_Name::Set(subShapeLab, TDataStd_Name::GetID(), name);
+        }
+      }
+    }
+  }
+
+  // Clear at the end, so that transient process is available before this line.
+  this->clearSession(WS);
 
   return true;
 }

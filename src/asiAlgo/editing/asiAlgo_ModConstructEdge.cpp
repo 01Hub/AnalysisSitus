@@ -162,9 +162,9 @@ bool asiAlgo_ModConstructEdge::NewPoint(const TopoDS_Vertex& V,
 
     // Set resolution.
     if ( V.IsPartner(m_edgeInfo.situation.v_s1_s2_t1) )
-      m_edgeInfo.resolution.ivf.Init(P, true);
+      m_edgeInfo.resolution.ivf.Init(P, 0., true);
     else
-      m_edgeInfo.resolution.ivl.Init(P, true);
+      m_edgeInfo.resolution.ivl.Init(P, 0., true);
 
     return this->checkResolvedVertices(); // Check if the vertices are Ok.
   }
@@ -225,7 +225,7 @@ bool asiAlgo_ModConstructEdge::NewPoint(const TopoDS_Vertex& V,
                                               << opFaceName);
 
     // Reuse the old point.
-    ipoint->Init(oldPt, true);
+    ipoint->Init(oldPt, 0., true);
   }
   else if ( numInterPts > 1 )
   {
@@ -279,14 +279,14 @@ bool asiAlgo_ModConstructEdge::NewPoint(const TopoDS_Vertex& V,
     // Initialize intersection point. In case if we have the situation of
     // tangency, we take average point for better precision as multiple points
     // represent just one (though ill-defined) intersection.
-    ipoint->Init(hasTangencyPoints ? avrPoint : chosenPt, true);
+    ipoint->Init(hasTangencyPoints ? avrPoint : chosenPt, 0., true);
   }
   else // One intersection point.
   {
     uncertainty = ipoints(1)->Uncertainty;
 
     // Initialize intersection point.
-    ipoint->Init(ipoints(1)->P, true);
+    ipoint->Init(ipoints(1)->P, 0., true);
   }
 
 #if defined DRAW_DEBUG
@@ -691,9 +691,9 @@ bool asiAlgo_ModConstructEdge::initSituation(const TopoDS_Edge& targetEdge)
    * ============================================ */
 
   // Re-intersect base faces.
-  if ( !this->intersectSurfaces(m_edgeInfo.situation.f_s1,
-                                m_edgeInfo.situation.f_s2,
-                                m_edgeInfo.resolution.icurve) )
+  if ( !asiAlgo_Utils::IntersectSurfaces(m_edgeInfo.situation.f_s1,
+                                         m_edgeInfo.situation.f_s2,
+                                         m_edgeInfo.resolution.icurve) )
   {
     m_progress.SendLogMessage(LogErr(Normal) << "Cannot intersect faces.");
 

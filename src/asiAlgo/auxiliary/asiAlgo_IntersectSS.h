@@ -48,11 +48,14 @@
 //! Surface-Surface intersection tool.
 class asiAlgo_IntersectSS : public ActAPI_IAlgorithm
 {
+  // OpenCascade RTTI
+  DEFINE_STANDARD_RTTI_INLINE(asiAlgo_IntersectSS, ActAPI_IAlgorithm)
+
 public:
 
   asiAlgo_EXPORT
-    asiAlgo_IntersectSS(ActAPI_ProgressEntry progress,
-                        ActAPI_PlotterEntry  plotter);
+    asiAlgo_IntersectSS(ActAPI_ProgressEntry progress = nullptr,
+                        ActAPI_PlotterEntry  plotter  = nullptr);
 
 public:
 

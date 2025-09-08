@@ -20,99 +20,99 @@ if { [check-euler 11] != 1 } {
 }
 
 # Kill-blends.
-if { [kill-blend 33] != 1 } {
+if { [kill-blend -fid 33] != 1 } {
   error "Unexpected result of command."
 }
 #
-if { [kill-blend 26] != 1 } {
+if { [kill-blend -fid 26] != 1 } {
   error "Unexpected result of command."
 }
 #
-if { [kill-blend 24] != 1 } {
+if { [kill-blend -fid 24] != 1 } {
   error "Unexpected result of command."
 }
 #
-if { [kill-blend 17] != 1 } {
+if { [kill-blend -fid 17] != 1 } {
   error "Unexpected result of command."
 }
 #
-if { [kill-blend 15] != 1 } {
+if { [kill-blend -fid 15] != 1 } {
   error "Unexpected result of command."
 }
 #
-if { [kill-blend 8] != 1 } {
+if { [kill-blend -fid 8] != 1 } {
   error "Unexpected result of command."
 }
 #
-if { [kill-blend 6] != 1 } {
+if { [kill-blend -fid 6] != 1 } {
   error "Unexpected result of command."
 }
 #
-if { [kill-blend 28] != 1 } {
+if { [kill-blend -fid 28] != 1 } {
   error "Unexpected result of command."
 }
 #
-if { [kill-blend 384] != 1 } {
+if { [kill-blend -fid 384] != 1 } {
   error "Unexpected result of command."
 }
 #
-if { [kill-blend 382] != 1 } {
+if { [kill-blend -fid 382] != 1 } {
   error "Unexpected result of command."
 }
 #
-if { [kill-blend 388] != 1 } {
+if { [kill-blend -fid 388] != 1 } {
   error "Unexpected result of command."
 }
 #
-if { [kill-blend 386] != 1 } {
+if { [kill-blend -fid 386] != 1 } {
   error "Unexpected result of command."
 }
 #
-if { [kill-blend 496] != 1 } {
+if { [kill-blend -fid 496] != 1 } {
   error "Unexpected result of command."
 }
 #
-if { [kill-blend 626] != 1 } {
+if { [kill-blend -fid 626] != 1 } {
   error "Unexpected result of command."
 }
 #
-if { [kill-blend 494] != 1 } {
+if { [kill-blend -fid 494] != 1 } {
   error "Unexpected result of command."
 }
 #
-if { [kill-blend 623] != 1 } {
+if { [kill-blend -fid 623] != 1 } {
   error "Unexpected result of command."
 }
 #
-if { [kill-blend 502] != 1 } {
+if { [kill-blend -fid 502] != 1 } {
   error "Unexpected result of command."
 }
 #
-if { [kill-blend 620] != 1 } {
+if { [kill-blend -fid 620] != 1 } {
   error "Unexpected result of command."
 }
 #
-if { [kill-blend 500] != 1 } {
+if { [kill-blend -fid 500] != 1 } {
   error "Unexpected result of command."
 }
 #
-if { [kill-blend 626] != 1 } {
+if { [kill-blend -fid 626] != 1 } {
   error "Unexpected result of command."
 }
 #
-if { [kill-blend 624] != 1 } {
+if { [kill-blend -fid 624] != 1 } {
   error "Unexpected result of command."
 }
 #
-if { [kill-blend 498] != 1 } {
+if { [kill-blend -fid 498] != 1 } {
   error "Unexpected result of command."
 }
 #
-if { [kill-blend 621] != 1 } {
+if { [kill-blend -fid 621] != 1 } {
   error "Unexpected result of command."
 }
 #
-if { [kill-blend 496] != 1 } {
+if { [kill-blend -fid 496] != 1 } {
   error "Unexpected result of command."
 }
 

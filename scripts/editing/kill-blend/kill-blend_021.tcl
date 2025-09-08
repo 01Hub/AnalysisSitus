@@ -20,7 +20,7 @@ if { [check-euler 0] != 1 } {
 }
 
 # Kill blend.
-kill-blend 10
+kill-blend -fid 10
 
 # Check Euler-Poincare property of the manifold.
 if { [check-euler 0] != 1 } {

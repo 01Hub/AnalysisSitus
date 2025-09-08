@@ -65,8 +65,8 @@ public:
   //! Initializes Modification.
   //! \param[in] targetEdge edge to rebuild.
   //! \return true in case of success, false -- otherwise.
-  asiAlgo_EXPORT virtual bool
-    Init(const TopoDS_Shape& targetEdge) override;
+  asiAlgo_EXPORT bool
+    Init(const TopoDS_Shape& targetEdge);
 
   //! Sets the collection of intact ("frozen") vertices.
   //! \param[in] vertices collection of vertices to set as frozen.

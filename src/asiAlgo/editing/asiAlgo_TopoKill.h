@@ -76,8 +76,8 @@ public:
   //! \param[in] plotter   Imperative Plotter.
   asiAlgo_EXPORT
     asiAlgo_TopoKill(const TopoDS_Shape&  masterCAD,
-                     ActAPI_ProgressEntry progress,
-                     ActAPI_PlotterEntry  plotter);
+                     ActAPI_ProgressEntry progress = nullptr,
+                     ActAPI_PlotterEntry  plotter = nullptr);
 
 public:
 

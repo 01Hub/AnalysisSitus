@@ -22,23 +22,23 @@ if { [check-euler 7] != 1 } {
 }
 
 # Kill-blends.
-if { [kill-blend 35] != 1 } {
+if { [kill-blend -fid 35] != 1 } {
   error "Unexpected result of command."
 }
 #
-if { [kill-blend 36] != 1 } {
+if { [kill-blend -fid 36] != 1 } {
   error "Unexpected result of command."
 }
 #
-if { [kill-blend 37] != 1 } {
+if { [kill-blend -fid 37] != 1 } {
   error "Unexpected result of command."
 }
 #
-if { [kill-blend 33] != 1 } {
+if { [kill-blend -fid 33] != 1 } {
   error "Unexpected result of command."
 }
 #
-if { [kill-blend 37] != 1 } {
+if { [kill-blend -fid 37] != 1 } {
   error "Unexpected result of command."
 }
 

@@ -37,7 +37,7 @@ if { [llength $blendFaces] != 5 } {
 }
 
 # Kill blend chain starting from the given seed face.
-if { [kill-blend 8] != 1 } {
+if { [kill-blend -fid 8] != 1 } {
   error "Unexpected number of suppressed blend chains."
 }
 

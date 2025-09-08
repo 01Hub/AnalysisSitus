@@ -20,43 +20,43 @@ if { [check-euler 3] != 1 } {
 }
 
 # Kill blends.
-if { [kill-blend 229] != 1 } {
+if { [kill-blend -fid 229] != 1 } {
   error "Unexpected blend suppression result (success expected)."
 }
 #
-if { [kill-blend 230] != 1 } {
+if { [kill-blend -fid 230] != 1 } {
   error "Unexpected blend suppression result (success expected)."
 }
 #
-if { [kill-blend 116] != 1 } {
+if { [kill-blend -fid 116] != 1 } {
   error "Unexpected blend suppression result (success expected)."
 }
 #
-if { [kill-blend 137] != 1 } {
+if { [kill-blend -fid 137] != 1 } {
   error "Unexpected blend suppression result (success expected)."
 }
 #
-if { [kill-blend 208] != 1 } {
+if { [kill-blend -fid 208] != 1 } {
   error "Unexpected blend suppression result (success expected)."
 }
 #
-if { [kill-blend 233] != 1 } {
+if { [kill-blend -fid 233] != 1 } {
   error "Unexpected blend suppression result (success expected)."
 }
 #
-if { [kill-blend 214] != 1 } {
+if { [kill-blend -fid 214] != 1 } {
   error "Unexpected blend suppression result (success expected)."
 }
 #
-if { [kill-blend 212] != 1 } {
+if { [kill-blend -fid 212] != 1 } {
   error "Unexpected blend suppression result (success expected)."
 }
 #
-if { [kill-blend 119] != 1 } {
+if { [kill-blend -fid 119] != 1 } {
   error "Unexpected blend suppression result (success expected)."
 }
 #
-if { [kill-blend 121] != 1 } {
+if { [kill-blend -fid 121] != 1 } {
   error "Unexpected blend suppression result (success expected)."
 }
 

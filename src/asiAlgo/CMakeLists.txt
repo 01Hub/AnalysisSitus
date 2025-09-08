@@ -201,6 +201,8 @@ set (blends_H_FILES
   blends/asiAlgo_BlendTopoCondition.h
   blends/asiAlgo_BlendTopoConditionFF.h
   blends/asiAlgo_BlendTopoConditionFFIsolated.h
+  blends/asiAlgo_BlendTopoConditionFFIsolatedShell.h
+  blends/asiAlgo_BlendTopoConditionFFIsolatedShellComplex.h
   blends/asiAlgo_BlendTopoConditionFFOrdinaryEBF.h
   blends/asiAlgo_BlendTopoConditionFFOrdinaryVBF.h
   blends/asiAlgo_BlendType.h
@@ -209,10 +211,12 @@ set (blends_H_FILES
   blends/asiAlgo_FindSmoothEdges.h
   blends/asiAlgo_FindSpringEdges.h
   blends/asiAlgo_FindTermEdges.h
+  blends/asiAlgo_RebuildIsolatedEdgeShell.h
   blends/asiAlgo_RecognizeBlends.h
   blends/asiAlgo_RecognizeEBF.h
   blends/asiAlgo_RecognizeVBF.h
   blends/asiAlgo_SuppressBlendChain.h
+  blends/asiAlgo_SuppressBlendShell.h
   blends/asiAlgo_SuppressBlendsInc.h
 )
 set (blends_CPP_FILES
@@ -222,10 +226,12 @@ set (blends_CPP_FILES
   blends/asiAlgo_FindSmoothEdges.cpp
   blends/asiAlgo_FindSpringEdges.cpp
   blends/asiAlgo_FindTermEdges.cpp
+  blends/asiAlgo_RebuildIsolatedEdgeShell.cpp
   blends/asiAlgo_RecognizeBlends.cpp
   blends/asiAlgo_RecognizeEBF.cpp
   blends/asiAlgo_RecognizeVBF.cpp
   blends/asiAlgo_SuppressBlendChain.cpp
+  blends/asiAlgo_SuppressBlendShell.cpp
   blends/asiAlgo_SuppressBlendsInc.cpp
 )
 
@@ -312,6 +318,7 @@ set (editing_H_FILES
   editing/asiAlgo_Join3dEdges.h
   editing/asiAlgo_ModBase.h
   editing/asiAlgo_ModConstructEdge.h
+  editing/asiAlgo_ModConstructEdgeShell.h
   editing/asiAlgo_ModEdgeInfo.h
   editing/asiAlgo_Naming.h
   editing/asiAlgo_NamingInfo.h
@@ -346,6 +353,7 @@ set (editing_CPP_FILES
   editing/asiAlgo_Join3dEdges.cpp
   editing/asiAlgo_ModBase.cpp
   editing/asiAlgo_ModConstructEdge.cpp
+  editing/asiAlgo_ModConstructEdgeShell.cpp
   editing/asiAlgo_Naming.cpp
   editing/asiAlgo_NamingInfo.cpp
   editing/asiAlgo_RebuildEdge.cpp

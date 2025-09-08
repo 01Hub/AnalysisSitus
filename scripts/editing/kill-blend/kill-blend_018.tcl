@@ -20,15 +20,15 @@ if { [check-euler 4] != 1 } {
 }
 
 # Kill-blends.
-if { [kill-blend 7] != 1 } {
+if { [kill-blend -fid 7] != 1 } {
   error "Unexpected result of command."
 }
 #
-if { [kill-blend 8] != 1 } {
+if { [kill-blend -fid 8] != 1 } {
   error "Unexpected result of command."
 }
 #
-if { [kill-blend 9] != 1 } {
+if { [kill-blend -fid 9] != 1 } {
   error "Unexpected result of command."
 }
 

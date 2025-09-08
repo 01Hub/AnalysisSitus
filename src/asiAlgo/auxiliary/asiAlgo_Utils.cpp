@@ -63,6 +63,7 @@ typedef rapidjson::Document::Object    t_jsonObject;
 #include <asiAlgo_ClassifyPointFace.h>
 #include <asiAlgo_ConvertCanonical.h>
 #include <asiAlgo_IGES.h>
+#include <asiAlgo_IntersectSS.h>
 #include <asiAlgo_FeatureAttrAngle.h>
 #include <asiAlgo_FeatureAttrArea.h>
 #include <asiAlgo_FeatureAttrAxialRange.h>
@@ -5433,12 +5434,17 @@ void asiAlgo_Utils::RebuildBounds(TopoDS_Shape& shape)
 //-----------------------------------------------------------------------------
 
 TopoDS_Edge asiAlgo_Utils::GetFreeEdge(const TopTools_IndexedDataMapOfShapeListOfShape& EF,
-                                       const TopoDS_Vertex&                             hint)
+                                       const TopoDS_Vertex&                             hint,
+                                       const TopoDS_Edge&                               exclude)
 {
   // Take an edge that contains the passed "hint" vertex and belongs to one face.
   for ( int k = 1; k <= EF.Extent(); ++k )
   {
-    const TopoDS_Edge&          E  = TopoDS::Edge( EF.FindKey(k) );
+    const TopoDS_Edge& E  = TopoDS::Edge( EF.FindKey(k) );
+    //
+    if ( E.IsPartner(exclude) )
+      continue;
+
     const TopTools_ListOfShape& Fs = EF.FindFromIndex(k);
     //
     if ( Fs.Extent() != 1 )
@@ -7352,4 +7358,37 @@ TColStd_PackedMapOfInteger
   GetEdgesParallelTo(fid, aag, gp_Dir2d(0., 1.), tolAngDeg, res);
 
   return res;
+}
+//-----------------------------------------------------------------------------
+
+bool asiAlgo_Utils::IntersectSurfaces(const TopoDS_Face&                   F1,
+                                      const TopoDS_Face&                   F2,
+                                      Handle(asiAlgo_IntersectionCurveSS)& res)
+{
+  // Get host surfaces to re-intersect
+  Handle(Geom_Surface) S1 = BRep_Tool::Surface(F1);
+  Handle(Geom_Surface) S2 = BRep_Tool::Surface(F2);
+
+  // Choose tight precision to be as accurate as possible
+  const double prec = Precision::Confusion();
+
+  // Intersection curves
+  asiAlgo_IntersectionCurvesSS icurves;
+
+  // Intersect
+  asiAlgo_IntersectSS interSS;
+  //
+  if ( !interSS(S1, S2, prec, icurves) )
+  {
+    return false;
+  }
+
+  if ( icurves.Length() != 1 )
+  {
+    return false;
+  }
+
+  res = icurves(1);
+
+  return true;
 }

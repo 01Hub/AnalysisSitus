@@ -22,7 +22,7 @@ if { [check-euler 0] != 1 } {
 disable-notifier
 
 # Attempt to kill blend.
-if { [kill-blend 3] == 1 } {
+if { [kill-blend -fid 3] == 1 } {
   error "Unexpected result of blend suppression (failure expected)."
 }
 

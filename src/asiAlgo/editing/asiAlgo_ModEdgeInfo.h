@@ -86,17 +86,41 @@ public:
     //! Auxiliary structure representing the result of vertex computation.
     struct t_vertexStatus
     {
-      t_vertexStatus() : done(false) {} //!< Default ctor.
+      t_vertexStatus() : param(0.), done(false) {} //!< Default ctor.
 
       //! Initializes the vertex status structure.
-      void Init(const gp_Pnt& _point, const bool _done)
+      void Init(const gp_Pnt& _point,const double _param, const bool _done)
       {
         this->point = _point;
+        this->param = _param;
         this->done  = _done;
       }
 
       gp_Pnt point; //!< Vertex coordinates.
+      double param; //!< Vertex parameter on the corresponding edge.
       bool   done;  //!< True if the coordinates were initialized.
+    };
+
+    struct t_edgeStatus
+    {
+      t_edgeStatus() : done(false) {} //!< Default ctor.
+
+      t_edgeStatus(const Handle(Geom_Curve)& _curve, const bool _done)
+      {
+        this->Init(_curve, _done);
+      }
+
+      //! Initializes the edge status structure.
+      void Init(const Handle(Geom_Curve)& _curve, const bool _done)
+      {
+        this->curve = _curve;
+        this->done  = _done;
+      }
+
+      Handle(Geom_Curve) curve; //!< Geometric support.
+      bool               done;  //!< True if the structure was initialized.
+
+      NCollection_DataMap<TopoDS_Vertex, t_vertexStatus, asiAlgo_ShapePartnerHasher> extremities;
     };
 
     //! Intersection curve between the owner faces (f_1 and f_2).
@@ -107,6 +131,8 @@ public:
 
     //! Intersection point to recover the geometric support of v_last.
     t_vertexStatus ivl;
+
+    NCollection_DataMap<TopoDS_Edge, t_edgeStatus, asiAlgo_ShapePartnerHasher> edgeFan;
   };
 
 public:

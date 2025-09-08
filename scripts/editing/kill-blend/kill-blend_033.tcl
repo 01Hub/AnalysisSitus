@@ -30,7 +30,7 @@ if { [check-euler 0] != 1 } {
 }
 
 # Kill blend chain starting from the given seed face.
-if { [kill-blend 3] != 1 } {
+if { [kill-blend -fid 3] != 1 } {
   error "Unexpected number of suppressed blend chains."
 }
 

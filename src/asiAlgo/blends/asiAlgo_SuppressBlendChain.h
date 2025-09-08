@@ -32,7 +32,7 @@
 #define asiAlgo_SuppressBlendChain_h
 
 // asiAlgo includes
-#include <asiAlgo_BlendTopoCondition.h>
+#include <asiAlgo_BlendTopoConditionFFIsolatedShell.h>
 
 // Active Data includes
 #include <ActAPI_IAlgorithm.h>
@@ -97,6 +97,14 @@ public:
     GetChainFaces() const;
 
 public:
+
+  //! Turns on/off Euler-only mode of processing. In this mode, (disabled
+  //! by default) the algorithm will not perform geometry normalization
+  //! process.
+  void SetEulerOnly(const bool on)
+  {
+    m_bEulerOnly = on;
+  }
 
   //! Accessor for the result shape.
   //! \return result shape.
@@ -167,6 +175,34 @@ protected:
   asiAlgo_EXPORT bool
     isValidFace(const TopoDS_Face& face) const;
 
+  //! Checks if we are in the case of a single isolated blend on a shell and this
+  //! is the "complex" situation, i.e., we wouldn't use Euler ops here.
+  //! \param[out] cond the corresponding topological situation.
+  //! \return true/false.
+  template<typename TCondition> bool
+    isIsolatedBlendShell(Handle(TCondition)& cond) const
+  {
+    // Special case for isolated blends on shells.
+    bool isBlendOnShell = false;
+    //
+    Handle(TCondition) ffIsolatedShell;
+    //
+    if ( m_workflow.topoCondition->Extent() == 1 )
+    {
+      asiAlgo_HBlendTopoConditionMap::Iterator cit(*m_workflow.topoCondition);
+
+      ffIsolatedShell = Handle(TCondition)::DownCast( cit.Value() );
+      //
+      if ( !ffIsolatedShell.IsNull() )
+      {
+        isBlendOnShell = true;
+        cond           = ffIsolatedShell;
+      }
+    }
+
+    return isBlendOnShell;
+  }
+
 // INPUTS:
 protected:
 
@@ -201,6 +237,9 @@ protected:
 
   //! Number of suppressed chains.
   int m_iSuppressedChains;
+
+  //! Whether to enforce Euler mode.
+  bool m_bEulerOnly;
 
 };
 

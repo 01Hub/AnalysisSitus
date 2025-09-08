@@ -20,7 +20,7 @@ if { [check-euler 3] != 1 } {
 }
 
 # Kill blends.
-if { [kill-blend 217] != 1 } {
+if { [kill-blend -fid 217] != 1 } {
   error "Unexpected blend suppression result (success expected)."
 }
 

@@ -18,22 +18,22 @@ if { [check-euler 8] != 1 } {
 }
 
 # Kill blend face.
-if { [kill-blend 175] != 1 } {
+if { [kill-blend -fid 175] != 1 } {
   error "Unexpected result of command."
 }
 
 # Kill blend face.
-if { [kill-blend 171] != 1 } {
+if { [kill-blend -fid 171] != 1 } {
   error "Unexpected result of command."
 }
 
 # Kill blend face.
-if { [kill-blend 169] != 1 } {
+if { [kill-blend -fid 169] != 1 } {
   error "Unexpected result of command."
 }
 
 # Kill blend face.
-if { [kill-blend 163] != 1 } {
+if { [kill-blend -fid 163] != 1 } {
   error "Unexpected result of command."
 }
 

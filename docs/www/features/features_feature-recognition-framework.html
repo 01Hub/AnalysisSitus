@@ -92,11 +92,15 @@
 <h2 id="toc-featrec-motivation">Motivation</h2>
 
 <p>
-  <i>Form features</i> or simply <i>features</i> are groups of CAD faces or volume elements that are meaningful for a specific engineering activity or application. In most cases, <i>design</i> and <i>manufacturing</i> features are not the same things because a CAD part is not modelled (digitally) the same way it is manufactured. Regardless of its type, a feature is a carrier of domain knowledge associated with the geometry of a part. A cornerstone problem for bridging CAD and CAM software is how to match form features with the corresponding machining programs. We recommend our readers to familiarize themselves with the paper by <a href="../references.html#wu-1996">[Wu et al, 1996]</a> that gives a clear introduction to the feature recognition area of research.
+  <i>Form features</i> or simply <i><a href="./features_recognition-anatomy-of-feature.html">features</a></i> are groups of CAD faces or volume elements that are meaningful for a specific engineering activity or application. In most cases, <i>design</i> and <i>manufacturing</i> features are not the same things because a CAD part is not modelled (digitally) the same way it is manufactured. Regardless of its type, a feature is a carrier of domain knowledge associated with the geometry of a part. A cornerstone problem for bridging CAD and CAM software is how to match form features with the corresponding machining programs. We recommend our readers to familiarize themselves with the paper by <a href="../references.html#wu-1996">[Wu et al, 1996]</a> that gives a clear introduction to the feature recognition area of research.
 </p>
 
 <p>
-  Although it might be possible to design a CAD part in terms of its ultimate manufacturing features, such an approach is not widely used and is generally considered a bad idea <a href="../references.html#vandenbrande-requicha-1993">[Vandenbrande and Requicha, 1993]</a>. Therefore, even when the design features are known from the originating CAD system, they have to be converted to the manufacturing features to generate NC code. Then, more often than not, the design features are not even available because of lossy data exchange between the employed CAD and CAM packages. As a result, feature recognition had become a fundamental problem in the computer-aided design field.
+  Although it might be possible to design a CAD part in terms of its ultimate manufacturing features, such an approach is not widely used and is generally considered a bad idea <a href="../references.html#vandenbrande-requicha-1993">[Vandenbrande and Requicha, 1993]</a>. Moreover, all commercial CAD software packages available today work with design features. Therefore to bridge CAD and CAM, the design features have to be converted to the manufacturing features to generate NC code. Then, more often than not, the design features are not even available because of lossy data exchange between the employed CAD and CAM packages. As a result, feature recognition had become a fundamental problem in the computer-aided design field and remains so.
+</p>
+
+<p class="note">
+  It appears that Analysis Situs is the only open-sourced CAD feature recognition software package available on the market. It goes hand in hand with the open-sourced <a href="https://opengeom.org">OpenCascade</a> CAD geometric kernel and supplements it with the very notion of a feature and the algorithmic infrastructure to recognize features from "dumb" B-rep geometry.
 </p>
 
 <p>
@@ -108,15 +112,15 @@
 
   <li><b>Direct editing.</b> Direct editing is opposed to history-based editing in the sense that direct editing operations (push/pull, face tweaking, etc.) do not rely on the availability of design features somewhere in a feature tree. Instead, direct editing operators perform local feature recognition in the affected area. Knowing local features allows for changing the part's geometry without corrupting its original design intent.</li>
 
-  <li><b>CAD part simplification (defeaturing).</b> Strictly speaking, simplification (or "defeaturing") is yet another type of direct editing. Simplification is often used to prepare design models for numerical simulation or consumption by downstream systems that do not speak the "CAD language" natively (e.g., for gaming engines). To simplify a feature (e.g., to removal a drilled hole), one needs to recognize that feature in the CAD part in the first place.</li>
+  <li><b>CAD part simplification (defeaturing).</b> Strictly speaking, simplification (or "defeaturing") is yet another type of direct editing. Simplification is often used to prepare design models for numerical simulation or consumption by downstream systems that do not speak the "CAD language" natively (e.g., for game engines or Web visualization tools). To simplify a feature (e.g., to remove a drilled hole), one needs to recognize this feature in the CAD part in the first place.</li>
 
-  <li><b>Manufacturing cost estimation.</b> Digital manufacturing (or "Manufacturing as a Service") is a growing industry. It is often necessary to assess the expected production costs for a CAD part before placing the order. Those costs would naturally include the milling, turning or 3D printing time that highly correlates with the part's features. Therefore, feature recognition is required for accurate machining time estimation.</li>
+  <li><b>Franrication cost estimation (quotation).</b> Digital manufacturing (or "<a href="https://quaoar.su/blog/page/maas-geometric-kernel">Manufacturing as a Service</a>") is a growing industry. It is often necessary to assess the expected production costs for a CAD part before placing the order. Those costs would naturally include the milling, turning or 3D printing time that highly correlates with the part's features. Therefore, feature recognition is required for accurate machining time estimation.</li>
 
-  <li><b>Manufacturing planning.</b> Even if the design features are known from the originating CAD system (and that is often not the case), automated CNC manufacturing would require specific <i>manufacturing features</i> instead of "form" as-designed features.</li>
+  <li><b>Manufacturing planning.</b> Even if the design features are known from the originating CAD system (and that is often not the case), automated CNC manufacturing would require specific <i>manufacturing features</i> instead of "form" as-designed features. The corresponding CAM features will be used to construct the cutting trajectories for the CNC machines.</li>
 </ol>
 
 <p>
-  To our knowledge, Analysis Situs is the first, and the only open-sourced CAD software aimed to provide general feature recognition functionality.
+  To our knowledge, Analysis Situs is the first, and the only open-sourced CAD software aimed to provide general feature recognition functionality. Surprisingly, traditional CAD kernels (such as Parasolid, ACIS or OpenCascade) do not provide rich feature recognition abilities (if any) because speaking the language of features is impossible without touching the manufacturing layer of reality (that is traditionally abstracted away from CAD kernels).
 </p>
 
 <h2 id="toc-featrec-naive">Why naive approach is not the best?</h2>
@@ -134,31 +138,41 @@
 <!-- <h3 id="toc-featrec-naive-inter">Interacting or generalized features</h3> -->
 
 <p>
-  It is relatively easy to extract all plain cylindrical holes out of a CAD model if you are well equipped and know how to program (Python can be just fine, although we prefer C++ here). The things get more laborious if you need to distinguish between plain, countersunk, counterbored and counterdrilled holes.
+  It is relatively easy to extract all plain cylindrical holes out of a CAD model if you are well equipped and know how to program (Python can be just fine, although we prefer C++ for the sake of performance and high level of control). The things get more laborious if you need to distinguish between plain, countersunk, counterbored and counterdrilled holes.
 </p>
 
 <div align="center"><img src="../imgs/situ_featrec-drilled-holes.png"/></div>
 
 <p>
-  Looking at the image above, you can imagine a few more combinations of countersinks and counterbores, including variations of blind and through holes. The number of possible feature patterns is quite big even for such a simple thing as a drilled hole. Now imagine that these holes perforate each other:
+  Looking at the image above, you can picture some more combinations of countersinks and counterbores, including variations of blind and through holes. The number of possible feature patterns is vast even for such a simple thing as a drilled hole. Now imagine that these holes penetrate into each other:
 </p>
 
 <div align="center"><img src="../imgs/situ_featrec-interacting-holes.gif"/></div>
 
 <p>
-  Even without interactions, some holes could not be easily classified as they correspond to a sequence of milling operations, such as boring stacked up steps:
+  Even without interactions, some holes could not easily be classified as they correspond to a sequence of milling operations, such as boring a compound of holes:
 </p>
 
 <div align="center"><img src="../imgs/situ_featrec-complex-machined-hole.png"/></div>
 
 <p>
-  In the presence of interacting and complex features, simple scanning technique becomes error-prone unless it is equipped with a rich set of topologic and geometric checks all applied following some specific recognition strategy. Elaborating such a strategy is not a trivial exercise, although the heuristics employed down the road might not be that complicated.
+  In the presence of interacting and complex features, simple scanning technique becomes error-prone unless it is equipped with a rich set of topologic and geometric checks all applied following some specific recognition strategy. Elaborating such a strategy is not a trivial exercise, although the heuristics employed down the road might not be that complicated. The recognition strategies would be different for various feature types:
 </p>
+
+<ul>
+  <li class="fancy_ul_item">Drilled holes</li>
+  <li class="fancy_ul_item">2D pockets</li>
+  <li class="fancy_ul_item">Fillets</li>
+  <li class="fancy_ul_item">Chamfers</li>
+  <li class="fancy_ul_item">Turning features</li>
+  <li class="fancy_ul_item">3D-milled features</li>
+  <li class="fancy_ul_item">Etc.</li>
+</ul>
 
 <!-- <h3 id="toc-featrec-naive-ds">Data structures</h3> -->
 
 <p>
-  The principal data structure guiding feature recognition is, of course, the boundary representation of a CAD part itself. Since Analysis Situs is based on OpenCascade, we employ its minimalistic B-rep structure that does not support neither user-defined attributes nor convenient methods of iteration (such as back-references and circulators). Therefore, a computationally efficient feature recognition algorithm should employ some extra data structures, such as:
+  The principal data structure guiding feature recognition is, of course, the boundary representation of a CAD part itself. Since Analysis Situs is based on <a href="https://opengeom.org">OpenCascade</a>, we employ its minimalistic B-rep structure that does not support neither user-defined attributes nor convenient methods of iteration (such as back-references and circulators). Therefore, a computationally efficient feature recognition algorithm should employ some extra data structures, such as:
 </p>
 
 <ol>
@@ -176,11 +190,7 @@
 <!-- <h3 id="toc-featrec-naive-formalism">Lack of formalism</h3> -->
 
 <p>
-  A <i>sound idea</i> is the key ingerient to any geometric algorithm. If a good idea is missing (and that is often the case with naive scan approaches), the algorithm has good chances to become a "big ball of mud" <a href="../references.html#big-ball-of-mood">[Foote and Yoder, 1997]</a>, i.e. a piece of puzzled non-maintainable code.
-</p>
-
-<p>
-  Many scientific papers and technical reports have been published with the aim to document a well-proven feature recognition method. One of such methods consists in injecting the formalism of graph theory aimed at building up the graph-based abstraction of the recognition problem. The driving idea here consists of converting the geometric representation of a CAD part to a pure topological representation which facilitates computation.
+  A <i>sound idea</i> is the key ingerient to any geometric algorithm. If a good idea is missing (and that is often the case with naive scan approaches), the algorithm has good chances to become a "big ball of mud" <a href="../references.html#big-ball-of-mood">[Foote and Yoder, 1997]</a>, i.e. a piece of puzzled non-maintainable code. Many scientific papers and technical reports have been published with the aim to document a well-proven feature recognition method. One of such methods consists in injecting the formalism of graph theory aimed at building up the graph-based abstraction of the recognition problem. The driving idea here consists of converting the geometric representation of a CAD part to a pure topological representation that facilitates computation. <em>Graph-based formalism is a central idea behind the feature recognition framework of Analysis Situs.</em>
 </p>
 
 <h1 id="toc-graphbased">Graph-based feature recognition</h1>
@@ -188,14 +198,14 @@
 <h2 id="toc-graphbased-intro">Introduction</h2>
 
 <p>
-  Analysis Situs is mainly focused on graph-based feature recognition. In this graph-based recognition method, the initial B-rep model is enriched with a supplementary descriptor named <a href="features_aag.html">Attributed Adjacency Graph (AAG)</a>. You can read more about the benefits of using graph formalism in our paper <a href="../references.html#slyadnev-graphs-2020">[Slyadnev et al, 2020]</a>.
+  Analysis Situs is mainly focused on graph-based feature recognition. In the graph-based recognition paradigm, the initial B-rep model is enriched with a supplementary descriptor named <a href="features_aag.html">Attributed Adjacency Graph (AAG)</a>. You can read more about the benefits of using graph formalism in our paper <a href="../references.html#slyadnev-graphs-2020">[Slyadnev et al, 2020]</a>.
 </p>
 
 <p>
   AAG was introduced as a concept back in eighties. You can read a paper by <a href="../references.html#joshi-chang-1988">[Joshi and Chang, 1988]</a> where they describe how an adjacency graph can help in the recognition of subtractive features, such as slots or steps.
 </p>
 
-<div align="center"><img src="../imgs/joshi-chang.png"/></div>
+<div align="center"><a href="http://quaoar.su/files/papers/feature_recognition/Joshi,%20Chang%20-%201988%20-%20Graph-based%20heuristics%20for%20recognition%20of%20machined%20features%20from%20a%203D%20solid%20model.pdf"><img src="../imgs/joshi-chang.png"/></a></div>
 
 <p>
   AAG captures the neighborhood relation between the CAD faces. It does not matter how many edges the given two faces have in common: it the terms of adjacency, the graph nodes corresponding to those faces will have exactly one undirected arc in between. Then, there are attributes on the graph. The minimal information required for feature recognition is a Boolean flag indicating if the corresponding <a href="./features_check-dih-angles.html">dihedral angle</a> is concave or convex. The following image illustrates AAG of a box shape. We use a color code to denote the dihedral angle type (green for convex and red for concave).
@@ -205,10 +215,12 @@
 
 <p class="note">
   People apply different techniques for feature recognition. You're not obliged to use AAG. A more simple technique would be scanning your model like we mentioned before, and this way to use the same neighborhood relations between the B-rep entities without abstracting them to a graph structure. Iterating through B-rep faces, you can consult the types of surfaces, the corresponding normal fields, orientations, etc. Such techniques are based on programmatic rules (C++ logic) and do not take advantage of graph formalism in explicit form. The main reason of introducing AAG in Analysis Situs was to abstract topology from geometry and this way switch from geometry to the language of graphs. In the terms of graph theory, a feature is then a subgraph of an AAG.
+  <br><br>
+  <em>We have applied this graph-based technique of feature recognition in dozens of industrial projects and we're convinced that it's the right thing to do.</em>
 </p>
 
 <p>
-  The idea of graph-based feature recognition is finding features as subgraphs of AAG. This is basically what Analysis Situs was originally designed for: adding feature recognition logic on top of OpenCascade kernel. The following tools of graph theory become available with an AAG at hand:
+  The goal of graph-based feature recognition is to locate features as subgraphs of AAG. Analysis Situs was originally developed to add feature recognition logic to the OpenCascade kernel. With an AAG, you can access the following graph theory tools:
 </p>
 
 <ol>
@@ -220,7 +232,7 @@
 <div align="center"><img src="../imgs/aag-box-fillets.png"/></div>
 
 <p>
-  The following image illustrates an application of AAG to the recognition of sheet metal parts. We can exploit the fact that removing all thickness faces in a part separates the graph onto two connected components corresponding to the upper and lower sides of a two-sided part.
+  The following image illustrates an application of AAG to the <a href="../featuresext/features_smru-about.html">recognition of sheet metal parts</a>. We can exploit the fact that removing all thickness faces in a part separates the graph onto two connected components corresponding to the upper and lower sides of a two-sided part.
 </p>
 
 <div align="center"><img src="../imgs/aag-sm.png"/></div>

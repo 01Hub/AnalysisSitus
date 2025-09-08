@@ -57,46 +57,6 @@ asiAlgo_ModBase::asiAlgo_ModBase(ActAPI_ProgressEntry notifier,
 
 //-----------------------------------------------------------------------------
 
-bool asiAlgo_ModBase::intersectSurfaces(const TopoDS_Face&                   F1,
-                                        const TopoDS_Face&                   F2,
-                                        Handle(asiAlgo_IntersectionCurveSS)& res) const
-{
-  // Get host surfaces to re-intersect
-  Handle(Geom_Surface) S1 = BRep_Tool::Surface(F1);
-  Handle(Geom_Surface) S2 = BRep_Tool::Surface(F2);
-
-  // Choose tight precision to be as accurate as possible
-  const double prec = Precision::Confusion();
-
-  // Intersection curves
-  asiAlgo_IntersectionCurvesSS icurves;
-
-  // Intersect
-  asiAlgo_IntersectSS interSS(m_progress, m_plotter);
-  //
-  if ( !interSS(S1, S2, prec, icurves) )
-  {
-    m_progress.SendLogMessage( LogErr(Normal) << "Cannot construct intersection curve for two faces." );
-    return false;
-  }
-
-  if ( icurves.Length() != 1 )
-  {
-    m_progress.SendLogMessage( LogErr(Normal) << "Unexpected number of intersection curves: %1." << icurves.Length() );
-    return false;
-  }
-
-  res = icurves(1);
-
-#if defined DRAW_DEBUG
-  m_plotter.DRAW_CURVE(new Geom_TrimmedCurve(res->C, -15, -12), Color_Violet, "intersectFaces:icurve");
-#endif
-
-  return true;
-}
-
-//-----------------------------------------------------------------------------
-
 bool asiAlgo_ModBase::intersectCurves(const Handle(Geom_Curve)&            C1,
                                       const double                         f1,
                                       const double                         l1,
