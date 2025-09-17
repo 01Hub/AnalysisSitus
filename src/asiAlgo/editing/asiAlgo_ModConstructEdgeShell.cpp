@@ -169,6 +169,14 @@ bool asiAlgo_ModConstructEdgeShell::NewCurve(const TopoDS_Edge&  E,
   {
     if ( Vf.IsPartner(m_edgeInfo.situation.v_s1_s2_t2) )
     {
+      if ( m_edgeInfo.resolution.ivl.point.Distance( BRep_Tool::Pnt(Vl) ) < Precision::Confusion() )
+      {
+        m_progress.SendLogMessage(LogErr(Normal) << "Cannot build a line segment.");
+
+        this->SetErrorStateOn();
+        return false;
+      }
+
       Handle(Geom_TrimmedCurve)
         line = GC_MakeSegment( m_edgeInfo.resolution.ivl.point, BRep_Tool::Pnt(Vl) );
       //
@@ -178,6 +186,14 @@ bool asiAlgo_ModConstructEdgeShell::NewCurve(const TopoDS_Edge&  E,
     }
     else if ( Vl.IsPartner(m_edgeInfo.situation.v_s1_s2_t2) )
     {
+      if ( m_edgeInfo.resolution.ivl.point.Distance( BRep_Tool::Pnt(Vf) ) < Precision::Confusion() )
+      {
+        m_progress.SendLogMessage(LogErr(Normal) << "Cannot build a line segment.");
+
+        this->SetErrorStateOn();
+        return false;
+      }
+
       Handle(Geom_TrimmedCurve)
         line = GC_MakeSegment( BRep_Tool::Pnt(Vf), m_edgeInfo.resolution.ivl.point );
       //

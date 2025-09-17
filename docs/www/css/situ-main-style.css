@@ -403,6 +403,20 @@ a.footer-href {
   transition: border-color ease-in-out .15s,box-shadow ease-in-out .15s;
 }
 
+.community_ul_item {
+  content: ' - ';
+  color: rgb(243, 81, 11);
+  list-style-position: outside;
+  margin-left: 50px;
+  font-size: 1.0em;
+  letter-spacing: 0px;
+  list-style-type: circle;
+}
+
+.fancy_ul_item {
+  padding-bottom: 15px;
+}
+
 .fancy_ul_item::marker {
   content: '   >>> ';
   color: rgb(10,70,140);
