@@ -763,7 +763,7 @@ namespace
       {
       }
 
-      void Define(edgeInfo* info)
+      void Define(const Handle(edgeInfo)& info)
       {
         m_targetEdgeInfo = info;
       }
@@ -1113,19 +1113,19 @@ bool findRayPositionAtParam(boxBndTree&                 bbTree,
     return false;
   }
 
-  edgeInfo rayShiftEdge( shiftEdge, plane, edgeData->index );
+  Handle(edgeInfo) rayShiftEdge = new edgeInfo( shiftEdge, plane, edgeData->index );
 
-  rayShiftEdge.isShiftEdge = true;
+  rayShiftEdge->isShiftEdge = true;
 
-  treeSelector.Define( &rayShiftEdge );
+  treeSelector.Define( rayShiftEdge );
 
   bbTree.Select( treeSelector );
 
   // Get closest intersected edges info if any.
-  for ( const auto& iInfoRes : rayShiftEdge.intersected2DParams )
+  for ( const auto& iInfoRes : rayShiftEdge->intersected2DParams )
   {
     gp_Pnt2d iP;
-    rayShiftEdge.C2d->D0( *iInfoRes.param, iP );
+    rayShiftEdge->C2d->D0( *iInfoRes.param, iP );
 
     const double dist = shiftPnt.Distance( plane->Value( iP.X(), iP.Y() ) );
 
