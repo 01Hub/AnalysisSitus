@@ -101,17 +101,17 @@ bool asiAlgo_FindSpringEdges::PerformForFace(const int                         f
 
   // Get face of interest and its host surface.
   const TopoDS_Face& A = m_aag->GetFace(face_idx);
-  BRepAdaptor_Surface AS(A);
+  BRepAdaptor_Surface AS(A, false);
 
   // Get all smoothly connected neighbor faces.
-  const TColStd_PackedMapOfInteger& smoothNeighbors = m_aag->GetNeighborsThru(face_idx, smooth_edge_ids);
+  const asiAlgo_Feature& smoothNeighbors = m_aag->GetNeighborsThru(face_idx, smooth_edge_ids);
   //
-  for ( TColStd_MapIteratorOfPackedMapOfInteger nit(smoothNeighbors); nit.More(); nit.Next() )
+  for ( asiAlgo_Feature::Iterator nit(smoothNeighbors); nit.More(); nit.Next() )
   {
     // Get neighbor face and its host surface.
     const int           neighbor_idx = nit.Key();
     const TopoDS_Face&  B            = m_aag->GetFace(neighbor_idx);
-    BRepAdaptor_Surface BS(B);
+    BRepAdaptor_Surface BS(B, false);
 
     // Pick up just any common edge between the two faces. This edges is by
     // construction a smooth edge.

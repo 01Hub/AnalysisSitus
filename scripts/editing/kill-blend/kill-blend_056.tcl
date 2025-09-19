@@ -20,8 +20,8 @@ if { [check-euler 5] != 1 } {
 }
 
 # Kill blends.
-if { [kill-blends-inc] != 8 } {
-  error "Unexpected blend suppression result (success expected)."
+if { [kill-blends-inc] != 0 } {
+  error "Unexpected result of incremental suppressor."
 }
 
 # Check Euler-Poincare property of the manifold.

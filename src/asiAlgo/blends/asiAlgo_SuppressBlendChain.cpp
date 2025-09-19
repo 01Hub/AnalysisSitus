@@ -51,6 +51,30 @@
 
 //-----------------------------------------------------------------------------
 
+bool asiAlgo_SuppressBlendChain::IsValidFace(const TopoDS_Face& face)
+{
+  asiAlgo_CheckValidity checker;
+
+  // This calibrated value is used to compensate weird tolerances which
+  // happen to be insufficient to cover tiny contour gaps.
+  const double tol = checker.GetMaxTolerance(face)*5.0;
+
+  // Perform basic check.
+  bool ok = checker.HasAllClosedWires(face, tol) &&
+    !checker.HasEdgesWithoutVertices(face);
+  //
+  if ( !ok )
+    return false;
+
+  // Check for self-intersections in the domain of the face.
+  if ( checker.HasDomainSelfIntersections(face, true) ) // Stop at first intersection found.
+    return false;
+
+  return true;
+}
+
+//-----------------------------------------------------------------------------
+
 namespace asiAlgo_AAGIterationRule
 {
   //! This rule prevents further iteration starting from faces which are
@@ -260,7 +284,8 @@ asiAlgo_SuppressBlendChain::asiAlgo_SuppressBlendChain(const Handle(asiAlgo_AAG)
   m_aag               (aag),
   m_history           (history),
   m_iSuppressedChains (0),
-  m_bEulerOnly        (false)
+  m_bEulerOnly        (false),
+  m_bCheckValidity    (false)
 {}
 
 //-----------------------------------------------------------------------------
@@ -272,7 +297,8 @@ asiAlgo_SuppressBlendChain::asiAlgo_SuppressBlendChain(const Handle(asiAlgo_AAG)
 : ActAPI_IAlgorithm   (progress, plotter),
   m_aag               (aag),
   m_iSuppressedChains (0),
-  m_bEulerOnly        (false)
+  m_bEulerOnly        (false),
+  m_bCheckValidity    (false)
 {
   m_history = new asiAlgo_History;
 }
@@ -385,33 +411,36 @@ bool asiAlgo_SuppressBlendChain::Perform(const int faceId)
    *  Check if the affected faces are valid after suppression.
    * ========================================================= */
 
-  TIMER_RESET
-  TIMER_GO
-
-  std::vector<asiAlgo_History::t_item*> leafItems;
-  m_history->GetLeaves(leafItems, TopAbs_FACE);
-
-  // Check faces.
-  for ( size_t k = 0; k < leafItems.size(); ++k )
+  if ( m_bCheckValidity )
   {
-    // Skip deleted blends.
-    if ( leafItems[k]->IsDeleted )
-      continue;
+    TIMER_RESET
+    TIMER_GO
 
-    // Check alive faces.
-    const TopoDS_Face& affectedFace = TopoDS::Face(leafItems[k]->TransientPtr);
-    //
-    if ( !this->isValidFace(affectedFace) )
+    std::vector<asiAlgo_History::t_item*> leafItems;
+    m_history->GetLeaves(leafItems, TopAbs_FACE);
+
+    // Check faces.
+    for ( size_t k = 0; k < leafItems.size(); ++k )
     {
-      m_plotter.REDRAW_SHAPE("affectedFace_INVALID", affectedFace, Color_Red);
-      m_progress.SendLogMessage(LogWarn(Normal) << "One of the affected faces becomes invalid "
-                                                    "after processing. Abort is required.");
-      return false;
-    }
-  }
+      // Skip deleted blends.
+      if ( leafItems[k]->IsDeleted )
+        continue;
 
-  TIMER_FINISH
-  TIMER_COUT_RESULT_NOTIFIER(m_progress, "Check validity of faces")
+      // Check alive faces.
+      const TopoDS_Face& affectedFace = TopoDS::Face(leafItems[k]->TransientPtr);
+      //
+      if ( !IsValidFace(affectedFace) )
+      {
+        m_plotter.REDRAW_SHAPE("affectedFace_INVALID", affectedFace, Color_Red);
+        m_progress.SendLogMessage(LogWarn(Normal) << "One of the affected faces becomes invalid "
+                                                     "after processing. Abort is required.");
+        return false;
+      }
+    }
+
+    TIMER_FINISH
+    TIMER_COUT_RESULT_NOTIFIER(m_progress, "Check validity of faces")
+  }
 
   /* ==========
    *  Finalize.
@@ -722,29 +751,5 @@ bool asiAlgo_SuppressBlendChain::checkChainSuppressible() const
   }
 
   m_progress.SendLogMessage(LogInfo(Normal) << "Blend chain seems to be suppressible.");
-  return true;
-}
-
-//-----------------------------------------------------------------------------
-
-bool asiAlgo_SuppressBlendChain::isValidFace(const TopoDS_Face& face) const
-{
-  asiAlgo_CheckValidity checker;
-
-  // This calibrated value is used to compensate weird tolerances which
-  // happen to be insufficient to cover tiny contour gaps.
-  const double tol = checker.GetMaxTolerance(face)*5.0;
-
-  // Perform basic check.
-  bool ok = checker.HasAllClosedWires(face, tol) &&
-           !checker.HasEdgesWithoutVertices(face);
-  //
-  if ( !ok )
-    return false;
-
-  // Check for self-intersections in the domain of the face.
-  if ( checker.HasDomainSelfIntersections(face, true) ) // Stop at first intersection found.
-    return false;
-
   return true;
 }

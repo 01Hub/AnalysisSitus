@@ -152,6 +152,7 @@
   <li class="no_bullet commit-msg-wip">[SMRU] #1213: Introduce warning code for the presence of nonmanifold edges.
   <li class="no_bullet commit-msg-i">[SMRU] #1209, #90: Automatically perform canonical conversion (CANCONV) before sheet metal processing.
   <li class="no_bullet commit-msg">[SMRU] #1214: Non-sheet parts representing "hardware" accessories are misrecognized as sheet metal profiles.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1210: Add a Boolean flag to label inner bendings in sheet metal parts.
 </ul>
 
 <h3 id="toc-details-1209">Automatic canonical conversion</h3>
@@ -399,6 +400,20 @@ $$
   <li class="fancy_ul_item">A part should not contain any explicit <a href="https://quaoar.su/blog/page/recognition-of-shafts-has-been-open-sourced">shafts</a>.</li>
   <li class="fancy_ul_item">It is usual for profiles to have secondary features, such as blends or chamfers all the way along the extrusion axis. Still, we would like to be sure that the chord lengths of such rounded corners do not massively exceed the max thickness of the material. This check is now conducted at the end of the PROFILE recognition to verify its results.</li>
 </ul>
+
+<h3 id="toc-details-1210">Report internal bendings</h3>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1210</td>
+</tr>
+</table>
+
+<p>
+  Some manufacturing concerns demand a distinction between regular bends and bends made within a flange. Starting with ver.2025.2, SMRU reports inner bendings using the corresponding <span class="code-inline">isInternal</span> Boolean flag.
+</p>
+
+<div align="center"><a href="../../imgs/ext/v2025.2/internal-bends.png"><img src="../../imgs/ext/v2025.2/internal-bends.png" width="80%"/></a></div>
 
 <h2 id="toc-changelog-cnc">CNC</h2>
 

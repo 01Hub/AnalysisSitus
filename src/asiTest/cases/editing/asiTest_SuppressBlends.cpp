@@ -661,3 +661,10 @@ outcome asiTest_SuppressBlends::testSuppressBlend080(const int funcID, const boo
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_080.tcl");
 }
+
+//-----------------------------------------------------------------------------
+
+outcome asiTest_SuppressBlends::testSuppressBlend081(const int funcID, const bool)
+{
+  return runTestScript(funcID, "editing/kill-blend/kill-blend_081.tcl");
+}

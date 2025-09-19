@@ -3594,6 +3594,9 @@ bool asiAlgo_Utils::SewMaximize(const TopoDS_Shape&      nonmaximized,
 {
   Handle(asiAlgo_History) H1;
   Sew(nonmaximized, Max(1.e-2, sewingTol), maximized, H1);
+  //
+  if ( H1.IsNull() )
+    return false;
 
   H1->SetProgress(progress);
   //
@@ -3612,6 +3615,9 @@ bool asiAlgo_Utils::SewMaximize(const TopoDS_Shape&      nonmaximized,
   {
     return false;
   }
+  //
+  if ( H2.IsNull() )
+    return false;
 
   H2->SetProgress(progress);
   //

@@ -6,10 +6,10 @@ set ref_ncomp    0
 set ref_ncompso  0
 set ref_nso      1
 set ref_nshe     1
-set ref_nf       71
-set ref_nw       71
-set ref_ne       181
-set ref_nv       112
+set ref_nf       72
+set ref_nw       72
+set ref_ne       184
+set ref_nv       114
 
 # Read input geometry.
 set datadir $env(ASI_TEST_DATA)
@@ -30,8 +30,8 @@ if { [check-euler 0] != 1 } {
 }
 
 # Kill blend chains incrementally.
-if { [kill-blends-inc] != 1 } {
-  error "Unexpected number of suppressed blend chains."
+if { [kill-blends-inc] != 0 } {
+  error "Unexpected result of incremental suppressor."
 }
 
 # Check Euler-Poincare property of the manifold after modification.

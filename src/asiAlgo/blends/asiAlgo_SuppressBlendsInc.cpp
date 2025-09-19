@@ -35,6 +35,7 @@
 #include <asiAlgo_AAG.h>
 #include <asiAlgo_RecognizeBlends.h>
 #include <asiAlgo_SuppressBlendChain.h>
+#include <asiAlgo_Timer.h>
 
 // OCCT includes
 #include <BRepBuilderAPI_Copy.hxx>
@@ -127,6 +128,8 @@ bool asiAlgo_SuppressBlendsInc::Perform(const Handle(asiAlgo_AAG)& aag,
     // Prepare tool.
     asiAlgo_SuppressBlendChain suppressor(tempAAG/*, m_progress, m_plotter*/);
     //
+    suppressor.SetCheckValidity(false); // We will conduct a global check at the end.
+    //
     if ( !suppressor.Perform(fid) )
     {
       //m_progress.SendLogMessage(LogWarn(Normal) << "Next face suppression failed. Keep going...");
@@ -187,6 +190,36 @@ bool asiAlgo_SuppressBlendsInc::Perform(const Handle(asiAlgo_AAG)& aag,
     recognize = true;
   }
   while ( !stop );
+
+  TIMER_NEW
+  TIMER_GO
+
+  std::vector<asiAlgo_History::t_item*> leafItems;
+  history->GetLeaves(leafItems, TopAbs_FACE);
+
+  // Check faces.
+  for ( size_t k = 0; k < leafItems.size(); ++k )
+  {
+    // Skip deleted blends.
+    if ( leafItems[k]->IsDeleted )
+      continue;
+
+    // Check alive faces.
+    const TopoDS_Face& affectedFace = TopoDS::Face(leafItems[k]->TransientPtr);
+    //
+    if ( !asiAlgo_SuppressBlendChain::IsValidFace(affectedFace) )
+    {
+      m_plotter.REDRAW_SHAPE("affectedFace_INVALID", affectedFace, Color_Red);
+      m_progress.SendLogMessage(LogWarn(Normal) << "One of the affected faces becomes invalid "
+                                                   "after processing. Abort is required.");
+
+      m_progress.SetProgressStatus(ActAPI_ProgressStatus::Progress_Failed);
+      return false;
+    }
+  }
+
+  TIMER_FINISH
+  TIMER_COUT_RESULT_NOTIFIER(m_progress, "Check validity of faces")
 
   m_progress.SetProgressStatus(ActAPI_ProgressStatus::Progress_Succeeded);
   return true;

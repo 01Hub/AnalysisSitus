@@ -2312,7 +2312,9 @@ int ENGINE_KillBlendsInc(const Handle(asiTcl_Interp)& interp,
     if ( !interp->GetProgress().IsCancelling() )
     {
       interp->GetProgress().SendLogMessage(LogErr(Normal) << "Incremental suppression failed.");
-      return TCL_ERROR;
+
+      *interp << 0;
+      return TCL_OK;
     }
     else
     {

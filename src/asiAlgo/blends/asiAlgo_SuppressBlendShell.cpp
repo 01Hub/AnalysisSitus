@@ -217,12 +217,15 @@ bool asiAlgo_SuppressBlendShell::Perform(const int fid)
 
   // Stitch faces.
   Handle(asiAlgo_History) H;
-  asiAlgo_Utils::SewMaximize( shell,
-                              asiAlgo_CheckValidity().MaxTolerance(m_input),
-                              m_result,
-                              H,
-                              m_progress,
-                              m_plotter );
+  if ( !asiAlgo_Utils::SewMaximize( shell,
+                                    asiAlgo_CheckValidity().MaxTolerance(m_input),
+                                    m_result,
+                                    H,
+                                    m_progress,
+                                    m_plotter ) )
+  {
+    return false;
+  }
 
   return true; // Success.
 }

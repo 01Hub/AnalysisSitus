@@ -50,6 +50,16 @@ class asiAlgo_SuppressBlendChain : public ActAPI_IAlgorithm
 
 public:
 
+  //! Checks whether the passed face is valid or not. If not, the algorithm
+  //! returns false as it assumes that the face was corrupted on edge
+  //! reconstruction.
+  //! \param[in] face face to check.
+  //! \return true/false.
+  asiAlgo_EXPORT static bool
+    IsValidFace(const TopoDS_Face& face);
+
+public:
+
   //! Ctor.
   //! \param[in] aag      attributed adjacency graph containing the recognition
   //!                     results and hence (implicitly) the blend chain to
@@ -124,6 +134,13 @@ public:
     return m_iSuppressedChains;
   }
 
+  //! Enables/disables validity checking for the reconstructed faces.
+  //! \param[in] on the Boolean value to set.
+  void SetCheckValidity(const bool on)
+  {
+    m_bCheckValidity = on;
+  }
+
 protected:
 
   //! Initializes all topological conditions for the blend chain starting
@@ -166,14 +183,6 @@ protected:
   //! \return true/false;
   asiAlgo_EXPORT bool
     checkChainSuppressible() const;
-
-  //! Checks whether the passed face is valid or not. If not, the algorithm
-  //! returns false as it assumes that the face was corrupted on edge
-  //! reconstruction.
-  //! \param[in] face face to check.
-  //! \return true/false.
-  asiAlgo_EXPORT bool
-    isValidFace(const TopoDS_Face& face) const;
 
   //! Checks if we are in the case of a single isolated blend on a shell and this
   //! is the "complex" situation, i.e., we wouldn't use Euler ops here.
@@ -240,6 +249,9 @@ protected:
 
   //! Whether to enforce Euler mode.
   bool m_bEulerOnly;
+
+  //! Whether to check the validity of the reconstructed faces.
+  bool m_bCheckValidity;
 
 };
 
