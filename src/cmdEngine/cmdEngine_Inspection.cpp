@@ -2561,7 +2561,8 @@ int ENGINE_CheckEdgeVexity(const Handle(asiTcl_Interp)& interp,
   TIMER_GO
 
   // Prepare algorithm.
-  asiAlgo_CheckDihedralAngle dihAngle( interp->GetProgress(),
+  asiAlgo_CheckDihedralAngle dihAngle( nullptr,
+                                       interp->GetProgress(),
                                        interp->GetPlotter() );
   //
   dihAngle.SetCommonEdge(edge);

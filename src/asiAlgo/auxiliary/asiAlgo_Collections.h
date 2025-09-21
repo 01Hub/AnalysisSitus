@@ -39,6 +39,7 @@
 #include <NCollection_IndexedMap.hxx>
 #include <NCollection_DataMap.hxx>
 #include <TopoDS_Shape.hxx>
+#include <TopTools_IndexedMapOfShape.hxx>
 #include <TopTools_ListOfShape.hxx>
 
 //! \ingroup ASI_CORE
@@ -54,11 +55,19 @@ typedef NCollection_IndexedMap<TopoDS_Shape,
 
 //! \ingroup ASI_CORE
 //!
-//! Indexed data map of shapes and their ancestors distinguished only by their
+//! Indexed data map of shapes and lists of shapes with the keys distinguished only by their
 //! TShape pointers.
 typedef NCollection_IndexedDataMap<TopoDS_Shape,
                                    TopTools_ListOfShape,
                                    asiAlgo_ShapePartnerHasher> asiAlgo_IndexedDataMapOfTShapeListOfShape;
+
+//! \ingroup ASI_CORE
+//!
+//! Indexed data map of shapes and maps of shapes with the keys distinguished only by their
+//! TShape pointers.
+typedef NCollection_IndexedDataMap<TopoDS_Shape,
+                                   TopTools_IndexedMapOfShape,
+                                   asiAlgo_ShapePartnerHasher> asiAlgo_IndexedDataMapOfTShapeIndexedMapOfShape;
 
 //! \ingroup ASI_CORE
 //!

@@ -65,6 +65,8 @@ public:
   //! its initial state.
   //! \param[in]  aag                 attributed adjacency graph of input.
   //! \param[in]  radius              max radius of blends for recognition.
+  //! \param[in]  checkValidity       whether to check for validity of the result and
+  //!                                 cancel suppression if something goes wrong.
   //! \param[out] result              result shape.
   //! \param[out] history             concatenated history of modification.
   //! \param[out] numSuppressedChains number of suppressed chains.
@@ -72,6 +74,7 @@ public:
   asiAlgo_EXPORT bool
     Perform(const Handle(asiAlgo_AAG)& aag,
             const double               radius,
+            const bool                 checkValidity,
             TopoDS_Shape&              result,
             Handle(asiAlgo_History)&   history,
             int&                       numSuppressedChains) const;

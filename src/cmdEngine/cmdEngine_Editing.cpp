@@ -2306,7 +2306,7 @@ int ENGINE_KillBlendsInc(const Handle(asiTcl_Interp)& interp,
   //
   asiAlgo_SuppressBlendsInc incSuppress( interp->GetProgress(), nullptr );
   //
-  if ( !incSuppress.Perform(aag, maxRadius, result, history,
+  if ( !incSuppress.Perform(aag, maxRadius, true, result, history,
                             numSuppressedChains) )
   {
     if ( !interp->GetProgress().IsCancelling() )

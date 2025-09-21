@@ -33,6 +33,7 @@
 
 // asiAlgo includes
 #include <asiAlgo_AdjacencyMx.h>
+#include <asiAlgo_CheckDihedralAngle.h>
 #include <asiAlgo_FeatureAttr.h>
 #include <asiAlgo_FeatureFaces.h>
 #include <asiAlgo_Utils.h>
@@ -1162,6 +1163,10 @@ protected:
 
   //! Experimental allocator (does it make any sense?).
   Handle(NCollection_IncAllocator) m_alloc;
+
+  //! Dihedral angle checker that is declared as a member field in order
+  //! to cache faces and their edges.
+  Handle(asiAlgo_CheckDihedralAngle) m_checkDihAngle;
 
 };
 

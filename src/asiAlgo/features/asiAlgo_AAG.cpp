@@ -33,7 +33,6 @@
 
 // asiAlgo includes
 #include <asiAlgo_AAGIterator.h>
-#include <asiAlgo_CheckDihedralAngle.h>
 #include <asiAlgo_FeatureAttrAngle.h>
 #include <asiAlgo_FeatureAttrFace.h>
 #include <asiAlgo_JSON.h>
@@ -2154,6 +2153,17 @@ void asiAlgo_AAG::init(const TopoDS_Shape&               masterCAD,
   // Prepare allocator.
   m_alloc = new NCollection_IncAllocator;
 
+  // Pass allocator to the dihedral angle checker.
+  m_checkDihAngle = new asiAlgo_CheckDihedralAngle(m_alloc);
+
+  // If we are dealing with an assembly, let's not cache edges per faces.
+  // See `/inspection/recognize-cavities/A06.tcl`.
+  TopTools_IndexedMapOfShape allSolids;
+  TopExp::MapShapes(masterCAD, TopAbs_SOLID, allSolids);
+  //
+  if ( allSolids.Extent() > 1 )
+    m_checkDihAngle->SetUseCache(false);
+
   // Set basic props.
   m_master            = masterCAD;
   m_bAllowSmooth      = allowSmooth;
@@ -2205,7 +2215,6 @@ void asiAlgo_AAG::init(const TopoDS_Shape&               masterCAD,
       if ( sae.IsSeam(edge, face) )
       {
         TopTools_IndexedMapOfShape edges;
-        asiAlgo_CheckDihedralAngle checkDihAngle(nullptr, nullptr);
 
         // Notice that smooth transitions are not allowed here. This is because
         // the following treatment is designed for periodic faces, and we normally
@@ -2213,7 +2222,7 @@ void asiAlgo_AAG::init(const TopoDS_Shape&               masterCAD,
         double angRad = 0.0;
         //
         const asiAlgo_FeatureAngleType
-          angType = checkDihAngle.AngleBetweenFaces(face, face, false, 0.0, edges, angRad);
+          angType = m_checkDihAngle->AngleBetweenFaces(face, face, false, 0.0, edges, angRad);
 
         // Bind attribute representing the type of dihedral angle. This is an
         // exceptional case as normally such attributes are bound to arcs.
@@ -2244,9 +2253,6 @@ void asiAlgo_AAG::init(const TopoDS_Shape&               masterCAD,
 
 void asiAlgo_AAG::addMates(const TopTools_ListOfShape& mateFaces)
 {
-  // Prepare dihedral angle calculation.
-  asiAlgo_CheckDihedralAngle checkDihAngle(nullptr, nullptr);
-
   // Now analyze the face pairs
   for ( TopTools_ListIteratorOfListOfShape lit(mateFaces); lit.More(); lit.Next() )
   {
@@ -2287,12 +2293,12 @@ void asiAlgo_AAG::addMates(const TopTools_ListOfShape& mateFaces)
       double angRad = 0.0;
       //
       const asiAlgo_FeatureAngleType
-        angle = checkDihAngle.AngleBetweenFaces(face,
-                                                linked_face,
-                                                m_bAllowSmooth,
-                                                m_fSmoothAngularTol,
-                                                commonEdges,
-                                                angRad);
+        angle = m_checkDihAngle->AngleBetweenFaces(face,
+                                                   linked_face,
+                                                   m_bAllowSmooth,
+                                                   m_fSmoothAngularTol,
+                                                   commonEdges,
+                                                   angRad);
 
       // Convert transient edge pointers to a collection of indices
       asiAlgo_Feature commonEdgeIndices;

@@ -33,6 +33,7 @@
 
 // asiAlgo includes
 #include <asiAlgo_FeatureAngleType.h>
+#include <asiAlgo_Utils.h>
 
 // Active Data includes
 #include <ActAPI_IAlgorithm.h>
@@ -58,7 +59,8 @@ public:
   //! \param[in] progress Progress Entry.
   //! \param[in] plotter  Imperative Plotter.
   asiAlgo_EXPORT
-    asiAlgo_CheckDihedralAngle(ActAPI_ProgressEntry progress = nullptr,
+    asiAlgo_CheckDihedralAngle(const Handle(NCollection_BaseAllocator)& alloc = nullptr,
+                               ActAPI_ProgressEntry progress = nullptr,
                                ActAPI_PlotterEntry  plotter  = nullptr);
 
 public:
@@ -170,6 +172,22 @@ public:
 
 public:
 
+  //! \return non-const reference to the used cache of face-edges.
+  asiAlgo_IndexedDataMapOfTShapeIndexedMapOfShape&
+    ChangeCache()
+  {
+    return m_FECache;
+  }
+
+public:
+
+  //! Sets a Boolean flag that indicates whether to use cache or not.
+  //! \param[in] on the Boolean flag to set.
+  void SetUseCache(const bool on)
+  {
+    m_bUseCache = on;
+  }
+
   //! Sets a priori known common edge.
   //! \param[in] commonEdge common edge.
   void SetCommonEdge(const TopoDS_Edge& commonEdge)
@@ -198,6 +216,12 @@ protected:
 protected:
 
   TopoDS_Edge m_commonEdge; //!< Optional a priori known common edge.
+
+  //! Cache of faces vs edges.
+  mutable asiAlgo_IndexedDataMapOfTShapeIndexedMapOfShape m_FECache;
+
+  //! Indicates whether to use cache.
+  bool m_bUseCache;
 
 };
 

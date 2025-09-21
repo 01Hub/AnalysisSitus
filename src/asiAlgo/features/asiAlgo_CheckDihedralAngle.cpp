@@ -56,9 +56,12 @@
 
 //-----------------------------------------------------------------------------
 
-asiAlgo_CheckDihedralAngle::asiAlgo_CheckDihedralAngle(ActAPI_ProgressEntry progress,
-                                                       ActAPI_PlotterEntry  plotter)
-: ActAPI_IAlgorithm(progress, plotter)
+asiAlgo_CheckDihedralAngle::asiAlgo_CheckDihedralAngle(const Handle(NCollection_BaseAllocator)& alloc,
+                                                       ActAPI_ProgressEntry                     progress,
+                                                       ActAPI_PlotterEntry                      plotter)
+: ActAPI_IAlgorithm (progress, plotter),
+  m_FECache         (1024, alloc),
+  m_bUseCache       (true)
 {}
 
 //-----------------------------------------------------------------------------
@@ -102,8 +105,32 @@ asiAlgo_FeatureAngleType
     {
       // Extract edges for faces
       TopTools_IndexedMapOfShape EdgesF, EdgesG;
-      TopExp::MapShapes(F, TopAbs_EDGE, EdgesF);
-      TopExp::MapShapes(G, TopAbs_EDGE, EdgesG);
+
+      // Use cached map of F edges.
+      if ( !m_bUseCache || !m_FECache.Contains(F) )
+      {
+        TopExp::MapShapes(F, TopAbs_EDGE, EdgesF);
+
+        if ( m_bUseCache )
+          m_FECache.Add( F, EdgesF );
+      }
+      else
+      {
+        EdgesF = m_FECache.FindFromKey(F);
+      }
+
+      // Use cached map of G edges.
+      if ( !m_bUseCache || !m_FECache.Contains(G) )
+      {
+        TopExp::MapShapes(G, TopAbs_EDGE, EdgesG);
+
+        if ( m_bUseCache )
+          m_FECache.Add( G, EdgesG );
+      }
+      else
+      {
+        EdgesG = m_FECache.FindFromKey(G);
+      }
 
       // Collect common edges
       for ( int ef = 1; ef <= EdgesF.Extent(); ++ef )
