@@ -146,6 +146,14 @@ public:
     this->v_b_s2_t1 = asiAlgo_Utils::GetCommonVertex(this->e_b_t1, this->e_b_s2);
     this->v_b_s1_t2 = asiAlgo_Utils::GetCommonVertex(this->e_b_t2, this->e_b_s1);
     this->v_b_s2_t2 = asiAlgo_Utils::GetCommonVertex(this->e_b_t2, this->e_b_s2);
+    //
+    if ( this->v_b_s1_t1.IsNull() ||
+         this->v_b_s2_t1.IsNull() ||
+         this->v_b_s1_t2.IsNull() ||
+         this->v_b_s2_t2.IsNull() )
+    {
+      return false;
+    }
 
     // Get other common edges.
     const TopTools_IndexedDataMapOfShapeListOfShape& EF = this->AAG->RequestMapOfEdgesFaces();
@@ -155,12 +163,29 @@ public:
     this->e_s2_t1 = asiAlgo_Utils::GetFreeEdge(EF, this->v_b_s2_t1, this->e_b_t1);
     this->e_s2_t2 = asiAlgo_Utils::GetFreeEdge(EF, this->v_b_s2_t2, this->e_b_t2);
 
+    // Check that we have only 3 edges at each feature vertex.
+    const TopTools_IndexedDataMapOfShapeListOfShape& VE = this->AAG->RequestMapOfVerticesEdges();
+    //
+    if ( VE.FindFromKey(this->v_b_s1_t1).Extent() > 3 )
+      return false;
+    //
+    if ( VE.FindFromKey(this->v_b_s2_t1).Extent() > 3 )
+      return false;
+    //
+    if ( VE.FindFromKey(this->v_b_s1_t2).Extent() > 3 )
+      return false;
+    //
+    if ( VE.FindFromKey(this->v_b_s2_t2).Extent() > 3 )
+      return false;
+
     // Check if all edges are initialized.
     if ( this->e_s1_t1.IsNull() ||
          this->e_s1_t2.IsNull() ||
          this->e_s2_t1.IsNull() ||
          this->e_s2_t2.IsNull() )
+    {
       return false;
+    }
 
     this->Dump(m_plotter);
 

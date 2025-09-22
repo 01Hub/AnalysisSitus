@@ -38,7 +38,6 @@ if { [check-validity] != 1 } {
 
 # Check that tolernace has not significantly degraded.
 set finalToler [get-tolerance]
-puts "Final tolerance ($finalToler) vs initial tolerance ($initialToler)"
 #
 if { [expr $finalToler - $expectedToler] > 1e-3 } {
   error "Significant tolerance degradation."

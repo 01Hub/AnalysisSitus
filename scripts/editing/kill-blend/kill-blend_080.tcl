@@ -2,7 +2,7 @@
 set datafile public/cad/sheet-metal/shell_019.brep
 
 # Number of suppressed blends.
-set numSuppressed 0
+set numSuppressed 2
 
 # Read input geometry.
 set datadir $env(ASI_TEST_DATA)

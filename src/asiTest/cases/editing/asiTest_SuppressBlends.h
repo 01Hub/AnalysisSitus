@@ -155,6 +155,8 @@ public:
               << &testSuppressBlend082
               << &testSuppressBlend083
               << &testSuppressBlend084
+              << &testSuppressBlend085
+              << &testSuppressBlend086
     ; // Put semicolon here for convenient adding new functions above ;)
   }
 
@@ -253,6 +255,8 @@ private:
   static outcome testSuppressBlend082(const int funcID, const bool);
   static outcome testSuppressBlend083(const int funcID, const bool);
   static outcome testSuppressBlend084(const int funcID, const bool);
+  static outcome testSuppressBlend085(const int funcID, const bool);
+  static outcome testSuppressBlend086(const int funcID, const bool);
 
 };
 

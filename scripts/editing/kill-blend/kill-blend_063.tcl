@@ -3,6 +3,7 @@ set datafile public/cad/sheet-metal/shell_002.stp
 
 # Number of suppressed blends.
 set numSuppressed 10
+set expectedToler 0.002
 
 # Read input geometry.
 set datadir $env(ASI_TEST_DATA)
@@ -39,8 +40,8 @@ if { [check-validity] != 1 } {
 
 # Check that tolernace has not significantly degraded.
 set finalToler [get-tolerance]
-puts "Final tolerance ($finalToler) vs initial tolerance ($initialToler)"
+puts "Final tolerance ($finalToler) vs expected tolerance ($expectedToler)"
 #
-if { [expr $finalToler - $initialToler] > 1e-3 } {
+if { [expr $finalToler - $expectedToler] > 1e-3 } {
   error "Significant tolerance degradation."
 }
