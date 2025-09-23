@@ -165,24 +165,47 @@ public:
 
     // Check that we have only 3 edges at each feature vertex.
     const TopTools_IndexedDataMapOfShapeListOfShape& VE = this->AAG->RequestMapOfVerticesEdges();
+    TopTools_ListOfShape VE_lists[4] =
+    {
+      VE.FindFromKey(this->v_b_s1_t1),
+      VE.FindFromKey(this->v_b_s2_t1),
+      VE.FindFromKey(this->v_b_s1_t2),
+      VE.FindFromKey(this->v_b_s2_t2)
+    };
     //
-    if ( VE.FindFromKey(this->v_b_s1_t1).Extent() > 3 )
-      return false;
-    //
-    if ( VE.FindFromKey(this->v_b_s2_t1).Extent() > 3 )
-      return false;
-    //
-    if ( VE.FindFromKey(this->v_b_s1_t2).Extent() > 3 )
-      return false;
-    //
-    if ( VE.FindFromKey(this->v_b_s2_t2).Extent() > 3 )
-      return false;
+    for ( int k = 0; k < 4; ++k )
+    {
+      if ( VE_lists[k].Extent() > 3 )
+      {
+        if ( !m_plotter.Access().IsNull() )
+        {
+          for ( TopTools_ListIteratorOfListOfShape lit(VE_lists[k]); lit.More(); lit.Next() )
+          {
+            m_plotter.DRAW_SHAPE( lit.Value(), Color_Blue, 1., true, "VE_edge" );
+          }
+        }
+
+        return false;
+      }
+    }
 
     // Check if all edges are initialized.
     if ( this->e_s1_t1.IsNull() ||
          this->e_s1_t2.IsNull() ||
          this->e_s2_t1.IsNull() ||
          this->e_s2_t2.IsNull() )
+    {
+      return false;
+    }
+
+    // This condition works nicely for straight terminating edges only.
+    // E.g., see cases like `kill-blend_095.tcl`. Straight edges can be
+    // extended easily while more "curved" geometries might require adding
+    // extra edges to suppress the feature of interest.
+    if ( !asiAlgo_Utils::IsStraight(this->e_s1_t1) ||
+         !asiAlgo_Utils::IsStraight(this->e_s1_t2) ||
+         !asiAlgo_Utils::IsStraight(this->e_s2_t1) ||
+         !asiAlgo_Utils::IsStraight(this->e_s2_t2) )
     {
       return false;
     }

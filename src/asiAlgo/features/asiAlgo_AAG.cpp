@@ -1068,7 +1068,7 @@ const TopTools_IndexedDataMapOfShapeListOfShape&
   asiAlgo_AAG::RequestMapOfVerticesEdges()
 {
   if ( m_verticesEdges.IsEmpty() )
-    TopExp::MapShapesAndAncestors(m_master, TopAbs_VERTEX, TopAbs_EDGE, m_verticesEdges);
+    TopExp::MapShapesAndUniqueAncestors(m_master, TopAbs_VERTEX, TopAbs_EDGE, m_verticesEdges);
 
   return m_verticesEdges;
 }

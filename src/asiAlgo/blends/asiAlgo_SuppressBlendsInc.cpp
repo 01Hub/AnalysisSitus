@@ -127,7 +127,7 @@ bool asiAlgo_SuppressBlendsInc::Perform(const Handle(asiAlgo_AAG)& aag,
     //m_progress.SendLogMessage(LogWarn(Normal) << "Next face to suppress: %1." << fid);
 
     // Prepare tool.
-    asiAlgo_SuppressBlendChain suppressor(tempAAG/*, m_progress, m_plotter*/);
+    asiAlgo_SuppressBlendChain suppressor(tempAAG, m_progress/*, m_plotter */ );
     //
     suppressor.SetCheckValidity(false); // We will conduct a global check at the end.
     //

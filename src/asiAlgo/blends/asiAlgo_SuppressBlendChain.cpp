@@ -345,7 +345,7 @@ bool asiAlgo_SuppressBlendChain::Perform(const int faceId)
   //
   if ( this->isIsolatedBlendShell(ffIsolatedShell) )
   {
-    m_progress.SendLogMessage(LogInfo(Normal) << "Special case for a complex blend on a shell.");
+    m_progress.SendLogMessage(LogNotice(Normal) << "Special case for a complex blend on a shell.");
 
     // Perform suppression.
     asiAlgo_SuppressBlendShell suppressor(m_aag,
@@ -366,6 +366,8 @@ bool asiAlgo_SuppressBlendChain::Perform(const int faceId)
 
     return true;
   }
+  //
+  m_progress.SendLogMessage(LogNotice(Normal) << "Euler mode.");
 
   /* ================================
    *  Perform topological operations.
@@ -719,6 +721,18 @@ bool asiAlgo_SuppressBlendChain::checkChainSuppressible() const
       // Collect indices of cross edges
       allCrossEdgeIndices.Unite(bcAttr->CrossEdgeIndices);
       allBlendFaceIndices.Add(fid);
+
+      // Check that the spanned angle does not exceed 180 degrees as
+      // otherwise such blends are not suppressible by face extension.
+      double r;
+      gp_Ax1 ax;
+      double umin, umax;
+      //
+      if ( asiAlgo_Utils::IsCylindrical(m_aag->GetFace(fid), r, ax, umin, umax) )
+      {
+        if ( Abs(umax - umin) > M_PI )
+          return false;
+      }
     }
   }
 

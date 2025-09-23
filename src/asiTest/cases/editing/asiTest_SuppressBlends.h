@@ -157,6 +157,15 @@ public:
               << &testSuppressBlend084
               << &testSuppressBlend085
               << &testSuppressBlend086
+              << &testSuppressBlend087
+              << &testSuppressBlend088
+              << &testSuppressBlend089
+              << &testSuppressBlend090
+              << &testSuppressBlend091
+              << &testSuppressBlend092
+              << &testSuppressBlend093
+              << &testSuppressBlend094
+              << &testSuppressBlend095
     ; // Put semicolon here for convenient adding new functions above ;)
   }
 
@@ -257,6 +266,15 @@ private:
   static outcome testSuppressBlend084(const int funcID, const bool);
   static outcome testSuppressBlend085(const int funcID, const bool);
   static outcome testSuppressBlend086(const int funcID, const bool);
+  static outcome testSuppressBlend087(const int funcID, const bool);
+  static outcome testSuppressBlend088(const int funcID, const bool);
+  static outcome testSuppressBlend089(const int funcID, const bool);
+  static outcome testSuppressBlend090(const int funcID, const bool);
+  static outcome testSuppressBlend091(const int funcID, const bool);
+  static outcome testSuppressBlend092(const int funcID, const bool);
+  static outcome testSuppressBlend093(const int funcID, const bool);
+  static outcome testSuppressBlend094(const int funcID, const bool);
+  static outcome testSuppressBlend095(const int funcID, const bool);
 
 };
 

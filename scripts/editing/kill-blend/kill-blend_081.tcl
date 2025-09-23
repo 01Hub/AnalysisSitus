@@ -1,8 +1,8 @@
 # Set working variables.
-set datafile public/cad/sheet-metal/2067_init.brep
+set datafile public/cad/sheet-metal/152_init.brep
 
 # Number of suppressed blends.
-set numSuppressed 103
+set numSuppressed 1
 
 # Read input geometry.
 set datadir $env(ASI_TEST_DATA)

@@ -2276,13 +2276,8 @@ int ENGINE_KillBlendsInc(const Handle(asiTcl_Interp)& interp,
                          int                          argc,
                          const char**                 argv)
 {
-  if ( argc != 1 && argc != 2 )
-  {
-    return interp->ErrorOnWrongArgs(argv[0]);
-  }
-
   // Get radius.
-  const double maxRadius = ( (argc == 2) ? atof(argv[1]) : 1.e100 );
+  const double maxRadius = ( (argc >= 2) ? atof(argv[1]) : 1.e100 );
 
   // Get Part Node to access the selected faces.
   Handle(asiData_PartNode) partNode = cmdEngine::model->GetPartNode();
@@ -2306,7 +2301,11 @@ int ENGINE_KillBlendsInc(const Handle(asiTcl_Interp)& interp,
   //
   asiAlgo_SuppressBlendsInc incSuppress( interp->GetProgress(), nullptr );
   //
-  if ( !incSuppress.Perform(aag, maxRadius, true, result, history,
+  if ( !incSuppress.Perform(aag,
+                            maxRadius,
+                           !interp->HasKeyword(argc, argv, "nochecks"),
+                            result,
+                            history,
                             numSuppressedChains) )
   {
     if ( !interp->GetProgress().IsCancelling() )
@@ -4749,8 +4748,10 @@ void cmdEngine::Commands_Editing(const Handle(asiTcl_Interp)&      interp,
   //-------------------------------------------------------------------------//
   interp->AddCommand("kill-blends-inc",
     //
-    "kill-blends-inc [<radius>]\n"
-    "\t Attempts to defeature all blends incrementally.",
+    "kill-blends-inc [<radius>] [-nochecks]\n"
+    "\t Attempts to defeature all blends incrementally. If the '-nochecks' flag\n"
+    "\t is passed, the algorithm does not verify the validity of the constructed\n"
+    "\t faces.",
     //
     __FILE__, group, ENGINE_KillBlendsInc);
 

@@ -703,3 +703,66 @@ outcome asiTest_SuppressBlends::testSuppressBlend086(const int funcID, const boo
 {
   return runTestScript(funcID, "editing/kill-blend/kill-blend_086.tcl");
 }
+
+//-----------------------------------------------------------------------------
+
+outcome asiTest_SuppressBlends::testSuppressBlend087(const int funcID, const bool)
+{
+  return runTestScript(funcID, "editing/kill-blend/kill-blend_087.tcl");
+}
+
+//-----------------------------------------------------------------------------
+
+outcome asiTest_SuppressBlends::testSuppressBlend088(const int funcID, const bool)
+{
+  return runTestScript(funcID, "editing/kill-blend/kill-blend_088.tcl");
+}
+
+//-----------------------------------------------------------------------------
+
+outcome asiTest_SuppressBlends::testSuppressBlend089(const int funcID, const bool)
+{
+  return runTestScript(funcID, "editing/kill-blend/kill-blend_089.tcl");
+}
+
+//-----------------------------------------------------------------------------
+
+outcome asiTest_SuppressBlends::testSuppressBlend090(const int funcID, const bool)
+{
+  return runTestScript(funcID, "editing/kill-blend/kill-blend_090.tcl");
+}
+
+//-----------------------------------------------------------------------------
+
+outcome asiTest_SuppressBlends::testSuppressBlend091(const int funcID, const bool)
+{
+  return runTestScript(funcID, "editing/kill-blend/kill-blend_091.tcl");
+}
+
+//-----------------------------------------------------------------------------
+
+outcome asiTest_SuppressBlends::testSuppressBlend092(const int funcID, const bool)
+{
+  return runTestScript(funcID, "editing/kill-blend/kill-blend_092.tcl");
+}
+
+//-----------------------------------------------------------------------------
+
+outcome asiTest_SuppressBlends::testSuppressBlend093(const int funcID, const bool)
+{
+  return runTestScript(funcID, "editing/kill-blend/kill-blend_093.tcl");
+}
+
+//-----------------------------------------------------------------------------
+
+outcome asiTest_SuppressBlends::testSuppressBlend094(const int funcID, const bool)
+{
+  return runTestScript(funcID, "editing/kill-blend/kill-blend_094.tcl");
+}
+
+//-----------------------------------------------------------------------------
+
+outcome asiTest_SuppressBlends::testSuppressBlend095(const int funcID, const bool)
+{
+  return runTestScript(funcID, "editing/kill-blend/kill-blend_095.tcl");
+}
