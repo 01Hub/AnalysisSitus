@@ -1,0 +1,25 @@
+todo "all" "\\\[ERROR\\\] .*"
+todo "all" "TEST INCOMPLETE"
+
+required "all" "Point cloud was loaded successfully"
+
+clear
+
+# Set working variables.
+set datafile public/points/interior-nodes_11.xyz
+
+# Read input geometry.
+set datadir $env(ASI_TEST_DATA)
+load-points pts $datadir/$datafile
+fit
+
+# Set point cloud as a variable.
+set-as-var initPts -node 0:2:45:1
+set-as-part initPts
+vdump -filename "${imagedir}/${test_image}_1.png"
+
+re-approx-surf res pts -init initSurf -lambda 0.001 -pinned
+
+# Set surface as an active part.
+set-as-part -node 0:2:53:1 -param 2
+vdump -filename "${imagedir}/${test_image}_2.png"

@@ -97,6 +97,15 @@ public:
           const ActAPI_LogArguments&        theArguments = ActAPI_LogArguments(),
           const Handle(Standard_Transient)& theTimeStamp = nullptr);
 
+public:
+
+  asiAlgo_EXPORT static std::string
+    FormatLogMessage(const std::string&                theMessage,
+                     const ActAPI_LogMessageSeverity   theSeverity,
+                     const ActAPI_LogMessagePriority   thePriority,
+                     const ActAPI_LogArguments&        theArguments,
+                     const Handle(Standard_Transient)& theTimeStamp);
+
 // Internal methods:
 protected:
 

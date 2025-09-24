@@ -409,6 +409,9 @@ void asiTcl_Interp::Init(const bool overrideChannels)
 
   m_pInterp = Tcl_CreateInterp();
 
+  // Load tcl package 'thread'.
+  Tcl_Eval(m_pInterp, "load thread267.dll");
+
   /* ================================
    *  Override standard Tcl channels
    * ================================ */

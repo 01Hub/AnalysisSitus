@@ -8,11 +8,13 @@ set (INSTALL_DIR "" CACHE PATH "Path where to install Analysis Situs.")
 set (CMAKE_INSTALL_PREFIX "${INSTALL_DIR}" CACHE INTERNAL "" FORCE)
 
 # Directories for embedded unit tests, plugins and documentation.
-set (ASI_TEST_DUMPING "${CMAKE_BINARY_DIR}" CACHE PATH "Dumping directory for tests.")
-set (ASI_TEST_DATA    "${CMAKE_SOURCE_DIR}/data" CACHE PATH "Directory which contains test data.")
-set (ASI_TEST_SCRIPTS "${CMAKE_SOURCE_DIR}/scripts" CACHE PATH "Directory which contains test scripts.")
+set (ASI_TEST_DUMPING "${CMAKE_BINARY_DIR}"             CACHE PATH "Dumping directory for tests.")
+set (ASI_TEST_DATA    "${CMAKE_SOURCE_DIR}/data"        CACHE PATH "Directory which contains test data.")
+set (ASI_TEST_CASES   "${CMAKE_SOURCE_DIR}/tests"       CACHE PATH "Directory which contains test cases for TCL scripts.")
+set (ASI_TEST_SCRIPTS "${CMAKE_SOURCE_DIR}/scripts"     CACHE PATH "Directory which contains test scripts.")
+set (ASI_TCL_SCRIPTS  "${ASI_TEST_SCRIPTS}/tcl"         CACHE PATH "Directory which contains tcl scripts for testing.")
 set (ASI_PLUGINS_DIR  "${CMAKE_BINARY_DIR}/asi-plugins" CACHE PATH "The directory where to search for plugins.")
-set (ASI_DOCS         "${CMAKE_SOURCE_DIR}/docs/www" CACHE PATH "Directory with documentation.")
+set (ASI_DOCS         "${CMAKE_SOURCE_DIR}/docs/www"    CACHE PATH "Directory with documentation.")
 
 # Build configurations
 set (CMAKE_CONFIGURATION_TYPES Release Debug RelWithDebInfo CACHE INTERNAL "" FORCE)
@@ -138,14 +140,17 @@ else()
   ASITUS_UNSET         ("INNOSETUP_EXE")
 
   ASITUS_UNSET         ("ASI_TEST_DATA")
+  ASITUS_UNSET         ("ASI_TEST_CASES")
   ASITUS_UNSET         ("ASI_TEST_DUMPING")
   ASITUS_UNSET         ("ASI_TEST_SCRIPTS")
+  ASITUS_UNSET         ("ASI_TCL_SCRIPTS")
   ASITUS_UNSET         ("ASI_PLUGINS_DIR")
   ASITUS_UNSET         ("ASI_DOCS")
 endif()
 
 # Set paths to dynamically linked libs
 set (3RDPARTY_DLL_PATH "${3RDPARTY_tcl_DLL_DIR};\
+${3RDPARTY_tcl_LIBRARY_DIR}/tcl8.6/thread2.6.7;\
 ${3RDPARTY_tbb_DLL_DIR};\
 ${3RDPARTY_freetype_DLL_DIR};\
 ${3RDPARTY_freeimage_DLL_DIR};\

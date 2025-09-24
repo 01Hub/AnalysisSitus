@@ -1,0 +1,8 @@
+# Set point cloud as a variable.
+set-as-var pts -node 0:2:45:1
+
+# Set back as a part for rendering.
+set-as-part pts
+
+# Dump image.
+vdump -filename "${imagedir}/${test_image}_3.png"

@@ -76,8 +76,6 @@ public:
               << &test_bb_boxblend_03_f29
               << &test_boxblend_05
               << &test_task_166
-              //---------------------------
-              << &test_task_166_tcl
     ; // Put semicolon here for convenient adding new functions above ;)
   }
 
@@ -98,7 +96,6 @@ private:
   static outcome test_bb_boxblend_03_f29 (const int funcID, const bool);
   static outcome test_boxblend_05        (const int funcID, const bool);
   static outcome test_task_166           (const int funcID, const bool);
-  static outcome test_task_166_tcl       (const int funcID, const bool);
 
 };
 

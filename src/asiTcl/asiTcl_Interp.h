@@ -465,6 +465,42 @@ public:
     return true;
   }
 
+  //! Collects integer values into a packed map.
+  //! \param[in]  argc   number of command line arguments.
+  //! \param[in]  argv   command line arguments.
+  //! \param[in]  key    key.
+  //! \param[out] values values.
+  //! \return true/false.
+  bool CollectValues(const int          argc,
+                     const char**       argv,
+                     const std::string& key,
+                     asiAlgo_Feature&   values)
+  {
+    std::vector<t_extString> valuesStr;
+
+    if ( !CollectValues(argc, argv, key, valuesStr) )
+    {
+      return false;
+    }
+
+    try
+    {
+      std::vector<t_extString>::const_iterator itVS = valuesStr.cbegin();
+      for ( ; itVS != valuesStr.cend(); ++itVS )
+      {
+        const int value = TCollection_AsciiString(*itVS).IntegerValue();
+
+        values.Add(value);
+      }
+    }
+    catch ( ... )
+    {
+      return false;
+    }
+
+    return true;
+  }
+
   //! Collects values.
   //! \param[in]  argc   number of command line arguments.
   //! \param[in]  argv   command line arguments.

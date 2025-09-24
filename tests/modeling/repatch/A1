@@ -1,0 +1,18 @@
+# Set working variables.
+set datafile [locate_data_file repatch_001.brep]
+
+# Read input geometry.
+load-brep $datafile
+fit
+#
+print-summary
+#
+set initialToler [get-tolerance]
+
+vdump -filename "${imagedir}/${test_image}_1.png"
+
+# Repatch faces.
+repatch -fids 7 8
+donly
+
+vdump -filename "${imagedir}/${test_image}_2.png"

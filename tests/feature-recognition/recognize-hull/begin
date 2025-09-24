@@ -1,0 +1,54 @@
+set datadir $env(ASI_TEST_DATA)
+
+# This procedure is used to perform recognition job and this way avoid
+# code duplication in Tcl scripts that are supposed to run this procedure
+# for specific shapes.
+proc __recognize-hull {} {
+  global datadir
+  global refFids
+  global datafile
+  global maxSize
+  global imagedir
+  global test_image
+
+  clear
+
+  puts "...\t info: Loading '$datadir/$datafile'..."
+
+  # Read input geometry.
+  load-part $datadir/$datafile
+  fit
+  #
+  print-summary
+
+  # Prepare facets for convex hull construction.
+  generate-facets -fine
+
+  vdump -filename "${imagedir}/${test_image}_1.png"
+
+  # Recognize convex-hull faces.
+  set fids [recognize-hull -haines]
+  #
+  if { [llength $fids] != [llength $refFids] } {
+    error "...\t error: Unexpected number of recognized faces."
+  }
+
+  set i 0
+  foreach item $fids {
+    set refItem [lindex $refFids $i]
+    set index [lsearch $item $refItem]
+
+    if { $index == -1 } {
+      error "...\t error: Expected ${refItem} not found in the result list \{${fids}\}"
+    }
+    incr i
+  }
+
+  if { [llength $fids] != 0 } {
+    # Set feature as a part.
+    set-as-var sel -fids {*}$fids
+    set-as-part sel
+
+    vdump -filename "${imagedir}/${test_image}_2.png" -color 1 0.75 0.15
+  }
+}

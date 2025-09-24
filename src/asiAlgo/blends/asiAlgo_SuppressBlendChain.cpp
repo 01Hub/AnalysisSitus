@@ -435,7 +435,7 @@ bool asiAlgo_SuppressBlendChain::Perform(const int faceId)
       {
         m_plotter.REDRAW_SHAPE("affectedFace_INVALID", affectedFace, Color_Red);
         m_progress.SendLogMessage(LogWarn(Normal) << "One of the affected faces becomes invalid "
-                                                     "after processing. Abort is required.");
+                                                     "after processing. Wrapping up.");
         return false;
       }
     }

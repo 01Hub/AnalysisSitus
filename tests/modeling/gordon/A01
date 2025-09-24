@@ -1,0 +1,29 @@
+todo "all" "\\\[ERROR\\\] .*"
+todo "all" "Error: exception occurred"
+todo "all" "TEST INCOMPLETE"
+
+# Set working variables.
+set datafile [locate_data_file 001_Compound_4_edges.brep]
+set refErr   0.062
+
+# Read input geometry.
+clear; load-part $datafile; fit
+fit
+
+# Dump image.
+vdump -filename "${imagedir}/${test_image}_1.png"
+
+# Guiding curves.
+make-curve c1 -eid 1
+make-curve c2 -eid 2
+make-curve c3 -eid 3
+make-curve c4 -eid 4
+
+# Build Coons surface.
+build-coons-linear res c1 c2 c3 c4
+
+puts "Max deviation: $maxErr"
+
+if { $maxErr > $refErr } {
+  return -code error "Max approximation error $maxErr exceeds the max allowed (reference) error $refErr."
+}

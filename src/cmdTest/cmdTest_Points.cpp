@@ -88,7 +88,7 @@ int TEST_BuildQuickHull(const Handle(asiTcl_Interp)& interp,
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "Node '%1' is not a point cloud."
                                                         << argv[2]);
-    return TCL_ERROR;
+    return TCL_OK;
   }
 
   // Get point cloud.
@@ -96,7 +96,7 @@ int TEST_BuildQuickHull(const Handle(asiTcl_Interp)& interp,
   if ( pts.IsNull() )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "No points.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
 
   // Get output points.
@@ -133,7 +133,7 @@ int TEST_BuildQuickHull(const Handle(asiTcl_Interp)& interp,
   if ( !qHull.Perform() )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "Quick hull failed.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
 
   // Get hull indices.
@@ -180,14 +180,14 @@ int TEST_BuildAABBPoints(const Handle(asiTcl_Interp)& interp,
   if (M.IsNull())
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "Model is NULL.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
   //
   TopoDS_Shape partShape = M->GetPartNode()->GetShape();
   if (partShape.IsNull())
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "Shape is NULL.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
 
   Bnd_Box boxOfShape;
@@ -256,7 +256,7 @@ int TEST_ClassifyPointSolid(const Handle(asiTcl_Interp)& interp,
   if (status != 0 && status != 1 && status != -1)
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "Wrong status.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
 
   const bool isUsedDist = (bool)(std::atoi(argv[4]));
@@ -269,7 +269,7 @@ int TEST_ClassifyPointSolid(const Handle(asiTcl_Interp)& interp,
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "Node '%1' is not a point cloud."
                                                         << argv[1]);
-    return TCL_ERROR;
+    return TCL_OK;
   }
 
   // Get point cloud.
@@ -277,7 +277,7 @@ int TEST_ClassifyPointSolid(const Handle(asiTcl_Interp)& interp,
   if ( pts.IsNull() )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "No points.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
 
   // Get shape to analyze.
@@ -286,14 +286,14 @@ int TEST_ClassifyPointSolid(const Handle(asiTcl_Interp)& interp,
   if (M.IsNull())
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "Model is NULL.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
   //
   TopoDS_Shape partShape = M->GetPartNode()->GetShape();
   if (partShape.IsNull())
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "Shape is NULL.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
 
   asiAlgo_MeshInfo meshInfo = asiAlgo_MeshInfo::Extract(partShape);
@@ -308,7 +308,7 @@ int TEST_ClassifyPointSolid(const Handle(asiTcl_Interp)& interp,
                                    meshInfo))
     {
       interp->GetProgress().SendLogMessage(LogErr(Normal) << "Tessellation failed.");
-      return TCL_ERROR;
+      return TCL_OK;
     }
   }
 
@@ -430,7 +430,7 @@ int TEST_NumberOfPoints(const Handle(asiTcl_Interp)& interp,
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "Node '%1' is not a point cloud."
                                                         << argv[1]);
-    return TCL_ERROR;
+    return TCL_OK;
   }
 
   // Get point cloud.
@@ -438,13 +438,13 @@ int TEST_NumberOfPoints(const Handle(asiTcl_Interp)& interp,
   if ( pts.IsNull() )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "No points.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
 
   if (pts->GetNumberOfElements() != nbPoints)
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "Incorrect number of points. Actual value = '%1'." << pts->GetNumberOfElements());
-    return TCL_ERROR;
+    return TCL_OK;
   }
 
   return TCL_OK;

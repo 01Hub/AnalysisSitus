@@ -43,6 +43,8 @@
 #include <asiAlgo_Utils.h>
 
 // asiData includes
+#include <asiData_IVPointSetNode.h>
+#include <asiData_IVSurfaceNode.h>
 #include <asiData_IVTessItemNode.h>
 #include <asiData_IVTopoItemNode.h>
 #include <asiData_TriangulationNode.h>
@@ -64,6 +66,12 @@
 
 // DF Browser includes
 #include <DFBrowser.hxx>
+
+// OpenCascade includes
+#include <BRep_Builder.hxx>
+#include <BRepBuilderAPI_MakeFace.hxx>
+#include <BRepBuilderAPI_MakeVertex.hxx>
+#include <TopoDS_Compound.hxx>
 
 // VTK includes
 #pragma warning(push, 0)
@@ -380,47 +388,86 @@ int ENGINE_SetAsVar(const Handle(asiTcl_Interp)& interp,
     return interp->ErrorOnWrongArgs(argv[0]);
   }
 
-  // Access the selected faces (if any and if UI facilities are available).
-  asiAlgo_Feature selected;
-  //
-  if ( interp->HasKeyword(argc, argv, "fids") )
-  {
-    std::vector<int> values;
-    if ( interp->CollectValues(argc, argv, "fids", values) )
-    {
-      std::vector<int>::const_iterator itV = values.cbegin();
-      for ( ; itV != values.cend(); ++itV )
-      {
-        selected.Add(*itV);
-      }
-    }
-  }
-  else if ( !cmdEngine::cf.IsNull() )
-  {
-    Handle(asiUI_IV) iv = Handle(asiUI_IV)::DownCast( interp->GetPlotter().Access() );
-
-    if ( !iv.IsNull() )
-    {
-      asiEngine_Part( iv->GetModel(),
-                      iv->GetPrsMgr3d() ).GetHighlightedFaces(selected);
-    }
-  }
-
-  if ( selected.IsEmpty() )
-  {
-    interp->GetProgress().SendLogMessage(LogNotice(Normal) << "No faces selected: the entire part is used.");
-  }
-
   // Get Part Node.
   Handle(asiData_PartNode) part_n = cmdEngine::model->GetPartNode();
 
-  // Take a shape to store as a variable.
+  // Shape to set.
   TopoDS_Shape varShape;
-  //
-  if ( selected.IsEmpty() )
-    varShape = part_n->GetShape(true);
+
+  t_asciiString idStr;
+
+  if ( interp->GetKeyValue(argc, argv, "node", idStr) )
+  {
+    Handle(ActAPI_INode)
+      node = cmdEngine::model->FindNode(idStr);
+    //
+    if ( node.IsNull() )
+    {
+      interp->GetProgress().SendLogMessage(LogErr(Normal) << "Cannot find an object with ID %1."
+                                                          << idStr);
+      return TCL_OK;
+    }
+
+    TopoDS_Compound pointsComp;
+    BRep_Builder bbuilder;
+    bbuilder.MakeCompound(pointsComp);
+
+    // Points.
+    Handle(asiData_IVPointSetNode) ptsNode = Handle(asiData_IVPointSetNode)::DownCast(node);
+    //
+    if ( !ptsNode.IsNull() )
+    {
+      Handle(asiAlgo_BaseCloud<double>) pcloud = ptsNode->GetPoints();
+
+      for ( int index = 0; index < pcloud->GetNumberOfElements(); ++index )
+      {
+        gp_XYZ point = pcloud->GetElement(index);
+
+        bbuilder.Add( pointsComp, BRepBuilderAPI_MakeVertex(point) );
+      }
+    }
+    //
+    varShape = pointsComp;
+  }
   else
-    varShape = asiAlgo_Utils::AssembleShape( selected, part_n->GetAAG() );
+  {
+    // Access the selected faces (if any and if UI facilities are available).
+    asiAlgo_Feature selected;
+    //
+    if ( interp->HasKeyword(argc, argv, "fids") )
+    {
+      std::vector<int> values;
+      if ( interp->CollectValues(argc, argv, "fids", values) )
+      {
+        std::vector<int>::const_iterator itV = values.cbegin();
+        for ( ; itV != values.cend(); ++itV )
+        {
+          selected.Add(*itV);
+        }
+      }
+    }
+    else if ( !cmdEngine::cf.IsNull() )
+    {
+      Handle(asiUI_IV) iv = Handle(asiUI_IV)::DownCast( interp->GetPlotter().Access() );
+
+      if ( !iv.IsNull() )
+      {
+        asiEngine_Part( iv->GetModel(),
+                        iv->GetPrsMgr3d() ).GetHighlightedFaces(selected);
+      }
+    }
+
+    if ( selected.IsEmpty() )
+    {
+      interp->GetProgress().SendLogMessage(LogNotice(Normal) << "No faces selected: the entire part is used.");
+    }
+
+    // Take a shape to store as a variable.
+    if ( selected.IsEmpty() )
+      varShape = part_n->GetShape(true);
+    else
+      varShape = asiAlgo_Utils::AssembleShape( selected, part_n->GetAAG() );
+  }
 
   // Erase Part Node for convenience.
   if ( cmdEngine::cf && cmdEngine::cf->ViewerPart )
@@ -443,9 +490,11 @@ int ENGINE_SetAsPart(const Handle(asiTcl_Interp)& interp,
     return interp->ErrorOnWrongArgs(argv[0]);
   }
 
+  Handle(ActAPI_INode) sourceNode;
+
   // Faceter parameters to copy to Part Node.
-  double linDefl = 0.;
-  double angDefl = 0.;
+  double linDefl = 1.;
+  double angDefl = 1.;
 
   // Extract shape to set as a part.
   TopoDS_Shape shapeToSet;
@@ -453,22 +502,36 @@ int ENGINE_SetAsPart(const Handle(asiTcl_Interp)& interp,
   if ( argc == 2 )
   {
     Handle(asiData_IVTopoItemNode)
-      node = Handle(asiData_IVTopoItemNode)::DownCast( cmdEngine::model->FindNodeByName(argv[1]) );
+      topoNode = Handle(asiData_IVTopoItemNode)::DownCast( cmdEngine::model->FindNodeByName(argv[1]) );
     //
-    if ( node.IsNull() )
+    if ( topoNode.IsNull() )
     {
-      interp->GetProgress().SendLogMessage(LogErr(Normal) << "Cannot find topological object with name %1." << argv[1]);
-      return TCL_OK;
+      Handle(asiData_IVSurfaceNode)
+        surfNode = Handle(asiData_IVSurfaceNode)::DownCast( cmdEngine::model->FindNodeByName(argv[1]) );
+
+      if ( surfNode.IsNull() )
+      {
+        interp->GetProgress().SendLogMessage(LogErr(Normal) << "Cannot find topological object with name %1." << argv[1]);
+        return TCL_ERROR;
+      }
+      else
+      {
+        sourceNode = surfNode;
+        shapeToSet = BRepBuilderAPI_MakeFace( surfNode->GetSurface(), Precision::Confusion() );
+      }
+    }
+    else
+    {
+      // Get shape to convert.
+      sourceNode = topoNode;
+      shapeToSet = topoNode->GetShape();
+      linDefl    = topoNode->GetLinearDeflection();
+      angDefl    = topoNode->GetAngularDeflection();
     }
 
-    // Get shape to convert.
-    shapeToSet = node->GetShape();
-    linDefl    = node->GetLinearDeflection();
-    angDefl    = node->GetAngularDeflection();
-
     // It is usually convenient to erase the source Node.
-    if ( cmdEngine::cf && cmdEngine::cf->ViewerPart )
-      cmdEngine::cf->ViewerPart->PrsMgr()->DeRenderPresentation(node);
+    if ( cmdEngine::cf && cmdEngine::cf->ViewerPart && !sourceNode.IsNull() )
+      cmdEngine::cf->ViewerPart->PrsMgr()->DeRenderPresentation(sourceNode);
   }
   else
   {
@@ -1944,7 +2007,7 @@ void cmdEngine::Commands_Data(const Handle(asiTcl_Interp)&      interp,
   //-------------------------------------------------------------------------//
   interp->AddCommand("set-as-var",
     //
-    "set-as-var <varName> [-fids <fid1> [<fid2> [...]]]\n"
+    "set-as-var <varName> [-fids <fid1> [<fid2> [...]]] [-node <id>]\n"
     "\t Copies part shape or its specified boundary elements to a topological variable.",
     //
     __FILE__, group, ENGINE_SetAsVar);
@@ -1954,7 +2017,7 @@ void cmdEngine::Commands_Data(const Handle(asiTcl_Interp)&      interp,
     //
     "set-as-part [<varName> | -node <id> -param <id>]\n"
     "\t Sets the object with the given name as a part for analysis.\n"
-    "\t The object is expected to exist as a topological item in\n"
+    "\t The object is expected to exist as a topological/geometric item in\n"
     "\t the imperative plotter. Alternatively, you can specify a custom Node ID\n"
     "\t with its source Parameter ID storing the shape to transfer to the\n"
     "\t Part Node. The latter option is useful if your shape is not stored\n"

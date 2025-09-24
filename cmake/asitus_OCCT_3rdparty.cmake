@@ -29,6 +29,10 @@ if (NOT BUILD_ALGO_ONLY)
     install (FILES ${3RDPARTY_tcl_DIR}/bin/tcl86.dll CONFIGURATIONS RelWithDebInfo DESTINATION bini)
     install (FILES ${3RDPARTY_tcl_DIR}/bin/tcl86.dll CONFIGURATIONS Debug          DESTINATION bind)
 
+    install (FILES ${3RDPARTY_tcl_DIR}/lib/tcl8.6/thread2.6.7/thread267.dll CONFIGURATIONS Release        DESTINATION bin)
+    install (FILES ${3RDPARTY_tcl_DIR}/lib/tcl8.6/thread2.6.7/thread267.dll CONFIGURATIONS RelWithDebInfo DESTINATION bini)
+    install (FILES ${3RDPARTY_tcl_DIR}/lib/tcl8.6/thread2.6.7/thread267.dll CONFIGURATIONS Debug          DESTINATION bind)
+
     install (FILES ${3RDPARTY_tcl_DIR}/bin/zlib1.dll CONFIGURATIONS Release        DESTINATION bin)
     install (FILES ${3RDPARTY_tcl_DIR}/bin/zlib1.dll CONFIGURATIONS RelWithDebInfo DESTINATION bini)
     install (FILES ${3RDPARTY_tcl_DIR}/bin/zlib1.dll CONFIGURATIONS Debug          DESTINATION bind)

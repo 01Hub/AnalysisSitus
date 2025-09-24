@@ -1,0 +1,44 @@
+clear
+
+# Set working variables.
+set datafile public/cad/sheet-metal/758_init.brep
+
+# Read input geometry.
+set datadir $env(ASI_TEST_DATA)
+load-part $datadir/$datafile
+fit
+#
+if { [check-validity] != 1 } {
+  error "Initial part is not valid."
+}
+#
+print-summary
+#
+set initialToler [get-tolerance]
+
+vdump -filename "${imagedir}/${test_image}_1.png"
+
+# Kill blend chains incrementally.
+if { [kill-blends-inc] != 6 } {
+  error "Unexpected number of suppressed blend chains."
+}
+
+vdump -filename "${imagedir}/${test_image}_2.png"
+
+# Check contours of faces.
+if { [check-contours] != 1 } {
+  error "Some faces have open contours."
+}
+
+# Check validity of the result.
+if { [check-validity] != 1 } {
+  error "Final part is not valid."
+}
+
+# Check that tolerance has not significantly degraded.
+set finalToler [get-tolerance]
+puts "Final tolerance ($finalToler) vs initial tolerance ($initialToler)"
+#
+if { [expr $finalToler - $initialToler] > 1e-3 } {
+  error "Significant tolerance degradation."
+}

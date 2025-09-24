@@ -2040,10 +2040,23 @@ int ENGINE_Repatch(const Handle(asiTcl_Interp)& interp,
   TopoDS_Shape        shape = partNode->GetShape();
 
   // Get indices of faces to repatch.
-  TColStd_PackedMapOfInteger fids;
+  asiAlgo_Feature fids;
   //
-  asiEngine_Part partAPI( cmdEngine::model, cmdEngine::cf->ViewerPart->PrsMgr() );
-  partAPI.GetHighlightedFaces(fids);
+  if ( interp->HasKeyword(argc, argv, "fids") )
+  {
+    interp->CollectValues(argc, argv, "fids", fids);
+  }
+  else
+  {
+    asiEngine_Part partAPI( cmdEngine::model, cmdEngine::cf->ViewerPart->PrsMgr() );
+    partAPI.GetHighlightedFaces(fids);
+  }
+  //
+  if ( fids.IsEmpty() )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "No faces provided.");
+    return TCL_ERROR;
+  }
 
   // Get fairing coeff.
   double lambda = 0.;
@@ -2310,7 +2323,7 @@ int ENGINE_KillBlendsInc(const Handle(asiTcl_Interp)& interp,
   {
     if ( !interp->GetProgress().IsCancelling() )
     {
-      interp->GetProgress().SendLogMessage(LogErr(Normal) << "Incremental suppression failed.");
+      interp->GetProgress().SendLogMessage(LogWarn(Normal) << "Incremental suppression is not effective.");
 
       *interp << 0;
       return TCL_OK;

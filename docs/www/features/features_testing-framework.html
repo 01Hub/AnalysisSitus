@@ -1,0 +1,291 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+ <head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <title>Analysis Situs: regression testing</title>
+  <link rel="shortcut icon" type="image/png" href="../imgs/favicon.png"/>
+  <link rel="stylesheet" type="text/css" href="../css/situ-main-style.css">
+
+  <!-- [begin] Global site tag (gtag.js) - Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-112292727-2"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'UA-112292727-2');
+  </script>
+  <!-- [end] Google Analytics -->
+
+  <!--
+     Quick navigation script. Use a div with "toc-panel" class having a
+     nested div with "toc" id to place the navigation panel.
+    -->
+    <script src="../js/jquery-3.5.1.min.js"></script>
+    <script src="../js/toc.js"></script>
+
+
+  <!-- [begin] Code highlight -->
+  <link rel="stylesheet" href="../css/highlight.min.css">
+  <script src="../js/highlight.min.js"></script>
+  <!-- [end] Code highlight -->
+
+  <!-- [begin] Pseudocode -->
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
+          integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
+          crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+        tex2jax: {
+            inlineMath: [['$','$'], ['\\(','\\)']],
+            displayMath: [['$$','$$'], ['\\[','\\]']],
+            processEscapes: true,
+            processEnvironments: true,
+        }
+    });
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pseudocode@latest/build/pseudocode.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/pseudocode@latest/build/pseudocode.min.js"></script>
+  <!-- [end] Pseudocode -->
+
+</head>
+<body>
+
+<a name="top"></a> <!-- anchor for 'back to top' link -->
+<table width="100%"><tr><td>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td align="left" class="header">
+    <span class="header-logo"><a href="../index.html" class="header-href">Analysis&nbsp;Situs</a></span>
+    &nbsp;
+    ./<a class="header-href" href="../features.html">features</a>/regression testing
+  </td>
+</tr>
+</table>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td class="header-menu"><a href="../get_started.html">Get started</a></td>
+  <td class="header-menu">
+    <div class="dropdown">
+      <button class="dropbtn">Features &rarr;</button>
+      <div class="dropdown-content">
+        <a href="../features.html">Open source</a>
+        <a href="../featuresext.html">Commercial</a>
+      </div>
+    </div>
+  </td>
+  <td class="header-menu"><a href="http://analysissitus.org/forum/index.php">Forum</a></td>
+  <td class="header-menu"><a href="../contact_us.html">Contact us</a></td>
+</tr>
+</table>
+</td></tr></table>
+
+<div class="content-body">
+<!-- [BEGIN] contents -->
+
+<h1 id="toc-regression-testing">Regression testing</h1>
+
+<div class="toc-panel"><div id="toc"></div></div>
+
+<p>
+  Analysis Situs inherits the regression testing framework from <a href="https://opengeom.org">OpenCascade</a> and takes it to the next level. Originally, this testing framework was based on DRAW Test Harness but we deeply refactored it to use the Tcl interpreter of Analysis Situs, hence getting rid of DRAW. This article expands on different useful facets of our testing framework that we call "testgrid" for brevity.
+</p>
+
+<h2 id="toc-regression-testing-run">Run all tests</h2>
+
+<p>
+  To run all available regression tests, execute the <span class="code-inline">testgrid</span> command in Analysis Situs. In this mode, the testing framework will run several parallel processes of Analysis Situs and the entire testing job will be done without any effect in the UI.
+</p>
+
+<p class="note">
+  It should be noted that the <span class="code-inline">testgrid</span> command is defined in a separate Tcl script that is automatically loaded by Analysis Situs on its launch. As a result, this command is not visible in the Tcl interpreter's autocompleter.
+</p>
+
+<p>
+  The following table gives a digest of some useful options in the <span class="code-inline">testgrid</span> command:
+</p>
+
+<table align="center" style="border: 1px solid rgb(220, 220, 220);" cellpadding="5" cellspacing="0" width="100%">
+  <tr>
+    <td align="center" class="table-content-header" width="160px">
+      <span class="code-inline">-outdir</span>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Specifies the output directory where a test report will be generated. If this directory is not empty, the testgrid framework reports an error.
+      </p>
+
+      <pre class="code">testgrid -outdir C:/users/john.smith/desktop/recent-tests</pre>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="160px">
+      <span class="code-inline">-overwrite</span>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Forces writing the testing logs in an existing non-empty directory. Does not clean up the target directory.
+      </p>
+
+      <pre class="code">testgrid -outdir C:/users/john.smith/desktop/recent-tests -overwrite</pre>
+    </td>
+  </tr>
+    <tr>
+    <td align="center" class="table-content-header" width="160px">
+      <span class="code-inline">-cleanup</span>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Clears the target directory.
+      </p>
+
+      <pre class="code">testgrid -outdir C:/users/john.smith/desktop/recent-tests -cleanup</pre>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="160px">
+      <span class="code-inline">-refresh</span>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Resaves summary logs every &lt;N&gt; seconds (default 15, minimal 1, 0 to disable). This mode is useful if your tests are running for a long time and you'd like to consult the intermediate results to see regressions earlier (not waiting for the entire grid to pass).
+      </p>
+
+      <pre class="code">testgrid -refresh &lt;N&gt;</pre>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="160px">
+      <span class="code-inline">-nodetach</span>
+    </td>
+    <td class="table-content-block">
+      <p>
+        In this mode, the tesgrid framework does not detach any child processes to run tests. This mode is useful to analyze cumulative performance of batch processing and hunt down memory leaks.
+      </p>
+
+      <div align="center"><a href="../imgs/testgrid.gif"><img src="../imgs/testgrid.gif" width="60%"/></a></div>
+
+      <p>
+        Also, in this mode, you can see the 3D scenes corresponding to the test cases being executed.
+      </p>
+
+      <pre class="code">testgrid -nodetach</pre>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="160px">
+      <span class="code-inline">-parallel</span>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Runs N parallel processes (default is number of CPUs, 0 to disable). By default, if the <span class="code-inline">-parallel</span> flag is not passed, Analysis Situs detaches as many processes as many CPU cores are available in the system.
+      </p>
+
+      <pre class="code">testgrid -parallel &lt;N&gt;</pre>
+    </td>
+  </tr>
+</table>
+
+<h2 id="toc-regression-testing-run-one-test">Run specific test</h2>
+
+<p>
+  To run one test, use the <span class="code-inline">test</span> command in the following way:
+</p>
+
+<pre class="code">
+test &lt;group-name&gt; &lt;grid-name&gt; &lt;case-name&gt;
+</pre>
+
+<p>
+E.g.:
+</p>
+
+<pre class="code">
+test direct-editing kill-blend A1
+</pre>
+
+<p>
+  Unlike the <span class="code-inline">testgrid</span> command, the <span class="code-inline">test</span> command executes in the main process of Analysis Situs and therefore you can directly see its effect in the UI of the application.
+</p>
+
+<h2 id="toc-regression-testing-anatomy">The anatomy of a test</h2>
+
+<p>
+  A regression test is simply a Tcl script that automates whichever logic you find useful to test. Unlike <a href="../featuresext.html">commercial extensions</a>, the open core of Analysis Situs is a multipurpose geometric kernel. As a result, we need a flexible regression testing framework that is not specialized to any specific algorithm. Custom Tcl scripts being automatically executed by testgrid is a well-proven architecture. Let's see what is a typical structure of a Tcl test.
+</p>
+
+<p>
+  A script normally starts with a common initializer block that can optionally be placed in the dedicated <span class="code-inline">begin</span> file. At the end of each script, testgrid also calls the optional <span class="code-inline">end</span> script that provides the logic on a test teardown. You may put common instructions to these files to avoid code duplication.
+</p>
+
+<p>
+  Throughout the logic of a script, you may want to generate snapshots of the working geometry. These snapshots will be placed in the test report in the order they are declared in the script. There is a naming convention to be respected to allow for having several snapshots:
+</p>
+
+<pre class="code">
+${imgbasename}.gif   ${imgbasename}.png   ${imgbasename}.jpg
+${imgbasename}_*.gif ${imgbasename}_*.png ${imgbasename}_*.jpg
+${imgbasename}-*.gif ${imgbasename}-*.png ${imgbasename}-*.jpg
+</pre>
+
+<h2 id="toc-regression-testing-tips-tricks">Tips and tricks</h2>
+
+<h3 id="toc-regression-testing-tips-tricks-extra-scripts">Loading supplementary Tcl scripts</h3>
+
+<p>
+  Use the <span class="code-inline">source_tcl_commands</span> function to load all supplementary Tcl commands if you happen to modify either <span class="code-inline">StandardCommands.tcl</span> or <span class="code-inline">TestCommands.tcl</span> files. These files are automatically loaded by Analysis Situs on start and contain the implementation of <span class="code-inline">testgrid</span> and all related functions. If, for example, you're customizing the testing report of Analysis Situs (e.g., to adapt it for your own project), you would normally want to change some styles in the <span class="code-inline">TestCommands.tcl</span> script. In order for your changes to take effect without restarting Analysis Situs, execute this command in the Active Script prompt:
+</p>
+
+<pre class="code">
+> source_tcl_commands
+</pre>
+
+<h3 id="toc-regression-testing-tips-tricks-bad">Marking BAD cases</h3>
+
+<p>
+  It is acceptable to have faulty cases in regression testing as long as their malfunction is regarded as expected behavior. What is essential is to avoid failed cases, which are those that give unexpected outcome (even if this outcome is more legitimate than before). The testgrid framework has clever parsing procedure for recognizing such BAD test cases. The simplest way to mark a test case as a BAD one is to write the following line in the test script:
+</p>
+
+<pre class="code">
+todo "all" "\\\[ERROR\\\] .*"
+</pre>
+
+<p>
+  The <span class="code-inline">todo</span> command works similarly to Tcl's regular <span class="code-inline">puts</span> instruction. The "all" prefix specifies that we want to mark a test case as BAD across all supported operating systems. The final argument is a regexp that will detect all error messages in a test script's log and treat them appropriately.
+</p>
+
+<p>
+  Some test cases may also exhibit unstable behavior when performed on different operating systems (Windows vs Linux) or with or without 3D visualization (which may affect facets' quality). The testgrid framework allows for the automatic labeling of such test cases as "bad" if they fail but keeping them "green" when they pass. To accomplish this, add a question mark before the <span class="code-inline">all</span> keyword in the <span class="code-inline">todo</span> command.
+</p>
+
+<pre class="code">
+todo ?all "\\\[ERROR\\\] .*"
+</pre>
+
+<!-- Optional references to community resources -->
+<div class="mg">
+  <div class="mg-headline">Community reading:</div>
+  <ul>
+    <li class="community_ul_item">MG // <a href="https://quaoar.su/blog/page/testirovanie-pri-pomoshhi-draw">Testing with the help of DRAW</a>.</li>
+    <li class="community_ul_item">YouTube // <a href="https://www.youtube.com/watch?v=BRJyxBoDEdk">Lesson 9: Prototyping with OpenCascade in DRAW | Scripting in OpenCascade</a>.</li>
+  </ul>
+</div>
+
+<!-- [END] contents -->
+</div>
+<br/>
+<table class="footer" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td>
+    <small>&copy; Quaoar&nbsp;Studio&nbsp;LLC 2015-present &nbsp; (Yerevan, Armenia)</small> | &nbsp; <a class="footer-href" href="#top">^^^</a>  &nbsp; | &nbsp; <a href="../contact_us.html" class="footer-href">contact us</a> &nbsp; | &nbsp; <a href="https://www.youtube.com/channel/UCc0exKIoqbeOSqKoc1RnfBQ" class="icon brands fa-youtube"></a> &nbsp; | &nbsp; <a href="https://quaoar.su" class="icon brands fa-medium"></a> &nbsp; | &nbsp; <a href="https://www.linkedin.com/in/sergey-slyadnev-277496b1" class="icon brands fa-linkedin"></a>
+  </td>
+</tr>
+</table>
+
+<script>
+hljs.highlightAll();
+pseudocode.renderClass("pseudocode");
+</script>
+
+</body>
+</html>

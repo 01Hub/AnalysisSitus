@@ -110,7 +110,7 @@
 <ul>
   <li class="no_bullet commit-msg-wip">[SMRU] Report face IDs of the base faces a hole belongs to.
   <li class="no_bullet commit-msg-wip">[SMRU] Incremental mode of bending sequence simulation if bend groups cannot be unfolded.
-  <li class="no_bullet commit-msg-wip">[SMRU] <a href="https://gitlab.com/ssv/AnalysisSitus_extensions/-/issues/1152">#1152</a>: Animation file for bending sequence simulation.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1152: Animation file for bending sequence simulation.
   <li class="no_bullet commit-msg-wip">[SMRU] Instability of test cases on Linux.
   <li class="no_bullet commit-msg-wip">[SMRU] CI/CD for linux builds.
   <li class="no_bullet commit-msg-wip">[SMRU] Advanced algorithm for laser-cut parts having machining features.
@@ -125,15 +125,15 @@
   <li class="no_bullet commit-msg-wip">[SMRU] #1121: Introduce a Boolean flag to indicate that the "extruded aluminum" profile is of rectangular type.
   <li class="no_bullet commit-msg-wip">[SMRU] #1126: Add compensation for countersunk and counterbored drilled holes for the sake of more precise reporting of 3208.
   <li class="no_bullet commit-msg-wip">[SMRU] Add defeaturing to bending sequence simulation.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1140, ...: Improve recognition of thick plates.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1140, #1053: Improve recognition of thick plates.
   <li class="no_bullet commit-msg-wip">[DXF] #1143: Dangling elements show up on DXF processing when exported to SVG and glTF.
   <li class="no_bullet commit-msg-wip">[SMRU] #1146: Recognize notches in sheet metal parts.
   <li class="no_bullet commit-msg-i">[SMRU] #1118: Make feature recognition report the named B-rep entities corresponding to the serial face IDs (for running feature recognition from native CAD systems).
   <li class="no_bullet commit-msg-wip">[SMRU] #1153: Folded sheet metal part with a small aligned flange is reported to be globally aligned while it is not.
   <li class="no_bullet commit-msg-wip">[SMRU] #1154: Profile with many cuts remains unrecognized.
   <li class="no_bullet commit-msg-wip">[SMRU] #1162: Different number of cutting contours is reported by SMRU and by a real manufacturer.
-  <li class="no_bullet commit-msg-wip">[DXF] <a href='https://gitlab.com/ssv/AnalysisSitus_extensions/-/issues/1164'>#1164</a>: -explodeLayers mode of DXF processing should not skip a layer with bend lines.
-  <li class="no_bullet commit-msg-wip">[SMRU] <a href="https://gitlab.com/ssv/AnalysisSitus_extensions/-/issues/1165">#1165</a>: Bending simulator is incapable of finding a valid sequence for a part where such a sequence exists.
+  <li class="no_bullet commit-msg-wip">[DXF] #1164: -explodeLayers mode of DXF processing should not skip a layer with bend lines.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1165: Bending simulator is incapable of finding a valid sequence for a part where such a sequence exists.
   <li class="no_bullet commit-msg">[SMRU] #1170: Report lower and upper side sheet faces in JSON.
   <li class="no_bullet commit-msg">[SMRU] #1171: Total cutting length for a round tube needs double-checking w.r.t. the sum of all individual cutting lengths.
   <li class="no_bullet commit-msg">[SMRU] #1172: Update the list of error codes w.r.t. the present state of error reporting in SMRU.
@@ -416,6 +416,30 @@ $$
 
 <div align="center"><a href="../../imgs/ext/v2025.2/internal-bends.png"><img src="../../imgs/ext/v2025.2/internal-bends.png" width="80%"/></a></div>
 
+<h3 id="toc-details-1140">Improve recognition of thick sheet metals</h3>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1140, #1053</td>
+</tr>
+</table>
+
+<p>
+  SMRU can now recognize thick plates where the area ratio between the sheet and thickness faces exceeds a certain threshold. In practice, thicker materials are cut using specific techniques such as waterjet cutting. In computing, however, it is not always clear which faces of a CAD part reflect material thickness and which faces comprise sheet sides.
+</p>
+
+<div align="center"><a href="../../imgs/versions/v2025.2/1053.png"><img src="../../imgs/versions/v2025.2/1053.png" width="60%"/></a></div>
+
+<p>
+  The algorithm can now tell when we encounter an edge case. If this is happening, it does several checks to give a part one more chance before canceling the recognition result (previous behavior). As a result, SMRU can now process many more parts, which used to be seen as the algorithm's limitations.
+</p>
+
+<div align="center"><a href="../../imgs/versions/v2025.2/1053_2.png"><img src="../../imgs/versions/v2025.2/1053_2.png" width="60%"/></a></div>
+
+<p>
+  This enhancement is accompanied by a number of minor improvements to the recognition algorithm's logic. Aside from the additional tests required to "verdict" on an edge situation, we also modified the logic of seed face selection. In the new release, each subsequent attempt to recognize a part as sheet metal (SMRU conducts several such attempts in a specific order) now excludes the previously used seed candidates. As a result, each subsequent attempt always leads to a unique recognition route and never repeats what has already been tested.
+</p>
+
 <h2 id="toc-changelog-cnc">CNC</h2>
 
 <ul>
@@ -436,6 +460,16 @@ $$
   <li class="no_bullet commit-msg">[CNC] Rework computation of max concave curvatures for vertex blends.
   <li class="no_bullet commit-msg">[CNC] #1208: Dump AAG alongside feature recognition results in JSON.
 </ul>
+
+<h3 id="toc-details-1159">More precise bounding boxes</h3>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1159</td>
+</tr>
+</table>
+
+<div align="center"><a href="../../imgs/versions/v2025.2/1159.png"><img src="../../imgs/versions/v2025.2/1159.png" width="50%"/></a></div>
 
 <h3 id="toc-details-1144">Recognize concentric pockets (c-pockets)</h3>
 
@@ -519,6 +553,7 @@ $$
   <li class="no_bullet commit-msg-wip">[Common] #1184: Remove Get/SetShape methods.
   <li class="no_bullet commit-msg-wip">[Common] #1185: FeatureUtils misses names for some features.
   <li class="no_bullet commit-msg">[Common] #1207: Add possibility to set custom background color for thumbnail images.
+  <li class="no_bullet commit-msg-wip">[Common] #1223: Report face location points for geometric association of the reported feature faces with the CAD model in its originating system
 </ul>
 
 <h2 id="toc-changelog-simpl">Simplification</h2>

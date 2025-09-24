@@ -6,12 +6,16 @@ project(cmdTest)
 
 set (H_FILES
   cmdTest.h
+  cmdTest_Chronometer.h
 )
 set (CPP_FILES
   cmdTest.cpp
   cmdTest_Mesh.cpp
   cmdTest_Points.cpp
   cmdTest_Shape.cpp
+  cmdTest_Utils.cpp
+  cmdTest_Notifier.cpp
+  cmdTest_Chronometer.cpp
 )
 
 #------------------------------------------------------------------------------
@@ -79,6 +83,10 @@ if (NOT BUILD_ALGO_ONLY)
   install (TARGETS cmdTest CONFIGURATIONS Release        RUNTIME DESTINATION bin  LIBRARY DESTINATION bin  COMPONENT Runtime)
   install (TARGETS cmdTest CONFIGURATIONS RelWithDebInfo RUNTIME DESTINATION bini LIBRARY DESTINATION bini COMPONENT Runtime)
   install (TARGETS cmdTest CONFIGURATIONS Debug          RUNTIME DESTINATION bind LIBRARY DESTINATION bind COMPONENT Runtime)
+
+  install (DIRECTORY ${ASI_TCL_SCRIPTS} CONFIGURATIONS Release        DESTINATION bin)
+  install (DIRECTORY ${ASI_TCL_SCRIPTS} CONFIGURATIONS RelWithDebInfo DESTINATION bini)
+  install (DIRECTORY ${ASI_TCL_SCRIPTS} CONFIGURATIONS Debug          DESTINATION bind)
 endif()
 
 #------------------------------------------------------------------------------

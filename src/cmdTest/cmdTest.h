@@ -89,9 +89,25 @@ public:
     Commands_Points(const Handle(asiTcl_Interp)&      interp,
                     const Handle(Standard_Transient)& data);
 
+  //! Tcl commands for testing system.
+  //! \param[in] interp the Tcl interpretor.
+  //! \param[in] data   the passed client's data.
+  cmdTest_EXPORT static void
+    Commands_Utils(const Handle(asiTcl_Interp)&      interp,
+                   const Handle(Standard_Transient)& data);
+
+  //! Tcl commands to work with notifier.
+  //! \param[in] interp the Tcl interpretor.
+  //! \param[in] data   the passed client's data.
+  cmdTest_EXPORT static void
+    Commands_Notifier(const Handle(asiTcl_Interp)&      interp,
+                      const Handle(Standard_Transient)& data);
+
 public:
 
   static Handle(asiEngine_Model) model; //!< Data Model instance.
+  static std::stringstream       sstream;
+
 
 };
 

@@ -1,0 +1,9 @@
+# Set working variables.
+set datafile [locate_data_file loft1.stp]
+
+# Read input geometry.
+clear; load-part $datafile; fit
+fit
+
+# Concat curves
+concat-curves-and-check -edges 5 6

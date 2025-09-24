@@ -68,14 +68,14 @@ int TEST_CheckNumberOfMeshEntities(const Handle(asiTcl_Interp)& interp,
   if ( !interp->GetKeyValue(argc, argv, "nodes", nbNodesRef) )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "No key '-nodes' was found.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
 
   int nbTrianglesRef = 0;
   if ( !interp->GetKeyValue(argc, argv, "tri", nbTrianglesRef) )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "No key '-tri' was found.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
 
 #if defined USE_MOBIUS
@@ -84,28 +84,28 @@ int TEST_CheckNumberOfMeshEntities(const Handle(asiTcl_Interp)& interp,
   if ( model.IsNull() )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "No model was found.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
 
   Handle(asiData_TriangulationNode) triNode = model->GetTriangulationNode();
   if ( triNode.IsNull() )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "No triangulation was found.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
 
   t_ptr<t_mesh> mesh = triNode->GetTriangulation();
   if ( mesh.IsNull() )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "No triangulation was found.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
 
   Handle(Poly_Triangulation) polyMesh = cascade::GetOpenCascadeMesh(mesh);
   if ( polyMesh.IsNull() )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "Mesh is NULL.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
 
   int nbNodes     = polyMesh->NbNodes();
@@ -116,14 +116,14 @@ int TEST_CheckNumberOfMeshEntities(const Handle(asiTcl_Interp)& interp,
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "Real nbNodes = '%1'. Real nbTri = '%2'"
                                                         << nbNodes
                                                         << nbTriangles);
-    return TCL_ERROR;
+    return TCL_OK;
   }
 
   return TCL_OK;
 
 #else
   interp->GetProgress().SendLogMessage(LogErr(Normal) << "Mobius is not available.");
-  return TCL_ERROR;
+  return TCL_OK;
 #endif
 }
 
@@ -142,7 +142,7 @@ int TEST_CheckAABBOfMesh(const Handle(asiTcl_Interp)& interp,
   if ( !interp->GetKeyValue(argc, argv, "tol", tolerance) || tolerance <= -Precision::SquareConfusion() )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "No key '-tol' was found.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
   tolerance = abs(tolerance);
 
@@ -150,7 +150,7 @@ int TEST_CheckAABBOfMesh(const Handle(asiTcl_Interp)& interp,
   if ( !interp->GetKeyValue(argc, argv, "xDim", xDim) || xDim <= -Precision::SquareConfusion() )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "No key '-xDim' was found.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
   xDim = abs(xDim);
 
@@ -158,7 +158,7 @@ int TEST_CheckAABBOfMesh(const Handle(asiTcl_Interp)& interp,
   if ( !interp->GetKeyValue(argc, argv, "yDim", yDim) || yDim <= -Precision::SquareConfusion() )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "No key '-yDim' was found.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
   yDim = abs(yDim);
 
@@ -166,7 +166,7 @@ int TEST_CheckAABBOfMesh(const Handle(asiTcl_Interp)& interp,
   if ( !interp->GetKeyValue(argc, argv, "zDim", zDim) || zDim <= -Precision::SquareConfusion() )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "No key '-zDim' was found.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
   zDim = abs(zDim);
 
@@ -176,28 +176,28 @@ int TEST_CheckAABBOfMesh(const Handle(asiTcl_Interp)& interp,
   if ( model.IsNull() )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "No model was found.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
 
   Handle(asiData_TriangulationNode) triNode = model->GetTriangulationNode();
   if ( triNode.IsNull() )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "No triangulation was found.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
 
   t_ptr<t_mesh> mesh = triNode->GetTriangulation();
   if ( mesh.IsNull() )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "No triangulation was found.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
 
   Handle(Poly_Triangulation) polyMesh = cascade::GetOpenCascadeMesh(mesh);
   if ( polyMesh.IsNull() )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "Mesh is NULL.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
 
   TopoDS_Face face;
@@ -210,7 +210,7 @@ int TEST_CheckAABBOfMesh(const Handle(asiTcl_Interp)& interp,
   if ( bbox.IsVoid() )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "Box is void.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
 
   std::vector<double> dim = { fabs(bbox.CornerMax().X() - bbox.CornerMin().X()),
@@ -225,13 +225,13 @@ int TEST_CheckAABBOfMesh(const Handle(asiTcl_Interp)& interp,
                                                         << dim[0]
                                                         << dim[1]
                                                         << dim[2]);
-    return TCL_ERROR;
+    return TCL_OK;
   }
 
   return TCL_OK;
 #else
   interp->GetProgress().SendLogMessage(LogErr(Normal) << "Mobius is not available.");
-  return TCL_ERROR;
+  return TCL_OK;
 #endif
 }
 
@@ -252,41 +252,41 @@ int TEST_MakeTriangulationFromFacets(const Handle(asiTcl_Interp)& interp,
   if ( model.IsNull() )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "No model was found.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
 
   Handle(asiData_PartNode) partNode = model->GetPartNode();
   if ( partNode.IsNull() || !partNode->IsWellFormed() )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "Part is not initialized.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
   TopoDS_Shape shape = partNode->GetShape();
   if ( shape.IsNull() )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "Shape is NULL.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
 
   asiAlgo_MeshMerge meshMerge(shape);
   if ( meshMerge.GetResultPoly().IsNull() )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "Cannot create mesh from shape.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
 
   Handle(Poly_Triangulation) polyMesh = meshMerge.GetResultPoly()->GetTriangulation();
   if ( polyMesh.IsNull() )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "Mesh is NULL.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
 
   Handle(asiData_TriangulationNode) triNode = model->GetTriangulationNode();
   if ( triNode.IsNull() )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "No triangulation was found.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
 
   model->OpenCommand();
@@ -297,7 +297,7 @@ int TEST_MakeTriangulationFromFacets(const Handle(asiTcl_Interp)& interp,
 
 #else
   interp->GetProgress().SendLogMessage(LogErr(Normal) << "Mobius is not available.");
-  return TCL_ERROR;
+  return TCL_OK;
 #endif
 }
 

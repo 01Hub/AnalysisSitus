@@ -1,0 +1,6 @@
+# Set working variables.
+set datafile  public/cad/nist/nist_ctc_01.brep
+set maxSize   0
+set refFids { 4 5 6 7 23 24 25 26 46 47 49 54 55 104 117 }
+
+__recognize-hull

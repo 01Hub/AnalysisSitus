@@ -7365,6 +7365,7 @@ TColStd_PackedMapOfInteger
 
   return res;
 }
+
 //-----------------------------------------------------------------------------
 
 bool asiAlgo_Utils::IntersectSurfaces(const TopoDS_Face&                   F1,

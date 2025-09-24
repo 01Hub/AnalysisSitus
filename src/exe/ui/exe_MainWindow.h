@@ -42,6 +42,7 @@
 #include <asiUI_ViewerDomainListener.h>
 #include <asiUI_ViewerHostListener.h>
 #include <asiUI_ViewerPartListener.h>
+#include <asiUI_StyledTextBrowser.h>
 
 // Qt includes
 #pragma warning(push, 0)
@@ -85,17 +86,17 @@ public:
   //! Widgets.
   struct t_widgets
   {
-    asiUI_ObjectBrowser*    wBrowser;          //!< Object browser.
-    asiUI_ViewerDomain*     wViewerDomain;     //!< Parametric domain viewer.
-    asiUI_ViewerPart*       wViewerPart;       //!< Part viewer.
-    asiUI_ViewerHost*       wViewerSurface;    //!< Surface viewer.
-    asiUI_ControlsAnalysis* wControlsAnalysis; //!< Analysis controls.
-    asiUI_ControlsPart*     wControlsPart;     //!< Part controls.
-    asiUI_ControlsModeling* wControlsModeling; //!< Modeling controls.
-    asiUI_ControlsMesh*     wControlsMesh;     //!< Mesh controls.
-    asiUI_StyledTextEdit*   wLogger;           //!< Logger.
-    asiUI_Console*          wConsole;          //!< Console for scripting.
-    asiUI_ParameterEditor*  wParamEditor;      //!< Parameter editor.
+    asiUI_ObjectBrowser*     wBrowser;          //!< Object browser.
+    asiUI_ViewerDomain*      wViewerDomain;     //!< Parametric domain viewer.
+    asiUI_ViewerPart*        wViewerPart;       //!< Part viewer.
+    asiUI_ViewerHost*        wViewerSurface;    //!< Surface viewer.
+    asiUI_ControlsAnalysis*  wControlsAnalysis; //!< Analysis controls.
+    asiUI_ControlsPart*      wControlsPart;     //!< Part controls.
+    asiUI_ControlsModeling*  wControlsModeling; //!< Modeling controls.
+    asiUI_ControlsMesh*      wControlsMesh;     //!< Mesh controls.
+    asiUI_StyledTextBrowser* wLogger;           //!< Logger.
+    asiUI_Console*           wConsole;          //!< Console for scripting.
+    asiUI_ParameterEditor*   wParamEditor;      //!< Parameter editor.
 
     t_widgets() : wBrowser          (nullptr),
                   wViewerDomain     (nullptr),

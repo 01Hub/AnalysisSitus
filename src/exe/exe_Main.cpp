@@ -185,6 +185,8 @@ int main(int argc, char** argv)
   const bool
     isGenDoc = asiExe::HasKeyword(argc, argv, ASITUS_KW_gendoc);
   const bool
+    isVerbose = asiExe::HasKeyword(argc, argv, ASITUS_KW_verbose);
+  const bool
     isBatch = isRunScript || isRunCommand || isGenDoc;
 
   if ( isRunJsonView )
@@ -261,10 +263,11 @@ int main(int argc, char** argv)
   qputenv(RuntimePathVar, qgetenv(RuntimePathVar) + ":" + pluginsDir.c_str());
 #endif
   //
-  std::cout << RuntimePathVar
-            << " = "
-            << QStr2AsciiStr( QString::fromLatin1( qgetenv(RuntimePathVar).data() ) ).ToCString()
-            << std::endl;
+  if ( isVerbose )
+    std::cout << RuntimePathVar
+              << " = "
+              << QStr2AsciiStr( QString::fromLatin1( qgetenv(RuntimePathVar).data() ) ).ToCString()
+              << std::endl;
 
   // Set extra environment variables for resources.
   std::string
@@ -277,8 +280,11 @@ int main(int argc, char** argv)
 
     TCollection_AsciiString resDirStr = QStr2AsciiStr( QString::fromLatin1( resDir.data() ) );
     //
-    std::cout << "CSF_PluginDefaults: " << resDirStr.ToCString() << std::endl;
-    std::cout << "CSF_ResourcesDefaults: " << resDirStr.ToCString() << std::endl;
+    if ( isVerbose )
+    {
+      std::cout << "CSF_PluginDefaults: " << resDirStr.ToCString() << std::endl;
+      std::cout << "CSF_ResourcesDefaults: " << resDirStr.ToCString() << std::endl;
+    }
 
     // Load data dictionary.
     std::string dictFilename    = resDir + "/asiExeDictionary.xml";

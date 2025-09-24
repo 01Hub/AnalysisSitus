@@ -146,7 +146,7 @@ bool asiAlgo_BRepNormalizer::Perform(const Handle(asiAlgo_BRepNormalization)& M)
   // Check error state after recursive invocation.
   if ( M->IsErrorState() )
   {
-    m_progress.SendLogMessage(LogErr(Normal) << "Internal error in normalization tool.");
+    m_progress.SendLogMessage(LogWarn(Normal) << "Internal problem in normalization tool.");
     return false;
   }
 
@@ -496,7 +496,7 @@ bool asiAlgo_BRepNormalizer::rebuildRecursively(const TopoDS_Shape&             
           } // c2d ok
           else if ( M->IsErrorState() )
           {
-            m_progress.SendLogMessage(LogErr(Normal) << "Internal error in normalization tool.");
+            m_progress.SendLogMessage(LogWarn(Normal) << "Internal problem in normalization tool.");
             return false;
           }
         } // newGeom
@@ -609,7 +609,7 @@ bool asiAlgo_BRepNormalizer::createNewVertices(const TopTools_IndexedDataMapOfSh
 
     if ( M->IsErrorState() )
     {
-      m_progress.SendLogMessage(LogErr(Normal) << "Internal error in normalization tool.");
+      m_progress.SendLogMessage(LogWarn(Normal) << "Internal problem in normalization tool.");
       return false;
     }
   }
@@ -641,7 +641,7 @@ bool asiAlgo_BRepNormalizer::fillNewCurveInfo(const TopTools_IndexedDataMapOfSha
 
     if ( M->IsErrorState() )
     {
-      m_progress.SendLogMessage(LogErr(Normal) << "Internal error in normalization tool.");
+      m_progress.SendLogMessage(LogWarn(Normal) << "Internal problem in normalization tool.");
       return false;
     }
   }
@@ -711,7 +711,7 @@ bool asiAlgo_BRepNormalizer::fillNewSurfaceInfo(const Handle(asiAlgo_BRepNormali
 
     if ( M->IsErrorState() )
     {
-      m_progress.SendLogMessage(LogErr(Normal) << "Internal error in normalization tool.");
+      m_progress.SendLogMessage(LogWarn(Normal) << "Internal problem in normalization tool.");
       return false;
     }
   }
@@ -772,7 +772,7 @@ bool asiAlgo_BRepNormalizer::createOtherVertices(const TopTools_IndexedDataMapOf
                //
                if ( M->IsErrorState() )
                {
-                 m_progress.SendLogMessage(LogErr(Normal) << "Internal error in normalization tool.");
+                 m_progress.SendLogMessage(LogWarn(Normal) << "Internal problem in normalization tool.");
                  return false;
                }
              }

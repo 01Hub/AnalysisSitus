@@ -31,42 +31,14 @@
 // asiTest includes
 #include <asiTest_AAG.h>
 #include <asiTest_AppSurf.h>
-#include <asiTest_BuildGordonSurf.h>
-#include <asiTest_JoinEdges.h>
-#include <asiTest_BuildQuickHull.h>
-#include <asiTest_ChangeColor.h>
-#include <asiTest_ClassifyPointSolid.h>
-#include <asiTest_ConcatPCurves.h>
 #include <asiTest_CommonFacilities.h>
-#include <asiTest_ComputeNegativeVolume.h>
-#include <asiTest_ConvertCanonical.h>
-#include <asiTest_ConvertToBezier.h>
-#include <asiTest_ConvertToC2.h>
-#include <asiTest_DDF.h>
-#include <asiTest_EdgeVexity.h>
-#include <asiTest_Exchange.h>
-#include <asiTest_ExchangeAstra.h>
-#include <asiTest_ExchangeMesh.h>
-#include <asiTest_ExchangeShape.h>
-#include <asiTest_FaceGrid.h>
 #include <asiTest_FindIsomorphisms.h>
-#include <asiTest_InvertShells.h>
-#include <asiTest_IsContourClosed.h>
-#include <asiTest_JoinSurf.h>
-#include <asiTest_GenerateFacets.h>
-#include <asiTest_KEV.h>
-#include <asiTest_ReapproxContour.h>
-#include <asiTest_RebuildEdge.h>
 #include <asiTest_RecognizeBlends.h>
 #include <asiTest_RecognizeCavities.h>
 #include <asiTest_RecognizeConvexHull.h>
 #include <asiTest_RecognizeHoles.h>
 #include <asiTest_RecognizeShafts.h>
-#include <asiTest_SuppressBlends.h>
-#include <asiTest_SuppressFeatures.h>
-#include <asiTest_UntrimSurf.h>
 #include <asiTest_Utils.h>
-#include <asiTest_VertexVexity.h>
 #include <asiTest_XdeDoc.h>
 
 // Active Data unit tests
@@ -156,45 +128,15 @@ int main(int argc, char* argv[])
   std::vector< Handle(asiTestEngine_CaseLauncherAPI) > CaseLaunchers;
 
   // Main tests.
-  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_JoinSurf>              );
-  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_UntrimSurf>            );
-  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_BuildGordonSurf>       );
-  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_ClassifyPointSolid>    );
-  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_JoinEdges>             );
-  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_ConcatPCurves>         );
-  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_InvertShells>          );
-  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_KEV>                   );
-  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_RebuildEdge>           );
-  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_RecognizeBlends>       );
-  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_RecognizeCavities>     );
-  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_RecognizeConvexHull>   );
-  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_RecognizeHoles>        );
-  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_RecognizeShafts>       );
-  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_SuppressBlends>        );
-  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_SuppressFeatures>      );
-  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_AAG>                   );
-  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_EdgeVexity>            );
-  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_VertexVexity>          );
-  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_FaceGrid>              );
-  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_IsContourClosed>       );
-  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_Utils>                 );
-  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_XdeDoc>                );
-  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_ConvertCanonical>      );
-  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_ConvertToBezier>       );
-  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_ConvertToC2>           );
-  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_GenerateFacets>        );
-  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_ChangeColor>           );
-  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_ComputeNegativeVolume> );
-  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_BuildQuickHull>        );
-  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_ReapproxContour>       );
-  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_FindIsomorphisms>      );
-  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_DDF>                   );
-
-  // Data exchange tests.
-  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_Exchange>      );
-  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_ExchangeAstra> );
-  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_ExchangeMesh>  );
-  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_ExchangeShape> );
+  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_RecognizeBlends>     );
+  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_RecognizeCavities>   );
+  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_RecognizeConvexHull> );
+  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_RecognizeHoles>      );
+  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_RecognizeShafts>     );
+  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_AAG>                 );
+  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_Utils>               );
+  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_XdeDoc>              );
+  CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<asiTest_FindIsomorphisms>    );
 
   // Active Data tests.
   CaseLaunchers.push_back( new asiTestEngine_CaseLauncher<ActTest_AsciiStringParameter>   );

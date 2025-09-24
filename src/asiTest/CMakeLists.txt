@@ -115,110 +115,39 @@ set (cases_asm_CPP_FILES
   cases/asm/asiTest_XdeDoc.cpp
 )
 
-set (cases_editing_H_FILES
-  cases/editing/asiTest_ConcatPCurves.h
-  cases/editing/asiTest_ConvertCanonical.h
-  cases/editing/asiTest_ConvertToBezier.h
-  cases/editing/asiTest_ConvertToC2.h
-  cases/editing/asiTest_InvertShells.h
-  cases/editing/asiTest_KEV.h
-  cases/editing/asiTest_RebuildEdge.h
-  cases/editing/asiTest_SuppressBlends.h
-  cases/editing/asiTest_SuppressFeatures.h
-)
-set (cases_editing_CPP_FILES
-  cases/editing/asiTest_ConcatPCurves.cpp
-  cases/editing/asiTest_ConvertCanonical.cpp
-  cases/editing/asiTest_ConvertToBezier.cpp
-  cases/editing/asiTest_ConvertToC2.cpp
-  cases/editing/asiTest_InvertShells.cpp
-  cases/editing/asiTest_KEV.cpp
-  cases/editing/asiTest_RebuildEdge.cpp
-  cases/editing/asiTest_SuppressBlends.cpp
-  cases/editing/asiTest_SuppressFeatures.cpp
-)
-
-set (cases_exchange_H_FILES
-  cases/exchange/asiTest_Exchange.h
-  cases/exchange/asiTest_ExchangeAstra.h
-  cases/exchange/asiTest_ExchangeMesh.h
-  cases/exchange/asiTest_ExchangeShape.h
-)
-set (cases_exchange_CPP_FILES
-  cases/exchange/asiTest_Exchange.cpp
-  cases/exchange/asiTest_ExchangeAstra.cpp
-  cases/exchange/asiTest_ExchangeMesh.cpp
-  cases/exchange/asiTest_ExchangeShape.cpp
-)
-
 set (cases_framework_H_FILES
-  cases/framework/asiTest_ChangeColor.h
   cases/framework/asiTest_DataDictionary.h
-  cases/framework/asiTest_GenerateFacets.h
   cases/framework/asiTest_Utils.h
 )
 set (cases_framework_CPP_FILES
-  cases/framework/asiTest_ChangeColor.cpp
   cases/framework/asiTest_DataDictionary.cpp
-  cases/framework/asiTest_GenerateFacets.cpp
   cases/framework/asiTest_Utils.cpp
 )
 
 set (cases_inspection_H_FILES
   cases/inspection/asiTest_AAG.h
-  cases/inspection/asiTest_BuildQuickHull.h
-  cases/inspection/asiTest_ComputeNegativeVolume.h
-  cases/inspection/asiTest_EdgeVexity.h
-  cases/inspection/asiTest_FaceGrid.h
   cases/inspection/asiTest_FindIsomorphisms.h
-  cases/inspection/asiTest_IsContourClosed.h
   cases/inspection/asiTest_RecognizeBlends.h
   cases/inspection/asiTest_RecognizeCavities.h
   cases/inspection/asiTest_RecognizeConvexHull.h
   cases/inspection/asiTest_RecognizeHoles.h
   cases/inspection/asiTest_RecognizeShafts.h
-  cases/inspection/asiTest_VertexVexity.h
 )
 set (cases_inspection_CPP_FILES
   cases/inspection/asiTest_AAG.cpp
-  cases/inspection/asiTest_BuildQuickHull.cpp
-  cases/inspection/asiTest_ComputeNegativeVolume.cpp
-  cases/inspection/asiTest_EdgeVexity.cpp
-  cases/inspection/asiTest_FaceGrid.cpp
   cases/inspection/asiTest_FindIsomorphisms.cpp
-  cases/inspection/asiTest_IsContourClosed.cpp
   cases/inspection/asiTest_RecognizeBlends.cpp
   cases/inspection/asiTest_RecognizeCavities.cpp
   cases/inspection/asiTest_RecognizeConvexHull.cpp
   cases/inspection/asiTest_RecognizeHoles.cpp
   cases/inspection/asiTest_RecognizeShafts.cpp
-  cases/inspection/asiTest_VertexVexity.cpp
 )
 
 set (cases_modeling_H_FILES
   cases/modeling/asiTest_AppSurf.h
-  cases/modeling/asiTest_BuildGordonSurf.h
-  cases/modeling/asiTest_ClassifyPointSolid.h
-  cases/modeling/asiTest_DDF.h
-  cases/modeling/asiTest_JoinEdges.h
-  cases/modeling/asiTest_JoinSurf.h
-  cases/modeling/asiTest_UntrimSurf.h
 )
 set (cases_modeling_CPP_FILES
   cases/modeling/asiTest_AppSurf.cpp
-  cases/modeling/asiTest_BuildGordonSurf.cpp
-  cases/modeling/asiTest_ClassifyPointSolid.cpp
-  cases/modeling/asiTest_DDF.cpp
-  cases/modeling/asiTest_JoinEdges.cpp
-  cases/modeling/asiTest_JoinSurf.cpp
-  cases/modeling/asiTest_UntrimSurf.cpp
-)
-
-set (cases_re_H_FILES
-  cases/re/asiTest_ReapproxContour.h
-)
-set (cases_re_CPP_FILES
-  cases/re/asiTest_ReapproxContour.cpp
 )
 
 #------------------------------------------------------------------------------
@@ -265,26 +194,6 @@ foreach (FILE ${cases_asm_CPP_FILES})
   source_group ("Source Files\\Cases\\Assemblies" FILES "${FILE}")
 endforeach (FILE)
 
-foreach (FILE ${cases_editing_H_FILES})
-  set (src_files ${src_files} ${FILE})
-  source_group ("Header Files\\Cases\\Editing" FILES "${FILE}")
-endforeach (FILE)
-
-foreach (FILE ${cases_editing_CPP_FILES})
-  set (src_files ${src_files} ${FILE})
-  source_group ("Source Files\\Cases\\Editing" FILES "${FILE}")
-endforeach (FILE)
-
-foreach (FILE ${cases_exchange_H_FILES})
-  set (src_files ${src_files} ${FILE})
-  source_group ("Header Files\\Cases\\Exchange" FILES "${FILE}")
-endforeach (FILE)
-
-foreach (FILE ${cases_exchange_CPP_FILES})
-  set (src_files ${src_files} ${FILE})
-  source_group ("Source Files\\Cases\\Exchange" FILES "${FILE}")
-endforeach (FILE)
-
 foreach (FILE ${cases_framework_H_FILES})
   set (src_files ${src_files} ${FILE})
   source_group ("Header Files\\Cases\\Framework" FILES "${FILE}")
@@ -315,16 +224,6 @@ foreach (FILE ${cases_modeling_CPP_FILES})
   source_group ("Source Files\\Cases\\Modeling" FILES "${FILE}")
 endforeach (FILE)
 
-foreach (FILE ${cases_re_H_FILES})
-  set (src_files ${src_files} ${FILE})
-  source_group ("Header Files\\Cases\\RE" FILES "${FILE}")
-endforeach (FILE)
-
-foreach (FILE ${cases_re_CPP_FILES})
-  set (src_files ${src_files} ${FILE})
-  source_group ("Source Files\\Cases\\RE" FILES "${FILE}")
-endforeach (FILE)
-
 #------------------------------------------------------------------------------
 # Resources
 #------------------------------------------------------------------------------
@@ -341,11 +240,8 @@ set (asiTest_include_dir_loc "${CMAKE_CURRENT_SOURCE_DIR};\
   ${CMAKE_CURRENT_SOURCE_DIR}/cases/activedata;\
   ${CMAKE_CURRENT_SOURCE_DIR}/cases/activedata/model;\
   ${CMAKE_CURRENT_SOURCE_DIR}/cases/asm;\
-  ${CMAKE_CURRENT_SOURCE_DIR}/cases/editing;\
-  ${CMAKE_CURRENT_SOURCE_DIR}/cases/exchange;\
   ${CMAKE_CURRENT_SOURCE_DIR}/cases/framework;\
   ${CMAKE_CURRENT_SOURCE_DIR}/cases/modeling;\
-  ${CMAKE_CURRENT_SOURCE_DIR}/cases/re;\
   ${CMAKE_CURRENT_SOURCE_DIR}/cases/inspection;")
 #
 set (asiTest_include_dir ${asiTest_include_dir_loc} PARENT_SCOPE)

@@ -1,0 +1,21 @@
+# Set working variables.
+set datafile [locate_data_file s3.stp]
+set refErr   0.00195
+set epsilon  0.0001
+
+# Read input geometry.
+clear; load-part $datafile; fit
+fit
+
+# Make surface.
+make-surf s -fid 3
+
+# Convert to Bezier.
+set maxErr [convert-to-bezier s]
+#
+puts "Max deviation after conversion for a surface: $maxErr"
+
+# Validate max deviation.
+if { [expr abs($maxErr - $refErr)] > $epsilon } {
+  return -code error "Max achieved imprecision is $maxErr while the reference imprecision is $refErr."
+}

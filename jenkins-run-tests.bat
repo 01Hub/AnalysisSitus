@@ -14,6 +14,7 @@ set "JENKINS_3RDPARTIES=%~dp03rd-parties"
 set "ASI_TEST_DUMPING=%~dp0cmake-build-dir"
 set "ASI_TEST_DATA=%~dp0data"
 set "ASI_TEST_SCRIPTS=%~dp0scripts"
+set "ASI_TEST_CASES=%~dp0tests"
 rem set "ASI_TEST_DESCR=@ASI_TEST_DESCR@"
 
 setlocal enabledelayedexpansion
@@ -27,13 +28,20 @@ echo "ASI_TEST_DATA=!ASI_TEST_DATA!"
 set "ASI_TEST_SCRIPTS=!ASI_TEST_SCRIPTS:\=/!"
 echo "ASI_TEST_SCRIPTS=!ASI_TEST_SCRIPTS!"
 
+set "ASI_TEST_CASES=!ASI_TEST_CASES:\=/!"
+echo "ASI_TEST_CASES=!ASI_TEST_CASES!"
+
 REM ===========================================================================
 REM Run tests
 REM ===========================================================================
 
 cd cmake-install-dir/bin
 
+REM old engine
 asiTest.exe
+
+REM new engine
+asiExe.exe /runcommand="testgrid -outdir ./results -overwrite -cleanup"
 
 REM ===========================================================================
 REM Copy test results to the network drive

@@ -1,0 +1,23 @@
+# Set working variables.
+set datafile [locate_data_file test-cim.stp]
+set refErr   0.066
+
+# Read input geometry.
+clear; load-part $datafile; fit
+fit
+
+# Dump image.
+vdump -filename "${imagedir}/${test_image}_1.png"
+
+# Build Gordon surface.
+set maxErr [build-gordon -p 90 89 88 87 86 85 84 83 82 81 80 79 78 77 76 75 74 73 72 71 70 27 -g 4 3]
+
+# Dump image.
+set-as-part gordonSurf
+vdump -filename "${imagedir}/${test_image}_2.png" -color 1 1 1
+
+puts "Max deviation: $maxErr"
+
+if { $maxErr > $refErr } {
+  return -code error "Max approximation error $maxErr exceeds the max allowed (reference) error $refErr."
+}

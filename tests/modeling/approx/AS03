@@ -1,0 +1,39 @@
+clear
+
+# Set working variables.
+set datafile [locate_data_file interior-nodes_02.xyz]
+
+# Read input geometry.
+load-points pts $datafile
+fit
+
+# Set point cloud as a variable.
+set-as-var initPts -node 0:2:45:1
+set-as-part initPts
+vdump -filename "${imagedir}/${test_image}_1.png"
+
+re-approx-surf initSurf pts 3 3 -lambda 0.1
+insert-knot-surf-u initSurf initSurf 0.1
+insert-knot-surf-u initSurf initSurf 0.2
+insert-knot-surf-u initSurf initSurf 0.3
+insert-knot-surf-u initSurf initSurf 0.4
+insert-knot-surf-u initSurf initSurf 0.5
+insert-knot-surf-u initSurf initSurf 0.6
+insert-knot-surf-u initSurf initSurf 0.7
+insert-knot-surf-u initSurf initSurf 0.8
+insert-knot-surf-u initSurf initSurf 0.9
+insert-knot-surf-v initSurf initSurf 0.1
+insert-knot-surf-v initSurf initSurf 0.2
+insert-knot-surf-v initSurf initSurf 0.3
+insert-knot-surf-v initSurf initSurf 0.4
+insert-knot-surf-v initSurf initSurf 0.5
+insert-knot-surf-v initSurf initSurf 0.6
+insert-knot-surf-v initSurf initSurf 0.7
+insert-knot-surf-v initSurf initSurf 0.8
+insert-knot-surf-v initSurf initSurf 0.9
+re-approx-surf res pts -init initSurf -lambda 0.001 -pinned
+
+# Set surface as an active part.
+set-as-part -node 0:2:53:2 -param 2
+vdump -filename "${imagedir}/${test_image}_2.png"
+

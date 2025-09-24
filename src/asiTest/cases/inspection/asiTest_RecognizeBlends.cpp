@@ -58,9 +58,6 @@
 #define filename_task_166     "public/cad/blends/test_task_166.brep"
 #define filename_task_166_ref "public/reference/aag/test_task_166_ref.json"
 
-//--------------------
-#define filename_task_166_tcl "editing/recognize-blends/01_task_166.tcl"
-
 //-----------------------------------------------------------------------------
 
 outcome asiTest_RecognizeBlends::runtest(const int   funcID,
@@ -222,11 +219,4 @@ outcome asiTest_RecognizeBlends::test_task_166(const int funcID, const bool)
                  filename_task_166,
                  filename_task_166_ref,
                  0);
-}
-
-//-----------------------------------------------------------------------------
-
-outcome asiTest_RecognizeBlends::test_task_166_tcl(const int funcID, const bool)
-{
-  return runTestScript(funcID, filename_task_166_tcl);
 }

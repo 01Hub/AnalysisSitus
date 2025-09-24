@@ -57,6 +57,7 @@ set (controls_H_UI_FILES
   controls/asiUI_ShapeBrowser.h
   controls/asiUI_StatusBar.h
   controls/asiUI_StyledTextEdit.h
+  controls/asiUI_StyledTextBrowser.h
   controls/asiUI_XdeBrowser.h
 )
 set (controls_CPP_FILES 
@@ -94,6 +95,7 @@ set (controls_CPP_FILES
   controls/asiUI_StatusBarImpl.cpp
   controls/asiUI_TreeItem.cpp
   controls/asiUI_TreeModel.cpp
+  controls/asiUI_StyledTextBrowser.cpp
   controls/asiUI_StyledTextEdit.cpp
   controls/asiUI_WidgetFactory.cpp
   controls/asiUI_XdeBrowser.cpp

@@ -116,6 +116,9 @@ bool asiUI_ProgressNotifier::IsInfinite() const
 //! \param msgKey [in] message key to set.
 void asiUI_ProgressNotifier::SetMessageKey(const TCollection_AsciiString& msgKey)
 {
+  if ( !m_bProgressOn )
+    return;
+
   m_msgKey = msgKey;
 
   // Inform observers that progress message is changed

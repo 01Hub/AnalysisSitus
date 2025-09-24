@@ -67,56 +67,56 @@ int TEST_CheckNumberOfShapeEntities(const Handle(asiTcl_Interp)& interp,
   if ( !interp->GetKeyValue(argc, argv, "vertex", nbVerticesRef) )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "No key '-vertex' was found.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
   //
   int nbEdgesRef = 0;
   if ( !interp->GetKeyValue(argc, argv, "edge", nbEdgesRef) )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "No key '-edge' was found.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
   //
   int nbWiresRef = 0;
   if ( !interp->GetKeyValue(argc, argv, "wire", nbWiresRef) )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "No key '-wire' was found.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
   //
   int nbFacesRef = 0;
   if ( !interp->GetKeyValue(argc, argv, "face", nbFacesRef) )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "No key '-face' was found.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
   //
   int nbShellsRef = 0;
   if ( !interp->GetKeyValue(argc, argv, "shell", nbShellsRef) )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "No key '-shell' was found.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
   //
   int nbSolidsRef = 0;
   if ( !interp->GetKeyValue(argc, argv, "solid", nbSolidsRef) )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "No key '-solid' was found.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
   //
   int nbCompsolidsRef = 0;
   if ( !interp->GetKeyValue(argc, argv, "compsolid", nbCompsolidsRef) )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "No key '-compsolid' was found.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
   //
   int nbCompoundsRef = 0;
   if ( !interp->GetKeyValue(argc, argv, "compound", nbCompoundsRef) )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "No key '-compound' was found.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
 
   // Get shape to analyze.
@@ -125,14 +125,14 @@ int TEST_CheckNumberOfShapeEntities(const Handle(asiTcl_Interp)& interp,
   if ( M.IsNull() )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "Model is NULL.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
   //
   TopoDS_Shape partShape = M->GetPartNode()->GetShape();
   if ( partShape.IsNull() )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "Shape is NULL.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
   //
   asiAlgo_TopoSummary summary;
@@ -157,7 +157,8 @@ int TEST_CheckNumberOfShapeEntities(const Handle(asiTcl_Interp)& interp,
     message += " Real nbCompsolids = " + std::to_string(summary.nbCompsolids) + ".";
     message += " Real nbCompounds = "  + std::to_string(summary.nbCompounds)  + ".";
     interp->GetProgress().SendLogMessage(LogErr(Normal) << message.c_str());
-    return TCL_ERROR;
+
+    return TCL_OK;
   }
 
   return TCL_OK;
@@ -178,7 +179,7 @@ int TEST_CheckAABBOfShape(const Handle(asiTcl_Interp)& interp,
   if ( !interp->GetKeyValue(argc, argv, "tol", tolerance) || tolerance <= -Precision::SquareConfusion() )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "No key '-tol' was found.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
   tolerance = abs(tolerance);
 
@@ -186,7 +187,7 @@ int TEST_CheckAABBOfShape(const Handle(asiTcl_Interp)& interp,
   if ( !interp->GetKeyValue(argc, argv, "xDim", xDim) || xDim <= -Precision::SquareConfusion() )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "No key '-xDim' was found.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
   xDim = abs(xDim);
 
@@ -194,7 +195,7 @@ int TEST_CheckAABBOfShape(const Handle(asiTcl_Interp)& interp,
   if ( !interp->GetKeyValue(argc, argv, "yDim", yDim) || yDim <= -Precision::SquareConfusion() )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "No key '-yDim' was found.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
   yDim = abs(yDim);
 
@@ -202,7 +203,7 @@ int TEST_CheckAABBOfShape(const Handle(asiTcl_Interp)& interp,
   if ( !interp->GetKeyValue(argc, argv, "zDim", zDim) || zDim <= -Precision::SquareConfusion() )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "No key '-zDim' was found.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
   zDim = abs(zDim);
 
@@ -210,14 +211,14 @@ int TEST_CheckAABBOfShape(const Handle(asiTcl_Interp)& interp,
   if ( model.IsNull() )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "No model was found.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
 
   TopoDS_Shape partShape = model->GetPartNode()->GetShape();
   if ( partShape.IsNull() )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "Shape is NULL.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
 
   Bnd_Box bbox;
@@ -226,7 +227,7 @@ int TEST_CheckAABBOfShape(const Handle(asiTcl_Interp)& interp,
   if ( bbox.IsVoid() )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "Box is void.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
 
   std::vector<double> dim = { fabs(bbox.CornerMax().X() - bbox.CornerMin().X()),
@@ -241,7 +242,7 @@ int TEST_CheckAABBOfShape(const Handle(asiTcl_Interp)& interp,
                                                         << dim[0]
                                                         << dim[1]
                                                         << dim[2]);
-    return TCL_ERROR;
+    return TCL_OK;
   }
 
   return TCL_OK;
@@ -272,14 +273,14 @@ int TEST_CheckSolidsVolumes(const Handle(asiTcl_Interp)& interp,
   if ( M.IsNull() )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "Model is NULL.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
   //
   TopoDS_Shape partShape = M->GetPartNode()->GetShape();
   if ( partShape.IsNull() )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "Shape is NULL.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
 
   bool isOK = true;
@@ -287,8 +288,8 @@ int TEST_CheckSolidsVolumes(const Handle(asiTcl_Interp)& interp,
   TopExp_Explorer exp(partShape, TopAbs_SOLID);
   if (!exp.More())
   {
-    interp->GetProgress().SendLogMessage(LogInfo(Normal) << "No solids");
-    return TCL_ERROR;
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "No solids");
+    return TCL_OK;
   }
 
   for (; itVolumes != volumes.cend() && exp.More(); ++itVolumes, exp.Next())
@@ -304,16 +305,16 @@ int TEST_CheckSolidsVolumes(const Handle(asiTcl_Interp)& interp,
 
   if ( itVolumes != volumes.cend() || exp.More() || !isOK )
   {
-    interp->GetProgress().SendLogMessage(LogInfo(Normal) << "Volumes: ");
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "Volumes: ");
     exp.Init(partShape, TopAbs_SOLID);
     for (; exp.More(); exp.Next())
     {
       GProp_GProps props;
       BRepGProp::VolumeProperties(exp.Value(), props);
-      interp->GetProgress().SendLogMessage(LogInfo(Normal) << "%1" << props.Mass());
+      interp->GetProgress().SendLogMessage(LogErr(Normal) << "%1" << props.Mass());
     }
 
-    return TCL_ERROR;
+    return TCL_OK;
   }
 
   return TCL_OK;
@@ -336,14 +337,14 @@ int TEST_CheckPartShape(const Handle(asiTcl_Interp)& interp,
   if ( M.IsNull() )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "Model is NULL.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
   //
   TopoDS_Shape partShape = M->GetPartNode()->GetShape();
   if ( partShape.IsNull() )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "Shape is NULL.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
 
   try
@@ -352,12 +353,13 @@ int TEST_CheckPartShape(const Handle(asiTcl_Interp)& interp,
     if ( !analyzer.IsValid() )
     {
       interp->GetProgress().SendLogMessage(LogErr(Normal) << "Shape is not valid.");
-      return TCL_ERROR;
+      return TCL_OK;
     }
   }
   catch ( ... )
   {
-    return TCL_ERROR;
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "Exception catched.");
+    return TCL_OK;
   }
 
   return TCL_OK;
@@ -378,14 +380,14 @@ int TEST_CreateStream(const Handle(asiTcl_Interp)& interp,
   if (!interp->GetKeyValue(argc, argv, "filename", filename))
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "No key '-filename' was found.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
 
   std::string varName;
   if (!interp->GetKeyValue(argc, argv, "var", varName))
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "No key '-var' was found.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
 
   std::ifstream* inputStream = new std::ifstream();
@@ -411,14 +413,14 @@ int TEST_DeleteStream(const Handle(asiTcl_Interp)& interp,
   if (!interp->GetKeyValue(argc, argv, "var", varName))
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "No key '-var' was found.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
 
   Handle(cmdEngine_IStream) cncResVar = Handle(cmdEngine_IStream)::DownCast(interp->GetVar(varName));
   if (cncResVar.IsNull())
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "Stream not found.");
-    return TCL_ERROR;
+    return TCL_OK;
   }
 
   std::ifstream* stream = dynamic_cast<std::ifstream*>(cncResVar->GetStream());

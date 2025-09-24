@@ -1,0 +1,23 @@
+# Set working variables.
+set datafile [locate_data_file gordon_test-BeGrid.step]
+set refErr   0.0036
+
+# Read input geometry.
+clear; load-part $datafile; fit
+fit
+
+# Dump image.
+vdump -filename "${imagedir}/${test_image}_1.png"
+
+# Build Gordon surface.
+set maxErr [build-gordon -p 3 2 1 -g 4 5 6]
+
+# Dump image.
+set-as-part gordonSurf
+vdump -filename "${imagedir}/${test_image}_2.png" -color 1 1 1
+
+puts "Max deviation: $maxErr"
+
+if { $maxErr > $refErr } {
+  return -code error "Max approximation error $maxErr exceeds the max allowed (reference) error $refErr."
+}

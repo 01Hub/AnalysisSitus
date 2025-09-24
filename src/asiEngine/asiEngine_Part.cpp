@@ -455,17 +455,12 @@ void asiEngine_Part::UpdateMetadata(const Handle(asiAlgo_History)& history)
   {
     const TopoDS_Shape& sshape = shapeColorMap.FindKey(k);
 
-    std::cout << "\t" << asiAlgo_Utils::ShapeAddrWithPrefix(sshape) << " >>> ";
-
     TopoDS_Shape imSh = history->GetLastImageOrArg(sshape);
     //
     if ( imSh.IsNull() ) // Image is null, i.e., the shape was deleted.
     {
-      std::cout << "null" << std::endl;
       continue;
     }
-    //
-    std::cout << asiAlgo_Utils::ShapeAddrWithPrefix(imSh) << std::endl;
 
     // Add metadata record.
     N->SetColor( imSh, shapeColorMap.FindFromIndex(k) );

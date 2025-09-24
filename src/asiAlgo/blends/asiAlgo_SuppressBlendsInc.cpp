@@ -127,7 +127,7 @@ bool asiAlgo_SuppressBlendsInc::Perform(const Handle(asiAlgo_AAG)& aag,
     //m_progress.SendLogMessage(LogWarn(Normal) << "Next face to suppress: %1." << fid);
 
     // Prepare tool.
-    asiAlgo_SuppressBlendChain suppressor(tempAAG, m_progress/*, m_plotter */ );
+    asiAlgo_SuppressBlendChain suppressor(tempAAG/*, m_progress, m_plotter */);
     //
     suppressor.SetCheckValidity(false); // We will conduct a global check at the end.
     //
@@ -214,9 +214,9 @@ bool asiAlgo_SuppressBlendsInc::Perform(const Handle(asiAlgo_AAG)& aag,
       {
         m_plotter.REDRAW_SHAPE("affectedFace_INVALID", affectedFace, Color_Red);
         m_progress.SendLogMessage(LogWarn(Normal) << "One of the affected faces becomes invalid "
-                                                     "after processing. Abort is required.");
+                                                     "after processing. Wrapping up.");
 
-        m_progress.SetProgressStatus(ActAPI_ProgressStatus::Progress_Failed);
+        m_progress.SetProgressStatus(ActAPI_ProgressStatus::Progress_Succeeded);
         return false;
       }
     }

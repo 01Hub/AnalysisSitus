@@ -101,42 +101,44 @@ namespace
 
     return formatted;
   }
+}
 
-  std::string
-    formatMessage(const std::string&              message,
-                  const ActAPI_LogMessageSeverity severity,
-                  const ActAPI_LogMessagePriority,
-                  const ActAPI_LogArguments&      arguments,
-                  const Handle(Standard_Transient)&)
+//-----------------------------------------------------------------------------
+
+std::string
+  asiAlgo_Logger::FormatLogMessage(const std::string&              message,
+                                   const ActAPI_LogMessageSeverity severity,
+                                   const ActAPI_LogMessagePriority,
+                                   const ActAPI_LogArguments&      arguments,
+                                   const Handle(Standard_Transient)&)
+{
+  if ( message.empty() )
+    return "";
+
+  // Apply arguments.
+  std::string msg = getFormatted(message, arguments);
+
+  // Generate severity-dependent prefix,
+  std::string prefix;
+  //
+  if ( severity == Severity_Information )
   {
-    if ( message.empty() )
-      return "";
-
-    // Apply arguments.
-    std::string msg = getFormatted(message, arguments);
-
-    // Generate severity-dependent prefix,
-    std::string prefix;
-    //
-    if ( severity == Severity_Information )
-    {
-      prefix = "[INFO] ";
-    }
-    else if ( severity == Severity_Notice )
-    {
-      prefix = "[NOTICE] ";
-    }
-    else if ( severity == Severity_Warning )
-    {
-      prefix = "[WARNING] ";
-    }
-    else if ( severity == Severity_Error )
-    {
-      prefix = "[ERROR] ";
-    }
-
-    return prefix + msg;
+    prefix = "[INFO] ";
   }
+  else if ( severity == Severity_Notice )
+  {
+    prefix = "[NOTICE] ";
+  }
+  else if ( severity == Severity_Warning )
+  {
+    prefix = "[WARNING] ";
+  }
+  else if ( severity == Severity_Error )
+  {
+    prefix = "[ERROR] ";
+  }
+
+  return prefix + msg;
 }
 
 //-----------------------------------------------------------------------------
@@ -299,11 +301,11 @@ void asiAlgo_Logger::appendMessage(const std::string&                theMessage,
 
   if ( !m_appenders.IsEmpty() )
   {
-    std::string msg = formatMessage(theMessage,
-                                    theSeverity,
-                                    thePriority,
-                                    theArguments,
-                                    theTimeStamp);
+    std::string msg = FormatLogMessage(theMessage,
+                                       theSeverity,
+                                       thePriority,
+                                       theArguments,
+                                       theTimeStamp);
     // Put in all appender streams.
     for ( int k = 0; k < m_appenders.Length(); ++k )
     {

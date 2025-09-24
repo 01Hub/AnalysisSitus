@@ -1,0 +1,31 @@
+# Set working variables.
+set datafile [locate_data_file test.igs]
+set refErrS  1e-7
+set refErrC  1e-7
+set epsilon  0.001
+
+# Read input geometry.
+clear; load-part $datafile; fit
+fit
+
+# Make surface.
+make-surf s -fid 1
+
+# Make edge.
+make-curve c -eid 5
+
+# Convert to Bezier.
+set maxErrS [convert-to-bezier s]
+set maxErrC [convert-to-bezier c]
+#
+puts "Max deviation after conversion for a surface: $maxErrS"
+puts "Max deviation after conversion for a curve: $maxErrC"
+
+# Validate max deviation.
+if { [expr abs($maxErrS - $refErrS)] > $epsilon } {
+  return -code error "Max achieved imprecision is $maxErrS while the reference imprecision is $refErrS."
+}
+#
+if { [expr abs($maxErrC - $refErrC)] > $epsilon } {
+  return -code error "Max achieved imprecision is $maxErrC while the reference imprecision is $refErrC."
+}

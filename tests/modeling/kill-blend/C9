@@ -1,0 +1,49 @@
+# Set working variables.
+set datafile public/cad/sheet-metal/shell_015.stp
+
+# Number of suppressed blends.
+set numSuppressed 33
+set expectedToler 0.02
+
+# Read input geometry.
+set datadir $env(ASI_TEST_DATA)
+load-part $datadir/$datafile
+fit
+#
+if { [check-validity] != 1 } {
+  error "Initial part is not valid."
+}
+#
+print-summary
+
+vdump -filename "${imagedir}/${test_image}_1.png"
+
+# Kill blends.
+if { [kill-blends-inc] != $numSuppressed } {
+  error "Unexpected blend suppression result (success expected)."
+}
+
+# Check orientations of vertices.
+if { [check-vertices-ori] != 1 } {
+  error "Some edges have non-distinguishable orientations of vertices."
+}
+
+# Check contours of faces.
+if { [check-contours] != 1 } {
+  error "Some faces have open contours."
+}
+
+# Check validity of the result.
+if { [check-validity] != 1 } {
+  error "Final part is not valid."
+}
+
+# Check that tolerance has not significantly degraded.
+set finalToler [get-tolerance]
+#
+if { [expr $finalToler - $expectedToler] > 1e-3 } {
+  error "Significant tolerance degradation."
+}
+
+
+vdump -filename "${imagedir}/${test_image}_2.png"

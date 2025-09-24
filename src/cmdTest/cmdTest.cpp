@@ -41,6 +41,7 @@
 //-----------------------------------------------------------------------------
 
 Handle(asiEngine_Model) cmdTest::model = nullptr;
+std::stringstream cmdTest::sstream;
 
 //-----------------------------------------------------------------------------
 
@@ -64,9 +65,11 @@ void cmdTest::Factory(const Handle(asiTcl_Interp)&      interp,
    * ===================== */
 
   // Load sub-modules.
-  Commands_Mesh   (interp, data);
-  Commands_Points (interp, data);
-  Commands_Shape  (interp, data);
+  Commands_Mesh     (interp, data);
+  Commands_Points   (interp, data);
+  Commands_Shape    (interp, data);
+  Commands_Utils    (interp, data);
+  Commands_Notifier (interp, data);
 }
 
 // Declare entry point PLUGINFACTORY

@@ -1,0 +1,20 @@
+clear
+
+# Set working variables.
+set datafile [locate_data_file sampled-surf_01.xyz]
+
+# Read input geometry.
+load-points pts $datafile
+fit
+
+# Set point cloud as a variable.
+set-as-var initPts -node 0:2:45:1
+set-as-part initPts
+vdump -filename "${imagedir}/${test_image}_1.png"
+
+# Approximate surface.
+re-approx-surf res pts 3 3 -lambda 0.1
+
+# Set surface as an active part.
+set-as-part -node 0:2:53:1 -param 2
+vdump -filename "${imagedir}/${test_image}_2.png"

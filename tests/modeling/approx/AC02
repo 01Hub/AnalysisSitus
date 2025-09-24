@@ -1,0 +1,30 @@
+# Set working variables.
+set datafile     [locate_data_file approx-contour_02.brep]
+set nbVertices   153
+set nbEdges      153
+set nbWires      1
+set nbFaces      0
+set nbShells     0
+set nbSolids     0
+set nbCompsolids 0
+set nbCompound   0
+
+# Read input geometry.
+clear; load-part $datafile; fit
+fit
+
+# Dump image.
+vdump -filename "${imagedir}/${test_image}_1.png"
+
+print-summary
+
+# Approximate contour.
+re-approx-contour -apply
+
+# Dump image.
+vdump -filename "${imagedir}/${test_image}_2.png"
+
+print-summary
+
+# Check model.
+test-check-number-shape-entities -vertex $nbVertices -edge $nbEdges -wire $nbWires -face $nbFaces -shell $nbShells -solid $nbSolids -compsolid $nbCompsolids -compound $nbCompound

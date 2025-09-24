@@ -460,7 +460,7 @@ void exe_MainWindow::createDockWindows()
     pDockLogWindow = new QDockWidget("Logger", this);
     pDockLogWindow->setAllowedAreas(Qt::AllDockWidgetAreas);
     //
-    Widgets.wLogger = new asiUI_StyledTextEdit(pDockLogWindow);
+    Widgets.wLogger = new asiUI_StyledTextBrowser(pDockLogWindow);
     //
     pDockLogWindow->setWidget(Widgets.wLogger);
     //

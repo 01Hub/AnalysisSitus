@@ -174,6 +174,12 @@ public:
   asiUI_EXPORT virtual void
     SendLogMessage(const ActAPI_LogStream& logStream);
 
+  //! \return internal Logger instance.
+  const Handle(ActAPI_ILogger)& GetLogger() const
+  {
+    return m_logger;
+  }
+
 // Concurrent collections:
 private:
 
