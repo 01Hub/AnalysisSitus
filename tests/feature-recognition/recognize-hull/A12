@@ -1,3 +1,5 @@
+todo ?all "\\\[ERROR\\\] .*"
+
 # Set working variables.
 set datafile  public/cad/canrec/canrec_001.brep
 set maxSize   0
