@@ -1,8 +1,6 @@
-todo ?all "\\\[ERROR\\\] .*"
-
 # Set working variables.
-set datafile  public/cad/canrec/canrec_001.brep
+set datafile  public/cad/blends/0087_socket_bearing_grabcad.stp
 set maxSize   0
-set refFids { 1 2 3 4 5 6 9 10 11 12 }
+set refFids { 12 13 14 18 20 26 42 43 }
 
 __recognize-hull
