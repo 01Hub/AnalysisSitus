@@ -44,6 +44,7 @@
 #include "asiAlgo_Timer.h"
 
 // OCCT includes
+#include <BRepGProp.hxx>
 #include <BOPAlgo_PaveFiller.hxx>
 #include <BOPAlgo_Tools.hxx>
 #include <BOPDS_DS.hxx>
@@ -52,10 +53,14 @@
 #include <BRepBndLib.hxx>
 #include <BRepBuilderAPI_MakeEdge.hxx>
 #include <BRepLib.hxx>
+#include <BRepMesh_ShapeTool.hxx>
+#include <GCPnts_AbscissaPoint.hxx>
 #include <GCPnts_TangentialDeflection.hxx>
 #include <GCPnts_UniformAbscissa.hxx>
+#include <GeomAPI_Interpolate.hxx>
 #include <Geom2dAPI_InterCurveCurve.hxx>
 #include <Geom_Ellipse.hxx>
+#include <GProp_GProps.hxx>
 #include <HLRBRep_Data.hxx>
 #include <HLRBRep_PolyAlgo.hxx>
 #include <HLRBRep_PolyHLRToShape.hxx>
@@ -71,7 +76,7 @@
 #undef DRAW_DEBUG
 
 #ifdef DRAW_DEBUG
-  #define dirCoords -0.123775, 1.36516e-17, -0.99231
+  //#define dirCoords 0, 0, 1
   static std::set< int > toDraw = { -1 }; // '-1' to draw all vectors;
                                           // 'empty' to skip drawing;
                                           // 'custom indices' to draw vectors for specific edges.
@@ -98,6 +103,7 @@
 #define BBGap                1.0
 #define MinDistForRaycasting 0.1
 #define EdgesToWiresTol      m_linearTolerance
+#define includeDanglingEdges true
 
 //-----------------------------------------------------------------------------
 
@@ -111,6 +117,86 @@ typedef NCollection_UBTreeFiller < int, Bnd_Box > boxBndFiller;
 
 namespace
 {
+
+  void UpdateEdge(const TopoDS_Edge& edge)
+  {
+    double length    = 0.0;
+    int    nbPoints  = 0;
+    int    loopStart = 0;
+    int    loopEnd   = 0;
+    int    loopStep  = 0;
+
+    gp_Pnt pnt;
+
+    bool isForward = true;
+
+    if ( edge.IsNull() )
+    {
+      return;
+    }
+
+    BRepAdaptor_Curve curve( edge );
+
+    // Compute the number of segments dividing length by distance.
+    length = GCPnts_AbscissaPoint::Length( curve );
+    //
+    if ( length < Precision::Confusion() )
+      return;
+
+    GCPnts_TangentialDeflection tool( curve,
+                                      curve.FirstParameter(), curve.LastParameter(),
+                                      5 * M_PI/180, length / 30 );
+    //
+    if ( tool.NbPoints() < 2 )
+    {
+      return;
+    }
+
+    // Store the results.
+    nbPoints = tool.NbPoints();
+
+    isForward = edge.Orientation() == TopAbs_FORWARD;
+
+    loopStart = isForward ? 1 : nbPoints;
+    loopStep =  isForward ? 1 : -1;
+    loopEnd = ( isForward ? nbPoints : 1 ) + loopStep;
+
+    std::vector<gp_Pnt> edgePts;
+
+    for ( int i = loopStart; i != loopEnd; i += loopStep )
+    {
+      curve.D0( tool.Parameter( i ), pnt );
+
+      edgePts.push_back( pnt );
+    }
+
+    /* Add discretization to the edge. */
+
+    TColgp_Array1OfPnt polyPts( 1, (int) edgePts.size() );
+    //
+    int polyPtIdx = 1;
+    for ( const auto& polyPt : edgePts )
+      polyPts.ChangeValue(polyPtIdx++) = polyPt;
+
+    Handle(Poly_Polygon3D) polygon = new Poly_Polygon3D(polyPts);
+
+    // Store edge discretization right in the edge, so we can reuse its polygonal
+    // representation later on, e.g., for glTF export.
+    BRepMesh_ShapeTool::UpdateEdge(edge, polygon);
+  }
+
+  //-----------------------------------------------------------------------------
+
+  inline double getLength(const TopoDS_Shape& shape)
+  {
+    GProp_GProps props;
+    BRepGProp::LinearProperties( shape, props );
+
+    return abs( props.Mass() );
+  }
+
+  //-----------------------------------------------------------------------------
+
   const TopoDS_Shape& build3dCurves(const TopoDS_Shape& shape)
   {
     for ( TopExp_Explorer it( shape, TopAbs_EDGE ); it.More(); it.Next() )
@@ -485,26 +571,42 @@ namespace
 
   //-----------------------------------------------------------------------------
 
-  struct intersectionInfo
+  class intersectionInfo
   {
-    std::optional< double > distance;
-    std::optional< double > param;
+    public:
 
-    std::optional< int    > otherIndex;
-    std::optional< double > otherParam;
+      intersectionInfo(const int     index,
+                       const double& thisParam,
+                       const double& otherParam)
+        : m_param( thisParam ),
+          m_otherIndex( index ),
+          m_otherParam( otherParam )
+      {
+      }
 
-    intersectionInfo()
-    {
-    }
+      const double pOnMe() const { return m_param; }
+      const double pOnOther() const { return m_otherParam; }
 
-    intersectionInfo(const int     index,
-                     const double& thisParam,
-                     const double& otherParam)
-      : param( thisParam ),
-        otherIndex( index ),
-        otherParam( otherParam )
-    {
-    }
+      const int otherI() const { return m_otherIndex; }
+
+    private:
+
+      intersectionInfo() // Let's hide this constructor to make sure that
+                         // intersection information always contains
+                         // some meaningful data.
+        : m_param( 0. ),
+          m_otherIndex( -1 ),
+          m_otherParam( 0. )
+      {
+      }
+
+    private:
+
+      double m_param;
+
+      int    m_otherIndex;
+      double m_otherParam;
+
   };
 
   //-----------------------------------------------------------------------------
@@ -523,12 +625,14 @@ namespace
     gp_Pnt shiftP;
     gp_Vec shiftV;
 
-    bool isIOk;
-    intersectionInfo iInfo;
+    bool isIntersectionCheckSucceeded;
+    bool isIntersectionCheckDone;
+    std::vector< std::pair< double, intersectionInfo > > iInfo; // Information about all intersections for the side.
 
     sideInfo()
       : hasMaterial( HasMaterial_Undefined ),
-        isIOk( true )
+        isIntersectionCheckSucceeded( true ),
+        isIntersectionCheckDone( false )
     {
     }
   };
@@ -553,8 +657,6 @@ namespace
 
       TopoDS_Edge E;
 
-      bool isShiftEdge;
-
       sideInfo sideInfo_Left;
       sideInfo sideInfo_Right;
 
@@ -568,9 +670,11 @@ namespace
       double f2d, l2d;
       Handle(Geom2d_Curve) C2d;
 
+      gp_Pnt2d fP2d, lP2d;
+
       bool isReversed2d;
 
-      // Information about intersections.
+      // Information about intersection points of this edge and others.
       std::vector< intersectionInfo > intersected2DParams;
 
 
@@ -582,7 +686,6 @@ namespace
                const int                 i)
         : Standard_Transient (),
           index( i ),
-          isShiftEdge( false ),
           E( e )
       {
         // Get bounding boxes.
@@ -645,6 +748,9 @@ namespace
         {
           Handle(Geom2d_Curve) curve2d = BRep_Tool::CurveOnPlane( E, plane, TopLoc_Location(), f2d, l2d );
           C2d = new Geom2d_TrimmedCurve( curve2d, f2d, l2d );
+
+          C2d->D0( f2d, fP2d );
+          C2d->D0( l2d, lP2d );
 
           isReversed2d = f2d > l2d;
         }
@@ -716,6 +822,31 @@ namespace
 
   //-----------------------------------------------------------------------------
 
+  void drawEdges(const std::vector< TopoDS_Edge >& edges,
+                 const std::string&                name,
+                 ActAPI_PlotterEntry               plotter,
+                 ActAPI_Color                      color = Color_Pink)
+  {
+    if ( edges.empty() )
+    {
+      return;
+    }
+
+    TopoDS_Compound C;
+
+    BRep_Builder bb;
+    bb.MakeCompound(C);
+
+    for ( const TopoDS_Edge& edge : edges )
+    {
+      bb.Add( C, edge );
+    }
+
+    plotter.REDRAW_SHAPE( name.c_str(), C, color );
+  }
+
+  //-----------------------------------------------------------------------------
+
   void drawDebugInfoVec(const std::string&                                name,
                         const ActAPI_Color&                               color,
                         const std::vector< std::pair< gp_Pnt, gp_Vec > >& vec,
@@ -759,7 +890,8 @@ namespace
                                  ActAPI_PlotterEntry              plotter)
         : m_targetEdgeInfo ( nullptr ),
           m_data ( edges ),
-          m_plotter ( plotter )
+          m_plotter ( plotter ),
+          m_paramTol( Precision::Confusion() )
       {
       }
 
@@ -868,11 +1000,21 @@ namespace
                       Handle(edgeInfo)& tOwnerEdge,
                       Handle(edgeInfo)& otherEdge)
       {
-        // Check that intersection point on the edge.
-        const bool isOnEdge = tOwnerEdge->isReversed2d ? ( T > tOwnerEdge->l2d - Precision::Confusion() && T < tOwnerEdge->f2d + Precision::Confusion() )
-                                                       : ( T > tOwnerEdge->f2d - Precision::Confusion() && T < tOwnerEdge->l2d + Precision::Confusion() );
+        // Check that intersection point on the edges.
+        const bool isOnEdge1 = tOwnerEdge->isReversed2d ? ( T > tOwnerEdge->l2d - m_paramTol && T < tOwnerEdge->f2d + m_paramTol )
+                                                        : ( T > tOwnerEdge->f2d - m_paramTol && T < tOwnerEdge->l2d + m_paramTol );
 
-        if ( isOnEdge )
+        const bool isOnEdge2 = otherEdge->isReversed2d ? ( otherT > otherEdge->l2d - m_paramTol && otherT < otherEdge->f2d + m_paramTol )
+                                                       : ( otherT > otherEdge->f2d - m_paramTol && otherT < otherEdge->l2d + m_paramTol );
+
+        gp_Pnt2d ownerP, otherP;
+        tOwnerEdge->C2d->D0( T, ownerP );
+        otherEdge->C2d->D0( otherT, otherP );
+
+        const bool isEdgeEnd1 = ownerP.IsEqual( tOwnerEdge->fP2d, Precision::Confusion() ) || ownerP.IsEqual( tOwnerEdge->lP2d, Precision::Confusion() );
+        const bool isEdgeEnd2 = otherP.IsEqual( otherEdge->fP2d, Precision::Confusion() ) || otherP.IsEqual( otherEdge->lP2d, Precision::Confusion() );
+
+        if ( ( isOnEdge1 && isOnEdge2 ) && !( isEdgeEnd1 && isEdgeEnd2 ) )
         {
           tOwnerEdge->intersected2DParams.push_back( { otherEdge->index, T, otherT } );
 
@@ -887,8 +1029,136 @@ namespace
       std::vector< Handle(edgeInfo) >& m_data;
       Handle(edgeInfo)                 m_targetEdgeInfo;
       ActAPI_PlotterEntry              m_plotter;
+      double                           m_paramTol;
 
   };
+
+  //-----------------------------------------------------------------------------
+
+  class Selector_FindEdgesConnectedToVertex : public boxBndTree::Selector
+  {
+    public:
+
+      Selector_FindEdgesConnectedToVertex(TopTools_IndexedDataMapOfShapeListOfShape& v2eMap)
+        : m_v2eMap( v2eMap )
+      {
+      }
+
+      void Define(const int      i,
+                  const gp_Pnt&  p,
+                  const Bnd_Box& b)
+      {
+        m_i = i;
+        m_p = p;
+        m_b = b;
+
+        m_closeIndices.clear();
+      }
+
+      bool Reject(const Bnd_Box& box) const
+      {
+        return m_b.IsOut( box );
+      }
+
+      bool Accept(const int& index)
+      {
+        gp_Pnt point = BRep_Tool::Pnt( TopoDS::Vertex( m_v2eMap.FindKey( index ) ) );
+
+#ifdef DRAW_DEBUG
+        std::cout << index << " to " << m_i << " distance = " << m_p.Distance( point ) << std::endl;
+#endif
+
+        const bool isClose = m_p.IsEqual( point, Precision::Confusion() );
+
+        if ( isClose )
+        {
+          m_closeIndices.insert( index );
+        }
+
+        return isClose;
+      }
+
+    public:
+
+      TopTools_IndexedDataMapOfShapeListOfShape& m_v2eMap;
+
+      int     m_i;
+      gp_Pnt  m_p;
+      Bnd_Box m_b;
+
+      std::set< int > m_closeIndices;
+
+  };
+
+  //-----------------------------------------------------------------------------
+
+  TopoDS_Shape ConstructWires(const std::vector< TopoDS_Edge >& filteredEdges,
+                              const double                      tol)
+  {
+    TopoDS_Compound WC;
+
+    std::vector< TopoDS_Wire > outlineWiresVec;
+
+    if ( !asiAlgo_Utils::ConnectEdgesToWires( filteredEdges,
+                                              false,
+                                              outlineWiresVec,
+                                              tol )
+         || outlineWiresVec.empty() )
+    {
+      return WC;
+    }
+
+//    // Fix wires.
+//    for ( auto& W : outlineWiresVec )
+//    {
+//      TopTools_IndexedMapOfShape wireEdges;
+//      TopExp::MapShapes(W, TopAbs_EDGE, wireEdges);
+//      //
+//      if ( wireEdges.Extent() == 1 )
+//        continue;
+//
+//      std::cout << "Edges in wire: " << wireEdges.Extent() << std::endl;
+//
+//      ShapeFix_Wire fixWire;
+//      fixWire.Load( W );
+//
+//      fixWire.FixIntersectingEdgesMode() = 1;
+//      fixWire.FixSelfIntersectingEdgeMode() = 1;
+//      fixWire.FixSelfIntersectionMode() = 1;
+//      fixWire.FixSmallMode() = 1;
+//
+//      if ( fixWire.Perform() )
+//      {
+//        TopoDS_Wire fixedWire;
+//
+//        try
+//        {
+//          fixedWire = fixWire.WireAPIMake();
+//        }
+//        catch ( ... )
+//        {
+//          std::cout << "Crash in wire maker used by outline construction algorithm" << std::endl;
+//
+//          fixedWire.Nullify();
+//        }
+//
+//        if ( !fixedWire.IsNull() )
+//          W = fixedWire;
+//      }
+//    }
+
+    // Extract outlines.
+
+    BRep_Builder bb;
+    bb.MakeCompound(WC);
+
+    for ( auto& W : outlineWiresVec )
+    {
+      bb.Add( WC, W );
+    }
+
+    return WC;
+  }
 }
 
 //-----------------------------------------------------------------------------
@@ -898,10 +1168,12 @@ asiAlgo_ComputeOutline::asiAlgo_ComputeOutline(const Handle(asiAlgo_AAG)& aag,
                                                ActAPI_PlotterEntry        plotter)
   : ActAPI_IAlgorithm( progress, plotter ),
     m_aag( aag ),
-    m_linearTolerance( Precision::Confusion() ),
+    m_linearTolerance( 0.1 ),
     m_mode( Mode::Mode_Precise ),
     m_history( new BRepTools_History ),
-    m_includeDanglingEdges( true )
+    m_includeDanglingEdges( includeDanglingEdges ),
+    m_fillGaps( true ),
+    m_fillGapsTolerance( 1. )
 {}
 
 //-----------------------------------------------------------------------------
@@ -933,6 +1205,9 @@ void checkSide(asiAlgo_HitFacet&           hitFacets,
                ActAPI_ProgressEntry        progress,
                ActAPI_PlotterEntry         plotter)
 {
+  (void) progress;
+  (void) plotter;
+
   sideInfo& thisSideInfo  = isLeft ? edgeData->sideInfo_Left
                                    : edgeData->sideInfo_Right;
 
@@ -941,7 +1216,8 @@ void checkSide(asiAlgo_HitFacet&           hitFacets,
     return;
   }
 
-  if ( thisSideInfo.isIOk != true )
+  if ( thisSideInfo.isIntersectionCheckDone == true &&
+       thisSideInfo.isIntersectionCheckSucceeded != true )
   {
     thisSideInfo.hasMaterial = sideInfo::HasMaterial_HasMaterial;
 
@@ -953,18 +1229,24 @@ void checkSide(asiAlgo_HitFacet&           hitFacets,
   // Try to get information from the intersected edge.
   std::optional< double > raycastDist;
 
-  const bool hasIntersection = thisSideInfo.iInfo.distance.has_value();
+  const bool hasIntersection = !thisSideInfo.iInfo.empty();
 
   if ( hasIntersection )
   {
-    const Handle(edgeInfo)& intersectedEdge = treeSelector.m_data[ *thisSideInfo.iInfo.otherIndex ];
+    const intersectionInfo& first = thisSideInfo.iInfo.front().second;
+
+    const Handle(edgeInfo)& intersectedEdge = treeSelector.m_data[ first.otherI() ];
 
     // Convert intersection 2D point to 3D space.
-    gp_Pnt2d P2d;
+    gp_Pnt P;
 
-    intersectedEdge->C2d->D0( *thisSideInfo.iInfo.otherParam, P2d );
+    {
+      gp_Pnt2d P2d;
 
-    gp_Pnt P = plane->Value( P2d.X(), P2d.Y() );
+      intersectedEdge->C2d->D0( first.pOnOther(), P2d );
+
+      P = plane->Value( P2d.X(), P2d.Y() );
+    }
 
     // Get the point's parameter on a curve.
     ShapeAnalysis_Curve sac;
@@ -980,12 +1262,7 @@ void checkSide(asiAlgo_HitFacet&           hitFacets,
 #ifdef DRAW_DEBUG
     if ( DRAW_INDEX || DRAW_ALL )
     {
-      gp_Pnt tP;
-      gp_Vec tV;
-
-      edgeData->C3d->D1( *thisSideInfo.iInfo.param, tP, tV );
-
-      debugInfoVec_Target.push_back( { tP, tV.Normalized() } );
+      debugInfoVec_Target.push_back( { thisSideInfo.shiftP, thisSideInfo.shiftV } );
       debugInfoVec_Intersected.push_back( { iP, iV.Normalized() } );
     }
 #endif
@@ -1023,9 +1300,9 @@ void checkSide(asiAlgo_HitFacet&           hitFacets,
 
   if ( checkingMode != checkingModes::checkingModes_NoRayTracingForIntersectedCases &&
        thisSideInfo.hasMaterial == sideInfo::HasMaterial_Undefined &&
-       thisSideInfo.iInfo.otherIndex.has_value() )
+      !thisSideInfo.iInfo.empty() )
   {
-    raycastDist = *thisSideInfo.iInfo.distance * 0.5;
+    raycastDist = thisSideInfo.iInfo.front().first * 0.5;
   }
 
   if ( raycastDist.has_value() )
@@ -1091,7 +1368,7 @@ bool findRayPositionAtParam(boxBndTree&                 bbTree,
                             const gp_Pnt&               shiftPnt,
                             const gp_Vec&               shiftVec,
                             const Handle(Geom_Plane)&   plane,
-                            intersectionInfo&           iInfo)
+                            sideInfo&                   sInfo)
 {
   // Check if we intersect any other edge.
   TopoDS_Edge shiftEdge;
@@ -1115,39 +1392,41 @@ bool findRayPositionAtParam(boxBndTree&                 bbTree,
 
   Handle(edgeInfo) rayShiftEdge = new edgeInfo( shiftEdge, plane, edgeData->index );
 
-  rayShiftEdge->isShiftEdge = true;
-
   treeSelector.Define( rayShiftEdge );
 
   bbTree.Select( treeSelector );
 
-  // Get closest intersected edges info if any.
+  // Fill intersected edges vector info.
   for ( const auto& iInfoRes : rayShiftEdge->intersected2DParams )
   {
     gp_Pnt2d iP;
-    rayShiftEdge->C2d->D0( *iInfoRes.param, iP );
+    rayShiftEdge->C2d->D0( iInfoRes.pOnMe(), iP );
 
     const double dist = shiftPnt.Distance( plane->Value( iP.X(), iP.Y() ) );
 
-    if ( !iInfo.distance.has_value() ||
-          dist < *iInfo.distance )
-    {
-      iInfo.distance   = dist;
-      iInfo.otherIndex = iInfoRes.otherIndex;
-      iInfo.otherParam = iInfoRes.otherParam;
-    }
+    sInfo.iInfo.push_back( { dist, { iInfoRes.otherI(), iInfoRes.pOnMe(), iInfoRes.pOnOther() } } );
   }
 
-  const bool hasIntersection = iInfo.distance.has_value();
+  // Sort it by distance to get closest as first in the vector.
+
+  // Sort vector.
+  std::sort( sInfo.iInfo.begin(), sInfo.iInfo.end(),
+    [&](const auto& i1, const auto& i2) -> bool {
+      return ( i1.first < i2.first );
+    });
+
+  const bool hasIntersection = !sInfo.iInfo.empty();
 
   if ( hasIntersection )
   {
-    const Handle(edgeInfo)& intersectedEdge = treeSelector.m_data[ *iInfo.otherIndex ];
+    const auto& iInfo = sInfo.iInfo.front();
+
+    const Handle(edgeInfo)& intersectedEdge = treeSelector.m_data[ iInfo.second.otherI() ];
 
     // Convert intersection 2D point to 3D space.
     gp_Pnt2d P2d;
 
-    intersectedEdge->C2d->D0( *iInfo.otherParam, P2d );
+    intersectedEdge->C2d->D0( iInfo.second.pOnOther(), P2d );
 
     gp_Pnt P3d = plane->Value( P2d.X(), P2d.Y() );
 
@@ -1178,28 +1457,27 @@ void findRayPosition(boxBndTree&                 bbTree,
                      Selector_FindIntersections& treeSelector,
                      Handle(edgeInfo)&           edgeData,
                      const bool                  isLeft,
-                     const Handle(Geom_Plane)&   plane,
-                     ActAPI_ProgressEntry        progress,
-                     ActAPI_PlotterEntry         plotter)
+                     const Handle(Geom_Plane)&   plane)
 {
   sideInfo& thisSideInfo = isLeft ? edgeData->sideInfo_Left
                                   : edgeData->sideInfo_Right;
 
+  thisSideInfo.isIntersectionCheckDone      = true;
+  thisSideInfo.isIntersectionCheckSucceeded = false;
+
   // 1. Try to check middle point of the edge.
   {
-    intersectionInfo iInfo;
-
     const bool isOk = findRayPositionAtParam( bbTree,
                                               treeSelector,
                                               edgeData,
                                               thisSideInfo.shiftP,
                                               thisSideInfo.shiftV,
                                               plane,
-                                              iInfo );
+                                              thisSideInfo );
 
     if ( isOk )
     {
-      thisSideInfo.iInfo = iInfo;
+      thisSideInfo.isIntersectionCheckSucceeded = true;
 
       return;
     }
@@ -1208,8 +1486,6 @@ void findRayPosition(boxBndTree&                 bbTree,
 #ifdef DRAW_DEBUG
   const int id = edgeData->index;
 #endif
-
-  thisSideInfo.isIOk = false;
 
   // 2. Try to move along curve to find another place for ray casting.
   GeomAdaptor_Curve adaptor( edgeData->C3d );
@@ -1247,20 +1523,17 @@ void findRayPosition(boxBndTree&                 bbTree,
       V = V.Reversed();
     }
 
-    intersectionInfo iInfo;
-
     const bool isOk = findRayPositionAtParam( bbTree,
                                               treeSelector,
                                               edgeData,
                                               P,
                                               V,
                                               plane,
-                                              iInfo );
+                                              thisSideInfo );
 
     if ( isOk )
     {
-      thisSideInfo.isIOk = true;
-      thisSideInfo.iInfo = iInfo;
+      thisSideInfo.isIntersectionCheckSucceeded = true;
 
       thisSideInfo.shiftP = P;
       thisSideInfo.shiftV = V;
@@ -1428,11 +1701,90 @@ bool asiAlgo_ComputeOutline::Perform(const gp_Dir&    _dir,
 
   int i = 0;
 
+#ifdef DRAW_DEBUG
+  std::vector< TopoDS_Edge > skippedSplineEdges, replacedSplineEdges;
+#endif
+
   for ( TopExp_Explorer exp( hlrResult, TopAbs_EDGE ); exp.More(); exp.Next() )
   {
     i++;
 
     const TopoDS_Edge& E = TopoDS::Edge( exp.Value() );
+
+    // Skip collapsed splines.
+    Handle(Geom_BSplineCurve) splC;
+    if ( asiAlgo_Utils::IsTypeOf< Geom_BSplineCurve >( E, splC ) && splC->IsClosed() )
+    {
+      const TColgp_Array1OfPnt& poles = splC->Poles();
+
+      if ( poles.IsEmpty() )
+      {
+#ifdef DRAW_DEBUG
+        skippedSplineEdges.push_back( E );
+
+        std::cout << "edge  " << i << " skipped invalid spline" << std::endl;
+#endif
+        continue;
+      }
+
+      gp_Pnt p1 = poles(1);
+      gp_Pnt p2 = poles(2);
+
+      gp_Pnt pL = p2;
+
+      const gp_Vec refV( p1, p2 );
+
+      bool hasAngle = false;
+
+      for ( int pi = 3; pi <= poles.Length(); ++pi )
+      {
+        const gp_Pnt& curP = poles(pi);
+
+        const gp_Vec curV( p1, curP );
+
+        if ( curV.Magnitude() < Precision::Confusion() )
+        {
+          continue;
+        }
+
+        if ( p1.Distance( curP ) > p1.Distance( pL ) )
+        {
+          pL = curP;
+        }
+
+        if ( refV.Angle( curV ) > Precision::Confusion() )
+        {
+          hasAngle = true;
+
+          break;
+        }
+      }
+
+      if ( !hasAngle )
+      {
+        if ( p1.Distance( pL ) > Precision::Confusion() )
+        {
+#ifdef DRAW_DEBUG
+          replacedSplineEdges.push_back( E );
+
+          std::cout << "edge  " << i << " replaced collapsed spline" << std::endl;
+#endif
+          TopoDS_Edge newE = BRepBuilderAPI_MakeEdge( p1, pL );
+
+          UpdateEdge( newE );
+
+          shapes.Append( newE );
+        }
+        else
+        {
+#ifdef DRAW_DEBUG
+          skippedSplineEdges.push_back( E );
+
+          std::cout << "edge  " << i << " skipped collapsed spline" << std::endl;
+#endif
+        }
+      }
+    }
 
     // Replace collapsed ellipses by line.
     Handle(Geom_Ellipse) baseEllipse;
@@ -1460,7 +1812,11 @@ bool asiAlgo_ComputeOutline::Perform(const gp_Dir&    _dir,
 
           if ( fP.Distance( mP ) > Precision::Confusion() )
           {
-            shapes.Append( BRepBuilderAPI_MakeEdge( fP, mP ) );
+            TopoDS_Edge newE = BRepBuilderAPI_MakeEdge( fP, mP );
+
+            UpdateEdge( newE );
+
+            shapes.Append( newE );
           }
 
           continue;
@@ -1468,8 +1824,15 @@ bool asiAlgo_ComputeOutline::Perform(const gp_Dir&    _dir,
       }
     }
 
+    UpdateEdge( E );
+
     shapes.Append( E );
   }
+
+#ifdef DRAW_DEBUG
+  drawEdges( skippedSplineEdges,   "skippedSplineEdges", m_plotter, Color_Red );
+  drawEdges( replacedSplineEdges, "replacedSplineEdges", m_plotter, Color_Orange );
+#endif
 
   //TIMER_NEW
   //TIMER_GO
@@ -1485,6 +1848,11 @@ bool asiAlgo_ComputeOutline::Perform(const gp_Dir&    _dir,
   BOPDS_MapOfPaveBlock doneBlocks;
 
   const BOPDS_PDS& pDS = filler.PDS();
+
+  if ( pDS == nullptr )
+  {
+    return false;
+  }
 
   std::vector< TopoDS_Edge > topoEdges;
 
@@ -1542,7 +1910,11 @@ bool asiAlgo_ComputeOutline::Perform(const gp_Dir&    _dir,
       double f, l;
       Handle(Geom_Curve) c3d = BRep_Tool::Curve( TopoDS::Edge( pDS->Shape( block->OriginalEdge() ) ), f, l );
 
-      topoEdges.push_back( BRepBuilderAPI_MakeEdge( c3d, t1, t2 ) );
+      TopoDS_Edge newE = BRepBuilderAPI_MakeEdge( c3d, t1, t2 );
+
+      UpdateEdge( newE );
+
+      topoEdges.push_back( newE );
     }
   }
 
@@ -1553,9 +1925,37 @@ bool asiAlgo_ComputeOutline::Perform(const gp_Dir&    _dir,
 
   std::vector< Handle(edgeInfo) > edges;
 
+#ifdef DRAW_DEBUG
+  std::vector< TopoDS_Edge > skippedEdges;
+#endif
+
   i = 0;
   for ( auto& edge : topoEdges )
   {
+    double f, l;
+    Handle(Geom_Curve) C = BRep_Tool::Curve( edge, f, l );
+
+    double m = ( f + l ) * 0.5;
+
+    // Default points and vectors.
+    gp_Pnt fP, mP, lP;
+
+    C->D0( f, fP );
+    C->D0( m, mP );
+    C->D0( l, lP );
+
+    if ( fP.IsEqual( mP, Precision::Confusion() ) &&
+         lP.IsEqual( mP, Precision::Confusion() ) )
+    {
+#ifdef DRAW_DEBUG
+      skippedEdges.push_back( edge );
+
+      std::cout << "edge  " << i << " skipped" << std::endl;
+#endif
+
+      continue;
+    }
+
     edges.push_back( new edgeInfo( edge, plane, i++ ) );
   }
 
@@ -1578,13 +1978,19 @@ bool asiAlgo_ComputeOutline::Perform(const gp_Dir&    _dir,
     coords->ChangeValue(coordIdx + 1) = midP.Y();
     coords->ChangeValue(coordIdx + 2) = midP.Z();
 
-    labels->ChangeValue(lblIdx++)     = edge->index;
+    TCollection_AsciiString lab = edge->index;
+    lab += " [ ";
+    lab += getLength( edge->E );
+    lab += " ]";
+
+    labels->ChangeValue(lblIdx++) = lab;
 
     coordIdx += 3;
   }
 
   m_plotter.REDRAW_LABELS( "initial_indices", coords, labels, Color_White );
   drawEdges( edges, "initial_edges", m_plotter );
+  drawEdges( skippedEdges, "skippedEdges", m_plotter, Color_Red );
 #endif
 
   //-----------------------------------------------------------------------------
@@ -1610,10 +2016,10 @@ bool asiAlgo_ComputeOutline::Perform(const gp_Dir&    _dir,
 #endif
 
     // Left side.
-    findRayPosition( bbTree, treeSelector, edgeData, true, plane, m_progress, m_plotter );
+    findRayPosition( bbTree, treeSelector, edgeData, true, plane );
 
     // Right side.
-    findRayPosition( bbTree, treeSelector, edgeData, false, plane, m_progress, m_plotter );
+    findRayPosition( bbTree, treeSelector, edgeData, false, plane );
   }
 
   //-----------------------------------------------------------------------------
@@ -1728,78 +2134,303 @@ bool asiAlgo_ComputeOutline::Perform(const gp_Dir&    _dir,
   //-----------------------------------------------------------------------------
 
   // Connect edges to wires.
-  std::vector< TopoDS_Wire > outlineWiresVec;
+  TopoDS_Shape WC = ConstructWires( filteredEdges, EdgesToWiresTol );
 
-  if ( asiAlgo_Utils::ConnectEdgesToWires( filteredEdges,
-                                           false,
-                                           outlineWiresVec,
-                                           EdgesToWiresTol ) )
+#ifdef DRAW_DEBUG
+  m_plotter.REDRAW_SHAPE( "wires_before_gap_filling", WC );
+#endif
+
+  //-----------------------------------------------------------------------------
+  // Post process.
+  //-----------------------------------------------------------------------------
+
+  // 1. Fill gaps between 2 close enough vertices for each contour.
+  //
+  // Note: 'ConstructWires' does not guarantee that vertices' sharing will be fully restored.
+  //       That's why we use UB tree here.
   {
-    if ( outlineWiresVec.empty() )
+    std::vector< TopoDS_Edge > gapsEdges;
+#ifdef DRAW_DEBUG
+    std::vector< TopoDS_Edge > fillGapsCandidates;
+#endif
+
+    boxBndTree   bbTreeV;
+    boxBndFiller treeFillerV( bbTreeV );
+
+    TopTools_IndexedDataMapOfShapeListOfShape v2eMap;
+    TopExp::MapShapesAndAncestors( WC, TopAbs_VERTEX, TopAbs_EDGE, v2eMap );
+
+    Selector_FindEdgesConnectedToVertex treeSelectorV( v2eMap );
+
+    // Fill the tree.
+    gp_Vec trsl( 1., 1., 1. );
+
     {
-      return false;
+      TopTools_IndexedDataMapOfShapeListOfShape::Iterator vIter( v2eMap );
+      for ( ; vIter.More(); vIter.Next() )
+      {
+        gp_Pnt point = BRep_Tool::Pnt( TopoDS::Vertex( vIter.Key() ) );
+
+        const int index   = v2eMap.FindIndex( vIter.Key() );
+        const Bnd_Box box = Bnd_Box( point.Translated( trsl.Reversed() ), point.Translated( trsl ) );
+
+        treeFillerV.Add( index, box );
+      }
     }
 
-//    // Fix wires.
-//    for ( auto& W : outlineWiresVec )
-//    {
-//      TopTools_IndexedMapOfShape wireEdges;
-//      TopExp::MapShapes(W, TopAbs_EDGE, wireEdges);
-//      //
-//      if ( wireEdges.Extent() == 1 )
-//        continue;
-//
-//      std::cout << "Edges in wire: " << wireEdges.Extent() << std::endl;
-//
-//      ShapeFix_Wire fixWire;
-//      fixWire.Load( W );
-//
-//      fixWire.FixIntersectingEdgesMode() = 1;
-//      fixWire.FixSelfIntersectingEdgeMode() = 1;
-//      fixWire.FixSelfIntersectionMode() = 1;
-//      fixWire.FixSmallMode() = 1;
-//
-//      if ( fixWire.Perform() )
-//      {
-//        TopoDS_Wire fixedWire;
-//
-//        try
-//        {
-//          fixedWire = fixWire.WireAPIMake();
-//        }
-//        catch ( ... )
-//        {
-//          std::cout << "Crash in wire maker used by outline construction algorithm" << std::endl;
-//
-//          fixedWire.Nullify();
-//        }
-//
-//        if ( !fixedWire.IsNull() )
-//          W = fixedWire;
-//      }
-//    }
+    treeFillerV.Fill();
 
-    // Extract outlines.
-    TopoDS_Compound WC;
-
-    BRep_Builder bb;
-    bb.MakeCompound(WC);
-
-    for ( auto& W : outlineWiresVec )
+    // Collect all vertices connected only to one edge.
+    struct openPnt
     {
-      bb.Add( WC, W );
+      gp_Vec V;
+      gp_Pnt P;
+      TopoDS_Edge E;
+      int I;
+
+      openPnt(const gp_Vec&      v,
+              const gp_Pnt&      p,
+              const TopoDS_Edge& e,
+              const int          i)
+        : V(v),
+          P(p),
+          E(e),
+          I(i)
+      {}
+    };
+
+    std::vector< openPnt > openPnts;
+
+    {
+#ifdef DRAW_DEBUG
+    Handle(HRealArray)   coords = new HRealArray  ( 0, (int) v2eMap.Extent() * 3 - 1, 0. );
+    Handle(HStringArray) labels = new HStringArray( 0, (int) v2eMap.Extent() - 1 );
+
+    int coordIdx = 0;
+    int lblIdx = 0;
+#endif
+
+      TopTools_IndexedDataMapOfShapeListOfShape::Iterator vIter( v2eMap );
+      for ( ; vIter.More(); vIter.Next() )
+      {
+        gp_Pnt point = BRep_Tool::Pnt( TopoDS::Vertex( vIter.Key() ) );
+
+        const int index   = v2eMap.FindIndex( vIter.Key() );
+        const Bnd_Box box = Bnd_Box( point.Translated( trsl.Reversed() ), point.Translated( trsl ) );
+
+        treeSelectorV.Define( index, point, box );
+
+        TopTools_ListOfShape connectedEdges;
+
+        if ( bbTreeV.Select( treeSelectorV ) )
+        {
+          for ( const int vi : treeSelectorV.m_closeIndices )
+          {
+            TopTools_ListOfShape::Iterator eIter( v2eMap.FindFromIndex( vi ) );
+            for ( ; eIter.More(); eIter.Next() )
+            {
+              connectedEdges.Append( eIter.Value() );
+            }
+          }
+        }
+
+#ifdef DRAW_DEBUG
+        coords->ChangeValue(coordIdx)     = point.X();
+        coords->ChangeValue(coordIdx + 1) = point.Y();
+        coords->ChangeValue(coordIdx + 2) = point.Z();
+
+        TCollection_AsciiString lab = lblIdx;
+        lab += " [ ";
+        lab += connectedEdges.Extent();
+        lab += " ]";
+
+        labels->ChangeValue(lblIdx++) = lab;
+
+        coordIdx += 3;
+#endif
+
+        if ( connectedEdges.Extent() == 1 )
+        {
+          const TopoDS_Edge& edge = TopoDS::Edge( vIter.Value().First() );
+
+#ifdef DRAW_DEBUG
+          fillGapsCandidates.push_back( edge );
+#endif
+
+          double first, last;
+          Handle(Geom_Curve) curve = BRep_Tool::Curve( edge, first, last );
+
+          gp_Pnt firstP, lastP;
+          gp_Vec firstV, lastV;
+
+          curve->D1( first, firstP, firstV );
+          curve->D1( last,  lastP,  lastV );
+
+          if ( point.IsEqual( firstP, Precision::Confusion() ) )
+          {
+            openPnts.push_back( { firstV, firstP, edge, index - 1 } );
+          }
+          else
+          {
+            openPnts.push_back( { lastV, lastP, edge, index - 1 } );
+          }
+        }
+      }
+
+#ifdef DRAW_DEBUG
+      m_plotter.REDRAW_LABELS( "points_edges", coords, labels, Color_Orange );
+#endif
     }
 
 #ifdef DRAW_DEBUG
-    //m_plotter.REDRAW_SHAPE( "wires", WC );
+    drawEdges( fillGapsCandidates, "fillGapsCandidates", m_plotter, Color_Red );
 #endif
 
-    outlineWires = WC;
+    // Find out pairs of vertices candidates to fill the gap.
+    std::vector< std::set< int > > verticesSets( openPnts.size() );
+    std::set< int > processedIndices;
 
-    return true;
+    for ( int vi = 0; vi < openPnts.size(); ++vi )
+    {
+      if ( processedIndices.count( vi ) )
+      {
+        continue;
+      }
+
+      const gp_Pnt& Pi = openPnts[vi].P;
+
+      for ( int vj = 0; vj < openPnts.size(); ++vj )
+      {
+        if ( vi == vj )
+        {
+          continue;
+        }
+
+        const gp_Pnt& Pj = openPnts[vj].P;
+
+        const double gap = Pi.Distance( Pj );
+
+        if ( gap <= m_fillGapsTolerance )
+        {
+          verticesSets[vi].insert( vi );
+          verticesSets[vi].insert( vj );
+
+          processedIndices.insert( vj );
+        }
+      }
+    }
+
+    // Fill each gap by edge.
+    for ( auto& vSet : verticesSets )
+    {
+      // Take only cases when there are 2 close enough vertices.
+      if ( vSet.size() != 2 )
+      {
+        continue;
+      }
+
+      std::set< int >::iterator vIt = vSet.begin();
+
+      const int& v0 = *vIt++;
+      const int& v1 = *vIt;
+
+      const gp_Pnt& P0 = openPnts[v0].P;
+      const gp_Pnt& P1 = openPnts[v1].P;
+
+      const double gap = P0.Distance( P1 );
+
+      // Skip too small gaps.
+      if ( gap <= Precision::Confusion() )
+      {
+        continue;
+      }
+
+      const bool isSameEdge = openPnts[v0].E.IsEqual( openPnts[v1].E );
+
+      if ( isSameEdge )
+      {
+        continue;
+      }
+
+      // Build new edge to fill the gap.
+      //
+      // Avoid cases when we have zero tangent vectors.
+      if ( openPnts[v0].V.Magnitude() < gp::Resolution() ||
+           openPnts[v1].V.Magnitude() < gp::Resolution() )
+      {
+#ifdef DRAW_DEBUG
+        std::cout << " connecting by line from " << openPnts[v0].I << " to " << openPnts[v1].I << std::endl;
+
+        m_plotter.DRAW_SHAPE( openPnts[v0].E, Color_Red, "connected_by_line" );
+        m_plotter.DRAW_SHAPE( openPnts[v1].E, Color_Red, "connected_by_line" );
+#endif
+        TopoDS_Edge newE = BRepBuilderAPI_MakeEdge( P0, P1 );
+
+        UpdateEdge( newE );
+
+        gapsEdges.push_back( newE );
+
+        continue;
+      }
+
+      Handle(TColgp_HArray1OfPnt) hpoints = new TColgp_HArray1OfPnt( 1, 2 );
+
+      hpoints->SetValue( 1, P0 );
+      hpoints->SetValue( 2, P1 );
+
+      GeomAPI_Interpolate interPol( hpoints, false, Precision::Confusion() );
+
+      interPol.Load( openPnts[v0].V.Reversed(), openPnts[v1].V.Reversed() );
+
+      interPol.Perform();
+
+      if ( interPol.IsDone() )
+      {
+        Handle(Geom_BSplineCurve) hcurve = interPol.Curve();
+
+#ifdef DRAW_DEBUG
+        std::cout << " connecting by interPol from " << openPnts[v0].I << " to " << openPnts[v1].I << std::endl;
+
+        m_plotter.DRAW_SHAPE( openPnts[v0].E, Color_Red, "connected_by_interPol" );
+        m_plotter.DRAW_SHAPE( openPnts[v1].E, Color_Red, "connected_by_interPol" );
+#endif
+        TopoDS_Edge newE = BRepBuilderAPI_MakeEdge( hcurve, openPnts[v0].P, openPnts[v1].P );
+
+        UpdateEdge( newE );
+
+        gapsEdges.push_back( newE );
+      }
+    }
+
+#ifdef DRAW_DEBUG
+    drawEdges( gapsEdges, "gapsEdges", m_plotter, Color_Pink );
+#endif
+
+    // Reconstruct resulting wires including gap edges.
+    if ( !gapsEdges.empty() )
+    {
+      for ( const auto& ge : gapsEdges )
+      {
+        filteredEdges.push_back( ge );
+      }
+
+      WC = ConstructWires( filteredEdges, EdgesToWiresTol );
+
+#ifdef DRAW_DEBUG
+      //m_plotter.REDRAW_SHAPE( "wires_after_gap_filling", WC );
+#endif
+    }
   }
 
-  return false;
+  // Save results.
+  if ( WC.IsNull() || WC.ShapeType() != TopAbs_COMPOUND )
+  {
+    return false;
+  }
+
+  outlineWires = TopoDS::Compound( WC );
+
+  return true;
 }
 
 //-----------------------------------------------------------------------------

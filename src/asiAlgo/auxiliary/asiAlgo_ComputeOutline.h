@@ -129,6 +129,18 @@ class asiAlgo_ComputeOutline : public ActAPI_IAlgorithm
       m_includeDanglingEdges = include;
     }
 
+    //! Sets the flag to fill gaps in contours.
+    void SetFillGaps(const bool toFill)
+    {
+      m_fillGaps = toFill;
+    }
+
+    //! Sets the fill gaps tolerance (default: 1mm).
+    void SetFillGapsTolerance(const double tol)
+    {
+      m_fillGapsTolerance = tol;
+    }
+
     //! Sets the set of faces IDs to exclude their projections from the outlines.
     //!
     //! \param[in] ids the set of faces ids which projections will be excluded from the outlines.
@@ -162,4 +174,6 @@ class asiAlgo_ComputeOutline : public ActAPI_IAlgorithm
     double                    m_linearTolerance;
     Handle(BRepTools_History) m_history;
     bool                      m_includeDanglingEdges;
+    bool                      m_fillGaps;
+    double                    m_fillGapsTolerance;
 };
