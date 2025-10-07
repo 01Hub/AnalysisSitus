@@ -70,6 +70,7 @@ set (aux_H_FILES
   auxiliary/asiAlgo_AnalyzeWire.h
   auxiliary/asiAlgo_AttrFaceColor.h
   auxiliary/asiAlgo_AttrFaceName.h
+  auxiliary/asiAlgo_AttrFaceProbe.h
   auxiliary/asiAlgo_AttrFaceUniformGrid.h
   auxiliary/asiAlgo_BuildConvexHull.h
   auxiliary/asiAlgo_BuildHLR.h
@@ -407,6 +408,7 @@ set (features_H_FILES
   features/asiAlgo_RecognizeDrillHoles.h
   features/asiAlgo_RecognizeDrillHolesRule.h
   features/asiAlgo_RecognizeIsolated.h
+  features/asiAlgo_RecognizeProbes.h
   features/asiAlgo_Recognizer.h
   features/asiAlgo_RecognizeShafts.h
   features/asiAlgo_Shaft.h
@@ -436,6 +438,7 @@ set (features_CPP_FILES
   features/asiAlgo_RecognizeDrillHoles.cpp
   features/asiAlgo_RecognizeDrillHolesRule.cpp
   features/asiAlgo_RecognizeIsolated.cpp
+  features/asiAlgo_RecognizeProbes.cpp
   features/asiAlgo_Recognizer.cpp
   features/asiAlgo_RecognizeShafts.cpp
   features/asiAlgo_Shaft.cpp

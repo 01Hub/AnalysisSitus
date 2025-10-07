@@ -68,6 +68,7 @@
 #include <asiAlgo_RecognizeCavities.h>
 #include <asiAlgo_RecognizeConvexHull.h>
 #include <asiAlgo_RecognizeDrillHoles.h>
+#include <asiAlgo_RecognizeProbes.h>
 #include <asiAlgo_RecognizeShafts.h>
 #include <asiAlgo_RTCD.h>
 #include <asiAlgo_SampleFace.h>
@@ -5442,6 +5443,82 @@ int ENGINE_GetFaceIds(const Handle(asiTcl_Interp)& interp,
 
 //-----------------------------------------------------------------------------
 
+int ENGINE_RecognizeProbes(const Handle(asiTcl_Interp)& interp,
+                           int                          argc,
+                           const char**                 argv)
+{
+  /* ==============
+   *  Get prepared.
+   * ============== */
+
+  // Get part's AAG.
+  Handle(asiData_PartNode)
+    partNode = cmdEngine::model->GetPartNode();
+  //
+  if ( partNode.IsNull() || !partNode->IsWellFormed() )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "Part Node is null or ill-defined.");
+    return TCL_OK;
+  }
+
+  // Get part shape.
+  TopoDS_Shape shape = partNode->GetShape();
+  //
+  if ( shape.IsNull() ) // Contract check.
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "The input shape is null.");
+    return TCL_ERROR;
+  }
+
+  // Get AAG.
+  Handle(asiAlgo_AAG) aag = partNode->GetAAG();
+
+  // Tolerance.
+  double tol = 0.1;
+  interp->GetKeyValue(argc, argv, "toler", tol);
+
+  /* =====================
+   *  Perform recognition.
+   * ===================== */
+
+  asiAlgo_RecognizeProbes recognizer(aag,
+                                     interp->GetProgress(),
+                                     interp->HasKeyword(argc, argv, "draw") ? interp->GetPlotter() : nullptr);
+
+  // Configure the recognizer.
+  recognizer.SetTolerance(tol);
+
+  TIMER_NEW
+  TIMER_GO
+
+  if ( !recognizer.Perform() )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "Failed to recognize probes at faces.");
+    return TCL_ERROR;
+  }
+
+  TIMER_FINISH
+  TIMER_COUT_RESULT_NOTIFIER(interp->GetProgress(), "Probe points recognition")
+
+  // Access the recognized faces.
+  const asiAlgo_Feature& ids = recognizer.GetResultIndices();
+
+  // Highlight.
+  if ( !cmdEngine::cf.IsNull() )
+    asiEngine_Part( cmdEngine::cf->Model,
+                    cmdEngine::cf->ViewerPart->PrsMgr() ).HighlightFaces(ids);
+
+  // Return from Tcl function.
+  *interp << ids;
+
+  // Print out.
+  interp->GetProgress().SendLogMessage(LogInfo(Normal) << "Convex-hull faces: %1" << ids);
+
+  return TCL_OK;
+}
+
+//-----------------------------------------------------------------------------
+
 void cmdEngine::Commands_Inspection(const Handle(asiTcl_Interp)&      interp,
                                     const Handle(Standard_Transient)& cmdEngine_NotUsed(data))
 {
@@ -6051,4 +6128,19 @@ void cmdEngine::Commands_Inspection(const Handle(asiTcl_Interp)&      interp,
     "\t Returns the serial face IDs by the passed names (from the naming service).",
     //
     __FILE__, group, ENGINE_GetFaceIds);
+
+  //-------------------------------------------------------------------------//
+  interp->AddCommand("recognize-probes",
+    //
+    "recognize-probes [-toler <tol>] [-draw]\n"
+    "\t This function takes a sample point from each CAD face. The retrieved\n"
+    "\t points serve as geometric anchors for the spatial location of faces.\n"
+    "\t Their coordinates are attached to the corresponding faces as AAG\n"
+    "\t attributes, resulting in an association between Cartesian coordinates\n"
+    "\t and face IDs.\n"
+    "\n"
+    "\t Use the '-toler' keyword to specify the PMC (point-membership-classification)\n"
+    "\t tolerance for this function. The PMC test is done on meshes with BVH acceleration.",
+    //
+    __FILE__, group, ENGINE_RecognizeProbes);
 }
