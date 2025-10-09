@@ -851,10 +851,23 @@ int vdump(const Handle(asiTcl_Interp)& interp,
     shapeRgb[2] = atof( a[++k] );
   }
 
-  // Read image size.
-  double h = 1200.;
-  double w = 1200.;
-
+  // Read image size. The default is 1024x1024 to work on limited devices and
+  // avoid tiling:
+  /*
+    TKOpenGl | Type: Portability | ID: 0 | Severity: High | Message:
+    OpenGL driver is too old! Context info:
+      Vendor:   Microsoft Corporation
+      Renderer: GDI Generic
+      Version:  1.1.0
+    Fallback using deprecated fixed-function pipeline.
+    Visualization might work incorrectly.
+    Consider upgrading the graphics driver.
+    Info, tiling image dump is used, image size (1200x1200) exceeds hardware limits (1024x1024)
+    Warning, on screen buffer is used for image dump - content might be invalid
+  */
+  double h = 1024.;
+  double w = 1024.;
+  //
   k = -1;
   if ( interp->HasKeyword( n, a, "height", k ) )
   {
