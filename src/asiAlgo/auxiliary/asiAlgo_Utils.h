@@ -2622,12 +2622,15 @@ namespace asiAlgo_Utils
   //! \param[in,out] RNG  the random number generator.
   //! \param[out]    uv   the `(u,v)` coordinates of the random point in
   //!                     the bounded face's parametric space.
+  //! \param[in]     aag  the optional attributed adjacency graph for
+  //!                     caching UV bounds.
   //! \return false if an inner point cannot be queried (e.g., if the face is
   //!         very invalid).
   asiAlgo_EXPORT bool
-    GetRandomPoint(const TopoDS_Face&     face,
-                   math_BullardGenerator& RNG,
-                   gp_Pnt2d&              uv);
+    GetRandomPoint(const TopoDS_Face&         face,
+                   math_BullardGenerator&     RNG,
+                   gp_Pnt2d&                  uv,
+                   const Handle(asiAlgo_AAG)& aag = nullptr);
 
   //! Computes local reference frame for the passed face.
   //! \param[in]  face       target face.

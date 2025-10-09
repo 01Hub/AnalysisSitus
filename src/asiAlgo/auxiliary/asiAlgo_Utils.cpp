@@ -6094,9 +6094,10 @@ TopoDS_Wire asiAlgo_Utils::CacheOuterWire(const int                  fid,
 
 //-----------------------------------------------------------------------------
 
-bool asiAlgo_Utils::GetRandomPoint(const TopoDS_Face&     face,
-                                   math_BullardGenerator& RNG,
-                                   gp_Pnt2d&              uv)
+bool asiAlgo_Utils::GetRandomPoint(const TopoDS_Face&         face,
+                                   math_BullardGenerator&     RNG,
+                                   gp_Pnt2d&                  uv,
+                                   const Handle(asiAlgo_AAG)& aag)
 {
   // Faces without closed boundaries cannot be used in a classifier.
   if ( !asiAlgo_CheckValidity().HasAllClosedWires(face) )
@@ -6107,6 +6108,18 @@ bool asiAlgo_Utils::GetRandomPoint(const TopoDS_Face&     face,
 
   // Prepare face adaptor to initialize the classifier.
   BRepClass_FaceExplorer fe(face);
+
+  // Query UV bounds over the face.
+  double umin, umax, vmin, vmax;
+  //
+  if ( aag.IsNull() )
+  {
+    BRepTools::UVBounds(face, umin, umax, vmin, vmax);
+  }
+  else
+  {
+    CacheFaceUVBounds(aag->GetFaceId(face), aag, umin, umax, vmin, vmax);
+  }
 
   // Sample face iteratively.
   gp_Pnt2d  sample;
@@ -6125,10 +6138,9 @@ bool asiAlgo_Utils::GetRandomPoint(const TopoDS_Face&     face,
       continue; // Escape from the loop.
     }
 
+
+
     // Get a random point from the face's bounded area.
-    double umin, umax, vmin, vmax;
-    BRepTools::UVBounds(face, umin, umax, vmin, vmax);
-    //
     sample.SetX( umin + (umax - umin)*RNG.NextReal() );
     sample.SetY( vmin + (vmax - vmin)*RNG.NextReal() );
 
@@ -6147,7 +6159,6 @@ bool asiAlgo_Utils::GetRandomPoint(const TopoDS_Face&     face,
 
   return isOk;
 }
-
 
 //-----------------------------------------------------------------------------
 
