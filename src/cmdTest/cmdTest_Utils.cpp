@@ -31,9 +31,18 @@
 
 // OS-dependent
 #ifdef _WIN32
-#include <Windows.h>
-#include <WNT_Window.hxx>
-#include <WNT_WClass.hxx>
+  #include <Windows.h>
+  #include <WNT_Window.hxx>
+  #include <WNT_WClass.hxx>
+#else
+  #include <Xw_Window.hxx>
+  #include <X11/Xlib.h>
+  #include <X11/Xutil.h>
+
+  // Get rid of X11 macro conflicting with Eigen.
+  #ifdef Success
+    #undef Success
+  #endif
 #endif
 
 // cmdTest includes
