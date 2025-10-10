@@ -1353,6 +1353,10 @@ void asiAlgo_AAG::RemoveNodeAttributes(const NCollection_Map<Standard_GUID, Stan
       if ( A.IsNull() )
         continue;
 
+      // Protected attribute.
+      if ( ait.GetGUID() == asiAlgo_FeatureAttrAngle::GUID() )
+        continue;
+
       const Standard_GUID& nextGuid = ait.GetGUID();
       //
       if ( !keep.Contains(nextGuid) )
