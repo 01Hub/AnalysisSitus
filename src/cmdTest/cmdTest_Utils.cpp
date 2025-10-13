@@ -34,20 +34,9 @@
   #include <Windows.h>
   #include <WNT_Window.hxx>
   #include <WNT_WClass.hxx>
-#else
-  #include <Xw_Window.hxx>
-  #include <X11/Xlib.h>
-  #include <X11/Xutil.h>
-
-  // Get rid of X11 macro conflicting with Eigen.
-  #ifdef Success
-    #undef Success
-  #endif
 #endif
 
 // cmdTest includes
-#include <cmdTest.h>
-
 #include <cmdTest_Chronometer.h>
 
 // asiEngine includes
@@ -56,12 +45,12 @@
 // asiTcl includes
 #include <asiTcl_PluginMacro.h>
 
-// asiUI includes
-#include <asiUI_ProgressNotifier.h>
-
 // asiAlgo includes
 #include <asiAlgo_MeshGen.h>
 #include <asiAlgo_MeshInfo.h>
+
+// asiUI includes
+#include <asiUI_ProgressNotifier.h>
 
 // cmdEngine includes
 #include <cmdEngine_IStream.h>
@@ -113,6 +102,7 @@ namespace
                    const Quantity_Color&              bgColor,
                    const Graphic3d_TypeOfShadingModel dm)
   {
+#ifdef _WIN32
     Handle(Aspect_DisplayConnection)
       displayConnection = new Aspect_DisplayConnection();
 
@@ -145,7 +135,7 @@ namespace
     //
     view->SetImmediateUpdate(false);
 
-  #ifdef _WIN32
+
     /* Window - create a so called "virtual" WNT window that is a pure WNT window
        redefined to be never shown. */
     Handle(WNT_WClass) wClass = new WNT_WClass("GW3D_Class", (void*)DefWindowProcW,
@@ -161,15 +151,6 @@ namespace
 
     win->SetVirtual(true);
     view->SetWindow(win);
-
-  #else // Linux
-    Handle(Xw_Window) win = new Xw_Window(graphicDriver->GetDisplayConnection(),
-                                          "",
-                                          0, 0,
-                                          width, height);
-                                          win->SetVirtual(true);
-                                          view->SetWindow(win);
-  #endif
 
     //* View setup
     view->SetWindow(win);
@@ -201,7 +182,7 @@ namespace
     shapePrs->Attributes()->SetFreeBoundaryAspect(lineAspect);
     shapePrs->Attributes()->SetUnFreeBoundaryDraw(true);
     shapePrs->Attributes()->SetFreeBoundaryDraw(true);
- 
+
     Graphic3d_MaterialAspect material = shapePrs->Attributes()->ShadingAspect()->Aspect()->FrontMaterial();
 
     shapePrs->Attributes()->ShadingAspect()->Aspect()->SetInteriorColor(shapeColor);
@@ -215,6 +196,9 @@ namespace
     bool isOk = view->ToPixMap(*pixmap, width, height);
 
     return isOk ? pixmap : nullptr;
+#else
+    return nullptr;
+#endif
   }
 
   //-----------------------------------------------------------------------------
@@ -367,7 +351,7 @@ static int source_tcl_commands(const Handle(asiTcl_Interp)& interp,
 #define RLIM_INFINITY   0x7fffffff
 
 static clock_t CPU_CURRENT; // cpu time already used at last
-                            // cpulimit call. (sec.) 
+                            // cpulimit call. (sec.)
 #else /* _WIN32 */
 
 #include <sys/resource.h>
@@ -470,7 +454,7 @@ static Standard_Integer dchronom(const Handle(asiTcl_Interp)& interp,
 
 //=======================================================================
 //function : cpulimit
-//purpose  : 
+//purpose  :
 //=======================================================================
 #ifdef _WIN32
 static unsigned int __stdcall CpuFunc (void * /*param*/)
@@ -485,7 +469,7 @@ static unsigned int __stdcall CpuFunc (void * /*param*/)
     OSD_Chronometer::GetProcessCPU (anUserSeconds, aSystemSeconds);
     aCurrent = clock_t(anUserSeconds + aSystemSeconds);
     anElapCurrent = clock_t(aTimer.ElapsedTime());
-    
+
     if (CPU_LIMIT > 0 && (aCurrent - CPU_CURRENT) >= CPU_LIMIT)
     {
       aTimer.Stop();
@@ -560,8 +544,8 @@ static Standard_Integer cpulimit(const Handle(asiTcl_Interp)& interp,
                                  int                          n,
                                  const char**                 a)
 {
-  static int aFirst = 1;
 #ifdef _WIN32
+  static int aFirst = 1;
   // Windows specific code
   unsigned int __stdcall CpuFunc (void *);
   unsigned aThreadID;
@@ -580,37 +564,6 @@ static Standard_Integer cpulimit(const Handle(asiTcl_Interp)& interp,
       aFirst = 0;
       _beginthreadex (NULL, 0, CpuFunc, NULL, 0, &aThreadID);
     }
-  }
-
-#else 
-  // Unix & Linux
-  rlimit rlp;
-  rlp.rlim_max = RLIM_INFINITY;
-  if (n <= 1)
-    rlp.rlim_cur = RLIM_INFINITY;
-  else
-    rlp.rlim_cur = GetCpuLimit (a[1]);
-  CPU_LIMIT = rlp.rlim_cur;
-
-  int status;
-  status=setrlimit(RLIMIT_CPU,&rlp);
-  if (status !=0)
-    di << "status cpulimit setrlimit : " << status << "\n";
-
-  // set signal handler to print a message before death
-  struct sigaction act, oact;
-  memset (&act, 0, sizeof(act));
-  act.sa_handler = cpulimitSignalHandler;
-  sigaction (SIGXCPU, &act, &oact);
-
-  // cpulimit for elapsed time
-  aTimer.Reset();
-  aTimer.Start();
-  pthread_t cpulimitThread;
-  if (aFirst) // Launch the thread only at the 1st call.
-  {
-    aFirst = 0;
-    pthread_create(&cpulimitThread, NULL, CpuFunc, NULL);
   }
 #endif
   *interp << "CPU and elapsed time limit set to " << (double)CPU_LIMIT << " seconds";
