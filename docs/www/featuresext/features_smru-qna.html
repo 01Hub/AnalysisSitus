@@ -214,7 +214,7 @@
 
 <br/>
 
-<div class="faq" id="q9">
+<div class="faq" id="q10">
   <b>Question:</b> When importing a multibody STEP file, transformations are applied to each body individually. Is there a way to "undo" these transformations so that I can construct a 3D mesh of the original assembly file? This would include all locations of the instances of the body in case it was in multiple locations.
   <hr>
   <b>Answer:</b>
@@ -228,7 +228,7 @@
 
 <br/>
 
-<div class="faq" id="q9">
+<div class="faq" id="q11">
   <b>Question:</b> Can the angle to next segment be more than 180 in the <span class='code-inline'>-segments</span> mode?
   <hr>
   <b>Answer:</b>
@@ -240,7 +240,7 @@
 
 <br/>
 
-<div class="faq" id="q10">
+<div class="faq" id="q12">
   <b>Question:</b> Is it correct that the value of <span class="code-inline">flatObbWidth</span> is always less than the value of <span class="code-inline">flatObbLength</span> property reported for the flat pattern regardless of the shape orientation?
   <hr>
   <b>Answer:</b>
@@ -255,7 +255,7 @@
 
 <br/>
 
-<div class="faq" id="q11">
+<div class="faq" id="q13">
   <b>Question:</b> What is the difference between <span class="code-inline">codes</span> and <span class="code-inline">semanticCodes</span> properties reported by SMRU? If no codes are reported, would that mean that everything is fine with the design?
   <hr>
   <b>Answer:</b>
@@ -266,7 +266,7 @@
 
 <br/>
 
-<div class="faq" id="q12">
+<div class="faq" id="q14">
   <b>Question:</b> Can SMRU measure the minimal flange length? From the JSON output we see only the <span class="code-inline">maximumFlangeLength</span> property reported.
   <hr>
   <b>Answer:</b>
@@ -281,7 +281,7 @@
 
 <br/>
 
-<div class="faq" id="q13">
+<div class="faq" id="q15">
   <b>Question:</b> What is the convention used for reporting bend angles? In one of my parts, I see SMRU reporting 45 degrees, while I would assume it to be 135 degrees, i.e., 180 - 45.
   <hr>
   <b>Answer:</b>
@@ -304,7 +304,7 @@
 
 <br/>
 
-<div class="faq" id="q14">
+<div class="faq" id="q16">
   <b>Question:</b> What is the difference between the reported <span class="code-inline">closestParallel</span> and <span class="code-inline">distancesToParallelBends</span> properties?
   <hr>
   <b>Answer:</b>
@@ -312,6 +312,18 @@
     The <span class="code-inline">closestParallel</span> distance is measured from the bend EDGE to any straight segment on a flange, be it a cutout or the opposite side of the flange (i.e., another bend edge). In contrast, the <span class="code-inline">distancesToParallelBends</span> is measured between the bend lines over a flat pattern and therefore depends on the applied k-factor. The following picture illustrates both: 
   </p>
   <div align="center"><a href="../imgs/ext/smru-qna_13.png"><img src="../imgs/ext/smru-qna_13.png" width="60%"/></a></div>
+</div>
+
+<br/>
+
+<div class="faq" id="q17">
+  <b>Question:</b> For some cutouts, we get properties named <span class="code-inline">sideA</span> and <span class="code-inline">sideB</span>. What are the meanings of those?
+  <hr>
+  <b>Answer:</b>
+  <p>
+    The <span class="code-inline">sideA</span> and <span class="code-inline">sideB</span> properties are reported for rectangular and slot cutouts. The "A" side is the longest one. The "B" side is the shortest one.
+  </p>
+  <div align="center"><a href="../imgs/ext/smru-qna_14.png"><img src="../imgs/ext/smru-qna_14.png" width="60%"/></a></div>
 </div>
 
 <!-- [END] contents -->
