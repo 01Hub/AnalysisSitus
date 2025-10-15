@@ -137,6 +137,15 @@ bool asiAlgo_RecognizeProbes::Perform()
     m_pts->AddElement(P);
 
     m_result.ids.Add(f);
+
+    // Settle down AAG attributes.
+    Handle(asiAlgo_AttrFaceProbe)
+      probeAttr = new asiAlgo_AttrFaceProbe;
+    //
+    probeAttr->SetFaceId(f);
+    probeAttr->SetFaceProbe(P);
+    //
+    m_aag->SetNodeAttribute(f, probeAttr);
   }
 
 #if defined COUT_DEBUG
@@ -151,20 +160,6 @@ bool asiAlgo_RecognizeProbes::Perform()
 
   m_progress.SendLogMessage( LogInfo(Normal) << "Total number of points generated: %1."
                                              << m_pts->GetNumberOfElements() );
-
-  /* ============================
-   *  Settle down AAG attributes.
-   * ============================ */
-
-  for ( asiAlgo_Feature::Iterator fit(m_result.ids); fit.More(); fit.Next() )
-  {
-    const int fid = fit.Key();
-
-    Handle(asiAlgo_AttrFaceProbe)
-      probeAttr = new asiAlgo_AttrFaceProbe;
-    //
-    m_aag->SetNodeAttribute(fid, probeAttr);
-  }
 
   return true; // Success.
 }

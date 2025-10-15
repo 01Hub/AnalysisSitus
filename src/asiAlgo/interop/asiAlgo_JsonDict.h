@@ -107,6 +107,8 @@
 #define asiPropName_StatusCodes                           "codes"
 #define asiPropName_SemanticCodes                         "semanticCodes"
 #define asiPropName_Naming                                "naming"
+#define asiPropName_FaceLocations                         "faceLocations"
+#define asiPropName_ProbePoint                            "probePoint"
 #define asiPropName_OutlineIsClosed                       "isClosed"
 #define asiPropName_OutlineNbEdges                        "nbEdges"
 #define asiPropName_GeometryHash                          "geometryHash"

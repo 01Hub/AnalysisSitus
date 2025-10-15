@@ -44,11 +44,18 @@
 //! Point data probed at a face.
 struct asiAlgo_FaceProbe
 {
-  float  s; //!< Scalar.
-  gp_Pnt P; //!< Face point.
-  gp_Vec N; //!< Face normal at a point.
+  int    fid; //!< Face topo index.
+  float  s;   //!< Scalar.
+  gp_Pnt P;   //!< Face point.
+  gp_Vec N;   //!< Face normal at a point.
 
-  asiAlgo_FaceProbe() : s(0.) {} //!< Default ctor.
+  asiAlgo_FaceProbe() : fid(-1), s(0.) {} //!< Default ctor.
+
+  //! Checks if this data structure equals the passed `other` one.
+  //! \param[in] other the other data structure to compare with.
+  //! \return true in the case of equality, false -- otherwise.
+  asiAlgo_EXPORT bool
+    IsEqual(const asiAlgo_FaceProbe& other) const;
 };
 
 #endif

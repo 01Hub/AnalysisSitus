@@ -160,6 +160,7 @@ set (aux_CPP_FILES
   auxiliary/asiAlgo_ConvertCurve.cpp
   auxiliary/asiAlgo_DesignLaw.cpp
   auxiliary/asiAlgo_DivideByContinuity.cpp
+  auxiliary/asiAlgo_FaceProbe.cpp
   auxiliary/asiAlgo_FindOptimalOrientation.cpp
   auxiliary/asiAlgo_FindVisibleFaces.cpp
   auxiliary/asiAlgo_FuncUnivariate.cpp
