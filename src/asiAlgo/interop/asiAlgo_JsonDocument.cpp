@@ -128,6 +128,7 @@ namespace
         if ( mit->value.IsNumber() || mit->value.IsBool() || mit->value.IsString() )
         {
           isFound = true;
+          found   = mit->value;
           break;
         }
       }
@@ -365,6 +366,21 @@ bool asiAlgo_JsonDocument::HasDiagnosticCode(const int code) const
   }
 
   return false;
+}
+
+//-----------------------------------------------------------------------------
+
+bool asiAlgo_JsonDocument::HasGeometryHash(std::string& hash) const
+{
+  bool             isFound = false;
+  rapidjson::Value found;
+  //
+  ::findRecursivelyObj(m_pValue, asiPropName_GeometryHash, isFound, found);
+
+  if ( isFound )
+    hash = found.GetString();
+
+  return isFound;
 }
 
 //-----------------------------------------------------------------------------

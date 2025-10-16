@@ -151,6 +151,13 @@ public:
   asiAlgo_EXPORT bool
     HasDiagnosticCode(const int code) const;
 
+  //! Finds recursively the 'geometryHash` property in the JSON
+  //! document and returns the hash, if found.
+  //! \param[out] hash the found hash code.
+  //! \return false if such a property is not defined.
+  asiAlgo_EXPORT bool
+    HasGeometryHash(std::string& hash) const;
+
 public:
 
   //! Accessor for the internal pointer.

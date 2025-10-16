@@ -109,6 +109,7 @@
 #define asiPropName_Naming                                "naming"
 #define asiPropName_OutlineIsClosed                       "isClosed"
 #define asiPropName_OutlineNbEdges                        "nbEdges"
+#define asiPropName_GeometryHash                          "geometryHash"
 
 // Extras
 #define asiPropName_ExtrasCanRecSummary                   "canrecSummary"

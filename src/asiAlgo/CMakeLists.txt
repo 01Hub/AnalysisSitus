@@ -119,6 +119,7 @@ set (aux_H_FILES
   auxiliary/asiAlgo_OBB.h
   auxiliary/asiAlgo_OrientCnc.h
   auxiliary/asiAlgo_Outline.h
+  auxiliary/asiAlgo_PartHasher.h
   auxiliary/asiAlgo_PointInPoly.h
   auxiliary/asiAlgo_ProjectPointOnMesh.h
   auxiliary/asiAlgo_QuickHull.h
@@ -171,6 +172,7 @@ set (aux_CPP_FILES
   auxiliary/asiAlgo_OBB.cpp
   auxiliary/asiAlgo_OrientCnc.cpp
   auxiliary/asiAlgo_Outline.cpp
+  auxiliary/asiAlgo_PartHasher.cpp
   auxiliary/asiAlgo_PointInPoly.cpp
   auxiliary/asiAlgo_ProjectPointOnMesh.cpp
   auxiliary/asiAlgo_QuickHull.cpp
