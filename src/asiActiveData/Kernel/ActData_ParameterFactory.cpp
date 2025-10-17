@@ -105,6 +105,10 @@ Handle(ActAPI_IUserParameter)
       aResult = ActData_ComplexArrayParameter::Instance();
       break;
 
+    case Parameter_IntArrayHist:
+      aResult = ActData_IntArrayHistParameter::Instance();
+      break;
+
     case Parameter_IntArray:
       aResult = ActData_IntArrayParameter::Instance();
       break;

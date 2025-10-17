@@ -99,17 +99,18 @@ enum ActAPI_ParameterType
   Parameter_Name          = 8,  //!< Unicode string.
   Parameter_Selection     = 9,  //!< Efficient integer map (bitmask).
   Parameter_TimeStamp     = 10, //!< Timestamp.
-  Parameter_IntArray      = 11, //!< Array of integer values.
-  Parameter_RealArray     = 12, //!< Array of real values.
-  Parameter_StringArray   = 13, //!< Array of string values.
-  Parameter_ComplexArray  = 14, //!< Array of complex numbers.
-  Parameter_BoolArray     = 15, //!< Array of Boolean values.
-  Parameter_Group         = 16, //!< Structural Parameter for linear grouping.
-  Parameter_TreeFunction  = 17, //!< Tree Function.
-  Parameter_TreeNode      = 18, //!< Tree Node.
-  Parameter_Reference     = 20, //!< Reference to another Parameter.
-  Parameter_ReferenceList = 21, //!< Multiple reference to other Parameters.
-  Parameter_Triangulation = 22, //!< Surface triangulation (no link to CAD).
+  Parameter_IntArrayHist  = 11, //!< Array of integer values (history).
+  Parameter_IntArray      = 12, //!< Array of integer values.
+  Parameter_RealArray     = 13, //!< Array of real values.
+  Parameter_StringArray   = 14, //!< Array of string values.
+  Parameter_ComplexArray  = 15, //!< Array of complex numbers.
+  Parameter_BoolArray     = 16, //!< Array of Boolean values.
+  Parameter_Group         = 17, //!< Structural Parameter for linear grouping.
+  Parameter_TreeFunction  = 18, //!< Tree Function.
+  Parameter_TreeNode      = 20, //!< Tree Node.
+  Parameter_Reference     = 21, //!< Reference to another Parameter.
+  Parameter_ReferenceList = 22, //!< Multiple reference to other Parameters.
+  Parameter_Triangulation = 23, //!< Surface triangulation (no link to CAD).
   //
   Parameter_LASTFREE            //! Last not occupied ID of Parameter type.
                                 //! Other IDs will be Parameter_LASTFREE + ...

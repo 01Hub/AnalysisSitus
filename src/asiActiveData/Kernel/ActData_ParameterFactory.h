@@ -40,6 +40,7 @@
 #include <ActData_Common.h>
 #include <ActData_ComplexArrayParameter.h>
 #include <ActData_GroupParameter.h>
+#include <ActData_IntArrayHistParameter.h>
 #include <ActData_IntArrayParameter.h>
 #include <ActData_IntParameter.h>
 #include <ActData_MeshParameter.h>
@@ -106,6 +107,9 @@
 
 #define P_TimeStamp(NodePtr, PID) \
   ActParamTool::AsTimeStamp( NodePtr->Parameter(PID) )
+
+#define P_IntArrayHist(NodePtr, PID) \
+  ActParamTool::AsIntArrayHist( NodePtr->Parameter(PID) )
 
 #define P_IntArray(NodePtr, PID) \
   ActParamTool::AsIntArray( NodePtr->Parameter(PID) )
@@ -205,6 +209,7 @@ public:
   Parameter_SafeDownCast_Macro(Bool)
   Parameter_SafeDownCast_Macro(ComplexArray)
   Parameter_SafeDownCast_Macro(Group)
+  Parameter_SafeDownCast_Macro(IntArrayHist)
   Parameter_SafeDownCast_Macro(IntArray)
   Parameter_SafeDownCast_Macro(Int)
   Parameter_SafeDownCast_Macro(Mesh)

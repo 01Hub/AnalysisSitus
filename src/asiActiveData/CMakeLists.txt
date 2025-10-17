@@ -90,6 +90,7 @@ set (kernel_H_FILES
   Kernel/ActData_FuncExecutionTask.h
   Kernel/ActData_GraphFrozenException.h
   Kernel/ActData_GroupParameter.h
+  Kernel/ActData_IntArrayHistParameter.h
   Kernel/ActData_IntArrayParameter.h
   Kernel/ActData_IntParameter.h
   Kernel/ActData_LogBook.h
@@ -138,6 +139,7 @@ set (kernel_CPP_FILES
   Kernel/ActData_FuncExecutionCtx.cpp
   Kernel/ActData_FuncExecutionTask.cpp
   Kernel/ActData_GroupParameter.cpp
+  Kernel/ActData_IntArrayHistParameter.cpp
   Kernel/ActData_IntArrayParameter.cpp
   Kernel/ActData_IntParameter.cpp
   Kernel/ActData_LogBook.cpp
