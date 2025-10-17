@@ -62,6 +62,7 @@
 #include <asiAlgo_FeatureType.h>
 #include <asiAlgo_FindVisibleFaces.h>
 #include <asiAlgo_MeshConvert.h>
+#include <asiAlgo_PartHasher.h>
 #include <asiAlgo_PointInPoly.h>
 #include <asiAlgo_RecognizeBlends.h>
 #include <asiAlgo_RecognizeCanonical.h>
@@ -5519,6 +5520,29 @@ int ENGINE_RecognizeProbes(const Handle(asiTcl_Interp)& interp,
 
 //-----------------------------------------------------------------------------
 
+int ENGINE_GetPartHash(const Handle(asiTcl_Interp)& interp,
+                       int                          argc,
+                       const char**                 argv)
+{
+  // Get Part Node.
+  Handle(asiData_PartNode) partNode = cmdEngine::model->GetPartNode();
+  //
+  if ( partNode.IsNull() || !partNode->IsWellFormed() )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "Part is not initialized.");
+    return TCL_ERROR;
+  }
+  //
+  Handle(asiAlgo_AAG) G = partNode->GetAAG();
+
+  // Send to interpreter.
+  *interp << asiAlgo_PartHasher(G)();
+
+  return TCL_OK;
+}
+
+//-----------------------------------------------------------------------------
+
 void cmdEngine::Commands_Inspection(const Handle(asiTcl_Interp)&      interp,
                                     const Handle(Standard_Transient)& cmdEngine_NotUsed(data))
 {
@@ -6143,4 +6167,12 @@ void cmdEngine::Commands_Inspection(const Handle(asiTcl_Interp)&      interp,
     "\t tolerance for this function. The PMC test is done on meshes with BVH acceleration.",
     //
     __FILE__, group, ENGINE_RecognizeProbes);
+
+  //-------------------------------------------------------------------------//
+  interp->AddCommand("get-part-hash",
+    //
+    "get-part-hash\n"
+    "\t Computes a quasi-unique hash code for the active part.",
+    //
+    __FILE__, group, ENGINE_GetPartHash);
 }
