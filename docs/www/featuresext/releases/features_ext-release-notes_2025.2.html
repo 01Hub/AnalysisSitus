@@ -157,6 +157,7 @@
   <li class="no_bullet commit-msg">[SMRU] #1217: Report quasi-unique geometry hashes for part bodies.
   <li class="no_bullet commit-msg">[SMRU] #1234: Excessively reported abnormal bends (warning 3302) for rectangular tubes with mismatching corner radii.
   <li class="no_bullet commit-msg">[SMRU] #1225: Incorrect corner radius is reported for rectangular tubes with "abnormal bends".
+  <li class="no_bullet commit-msg">[SMRU] #1231: A clearly rolled part is misrecognized as a flat shape.
 </ul>
 
 <h3 id="toc-details-1217">Report quasi-unique geometry hashes for part bodies</h3>
@@ -466,6 +467,14 @@ $$
 <p>
   This enhancement is accompanied by a number of minor improvements to the recognition algorithm's logic. Aside from the additional tests required to "verdict" on an edge situation, we also modified the logic of seed face selection. In the new release, each subsequent attempt to recognize a part as sheet metal (SMRU conducts several such attempts in a specific order) now excludes the previously used seed candidates. As a result, each subsequent attempt always leads to a unique recognition route and never repeats what has already been tested.
 </p>
+
+<h3 id="toc-details-1231">A clearly rolled part is misrecognized as a flat shape</h3>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1231</td>
+</tr>
+</table>
 
 <h2 id="toc-changelog-cnc">CNC</h2>
 
