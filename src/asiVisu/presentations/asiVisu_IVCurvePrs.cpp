@@ -291,6 +291,12 @@ void asiVisu_IVCurvePrs::afterUpdatePipelines() const
   Handle(asiData_IVCurveNode)
     N = Handle(asiData_IVCurveNode)::DownCast( this->GetNode() );
 
+  Handle(asiVisu_CurveDataProvider)
+    DP = Handle(asiVisu_CurveDataProvider)::DownCast( this->dataProvider(PrimaryPipeline_Main) );
+
+  Handle(asiVisu_CurvePipeline)
+    pl = Handle(asiVisu_CurvePipeline)::DownCast( this->GetPipeline(PrimaryPipeline_Main) );
+
   /* Actualize color */
 
   if ( N->HasColor() )
@@ -300,4 +306,10 @@ void asiVisu_IVCurvePrs::afterUpdatePipelines() const
   }
   else
     this->Colorize( ActAPI_Color(Quantity_NOC_WHITE) );
+
+  /* Set line width */
+
+  const double lw = DP->GetLineWidth();
+
+  pl->Actor()->GetProperty()->SetLineWidth(lw);
 }

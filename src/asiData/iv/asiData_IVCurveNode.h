@@ -87,6 +87,7 @@ public:
     PID_DrawOriTip,   //!< Whether to draw orientation tip for the curve.
     PID_HasColor,     //!< Indicates whether the Color Parameter is active.
     PID_Color,        //!< Color.
+    PID_LineWidth,    //!< Line width.
 
   //------------------//
   // ...              //
@@ -224,6 +225,15 @@ public:
   //! \return color.
   asiData_EXPORT int
     GetColor() const;
+
+  //! \return the stored line width value.
+  asiData_EXPORT double
+    GetLineWidth() const;
+
+  //! Sets the line width value to store.
+  //! \param[in] val the value to set.
+  asiData_EXPORT void
+    SetLineWidth(const double val);
 
 // Initialization:
 public:

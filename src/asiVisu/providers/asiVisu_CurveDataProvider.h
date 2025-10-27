@@ -43,8 +43,6 @@
 //! Data provider for parametric curves (either 3D or 2D).
 class asiVisu_CurveDataProvider : public asiVisu_DataProvider
 {
-public:
-
   // OCCT RTTI
   DEFINE_STANDARD_RTTI_INLINE(asiVisu_CurveDataProvider, asiVisu_DataProvider)
 
@@ -88,6 +86,12 @@ public:
   virtual bool GetDrawOrientationTip() const
   {
     return true;
+  }
+
+  //! \return line width for presentation.
+  virtual double GetLineWidth() const
+  {
+    return 1.;
   }
 
 };

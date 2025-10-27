@@ -81,8 +81,7 @@ The following terms are used in the software itself and in its supplementing pap
 </p>
 
 <p>
-<b>Feature.</b> Unordered set of B-rep faces. This set does not have any intrinsic
-meaning. The meaning of a feature is entirely defined by its application.
+<b>Feature:</b> an unordered set of B-rep faces. This set does not have any intrinsic meaning. The meaning of a feature is entirely defined by its application. The faces addressed by a feature are referenced with 1-based IDs that match the order of traversal in the <a href="./features/features_topology-graph.html">topology graph</a>.
 </p>
 
 <p>
@@ -99,6 +98,14 @@ in C++ to dump text. Here, graphical primitives are used instead of text charact
 
 <p>
 <b>RR-architecture.</b> The <a href="./features/features_recognition-principles.html#toc-feat-rec-rule-based">Recognizer/Rule architecture</a> of feature recognition.
+</p>
+
+<p>
+<b>Metaface:</b> a set of connected faces, usually surrounding a specific feature.
+</p>
+
+<p>
+<b>AAG:</b> the <a href="./features/features_aag.html">attributed adjacency graph</a> of a CAD model.
 </p>
 
 <!-- [END] contents -->

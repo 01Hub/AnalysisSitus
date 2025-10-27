@@ -70,7 +70,7 @@ asiVisu_ShapePipeline::asiVisu_ShapePipeline(bool isScalarMode)
   m_dmFilter = vtkSmartPointer<asiVisu_ShapeDisplayModeFilter>::New();
   m_dmFilter->SetDisplayMode(ShapeDisplayMode_Shaded);
 
-  // Set line width.
+  // Apply lightning.
   asiVisu_Utils::ApplyLightingRulesDark( this->Actor() );
 
   // Compose pipeline.

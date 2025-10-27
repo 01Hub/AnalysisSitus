@@ -127,6 +127,16 @@ bool asiVisu_IVCurveDataProvider::GetDrawOrientationTip() const
 
 //-----------------------------------------------------------------------------
 
+double asiVisu_IVCurveDataProvider::GetLineWidth() const
+{
+  if ( m_node.IsNull() )
+    return false;
+
+  return m_node->GetLineWidth();
+}
+
+//-----------------------------------------------------------------------------
+
 ActAPI_DataObjectId asiVisu_IVCurveDataProvider::GetNodeID() const
 {
   return m_node->GetId();

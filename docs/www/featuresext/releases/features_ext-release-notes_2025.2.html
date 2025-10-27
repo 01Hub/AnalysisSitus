@@ -137,7 +137,7 @@
   <li class="no_bullet commit-msg">[SMRU] #1170: Report lower and upper side sheet faces in JSON.
   <li class="no_bullet commit-msg">[SMRU] #1171: Total cutting length for a round tube needs double-checking w.r.t. the sum of all individual cutting lengths.
   <li class="no_bullet commit-msg">[SMRU] #1172: Update the list of error codes w.r.t. the present state of error reporting in SMRU.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1177: Facilitate DFM checks for grouped bends that are not necessarily constrained hard.
+  <li class="no_bullet commit-msg-i">[SMRU] #1177: Facilitate DFM checks for grouped bends that are not necessarily constrained hard.
   <li class="no_bullet commit-msg">[SMRU] #1138, #1186: Report optimal orientation axes for a part to be used in the in-assembly context.
   <li class="no_bullet commit-msg-wip">[SMRU] #1187: Measure and report distances from holes and cutouts to the sheet borders (excluding bends).
   <li class="no_bullet commit-msg">[SMRU] #1111: Add another (3-rd) attempt to find the opposite side face if previous two have failed.
@@ -157,7 +157,8 @@
   <li class="no_bullet commit-msg">[SMRU] #1217: Report quasi-unique geometry hashes for part bodies.
   <li class="no_bullet commit-msg">[SMRU] #1234: Excessively reported abnormal bends (warning 3302) for rectangular tubes with mismatching corner radii.
   <li class="no_bullet commit-msg">[SMRU] #1225: Incorrect corner radius is reported for rectangular tubes with "abnormal bends".
-  <li class="no_bullet commit-msg">[SMRU] #1231: A clearly rolled part is misrecognized as a flat shape.
+  <li class="no_bullet commit-msg">[SMRU] #1231: A rolled part is misrecognized as a flat shape.
+  <li class="no_bullet commit-msg-i">[SMRU] #1231: Recognize UPN profiles (C-beams).
 </ul>
 
 <h3 id="toc-details-1217">Report quasi-unique geometry hashes for part bodies</h3>
@@ -174,7 +175,7 @@
 
 <div align="center"><a href="../../imgs/ext/v2025.2/geometry-hash.png"><img src="../../imgs/ext/v2025.2/geometry-hash.png" width="60%"/></a></div>
 
-<h3 id="toc-details-1234">Refine the reporting of abnormal bends</h3>
+<h3 id="toc-details-1234">Better reporting of abnormal bends</h3>
 
 <table>
 <tr>
@@ -476,6 +477,38 @@ $$
 </tr>
 </table>
 
+<h3 id="toc-details-1230">Recognize UPN profiles (C-beams)</h3>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1230</td>
+</tr>
+</table>
+
+<h3 id="toc-details-1177">Report bending segments for better DFM checks</h3>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1177</td>
+</tr>
+</table>
+
+<p>
+  SMRU reports bend lengths for folded sheet metal parts in two ways: "net" length (without cuts) and "gross" length, which includes inner gaps in the bend features. All bends are grouped to "operational folds," which suggest that many features can be performed simultaneously. While practical, such grouping can sometimes complicate feasibility checks for long parts that cannot fit into a machine.
+</p>
+
+<div align="center"><a href="../../imgs/ext/v2025.2/bending-segments.png"><img src="../../imgs/ext/v2025.2/bending-segments.png" width="60%"/></a></div>
+
+<p>
+  Version 2025.2 of SMRU provides a solution. Starting with the current version, bend groups are reported with individual segments that can be finished independently. If the entire bend line is too long to process, you can now examine the reported lengths of bending segments to see if they are shorter than the permitted maximum length.
+</p>
+
+<div align="center"><a href="../../imgs/ext/v2025.2/bending-segments-json.png"><img src="../../imgs/ext/v2025.2/bending-segments-json.png" width="60%"/></a></div>
+
+<p>
+  Each reported segment is guaranteed to be feasible, which means that the part will not break down geometrically if it is laid out segment after segment rather than by a complete bend group. You may want to read more in the corresponding blog article: "<a href="https://quaoar.su/blog/page/segmentation-of-bending-groups-for-dfm-checks-in-sheet-metal">Segmentation of bending groups for DFM checks in sheet metal</a>."
+</p>
+
 <h2 id="toc-changelog-cnc">CNC</h2>
 
 <ul>
@@ -496,7 +529,20 @@ $$
   <li class="no_bullet commit-msg">[CNC] Rework computation of max concave curvatures for vertex blends.
   <li class="no_bullet commit-msg">[CNC] #1208: Dump AAG alongside feature recognition results in JSON.
   <li class="no_bullet commit-msg">[CNC] Improve outline computation with gap filling and refinement of self-intersecting spline curves.
+  <li class="no_bullet commit-msg-i">[CNC] #1232: Improve recognition of gear-like parts where obstructions are misrecognized at axial depressions.
 </ul>
+
+<h3 id="toc-details-1232">Improve recognition of gear-like parts</h3>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1232</td>
+</tr>
+</table>
+
+<div align="center"><a href="../../imgs/ext/v2025.2/gears.png"><img src="../../imgs/ext/v2025.2/gears.png" width="60%"/></a></div>
+
+<div align="center"><a href="../../imgs/ext/v2025.2/gears2.png"><img src="../../imgs/ext/v2025.2/gears2.png" width="60%"/></a></div>
 
 <h3 id="toc-details-1159">More precise bounding boxes</h3>
 

@@ -55,6 +55,7 @@ asiData_IVCurveNode::asiData_IVCurveNode() : ActData_BaseNode()
   REGISTER_PARAMETER(Bool,      PID_HasColor);
   REGISTER_PARAMETER(Int,       PID_Color);
   REGISTER_PARAMETER(Bool,      PID_DrawOriTip);
+  REGISTER_PARAMETER(Real,      PID_LineWidth);
 }
 
 //-----------------------------------------------------------------------------
@@ -75,6 +76,7 @@ void asiData_IVCurveNode::Init()
   this->SetDrawOrientationTip ( true );
   this->SetHasColor           ( false );
   this->SetColor              ( 16777215 );
+  this->SetLineWidth          ( 1.0 );
 
   ActParamTool::AsRealArray( this->Parameter(PID_ReperPoints) )->SetArray(nullptr);
 
@@ -84,6 +86,7 @@ void asiData_IVCurveNode::Init()
   this->InitParameter (PID_HasColor,   "Colorized",       "",               ParameterFlag_IsVisible, true);
   this->InitParameter (PID_Color,      "Color",           "PrsCustomColor", ParameterFlag_IsVisible, true);
   this->InitParameter (PID_DrawOriTip, "Orientation tip", "",               ParameterFlag_IsVisible, true);
+  this->InitParameter (PID_LineWidth,  "Line width",      "PrsLineWidth",   ParameterFlag_IsVisible, true);
 }
 
 //-----------------------------------------------------------------------------
@@ -311,4 +314,18 @@ void asiData_IVCurveNode::SetColor(const int color)
 int asiData_IVCurveNode::GetColor() const
 {
   return ActParamTool::AsInt( this->Parameter(PID_Color) )->GetValue();
+}
+
+//-----------------------------------------------------------------------------
+
+double asiData_IVCurveNode::GetLineWidth() const
+{
+  return ActParamTool::AsReal( this->Parameter(PID_LineWidth) )->GetValue();
+}
+
+//-----------------------------------------------------------------------------
+
+void asiData_IVCurveNode::SetLineWidth(const double val)
+{
+  ActParamTool::AsReal( this->Parameter(PID_LineWidth) )->SetValue(val);
 }

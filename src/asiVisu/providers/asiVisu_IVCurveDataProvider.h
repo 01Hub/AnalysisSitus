@@ -42,8 +42,6 @@
 //! Data provider for a single curve in IV.
 class asiVisu_IVCurveDataProvider : public asiVisu_CurveDataProvider
 {
-public:
-
   // OCCT RTTI
   DEFINE_STANDARD_RTTI_INLINE(asiVisu_IVCurveDataProvider, asiVisu_CurveDataProvider)
 
@@ -93,6 +91,10 @@ public:
   //! \return Boolean flag indicating whether to draw orientation tip.
   asiVisu_EXPORT virtual bool
     GetDrawOrientationTip() const;
+
+  //! \return line width for visual presentation.
+  asiVisu_EXPORT virtual double
+    GetLineWidth() const;
 
   //! Returns ID of the Data Node which is being sourced by the visualization
   //! pipeline. This ID is bound to the pipeline's actor in order to have a
