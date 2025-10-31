@@ -81,6 +81,7 @@
 #include <asiVisu_Utils.h>
 
 // asiUI includes
+#include <asiUI_DialogDump.h>
 #include <asiUI_DialogEuler.h>
 #include <asiUI_IV.h>
 #include <asiUI_PartGraph.h>
@@ -4647,6 +4648,29 @@ int ENGINE_CheckSegmentsInfo(const Handle(asiTcl_Interp)& interp,
   }
 
   interp->GetPlotter().REDRAW_LABELS( "segments info", coords, labels, Color_White );
+
+  std::stringstream out;
+  out << "{";
+  out << "\n  \"" << asiPropName_Segments << "\": [";
+  {
+    int rsi = 0;
+    for ( const auto& seg : segmentsInfoVec )
+    {
+      if ( rsi++ != 0 )
+        out << ",";
+
+      out << "\n    {";
+
+      asiAlgo_SegmentsInfo::ToJSON( seg, 6, out );
+
+      out << "\n    }";
+    }
+  }
+  out << "\n]}\n";
+  //
+  asiUI_DialogDump* pDumpDlg = new asiUI_DialogDump( "Segments" );
+  pDumpDlg->Populate( out.str() );
+  pDumpDlg->show();
 
   return TCL_OK;
 }
