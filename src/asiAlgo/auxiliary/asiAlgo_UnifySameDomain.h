@@ -17,6 +17,9 @@
 #ifndef _asiAlgo_UnifySameDomain_HeaderFile
 #define _asiAlgo_UnifySameDomain_HeaderFile
 
+// asiAlgo includes
+#include <asiAlgo_AAG.h>
+
 // Active Data includes
 #include <ActAPI_IAlgorithm.h>
 
@@ -77,6 +80,17 @@ public:
   Standard_EXPORT
     asiAlgo_UnifySameDomain(ActAPI_ProgressEntry progress = nullptr,
                             ActAPI_PlotterEntry  plotter  = nullptr);
+
+  //! Constructor defining input shape and necessary flags.
+  //! It does not perform unification.
+  Standard_EXPORT
+    asiAlgo_UnifySameDomain(const Handle(asiAlgo_AAG)& aag,
+                            const bool                 isSkipOverhangingCylinders,
+                            const bool                 isUnifyEdges     = Standard_True,
+                            const bool                 isUnifyFaces     = Standard_True,
+                            const bool                 isConcatBSplines = Standard_False,
+                            ActAPI_ProgressEntry       progress         = nullptr,
+                            ActAPI_PlotterEntry        plotter          = nullptr);
 
   //! Constructor defining input shape and necessary flags.
   //! It does not perform unification.
@@ -165,11 +179,17 @@ protected:
   //! \return true/false.
   bool checkInvalidImbricationOfWires();
 
+  bool checkOverhangingCylinders(const TopoDS_Face&                     face,
+                                 const Handle(Geom_CylindricalSurface)& cylinderSurf,
+                                 const Handle(asiAlgo_AAG)&             aag);
+
 private:
 
+  Handle(asiAlgo_AAG) myInitAAG;
   TopoDS_Shape myInitShape;
   Standard_Real myLinTol;
   Standard_Real myAngTol;
+  Standard_Boolean mySkipOverhangingCylinders;
   Standard_Boolean myUnifyFaces;
   Standard_Boolean myUnifyEdges;
   Standard_Boolean myConcatBSplines;

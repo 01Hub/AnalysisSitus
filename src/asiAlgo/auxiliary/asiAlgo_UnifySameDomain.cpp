@@ -89,8 +89,12 @@
 #include <BRepTools.hxx>
 #include <BRepTopAdaptor_FClass2d.hxx>
 
+#include <GCPnts_TangentialDeflection.hxx>
+
 // asiAlgo includes
 #include <asiAlgo_CheckValidity.h>
+#include <asiAlgo_FeatureAttrAdjacency.h>
+#include <asiAlgo_FeatureAttrAngle.h>
 
 #undef DRAW_DEBUG
 #if defined DRAW_DEBUG
@@ -1824,14 +1828,14 @@ static Standard_Boolean MergeEdges(TopTools_SequenceOfShape& SeqEdges,
 //purpose  : Tries to unify the sequence of edges with the set of
 //           another edges which lies on the same geometry
 //=======================================================================
-static Standard_Boolean MergeSeq (TopTools_SequenceOfShape& SeqEdges,
+static Standard_Boolean MergeSeq (TopTools_SequenceOfShape&                        SeqEdges,
                                   const TopTools_IndexedDataMapOfShapeListOfShape& theVFmap,
-                                  const Standard_Real theAngTol,
-                                  const Standard_Real theLinTol,
-                                  const Standard_Boolean ConcatBSplines,
-                                  const Standard_Boolean isSafeInputMode,
-                                  Handle(ShapeBuild_ReShape)& theContext,
-                                  const TopTools_MapOfShape& nonMergVert)
+                                  const Standard_Real                              theAngTol,
+                                  const Standard_Real                              theLinTol,
+                                  const Standard_Boolean                           ConcatBSplines,
+                                  const Standard_Boolean                           isSafeInputMode,
+                                  Handle(ShapeBuild_ReShape)&                      theContext,
+                                  const TopTools_MapOfShape&                       nonMergVert)
 {
   NCollection_Sequence<SubSequenceOfEdges> SeqOfSubsSeqOfEdges;
   if (MergeEdges(SeqEdges, theVFmap, theAngTol, theLinTol, ConcatBSplines, isSafeInputMode,
@@ -1855,10 +1859,10 @@ static Standard_Boolean MergeSeq (TopTools_SequenceOfShape& SeqEdges,
 //purpose  : Checks the sequence of edges on the presence of shared vertex 
 //=======================================================================
 
-static void CheckSharedVertices(const TopTools_SequenceOfShape& theSeqEdges, 
+static void CheckSharedVertices(const TopTools_SequenceOfShape&                  theSeqEdges,
                                 const TopTools_IndexedDataMapOfShapeListOfShape& theMapEdgesVertex,
-                                const TopTools_MapOfShape& theMapKeepShape,
-                                TopTools_MapOfShape& theShareVertMap)
+                                const TopTools_MapOfShape&                       theMapKeepShape,
+                                TopTools_MapOfShape&                             theShareVertMap)
 {
   ShapeAnalysis_Edge sae;
   TopTools_SequenceOfShape SeqVertexes;
@@ -1918,10 +1922,12 @@ static bool CheckClosedContours(const TopoDS_Shape& shape)
 //=======================================================================
 
 asiAlgo_UnifySameDomain::asiAlgo_UnifySameDomain(ActAPI_ProgressEntry progress,
-                                                             ActAPI_PlotterEntry  plotter)
+                                                 ActAPI_PlotterEntry  plotter)
   : ActAPI_IAlgorithm(progress, plotter),
+    myInitAAG(nullptr),
     myLinTol(Precision::Confusion()),
     myAngTol(Precision::Angular()),
+    mySkipOverhangingCylinders(Standard_False),
     myUnifyFaces(Standard_True),
     myUnifyEdges (Standard_True),
     myConcatBSplines (Standard_False),
@@ -1938,15 +1944,16 @@ asiAlgo_UnifySameDomain::asiAlgo_UnifySameDomain(ActAPI_ProgressEntry progress,
 //=======================================================================
 
 asiAlgo_UnifySameDomain::asiAlgo_UnifySameDomain(const TopoDS_Shape&    aShape,
-                                                             const Standard_Boolean UnifyEdges,
-                                                             const Standard_Boolean UnifyFaces,
-                                                             const Standard_Boolean ConcatBSplines,
-                                                             ActAPI_ProgressEntry   progress,
-                                                             ActAPI_PlotterEntry    plotter)
+                                                 const Standard_Boolean UnifyEdges,
+                                                 const Standard_Boolean UnifyFaces,
+                                                 const Standard_Boolean ConcatBSplines,
+                                                 ActAPI_ProgressEntry   progress,
+                                                 ActAPI_PlotterEntry    plotter)
   : ActAPI_IAlgorithm(progress, plotter),
     myInitShape (aShape),
     myLinTol(Precision::Confusion()),
     myAngTol(Precision::Angular()),
+    mySkipOverhangingCylinders(Standard_False),
     myUnifyFaces(UnifyFaces),
     myUnifyEdges (UnifyEdges),
     myConcatBSplines (ConcatBSplines),
@@ -1955,6 +1962,37 @@ asiAlgo_UnifySameDomain::asiAlgo_UnifySameDomain(const TopoDS_Shape&    aShape,
     myShape (aShape),
     myFailed (Standard_False)
 {
+  myInitAAG = new asiAlgo_AAG(aShape);
+  myContext = new ShapeBuild_ReShape;
+}
+
+//=======================================================================
+//function : asiAlgo_UnifySameDomain
+//purpose  : Constructor
+//=======================================================================
+
+asiAlgo_UnifySameDomain::
+  asiAlgo_UnifySameDomain(const Handle(asiAlgo_AAG)& aag,
+                          const bool                 isSkipOverhangingCylinders,
+                          const bool                 isUnifyEdges,
+                          const bool                 isUnifyFaces,
+                          const bool                 isConcatBSplines,
+                          ActAPI_ProgressEntry       progress,
+                          ActAPI_PlotterEntry        plotter)
+  : ActAPI_IAlgorithm(progress, plotter),
+    myInitAAG(aag),
+    myLinTol(Precision::Confusion()),
+    myAngTol(Precision::Angular()),
+    mySkipOverhangingCylinders(isSkipOverhangingCylinders),
+    myUnifyFaces(isUnifyFaces),
+    myUnifyEdges (isUnifyEdges),
+    myConcatBSplines (isConcatBSplines),
+    myAllowInternal (Standard_False),
+    mySafeInputMode (Standard_True),
+    myFailed (Standard_False)
+{
+  myInitShape = myInitAAG->GetMasterShape();
+  myShape = myInitAAG->GetMasterShape();
   myContext = new ShapeBuild_ReShape;
 }
 
@@ -1963,16 +2001,19 @@ asiAlgo_UnifySameDomain::asiAlgo_UnifySameDomain(const TopoDS_Shape&    aShape,
 //purpose  : 
 //=======================================================================
 
-void asiAlgo_UnifySameDomain::Initialize(const TopoDS_Shape& aShape,
-                                              const Standard_Boolean UnifyEdges,
-                                              const Standard_Boolean UnifyFaces,
-                                              const Standard_Boolean ConcatBSplines)
+void asiAlgo_UnifySameDomain::Initialize(const TopoDS_Shape&    aShape,
+                                         const Standard_Boolean UnifyEdges,
+                                         const Standard_Boolean UnifyFaces,
+                                         const Standard_Boolean ConcatBSplines)
 {
   myInitShape = aShape;
   myShape = aShape;
   myUnifyEdges = UnifyEdges;
   myUnifyFaces = UnifyFaces;
   myConcatBSplines = ConcatBSplines;
+
+  myInitAAG = new asiAlgo_AAG(aShape);
+  mySkipOverhangingCylinders = false;
 
   myContext->Clear();
   myKeepShapes.Clear();
@@ -2081,7 +2122,7 @@ static void SetFixWireModes(ShapeFix_Face& theSff)
 //=======================================================================
 
 bool asiAlgo_UnifySameDomain::IntUnifyFaces(const TopoDS_Shape&                        theInpShape,
-                                                  TopTools_IndexedDataMapOfShapeListOfShape& theGMapEdgeFaces)
+                                            TopTools_IndexedDataMapOfShapeListOfShape& theGMapEdgeFaces)
 {
   // creating map of edge faces for the shape
   TopTools_IndexedDataMapOfShapeListOfShape aMapEdgeFaces;
@@ -2116,6 +2157,17 @@ bool asiAlgo_UnifySameDomain::IntUnifyFaces(const TopoDS_Shape&                 
     Handle(Geom_Surface) aBaseSurface = BRep_Tool::Surface(aFace,aBaseLocation);
     aBaseSurface = ClearRts(aBaseSurface);
     TopAbs_Orientation RefFaceOrientation = aFace.Orientation();
+
+    bool hasOverhangingCylindersRef = false;
+    if (mySkipOverhangingCylinders)
+    {
+      if (!Handle(Geom_CylindricalSurface)::DownCast(aBaseSurface).IsNull() && !myInitAAG.IsNull())
+      {
+        hasOverhangingCylindersRef = checkOverhangingCylinders(aFace,
+                                                               Handle(Geom_CylindricalSurface)::DownCast(aBaseSurface),
+                                                               myInitAAG);
+      }
+    }
 
     //Take original surface
     TopoDS_Face RefFace;
@@ -2172,6 +2224,25 @@ bool asiAlgo_UnifySameDomain::IntUnifyFaces(const TopoDS_Shape&                 
 
         if (aProcessed.Contains(aCheckedFace))
           continue;
+
+        if (mySkipOverhangingCylinders)
+        {
+          bool hasOverhangingCylinders = false;
+          TopLoc_Location aCheckedFaceLocation;
+          Handle(Geom_Surface) aCheckedFaceSurface = BRep_Tool::Surface(aCheckedFace, aCheckedFaceLocation);
+          aCheckedFaceSurface = ClearRts(aCheckedFaceSurface);
+          if (!Handle(Geom_CylindricalSurface)::DownCast(aCheckedFaceSurface).IsNull() && !myInitAAG.IsNull())
+          {
+            hasOverhangingCylinders = checkOverhangingCylinders(aCheckedFace,
+                                                                Handle(Geom_CylindricalSurface)::DownCast(aCheckedFaceSurface),
+                                                                myInitAAG);
+          }
+
+          if (hasOverhangingCylinders != hasOverhangingCylindersRef)
+          {
+            continue;
+          }
+        }
 
         if (bCheckNormals) {
           // get normal of checked face using the same parameter on edge
@@ -3179,4 +3250,104 @@ bool asiAlgo_UnifySameDomain::checkInvalidImbricationOfWires()
   }
 
   return true;
+}
+
+//=======================================================================
+//function : checkOverhangingCylinders
+//purpose  :
+//=======================================================================
+
+bool asiAlgo_UnifySameDomain::
+  checkOverhangingCylinders(const TopoDS_Face&                     face,
+                            const Handle(Geom_CylindricalSurface)& cylinderSurf,
+                            const Handle(asiAlgo_AAG)&             aag)
+{
+  if (face.IsNull() || cylinderSurf.IsNull() || aag.IsNull())
+  {
+    return false;
+  }
+
+  const gp_Dir refDir = cylinderSurf->Axis().Direction();
+
+  bool hasVEdge = false;
+
+  const double linearTol = 0.001;
+  const double angTolRad = 1.0 * M_PI / 180;
+
+  const int fid = aag->GetFaceId(face);
+  const asiAlgo_Feature& neighbors = aag->GetNeighbors(fid);
+  for (asiAlgo_Feature::Iterator itNs(neighbors); itNs.More(); itNs.Next())
+  {
+    const int nid = itNs.Key();
+
+    asiAlgo_AAG::t_arc arc(fid, nid);
+
+    Handle(asiAlgo_FeatureAttrAngle) DA = aag->ATTR_ARC<asiAlgo_FeatureAttrAngle>(arc);
+    if (DA.IsNull())
+    {
+      continue;
+    }
+
+    const bool isConcave = asiAlgo_FeatureAngle::IsConcave(DA->GetAngleType());
+
+    if (!isConcave)
+    {
+      continue;
+    }
+
+    Handle(asiAlgo_FeatureAttrAdjacency) AA = aag->ATTR_ARC<asiAlgo_FeatureAttrAdjacency>(arc);
+    if (AA.IsNull())
+    {
+      continue;
+    }
+
+    // Get shared edges.
+    TopTools_IndexedMapOfShape edges;
+    AA->GetEdges(edges);
+    for (TopTools_IndexedMapOfShape::Iterator itE(edges); itE.More(); itE.Next())
+    {
+      const TopoDS_Edge& edge = TopoDS::Edge(itE.Value());
+      if (BRep_Tool::Degenerated(edge))
+      {
+        continue;
+      }
+
+      BRepAdaptor_Curve curveAdapt(edge);
+
+      GCPnts_TangentialDeflection pntGen(curveAdapt.Curve(),
+                                         curveAdapt.FirstParameter(),
+                                         curveAdapt.LastParameter(),
+                                         angTolRad, linearTol);
+      const int nbPnts = pntGen.NbPoints();
+      for (int index1 = 1; index1 <= nbPnts; ++index1)
+      {
+        gp_Vec d1;
+        gp_Pnt checkedPoint;
+        curveAdapt.D1(pntGen.Parameter(index1), checkedPoint, d1);
+        if (d1.Magnitude() < Precision::Confusion())
+        {
+          continue;
+        }
+
+        if (!refDir.IsParallel(d1, angTolRad))
+        {
+          hasVEdge = true;
+          break;
+        }
+      }
+
+      if (hasVEdge)
+      {
+        break;
+      }
+    }
+
+    if (hasVEdge)
+    {
+      break;
+    }
+  }
+
+
+  return hasVEdge;
 }
