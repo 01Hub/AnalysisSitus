@@ -4591,7 +4591,8 @@ int ENGINE_CheckSegmentsInfo(const Handle(asiTcl_Interp)& interp,
 
   if ( !extractor.Perform( G->GetFace(fid), segmentsInfoVec ) )
   {
-    interp->GetProgress().SendLogMessage(LogErr(Normal) << "Failed to extract segments info for the face %1." << fid);
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "Failed to extract segments info for the face %1."
+                                                        << fid);
     return TCL_ERROR;
   }
 
@@ -4648,6 +4649,59 @@ int ENGINE_CheckSegmentsInfo(const Handle(asiTcl_Interp)& interp,
   }
 
   interp->GetPlotter().REDRAW_LABELS( "segments info", coords, labels, Color_White );
+
+  if ( interp->HasKeyword(argc, argv, "smooth") ||
+       interp->HasKeyword(argc, argv, "connected") )
+  {
+    std::vector<asiAlgo_SegmentsInfoVec> connectedChains;
+    asiAlgo_SegmentsInfoExtractor::ExtractConnected(segmentsInfoVec, connectedChains);
+
+    if ( interp->HasKeyword(argc, argv, "connected") )
+    {
+      if ( interp->HasKeyword(argc, argv, "draw") )
+        asiAlgo_SegmentsInfoExtractor::DrawSegments( segmentsInfoVec,
+                                                    "connected_segment",
+                                                     Color_Red,
+                                                     interp->GetPlotter() );
+
+      for ( const auto& chain : connectedChains )
+        asiAlgo_SegmentsInfoExtractor::DrawContour( chain,
+                                                   "connected",
+                                                    Color_Violet,
+                                                    interp->GetPlotter() );
+    }
+
+    // Extract smooth.
+    if ( interp->HasKeyword(argc, argv, "smooth") )
+    {
+      for ( const auto& chain : connectedChains )
+      {
+        if ( interp->HasKeyword(argc, argv, "draw") )
+        {
+          asiAlgo_SegmentsInfoExtractor::DrawSegments( chain,
+                                                      "smooth_segment",
+                                                       Color_Red,
+                                                       interp->GetPlotter() );
+        }
+
+        std::vector<asiAlgo_SegmentsInfoVec> smoothChains;
+        //
+        if ( !asiAlgo_SegmentsInfoExtractor::ExtractSmooth(chain, smoothChains) )
+        {
+          interp->GetProgress().SendLogMessage(LogErr(Normal) << "Failed to extract smoothly connected segments.");
+          return TCL_ERROR;
+        }
+
+        for ( const auto& smoothChain : smoothChains )
+        {
+          asiAlgo_SegmentsInfoExtractor::DrawContour( smoothChain,
+                                                     "smooth",
+                                                      Color_Green,
+                                                      interp->GetPlotter() );
+        }
+      }
+    }
+  }
 
   std::stringstream out;
   out << "{";
@@ -6131,8 +6185,11 @@ void cmdEngine::Commands_Inspection(const Handle(asiTcl_Interp)&      interp,
   //-------------------------------------------------------------------------//
   interp->AddCommand("check-segments-info",
     //
-    "check-segments-info [-fid <fid>]\n"
-    "\t Print segments info of all edges in the given face.",
+    "check-segments-info [-fid <fid>] [-smooth] [-connected]\n"
+    "\t Prints segments info of all edges in the given face.\n"
+    "\t If the '-smooth' flag is passed, this function groups\n"
+    "\t smoothly connected segments into chains. If the '-connected'\n"
+    "\t flag is passed, this function reports connected contours alone.",
     //
     __FILE__, group, ENGINE_CheckSegmentsInfo);
 

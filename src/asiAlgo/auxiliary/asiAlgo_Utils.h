@@ -472,6 +472,23 @@ namespace asiAlgo_Utils
       ReadVector(void*             pJsonBlock,
                  std::vector<int>& vector);
 
+    //! Reads the passed JSON block as a array of doubles and
+    //! populates the second argument to compose a vector out
+    //! of that array.
+    //! \param[in]  jsonBlock the JSON block to interpret.
+    //! \param[out] vector    the vector to compose.
+    asiAlgo_EXPORT void
+      ReadVectord(void*                pJsonBlock,
+                  std::vector<double>& vector);
+
+    //! Reads the array of two-dimensional points from the passed JSON
+    //! block to the given output vector.
+    //! \param[in]  pJsonGenericObj the JSON block to interpret.
+    //! \param[out] vector          the vector to compose.
+    asiAlgo_EXPORT void
+      ReadPoints(void*               pJsonGenericObj,
+                 std::vector<gp_XY>& contour);
+
     //! Dumps the passed vector of integers as a JSON array.
     //! \param[in] v the vector to dump.
     //! \return a JSON array containing the elements of the vector.

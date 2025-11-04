@@ -49,6 +49,167 @@
 
 //-----------------------------------------------------------------------------
 
+namespace
+{
+  bool AreSmoothlyConnected(const asiAlgo_SegmentsInfoVec& chain1,
+                            const asiAlgo_SegmentsInfoVec& chain2)
+  {
+    bool haveCommonSegment = false;
+    std::pair<asiAlgo_SegmentsInfo, asiAlgo_SegmentsInfo> adj;
+
+    for ( const auto& seg1 : chain1 )
+    {
+      if ( !seg1.nextSegment.has_value() )
+        continue;
+
+      for ( const auto& seg2 : chain2 )
+      {
+        if ( *(seg1.nextSegment) == seg2.id )
+        {
+          haveCommonSegment = true;
+          adj.first  = seg1;
+          adj.second = seg2;
+          break;
+        }
+      }
+
+      if ( haveCommonSegment )
+        break;
+    }
+
+    if ( !haveCommonSegment )
+    {
+      for ( const auto& seg2 : chain2 )
+      {
+        if ( !seg2.nextSegment.has_value() )
+          continue;
+
+        for ( const auto& seg1 : chain1 )
+        {
+          if ( *(seg2.nextSegment) == seg1.id )
+          {
+            haveCommonSegment = true;
+            adj.first  = seg2;
+            adj.second = seg1;
+            break;
+          }
+        }
+
+        if ( haveCommonSegment )
+          break;
+      }
+    }
+
+    if ( !haveCommonSegment )
+      return false;
+
+    if ( Abs(*(adj.first.turningAngleToNextSegment) - 180.) < 0.1 )
+      return true;
+
+    return false;
+  }
+}
+
+//-----------------------------------------------------------------------------
+
+void asiAlgo_SegmentsInfoExtractor::ExtractConnected(const asiAlgo_SegmentsInfoVec&        segments,
+                                                     std::vector<asiAlgo_SegmentsInfoVec>& chains)
+{
+  // Collect connected chains.
+  size_t startIdx = 0;
+  bool   stop     = false;
+  //
+  do
+  {
+    asiAlgo_SegmentsInfoVec nextChain;
+    size_t i = startIdx;
+    std::set<size_t> visited;
+
+    nextChain.push_back(segments[startIdx]);
+    visited.insert(segments[startIdx].id);
+
+    for ( ; i < segments.size() - 1; ++i )
+    {
+      // ID to the next segment continues chain.
+      if ( !segments[i].nextSegment.has_value() ||
+            visited.find(*segments[i].nextSegment) != visited.end() )
+      {
+        startIdx = i + 1;
+        break;
+      }
+
+      nextChain.push_back(segments[i + 1]);
+      visited.insert(segments[i + 1].id);
+    }
+
+    chains.push_back(nextChain);
+
+    if ( i >= segments.size() - 1 )
+      stop = true;
+  }
+  while ( !stop );
+}
+
+//-----------------------------------------------------------------------------
+
+bool asiAlgo_SegmentsInfoExtractor::ExtractSmooth(const asiAlgo_SegmentsInfoVec&        segments,
+                                                  std::vector<asiAlgo_SegmentsInfoVec>& chains)
+{
+  // Collect smooth chains.
+  size_t startIdx = 0;
+  bool   stop     = false;
+  //
+  do
+  {
+    asiAlgo_SegmentsInfoVec nextChain;
+    size_t i = startIdx;
+
+    nextChain.push_back(segments[startIdx]);
+
+    for ( ; i < segments.size() - 1; ++i )
+    {
+      // Smooth connection continues chain.
+      if ( !segments[i].turningAngleToNextSegment.has_value() )
+        return false;
+      //
+      if ( Abs(*(segments[i].turningAngleToNextSegment) - 180.) < 0.1 )
+      {
+        nextChain.push_back(segments[i + 1]);
+      }
+      else
+      {
+        startIdx = i + 1;
+        break;
+      }
+    }
+
+    chains.push_back(nextChain);
+
+    if ( i >= segments.size() - 1 )
+      stop = true;
+  }
+  while ( !stop );
+
+  // Merge the last and the first chains if they are smoothly connected.
+  if ( chains.size() > 1 )
+  {
+    const asiAlgo_SegmentsInfoVec& firstChain = chains[0];
+    const asiAlgo_SegmentsInfoVec& lastChain  = chains[chains.size() - 1];
+
+    if ( ::AreSmoothlyConnected(firstChain, lastChain) )
+    {
+      for ( const auto& seg : lastChain )
+        chains[0].push_back(seg);
+
+      chains.pop_back();
+    }
+  }
+
+  return true;
+}
+
+//-----------------------------------------------------------------------------
+
 asiAlgo_SegmentsInfoExtractor::asiAlgo_SegmentsInfoExtractor(ActAPI_ProgressEntry progress,
                                                              ActAPI_PlotterEntry  plotter)
   : ActAPI_IAlgorithm ( progress, plotter )
@@ -130,6 +291,9 @@ bool asiAlgo_SegmentsInfoExtractor::Perform(const TopoDS_Face&       face,
 
       // Get middle point.
       curve->D0( ( U1 + U2 ) * 0.5, info.midPnt );
+
+      // Set edge.
+      info.edge = E1;
 
       // Handle circular curves.
       {

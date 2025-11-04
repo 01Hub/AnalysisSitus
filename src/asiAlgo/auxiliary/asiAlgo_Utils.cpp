@@ -1217,6 +1217,61 @@ void asiAlgo_Utils::Json::ReadVector(void*             pJsonBlock,
 
 //-----------------------------------------------------------------------------
 
+void asiAlgo_Utils::Json::ReadVectord(void*                pJsonBlock,
+                                      std::vector<double>& vector)
+{
+#if defined USE_RAPIDJSON
+  t_jsonArray*
+    jsonBlock = reinterpret_cast<t_jsonArray*>(pJsonBlock);
+
+  for ( t_jsonValue::ValueIterator vit = jsonBlock->Begin();
+        vit != jsonBlock->End(); vit++ )
+  {
+    vector.push_back( vit->GetDouble() );
+  }
+#else
+  (void) pJsonBlock;
+  (void) vector;
+#endif
+}
+
+//-----------------------------------------------------------------------------
+
+void asiAlgo_Utils::Json::ReadPoints(void*               pJsonGenericObj,
+                                     std::vector<gp_XY>& contour)
+{
+#if defined USE_RAPIDJSON
+  t_jsonArray*
+    pJsonArr = reinterpret_cast<t_jsonArray*>(pJsonGenericObj);
+
+  // Iterate array elements.
+  for ( t_jsonArray::ValueIterator it = pJsonArr->Begin();
+        it != pJsonArr->End(); it++ )
+  {
+    t_jsonArray pElemArr = it->GetArray();
+
+    int i = 0;
+    gp_XY coords;
+    //
+    for ( t_jsonArray::ValueIterator eit = pElemArr.Begin();
+          eit != pElemArr.End(); eit++, i++ )
+    {
+      if ( i == 0 )
+        coords.ChangeCoord(1) = eit->GetDouble();
+      else
+        coords.ChangeCoord(2) = eit->GetDouble();
+    }
+
+    contour.push_back(coords);
+  }
+#else
+  (void) pJsonGenericObj;
+  (void) contour;
+#endif
+}
+
+//-----------------------------------------------------------------------------
+
 std::string asiAlgo_Utils::Json::FromVector(const std::vector<int>& v)
 {
   std::stringstream out;

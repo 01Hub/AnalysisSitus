@@ -50,18 +50,18 @@ typedef rapidjson::Document::ValueType t_jsonValue;
 
 //-----------------------------------------------------------------------------
 
-asiAlgo_SegmentsInfo::asiAlgo_SegmentsInfo(const double       _id,
+asiAlgo_SegmentsInfo::asiAlgo_SegmentsInfo(const int          _id,
                                            const std::string& _type,
                                            const double       _cuttingLength)
-  : id( _id ),
-    type( _type ),
-    cuttingLength( _cuttingLength )
+: id            ( _id ),
+  type          ( _type ),
+  cuttingLength ( _cuttingLength )
 {}
 
 //-----------------------------------------------------------------------------
 
 asiAlgo_SegmentsInfo::asiAlgo_SegmentsInfo()
-  : asiAlgo_SegmentsInfo( -1, "undefined", 0.0 )
+: asiAlgo_SegmentsInfo( -1, "undefined", 0.0 )
 {}
 
 //-----------------------------------------------------------------------------
