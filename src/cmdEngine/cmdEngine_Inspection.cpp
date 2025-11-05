@@ -5614,7 +5614,7 @@ int ENGINE_GetPartHash(const Handle(asiTcl_Interp)& interp,
   Handle(asiAlgo_AAG) G = partNode->GetAAG();
 
   // Send to interpreter.
-  *interp << asiAlgo_PartHasher(G)();
+  *interp << asiAlgo_PartHasher( G, interp->GetProgress(), interp->GetPlotter() )();
 
   return TCL_OK;
 }

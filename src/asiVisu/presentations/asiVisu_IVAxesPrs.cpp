@@ -76,35 +76,38 @@ asiVisu_IVAxesPrs::asiVisu_IVAxesPrs(const Handle(ActAPI_INode)& N)
     refNode = Handle(ActAPI_INode)::DownCast( P_Reference(node,
                                                           asiData_IVAxesNode::PID_Reference)->GetTarget() );
 
-  if ( refNode->IsKind( STANDARD_TYPE(asiData_PartNode) ) )
+  if ( !refNode.IsNull() )
   {
-    // Provider.
-    Handle(asiVisu_ShapeBboxDataProvider)
-      shape_dp = new asiVisu_ShapeBboxDataProvider( refNode->GetId(),
-                                                    ActParamStream() << refNode->Parameter(asiData_PartNode::PID_Geometry) );
+    if ( refNode->IsKind( STANDARD_TYPE(asiData_PartNode) ) )
+    {
+      // Provider.
+      Handle(asiVisu_ShapeBboxDataProvider)
+        shape_dp = new asiVisu_ShapeBboxDataProvider( refNode->GetId(),
+                                                      ActParamStream() << refNode->Parameter(asiData_PartNode::PID_Geometry) );
 
-    // Pipeline.
-    Handle(asiVisu_ShapePipeline) shape_pl = new asiVisu_ShapePipeline(false);
-    shape_pl->GetDisplayModeFilter()->SetDisplayMode(ShapeDisplayMode_Wireframe);
-    shape_pl->Actor()->GetProperty()->SetColor(1.0, 0.0, 0.0);
-    //
-    this->addPipeline        ( Pipeline_RefGeometry, shape_pl );
-    this->assignDataProvider ( Pipeline_RefGeometry, shape_dp );
-  }
-  else if ( refNode->IsKind( STANDARD_TYPE(asiData_IVTopoItemNode) ) )
-  {
-    // Provider.
-    Handle(asiVisu_ShapeBboxDataProvider)
-      shape_dp = new asiVisu_ShapeBboxDataProvider( refNode->GetId(),
-                                                    ActParamStream() << refNode->Parameter(asiData_IVTopoItemNode::PID_Geometry) );
+      // Pipeline.
+      Handle(asiVisu_ShapePipeline) shape_pl = new asiVisu_ShapePipeline(false);
+      shape_pl->GetDisplayModeFilter()->SetDisplayMode(ShapeDisplayMode_Wireframe);
+      shape_pl->Actor()->GetProperty()->SetColor(1.0, 0.0, 0.0);
+      //
+      this->addPipeline        ( Pipeline_RefGeometry, shape_pl );
+      this->assignDataProvider ( Pipeline_RefGeometry, shape_dp );
+    }
+    else if ( refNode->IsKind( STANDARD_TYPE(asiData_IVTopoItemNode) ) )
+    {
+      // Provider.
+      Handle(asiVisu_ShapeBboxDataProvider)
+        shape_dp = new asiVisu_ShapeBboxDataProvider( refNode->GetId(),
+                                                      ActParamStream() << refNode->Parameter(asiData_IVTopoItemNode::PID_Geometry) );
 
-    // Pipeline.
-    Handle(asiVisu_ShapePipeline) shape_pl = new asiVisu_ShapePipeline(false);
-    shape_pl->GetDisplayModeFilter()->SetDisplayMode(ShapeDisplayMode_Wireframe);
-    shape_pl->Actor()->GetProperty()->SetColor(1.0, 0.0, 0.0);
-    //
-    this->addPipeline        ( Pipeline_RefGeometry, shape_pl );
-    this->assignDataProvider ( Pipeline_RefGeometry, shape_dp );
+      // Pipeline.
+      Handle(asiVisu_ShapePipeline) shape_pl = new asiVisu_ShapePipeline(false);
+      shape_pl->GetDisplayModeFilter()->SetDisplayMode(ShapeDisplayMode_Wireframe);
+      shape_pl->Actor()->GetProperty()->SetColor(1.0, 0.0, 0.0);
+      //
+      this->addPipeline        ( Pipeline_RefGeometry, shape_pl );
+      this->assignDataProvider ( Pipeline_RefGeometry, shape_dp );
+    }
   }
 
   /* ========================

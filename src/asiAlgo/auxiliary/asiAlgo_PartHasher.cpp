@@ -39,6 +39,13 @@
 
 #define HASH_DELIMETER ":"
 
+#undef DRAW_DEBUG
+#if defined DRAW_DEBUG
+  #pragma message("===== warning: DRAW_DEBUG is enabled")
+#endif
+
+//-----------------------------------------------------------------------------
+
 namespace
 {
   t_asciiString toString(const double val)
@@ -53,17 +60,25 @@ namespace
 
 //-----------------------------------------------------------------------------
 
-asiAlgo_PartHasher::asiAlgo_PartHasher(const TopoDS_Shape& shape)
+asiAlgo_PartHasher::asiAlgo_PartHasher(const TopoDS_Shape&  shape,
+                                       ActAPI_ProgressEntry progress,
+                                       ActAPI_PlotterEntry  plotter)
 {
-  m_shape = shape;
+  m_shape    = shape;
+  m_progress = progress;
+  m_plotter  = plotter;
 }
 
 //-----------------------------------------------------------------------------
 
-asiAlgo_PartHasher::asiAlgo_PartHasher(const Handle(asiAlgo_AAG)& aag)
+asiAlgo_PartHasher::asiAlgo_PartHasher(const Handle(asiAlgo_AAG)& aag,
+                                       ActAPI_ProgressEntry       progress,
+                                       ActAPI_PlotterEntry        plotter)
 {
-  m_aag   = aag;
-  m_shape = aag->GetMasterShape();
+  m_aag      = aag;
+  m_shape    = aag->GetMasterShape();
+  m_progress = progress;
+  m_plotter  = plotter;
 }
 
 //-----------------------------------------------------------------------------
@@ -73,7 +88,7 @@ t_asciiString
                                  const std::optional<GProp_GProps>& volumeProps)
 {
   /*
-    {num_vertices}:{num_edges}:{num_faces}:{num_shells}:{num_solids}:{surface_area}:{volume}:x{cog_X}:y{cog_Y}:z{cog_Z}
+    {num_vertices}:{num_edges}:{num_faces}:{num_shells}:{num_solids}:{surface_area}:{volume}:x{obb_Dx}:y{obb_Dy}:z{obb_Dz}
   */
 
   if ( m_aag.IsNull() )
@@ -126,13 +141,26 @@ t_asciiString
   res += HASH_DELIMETER;
   res += ::toString( volProps.Mass() );
 
-  gp_Vec partPrincipalX = volProps.PrincipalProperties().ThirdAxisOfInertia();
+  // Find local axes. Notice: inertia axes surprisingly depend on the
+  // spatial position of a part: see `azv_clamp.stp` vs `azv_clamp_tilted.stp` as
+  // an example.
+  gp_Vec partPrincipalX = volProps.PrincipalProperties().ThirdAxisOfInertia();;
   gp_Vec partPrincipalY = volProps.PrincipalProperties().SecondAxisOfInertia();
   gp_Vec partPrincipalZ = volProps.PrincipalProperties().FirstAxisOfInertia();
-
+  //
   gp_Pnt O  = volProps.CentreOfMass();
   gp_Dir Dx = partPrincipalX;
   gp_Dir Dz = partPrincipalZ;
+
+#if defined DRAW_DEBUG
+  m_plotter.DRAW_AXES(O,
+                      Dx,
+                      partPrincipalY,
+                      Dz,
+                      10,
+                      nullptr,
+                     "inertia");
+#endif
 
   // Compute the transformation matrix to move from the local reference frame of a part
   // (defined by the inertia axes) to the world axes.
@@ -142,20 +170,24 @@ t_asciiString
   // Apply to the shape.
   TopoDS_Shape locatedShape = m_shape.Moved(T);
 
+#if defined DRAW_DEBUG
+  m_plotter.DRAW_SHAPE(locatedShape, "locatedShape");
+#endif
+
   // Compute bbox for the oriented shape.
   Bnd_Box bbox;
   BRepBndLib::Add(locatedShape, bbox, false);
 
-  // Choose reference point as the max corner of the bbox.
-  gp_Pnt refPt = bbox.CornerMax();
+  gp_Pnt minPt = bbox.CornerMin();
+  gp_Pnt maxPt = bbox.CornerMax();
 
   res += HASH_DELIMETER;
   res += "x";
-  res += ::toString( refPt.X() );
+  res += ::toString( maxPt.X() - minPt.X() );
   res += "y";
-  res += ::toString( refPt.Y() );
+  res += ::toString( maxPt.Y() - minPt.Y() );
   res += "z";
-  res += ::toString( refPt.Z() );
+  res += ::toString( maxPt.Z() - minPt.Z() );
 
   return res;
 }

@@ -55,11 +55,15 @@ public:
 
   //! Ctor with shape.
   asiAlgo_EXPORT
-    asiAlgo_PartHasher(const TopoDS_Shape& shape);
+    asiAlgo_PartHasher(const TopoDS_Shape&  shape,
+                       ActAPI_ProgressEntry progress = nullptr,
+                       ActAPI_PlotterEntry  plotter  = nullptr);
 
   //! Ctor with AAG.
   asiAlgo_EXPORT
-    asiAlgo_PartHasher(const Handle(asiAlgo_AAG)& aag);
+    asiAlgo_PartHasher(const Handle(asiAlgo_AAG)& aag,
+                       ActAPI_ProgressEntry       progress = nullptr,
+                       ActAPI_PlotterEntry        plotter  = nullptr);
 
 public:
 
@@ -75,6 +79,10 @@ protected:
 
   TopoDS_Shape        m_shape; //!< Input shape.
   Handle(asiAlgo_AAG) m_aag;   //!< Attributed adjacency graph of the input shape.
+
+  /* Diagnostic tools. */
+  mutable ActAPI_ProgressEntry m_progress;
+  mutable ActAPI_PlotterEntry  m_plotter;
 
 };
 
