@@ -90,6 +90,7 @@
 #include <BRepTopAdaptor_FClass2d.hxx>
 
 #include <GCPnts_TangentialDeflection.hxx>
+#include <ShapeAnalysis_Curve.hxx>
 
 // asiAlgo includes
 #include <asiAlgo_CheckValidity.h>
@@ -102,6 +103,116 @@
 #endif
 
 IMPLEMENT_STANDARD_RTTIEXT(asiAlgo_UnifySameDomain,Standard_Transient)
+
+namespace
+{
+  void ClearRanges(const asiAlgo_Utils::Range::t_ranges& args,
+                   const asiAlgo_Utils::Range::t_ranges& tools,
+                   asiAlgo_Utils::Range::t_ranges&       result)
+  {
+    asiAlgo_Utils::Range::t_ranges::const_iterator itArgs = args.cbegin();
+    for (; itArgs != args.cend(); ++itArgs)
+    {
+      const asiAlgo_Utils::Range::t_range arg = *itArgs;
+
+      std::vector<asiAlgo_Utils::Range::t_range> newRanges;
+      newRanges.push_back(arg);
+
+      asiAlgo_Utils::Range::t_ranges::const_iterator itTools = tools.cbegin();
+      for (; itTools != tools.cend(); ++itTools)
+      {
+        const asiAlgo_Utils::Range::t_range tool = *itTools;
+
+        std::vector<asiAlgo_Utils::Range::t_range> afterSubstractionRanges;
+        std::vector<asiAlgo_Utils::Range::t_range>::const_iterator itNRs = newRanges.cbegin();
+        for (; itNRs != newRanges.cend(); ++itNRs)
+        {
+          asiAlgo_Utils::Range::Substract(*itNRs, tool, afterSubstractionRanges);
+        }
+
+        newRanges = afterSubstractionRanges;
+      }
+
+      std::vector<asiAlgo_Utils::Range::t_range>::const_iterator itNRs = newRanges.cbegin();
+      for (; itNRs != newRanges.cend(); ++itNRs)
+      {
+        result.push_back(*itNRs);
+      }
+
+    }
+  }
+
+  //-----------------------------------------------------------------------------
+
+  void MergeRanges(const asiAlgo_Utils::Range::t_ranges& inputRanges,
+                   asiAlgo_Utils::Range::t_ranges&       merged)
+  {
+    // Contract check.
+    if (inputRanges.empty())
+    {
+      return;
+    }
+
+    asiAlgo_Utils::Range::t_ranges ranges = inputRanges;
+
+    std::sort(ranges.begin(), ranges.end(), [&](const asiAlgo_Utils::Range::t_range& a,
+                                                const asiAlgo_Utils::Range::t_range& b) {
+        return a.first < b.first;
+      });
+
+    asiAlgo_Utils::Range::t_ranges result;
+
+    int  i = 0;
+    bool stop = false;
+    do
+    {
+      // Get the next range.
+      asiAlgo_Utils::Range::t_range currRange = ranges[i];
+
+      int  j = i + 1;
+      bool gap = false;
+
+      if (j == ranges.size())
+      {
+        stop = true;
+        result.push_back( currRange );
+      }
+      else
+      {
+        do
+        {
+          // Get the next range.
+          const asiAlgo_Utils::Range::t_range& nextRange = ranges[j];
+
+          if (asiAlgo_Utils::Range::Overlap(currRange, nextRange) ||
+              asiAlgo_Utils::Range::Overlap(nextRange, currRange))
+          {
+            currRange = asiAlgo_Utils::Range::Merge(currRange, nextRange);
+            j++;
+
+            if (j == ranges.size())
+              stop = true;
+          }
+          else
+          {
+            gap = true;
+            i = j; // Proceed with the next range.
+          }
+
+          if (gap || stop)
+          {
+            result.push_back( currRange );
+          }
+        } while (!gap && !stop);
+
+        if (i == ranges.size())
+          stop = true;
+      }
+    } while (!stop);
+
+    merged = result;
+  }
+}
 
 struct SubSequenceOfEdges
 {
@@ -2158,14 +2269,16 @@ bool asiAlgo_UnifySameDomain::IntUnifyFaces(const TopoDS_Shape&                 
     aBaseSurface = ClearRts(aBaseSurface);
     TopAbs_Orientation RefFaceOrientation = aFace.Orientation();
 
-    bool hasOverhangingCylindersRef = false;
+    TypesOfOverhang overhangTypeForCylindersRef = TypesOfOverhang::TypesOfOverhang_None;
     if (mySkipOverhangingCylinders)
     {
       if (!Handle(Geom_CylindricalSurface)::DownCast(aBaseSurface).IsNull() && !myInitAAG.IsNull())
       {
-        hasOverhangingCylindersRef = checkOverhangingCylinders(aFace,
-                                                               Handle(Geom_CylindricalSurface)::DownCast(aBaseSurface),
-                                                               myInitAAG);
+        checkOverhangingCylinders(aFace,
+                                  Handle(Geom_CylindricalSurface)::DownCast(aBaseSurface),
+                                  Handle(Geom_CylindricalSurface)::DownCast(aBaseSurface),
+                                  myInitAAG,
+                                  overhangTypeForCylindersRef);
       }
     }
 
@@ -2227,19 +2340,28 @@ bool asiAlgo_UnifySameDomain::IntUnifyFaces(const TopoDS_Shape&                 
 
         if (mySkipOverhangingCylinders)
         {
-          bool hasOverhangingCylinders = false;
+          TypesOfOverhang overhangTypeForCylinders = TypesOfOverhang::TypesOfOverhang_None;
           TopLoc_Location aCheckedFaceLocation;
           Handle(Geom_Surface) aCheckedFaceSurface = BRep_Tool::Surface(aCheckedFace, aCheckedFaceLocation);
           aCheckedFaceSurface = ClearRts(aCheckedFaceSurface);
           if (!Handle(Geom_CylindricalSurface)::DownCast(aCheckedFaceSurface).IsNull() && !myInitAAG.IsNull())
           {
-            hasOverhangingCylinders = checkOverhangingCylinders(aCheckedFace,
-                                                                Handle(Geom_CylindricalSurface)::DownCast(aCheckedFaceSurface),
-                                                                myInitAAG);
+            checkOverhangingCylinders(aCheckedFace,
+                                      Handle(Geom_CylindricalSurface)::DownCast(aCheckedFaceSurface),
+                                      Handle(Geom_CylindricalSurface)::DownCast(aBaseSurface),
+                                      myInitAAG,
+                                      overhangTypeForCylinders);
           }
 
-          if (hasOverhangingCylinders != hasOverhangingCylindersRef)
+          if ( (overhangTypeForCylinders == TypesOfOverhang::TypesOfOverhang_Overhang &&
+                overhangTypeForCylindersRef != TypesOfOverhang::TypesOfOverhang_Overhang) ||
+               (overhangTypeForCylinders != TypesOfOverhang::TypesOfOverhang_Overhang &&
+                overhangTypeForCylindersRef == TypesOfOverhang::TypesOfOverhang_Overhang) )
           {
+
+
+            
+
             continue;
           }
         }
@@ -3257,22 +3379,54 @@ bool asiAlgo_UnifySameDomain::checkInvalidImbricationOfWires()
 //purpose  :
 //=======================================================================
 
-bool asiAlgo_UnifySameDomain::
+void asiAlgo_UnifySameDomain::
   checkOverhangingCylinders(const TopoDS_Face&                     face,
                             const Handle(Geom_CylindricalSurface)& cylinderSurf,
-                            const Handle(asiAlgo_AAG)&             aag)
+                            const Handle(Geom_CylindricalSurface)& refCylinderSurf,
+                            const Handle(asiAlgo_AAG)&             aag,
+                            TypesOfOverhang&                       overhangType)
 {
+  overhangType = TypesOfOverhang_None;
+
   if (face.IsNull() || cylinderSurf.IsNull() || aag.IsNull())
   {
-    return false;
+    return;
+  }
+
+  ShapeAnalysis_Edge sae;
+  ShapeAnalysis_Curve sac;
+
+  asiAlgo_Utils::Range::t_ranges globalRanges;
+  {
+
+    Bnd_Box2d B;
+    for (TopExp_Explorer ex(face, TopAbs_EDGE); ex.More(); ex.Next())
+    {
+      const TopoDS_Edge& edge = TopoDS::Edge(ex.Current());
+      Handle(Geom2d_Curve) c2d;
+      double f, l;
+      if (!sae.PCurve(edge, face, c2d, f, l, false))
+      {
+        continue;
+      }
+      sac.FillBndBox(c2d, f, l, 20, false, B);
+    }
+
+    double umin = 0.0;
+    double umax = 0.0;
+    double vmin = 0.0;
+    double vmax = 0.0;
+    B.Get(umin, vmin, umax, vmax);
+
+    globalRanges.push_back(asiAlgo_Utils::Range::t_range(umin, umax));
   }
 
   const gp_Dir refDir = cylinderSurf->Axis().Direction();
 
-  bool hasVEdge = false;
-
   const double linearTol = 0.001;
   const double angTolRad = 1.0 * M_PI / 180;
+
+  asiAlgo_Utils::Range::t_ranges hasUEdgeRanges;
 
   const int fid = aag->GetFaceId(face);
   const asiAlgo_Feature& neighbors = aag->GetNeighbors(fid);
@@ -3319,6 +3473,7 @@ bool asiAlgo_UnifySameDomain::
                                          curveAdapt.LastParameter(),
                                          angTolRad, linearTol);
       const int nbPnts = pntGen.NbPoints();
+      bool hasUEdge = false;
       for (int index1 = 1; index1 <= nbPnts; ++index1)
       {
         gp_Vec d1;
@@ -3331,23 +3486,48 @@ bool asiAlgo_UnifySameDomain::
 
         if (!refDir.IsParallel(d1, angTolRad))
         {
-          hasVEdge = true;
+          hasUEdge = true;
           break;
         }
       }
 
-      if (hasVEdge)
+      if (hasUEdge)
       {
-        break;
-      }
-    }
+        Bnd_Box2d B;
+        Handle(Geom2d_Curve) c2d;
+        double f, l;
+        if (!sae.PCurve(edge, face, c2d, f, l, false))
+        {
+          continue;
+        }
+        sac.FillBndBox(c2d, f, l, 20, false, B);
 
-    if (hasVEdge)
-    {
-      break;
+        double umin = 0.0;
+        double umax = 0.0;
+        double vmin = 0.0;
+        double vmax = 0.0;
+        B.Get(umin, vmin, umax, vmax);
+
+        hasUEdgeRanges.push_back(asiAlgo_Utils::Range::t_range(umin, umax));
+      }
     }
   }
 
+  if (!hasUEdgeRanges.empty())
+  {
+    asiAlgo_Utils::Range::t_ranges mergedRanges;
+    MergeRanges(hasUEdgeRanges, mergedRanges);
 
-  return hasVEdge;
+    asiAlgo_Utils::Range::t_ranges resultRanges;
+    ClearRanges(globalRanges, mergedRanges, resultRanges);
+
+    if (!resultRanges.empty())
+    {
+      overhangType = TypesOfOverhang_PartialOverhang;
+    }
+    else
+    {
+      overhangType = TypesOfOverhang_Overhang;
+    }
+  }
 }

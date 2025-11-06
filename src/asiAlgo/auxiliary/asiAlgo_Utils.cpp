@@ -6415,6 +6415,97 @@ bool asiAlgo_Utils::Range::AreEqual(const t_rangesByFaces& ranges1,
 
 //-----------------------------------------------------------------------------
 
+void asiAlgo_Utils::Range::
+  Substract(const asiAlgo_Utils::Range::t_range&        arg,
+            const asiAlgo_Utils::Range::t_range&        tool,
+            std::vector<asiAlgo_Utils::Range::t_range>& res)
+{
+  const double argMin  = arg.first;
+  const double argMax  = arg.second;
+  const double toolMin = tool.first;
+  const double toolMax = tool.second;
+
+  // Self degenerated.
+  if (Abs(toolMax - toolMin) < asiAlgo_RangeLinPrec)
+  {
+    res.push_back(arg);
+    return;
+  }
+
+  // Entirely on the left.
+  if ((argMin < toolMin) && ((argMax < toolMin) || Abs(argMax - toolMin) < asiAlgo_RangeLinPrec))
+  {
+    res.push_back(arg);
+    return;
+  }
+
+  // Entirely on the right.
+  if ((argMax > toolMax) && ((argMin > toolMax) || Abs(argMin - toolMax) < asiAlgo_RangeLinPrec))
+  {
+    res.push_back(arg);
+    return;
+  }
+
+  // Left corner is inside the range and right corner is outside the range.
+  if (((argMin < toolMax) && ((argMin > toolMin) || Abs(argMin - toolMin) < asiAlgo_RangeLinPrec)) &&
+      ((argMax > toolMax) || Abs(argMax - toolMax) < asiAlgo_RangeLinPrec))
+  {
+    asiAlgo_Utils::Range::t_range range;
+    range.first = toolMax;
+    range.second = argMax;
+    if (Abs(range.second - range.first) > asiAlgo_RangeLinPrec)
+    {
+      res.push_back(range);
+    }
+    return;
+  }
+
+  // Left corner is outside the range and right corner is inside the range.
+  if (((argMin < toolMin) || Abs(argMin - toolMin) < asiAlgo_RangeLinPrec) &&
+      ((argMax > toolMin) && ((argMax < toolMax) || Abs(argMax - toolMax) < asiAlgo_RangeLinPrec)))
+  {
+    asiAlgo_Utils::Range::t_range range;
+    range.first = argMin;
+    range.second = toolMin;
+    if (Abs(range.second - range.first) > asiAlgo_RangeLinPrec)
+    {
+      res.push_back(range);
+    }
+    return;
+  }
+
+  // Both corners are in the range.
+  if (((argMin > toolMin) || Abs(argMin - toolMin) < asiAlgo_RangeLinPrec) &&
+      ((argMax < toolMax) || Abs(argMax - toolMax) < asiAlgo_RangeLinPrec))
+  {
+    return;
+  }
+
+  // Both corners are outside the range.
+  if (((argMin < toolMin) || Abs(argMin - toolMin) < asiAlgo_RangeLinPrec) &&
+      ((argMax > toolMax) || Abs(argMax - toolMax) < asiAlgo_RangeLinPrec))
+  {
+    asiAlgo_Utils::Range::t_range range;
+    range.first = argMin;
+    range.second = toolMin;
+    if (Abs(range.second - range.first) > asiAlgo_RangeLinPrec)
+    {
+      res.push_back(range);
+    }
+
+    range.first = toolMax;
+    range.second = argMax;
+    if (Abs(range.second - range.first) > asiAlgo_RangeLinPrec)
+    {
+      res.push_back(range);
+    }
+
+    return;
+  }
+}
+
+//-----------------------------------------------------------------------------
+
 bool asiAlgo_Utils::ProjectPointOnPlane(const Handle(Geom_Plane)& plane,
                                         const gp_Dir&             dir,
                                         const gp_Pnt&             point,

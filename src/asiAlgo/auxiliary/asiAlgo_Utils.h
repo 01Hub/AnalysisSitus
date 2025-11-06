@@ -530,6 +530,9 @@ namespace asiAlgo_Utils
     //! Range.
     typedef std::pair<double, double> t_range;
 
+    //! Ranges.
+    typedef std::vector<t_range> t_ranges;
+
     //! Range associated with a face.
     typedef std::pair<int, t_range> t_rangeByFace;
 
@@ -603,6 +606,11 @@ namespace asiAlgo_Utils
     asiAlgo_EXPORT bool
       AreEqual(const t_rangesByFaces& ranges1,
                const t_rangesByFaces& ranges2);
+
+    asiAlgo_EXPORT void
+      Substract(const asiAlgo_Utils::Range::t_range&        arg,
+                const asiAlgo_Utils::Range::t_range&        tool,
+                std::vector<asiAlgo_Utils::Range::t_range>& res);
 
   } // Range namespace.
 

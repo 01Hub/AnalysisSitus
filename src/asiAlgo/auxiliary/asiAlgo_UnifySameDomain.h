@@ -179,9 +179,18 @@ protected:
   //! \return true/false.
   bool checkInvalidImbricationOfWires();
 
-  bool checkOverhangingCylinders(const TopoDS_Face&                     face,
+  enum TypesOfOverhang
+  {
+    TypesOfOverhang_None = 0,
+    TypesOfOverhang_Overhang,
+    TypesOfOverhang_PartialOverhang
+  };
+
+  void checkOverhangingCylinders(const TopoDS_Face&                     face,
                                  const Handle(Geom_CylindricalSurface)& cylinderSurf,
-                                 const Handle(asiAlgo_AAG)&             aag);
+                                 const Handle(Geom_CylindricalSurface)& refCylinderSurf,
+                                 const Handle(asiAlgo_AAG)&             aag,
+                                 TypesOfOverhang&                       overhangType);
 
 private:
 
