@@ -88,6 +88,7 @@
 #include <BRepTools.hxx>
 #include <Geom_Plane.hxx>
 #include <gp_Pln.hxx>
+#include <gp_Quaternion.hxx>
 #include <Precision.hxx>
 #include <ShapeCustom.hxx>
 #include <TopExp_Explorer.hxx>
@@ -822,6 +823,37 @@ int ENGINE_MakePoint(const Handle(asiTcl_Interp)& interp,
   }
 
   interp->GetPlotter().REDRAW_POINT(argv[1], gp_Pnt(px, py, pz), Color_Yellow);
+
+  return TCL_OK;
+}
+
+//-----------------------------------------------------------------------------
+
+int ENGINE_MakeAxes(const Handle(asiTcl_Interp)& interp,
+                     int                          argc,
+                     const char**                 argv)
+{
+  double Ox, Oy, Oz, Xx, Xy, Xz, Yx, Yy, Yz, Zx, Zy, Zz;
+
+  Ox = Atof(argv[2]);
+  Oy = Atof(argv[3]);
+  Oz = Atof(argv[4]);
+  Xx = Atof(argv[5]);
+  Xy = Atof(argv[6]);
+  Xz = Atof(argv[7]);
+  Yx = Atof(argv[8]);
+  Yy = Atof(argv[9]);
+  Yz = Atof(argv[10]);
+  Zx = Atof(argv[11]);
+  Zy = Atof(argv[12]);
+  Zz = Atof(argv[13]);
+
+  interp->GetPlotter().REDRAW_AXES(argv[1],
+                                   gp_Pnt(Ox, Oy, Oz),
+                                   gp_Dir(Xx, Xy, Xz),
+                                   gp_Dir(Yx, Yy, Yz),
+                                   gp_Dir(Zx, Zy, Zz),
+                                   1., nullptr);
 
   return TCL_OK;
 }
@@ -2493,6 +2525,174 @@ int ENGINE_JoinSurf(const Handle(asiTcl_Interp)& interp,
 
 //-----------------------------------------------------------------------------
 
+int ENGINE_Transform(const Handle(asiTcl_Interp)& interp,
+                     int                          argc,
+                     const char**                 argv)
+{
+  /* ========================
+   *  Get shape to transform.
+   * ======================== */
+
+  Handle(ActAPI_INode) target = cmdEngine::model->FindNodeByName(argv[1]);
+  //
+  if ( target.IsNull() )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "Cannot find a node named '%1'."
+                                                        << argv[1]);
+    return TCL_ERROR;
+  }
+
+  TopoDS_Shape shape;
+
+  // Check specific type.
+  Handle(asiData_IVTopoItemNode) topoNode;
+  Handle(asiData_IVSurfaceNode)  surfNode;
+  Handle(asiData_IVPointSetNode) ptsNode;
+  //
+  if ( target->IsInstance( STANDARD_TYPE(asiData_IVTopoItemNode) ) )
+  {
+    topoNode = Handle(asiData_IVTopoItemNode)::DownCast(target);
+
+    shape = topoNode->GetShape();
+  }
+  else if ( target->IsInstance( STANDARD_TYPE(asiData_IVSurfaceNode) ) )
+  {
+    surfNode = Handle(asiData_IVSurfaceNode)::DownCast(target);
+
+    Handle(Geom_Surface) S = surfNode->GetSurface();
+
+    shape = BRepBuilderAPI_MakeFace( S, Precision::Confusion() );
+  }
+  else if ( target->IsInstance( STANDARD_TYPE(asiData_IVPointSetNode) ) )
+  {
+    ptsNode = Handle(asiData_IVPointSetNode)::DownCast(target);
+
+    Handle(asiAlgo_BaseCloud<double>) pts = ptsNode->GetPoints();
+
+    BRep_Builder bbuilder;
+    TopoDS_Compound comp;
+    //
+    bbuilder.MakeCompound(comp);
+    //
+    for ( int k = 0; k < pts->GetNumberOfElements(); ++k )
+    {
+      bbuilder.Add( comp, BRepBuilderAPI_MakeVertex( pts->GetElement(k) ) );
+    }
+    //
+    shape = comp;
+  }
+  else
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "A node named '%1' is not transformable."
+                                                        << argv[1]);
+    return TCL_ERROR;
+  }
+
+  /* ======================
+   *  Apply transformation.
+   * ====================== */
+
+  std::vector<double> translation;
+  std::vector<double> rotation;
+
+  // Parallel translation.
+  {
+    int idx = -1;
+    //
+    if ( interp->HasKeyword(argc, argv, "t", idx) )
+    {
+      translation = { Atof(argv[idx + 1]),
+                      Atof(argv[idx + 2]),
+                      Atof(argv[idx + 3]) };
+    }
+    else
+    {
+      interp->GetProgress().SendLogMessage(LogErr(Normal) << "A translation vector is not specified. Use '-t' key.");
+      return TCL_ERROR;
+    }
+  }
+
+  // Rotation components.
+  {
+    int idx = -1;
+    //
+    if ( interp->HasKeyword(argc, argv, "r", idx) )
+    {
+      rotation = { Atof(argv[idx + 1]),
+                   Atof(argv[idx + 2]),
+                   Atof(argv[idx + 3]) };
+    }
+    else if ( interp->HasKeyword(argc, argv, "q", idx) )
+    {
+      rotation = { Atof(argv[idx + 1]),
+                   Atof(argv[idx + 2]),
+                   Atof(argv[idx + 3]),
+                   Atof(argv[idx + 4]) };
+    }
+    else
+    {
+      interp->GetProgress().SendLogMessage(LogErr(Normal) << "Rotation components are not specified. Use '-r' or '-q' key.");
+      return TCL_ERROR;
+    }
+  }
+
+  gp_Trsf T;
+  //
+  if ( rotation.size() == 4 )
+  {
+    T.SetRotation( gp_Quaternion( gp_Vec(rotation[0], rotation[1], rotation[2]),
+                                  rotation[3]) );
+    //
+    T.SetTranslationPart( gp_Vec(translation[0], translation[1], translation[2]) );
+  }
+  else if ( rotation.size() == 3 )
+  {
+    T = asiAlgo_Utils::Transformation(translation[0], translation[1], translation[2],
+                                      rotation[0], rotation[1], rotation[2]);
+  }
+
+  TopoDS_Shape
+    result = asiAlgo_Utils::ApplyTransformation(shape, T, true);
+
+  /* ================================
+   *  Set the tarnsformed shape back.
+   * ================================ */
+
+  if ( target->IsInstance( STANDARD_TYPE(asiData_IVTopoItemNode) ) )
+  {
+    interp->GetPlotter().REDRAW_SHAPE(argv[2], result);
+  }
+  else if ( target->IsInstance( STANDARD_TYPE(asiData_IVSurfaceNode) ) )
+  {
+    Handle(Geom_Surface) resSurf = BRep_Tool::Surface( TopoDS::Face(result) );
+    //
+    interp->GetPlotter().REDRAW_SURFACE(argv[2], resSurf, Color_Default);
+  }
+  else if ( target->IsInstance( STANDARD_TYPE(asiData_IVPointSetNode) ) )
+  {
+    Handle(asiAlgo_BaseCloud<double>) resPts = new asiAlgo_BaseCloud<double>;
+    //
+    for ( TopoDS_Iterator it(result); it.More(); it.Next() )
+    {
+      TopoDS_Vertex V = TopoDS::Vertex( it.Value() );
+      //
+      resPts->AddElement( BRep_Tool::Pnt(V) );
+    }
+    //
+    interp->GetPlotter().REDRAW_POINTS(argv[2], resPts->GetCoordsArray(), Color_Default);
+  }
+  else
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "A node named '%1' is not transformable."
+                                                        << argv[1]);
+    return TCL_ERROR;
+  }
+
+  return TCL_OK;
+}
+
+//-----------------------------------------------------------------------------
+
 void cmdEngine::Commands_Modeling(const Handle(asiTcl_Interp)&      interp,
                                   const Handle(Standard_Transient)& cmdEngine_NotUsed(data))
 {
@@ -2603,6 +2803,14 @@ void cmdEngine::Commands_Modeling(const Handle(asiTcl_Interp)&      interp,
     "\t point is created using the coordinates of the selected vertex.",
     //
     __FILE__, group, ENGINE_MakePoint);
+
+  //-------------------------------------------------------------------------//
+  interp->AddCommand("make-axes",
+    //
+    "make-axes <axesName> <Ox> <Oy> <Oz> <Xx> <Xy> <Xz> <Yx> <Yy> <Yz> <Zx> <Zy> <Zz>\n"
+    "\t Creates an axes frame with the given origin and direction vectors.",
+    //
+    __FILE__, group, ENGINE_MakeAxes);
 
   //-------------------------------------------------------------------------//
   interp->AddCommand("make-curve",
@@ -2800,4 +3008,14 @@ void cmdEngine::Commands_Modeling(const Handle(asiTcl_Interp)&      interp,
     "\t Joins surfaces.",
     //
     __FILE__, group, ENGINE_JoinSurf);
+
+  //-------------------------------------------------------------------------//
+  interp->AddCommand("transform",
+    //
+    "transform <objName> <resName> -t <x> <y> <z> {-r <a> <b> <c>|-q <x> <y> <z> <w>}\n"
+    "\t Moves the passed object by applying the given translation and rotation\n"
+    "\t transformations. The rotation transformation is defined either as angles\n"
+    "\t around the principal axes or as quaternion components.",
+    //
+    __FILE__, group, ENGINE_Transform);
 }
