@@ -1820,14 +1820,16 @@ namespace asiAlgo_Utils
     MakeSkin(const TopTools_SequenceOfShape& wires);
 
   //! Performs sewing (face stitching).
-  //! \param[in]  shape     the shape to sew.
-  //! \param[in]  tolerance the sewing tolerance.
-  //! \param[out] result    the resulting shape.
-  //! \param[out] history   the collected sewing history.
+  //! \param[in]  shape       the shape to sew.
+  //! \param[in]  tolerance   the sewing tolerance.
+  //! \param[in]  nonmanifold the non-manifold mode switcher.
+  //! \param[out] result      the resulting shape.
+  //! \param[out] history     the collected sewing history.
   //! \return true in case of success, false -- otherwise.
   asiAlgo_EXPORT bool
     Sew(const TopoDS_Shape&      shape,
         const double             tolerance,
+        const bool               nonmanifold,
         TopoDS_Shape&            result,
         Handle(asiAlgo_History)& history);
 

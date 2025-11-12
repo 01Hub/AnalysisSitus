@@ -39,6 +39,7 @@
 
 // Qt includes
 #pragma warning(push, 0)
+#include <QCheckBox>
 #include <QDialog>
 #include <QPushButton>
 #include <QVBoxLayout>
@@ -66,28 +67,26 @@ protected:
   //! Widgets.
   struct t_widgets
   {
-    //! Editor IDs.
-    enum editor
-    {
-      edit_Tolerance = 0,
-      //
-      LastEditor
-    };
-
   //---------------------------------------------------------------------------
-    QPushButton*    pPerform;   //!< Perform sewing.
+    QPushButton*    pPerform;       //!< Perform sewing.
   //---------------------------------------------------------------------------
-    asiUI_LineEdit* pTolerance; //!< Sewing tolerance.
+    asiUI_LineEdit* pTolerance;     //!< Sewing tolerance.
+    QCheckBox*      pIsNonmanifold; //!< Non-manifold mode.
+    QCheckBox*      pExtractSolids; //!< Whether to extract solid blocks.
   //---------------------------------------------------------------------------
 
-    t_widgets() : pPerform   (nullptr),
-                  pTolerance (nullptr)
+    t_widgets() : pPerform       (nullptr),
+                  pTolerance     (nullptr),
+                  pIsNonmanifold (nullptr),
+                  pExtractSolids (nullptr)
     {}
 
     void Release()
     {
-      delete pPerform;   pPerform    = nullptr;
-      delete pTolerance; pTolerance  = nullptr;
+      delete pPerform;       pPerform       = nullptr;
+      delete pTolerance;     pTolerance     = nullptr;
+      delete pIsNonmanifold; pIsNonmanifold = nullptr;
+      delete pExtractSolids; pExtractSolids = nullptr;
     }
   };
 

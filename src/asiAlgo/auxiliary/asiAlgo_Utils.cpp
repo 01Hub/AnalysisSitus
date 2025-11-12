@@ -3622,11 +3622,13 @@ TopoDS_Shape asiAlgo_Utils::MakeSkin(const TopTools_SequenceOfShape& wires)
 
 bool asiAlgo_Utils::Sew(const TopoDS_Shape&      shape,
                         const double             tolerance,
+                        const bool               nonmanifold,
                         TopoDS_Shape&            result,
                         Handle(asiAlgo_History)& history)
 {
   BRepBuilderAPI_Sewing Sewer(tolerance);
   Sewer.Load(shape);
+  Sewer.SetNonManifoldMode(nonmanifold);
 
   // Perform sewing.
   Sewer.Perform();
@@ -3648,7 +3650,7 @@ bool asiAlgo_Utils::SewMaximize(const TopoDS_Shape&      nonmaximized,
                                 ActAPI_PlotterEntry      plotter)
 {
   Handle(asiAlgo_History) H1;
-  Sew(nonmaximized, Max(1.e-2, sewingTol), maximized, H1);
+  Sew(nonmaximized, Max(1.e-2, sewingTol), false, maximized, H1);
   //
   if ( H1.IsNull() )
     return false;

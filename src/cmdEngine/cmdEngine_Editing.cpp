@@ -3377,11 +3377,6 @@ int ENGINE_Sew(const Handle(asiTcl_Interp)& interp,
                int                          argc,
                const char**                 argv)
 {
-  if ( argc != 1 && argc != 3 )
-  {
-    return interp->ErrorOnWrongArgs(argv[0]);
-  }
-
   // Get Part Node.
   Handle(asiData_PartNode) partNode = cmdEngine::model->GetPartNode();
   //
@@ -3398,6 +3393,9 @@ int ENGINE_Sew(const Handle(asiTcl_Interp)& interp,
   //
   interp->GetKeyValue(argc, argv, "toler", toler);
 
+  // Non-manifold mode.
+  bool isNonmanifold = interp->HasKeyword(argc, argv, "nonmanifold");
+
   // Sew part
   cmdEngine::model->OpenCommand();
   {
@@ -3407,7 +3405,11 @@ int ENGINE_Sew(const Handle(asiTcl_Interp)& interp,
     TopoDS_Shape sewnPart;
     Handle(asiAlgo_History) history;
     //
-    if ( !asiAlgo_Utils::Sew(shape, toler, sewnPart, history) )
+    if ( !asiAlgo_Utils::Sew(shape,
+                             toler,
+                             isNonmanifold,
+                             sewnPart,
+                             history) )
     {
       interp->GetProgress().SendLogMessage(LogErr(Normal) << "Sewing failed.");
       //
@@ -4914,10 +4916,12 @@ void cmdEngine::Commands_Editing(const Handle(asiTcl_Interp)&      interp,
   //-------------------------------------------------------------------------//
   interp->AddCommand("sew",
     //
-    "sew [-toler <toler>]\n"
+    "sew [-toler <toler>] [-nonmanifold]\n"
     "\t Stitches faces of the active part using the passed tolerance <toler>\n"
     "\t that indicates the max allowed gaps between the edges. If no tolerance\n"
-    "\t is passed, the default value 1.e-7 is used.",
+    "\t is passed, the default value 1.e-7 is used. If '-nonmanifold' flag is\n"
+    "\t passed, then face stitching works in non-manifold mode, i.e., for the\n"
+    "\t cases when one edge belongs to more than two faces.",
     //
     __FILE__, group, ENGINE_Sew);
 

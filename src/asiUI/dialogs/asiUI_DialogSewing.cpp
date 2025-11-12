@@ -74,7 +74,9 @@ asiUI_DialogSewing::asiUI_DialogSewing(const Handle(asiEngine_Model)& model,
   QGroupBox* pGroup = new QGroupBox("Parameters");
 
   // Editors
-  m_widgets.pTolerance = new asiUI_LineEdit();
+  m_widgets.pTolerance     = new asiUI_LineEdit;
+  m_widgets.pIsNonmanifold = new QCheckBox;
+  m_widgets.pExtractSolids = new QCheckBox;
 
   // Sizing
   m_widgets.pTolerance->setMinimumWidth(CONTROL_EDIT_WIDTH);
@@ -88,6 +90,7 @@ asiUI_DialogSewing::asiUI_DialogSewing(const Handle(asiEngine_Model)& model,
 
   // Default values
   m_widgets.pTolerance->setText( QString::number(defaultTolerance) );
+  m_widgets.pExtractSolids->setChecked(true);
 
   //---------------------------------------------------------------------------
   // Buttons
@@ -107,11 +110,17 @@ asiUI_DialogSewing::asiUI_DialogSewing(const Handle(asiEngine_Model)& model,
 
   // Create layout
   QGridLayout* pGrid = new QGridLayout(pGroup);
-  pGrid->setSpacing(5);
+  pGrid->setSpacing(15);
+  pGrid->setContentsMargins(20, 30, 20, 20);
   //
   pGrid->addWidget(new QLabel("Tolerance:"), 0, 0);
+  pGrid->addWidget(m_widgets.pTolerance,     0, 1);
   //
-  pGrid->addWidget(m_widgets.pTolerance, 0, 1);
+  pGrid->addWidget(new QLabel("Non-manifold:"), 1, 0);
+  pGrid->addWidget(m_widgets.pIsNonmanifold,    1, 1);
+  //
+  pGrid->addWidget(new QLabel("Keep solids:"), 2, 0);
+  pGrid->addWidget(m_widgets.pExtractSolids,   2, 1);
   //
   pGrid->setColumnStretch(0, 0);
   pGrid->setColumnStretch(1, 1);
@@ -125,11 +134,14 @@ asiUI_DialogSewing::asiUI_DialogSewing(const Handle(asiEngine_Model)& model,
   m_pMainLayout->addWidget(pGroup);
   m_pMainLayout->addWidget(m_widgets.pPerform);
   m_pMainLayout->setAlignment(Qt::AlignTop | Qt::AlignLeft);
-  m_pMainLayout->setContentsMargins(10, 10, 10, 10);
+  m_pMainLayout->setContentsMargins(20, 10, 20, 10);
 
   this->setLayout(m_pMainLayout);
   this->setWindowModality(Qt::WindowModal);
   this->setWindowTitle("Sewing parameters");
+
+  // Set good initial size.
+  this->setMinimumSize( QSize(500, 260) );
 }
 
 //! Destructor.
@@ -143,8 +155,10 @@ asiUI_DialogSewing::~asiUI_DialogSewing()
 //! Reaction on perform.
 void asiUI_DialogSewing::onPerform()
 {
-  // Convert user input to double
-  const double toler = QVariant( m_widgets.pTolerance->text() ).toDouble();
+  // Read inputs
+  const double toler         = QVariant( m_widgets.pTolerance->text() ).toDouble();
+  const bool   isNonmanifold = m_widgets.pIsNonmanifold->isChecked();
+  const bool   recoverSolids = m_widgets.pExtractSolids->isChecked();
 
   //---------------------------------------------------------------------------
   // Sewing
@@ -173,7 +187,7 @@ void asiUI_DialogSewing::onPerform()
     Handle(asiAlgo_History) H;
     TopoDS_Shape sewnPart;
     //
-    if ( !asiAlgo_Utils::Sew(part, toler, sewnPart, H) )
+    if ( !asiAlgo_Utils::Sew(part, toler, isNonmanifold, sewnPart, H) )
     {
       m_progress.SendLogMessage(LogErr(Normal) << "Sewing failed.");
 

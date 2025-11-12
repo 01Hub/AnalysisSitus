@@ -1145,7 +1145,7 @@ void asiAlgo_ConvertCurve::Convert2ArcLines(TopoDS_Shape&        shape,
   // Fix edges sharing problems if any.
   Handle(asiAlgo_History) H;
   //
-  asiAlgo_Utils::Sew(shape, sewTol, shape, H);
+  asiAlgo_Utils::Sew(shape, sewTol, false, shape, H);
 }
 
 //-----------------------------------------------------------------------------
