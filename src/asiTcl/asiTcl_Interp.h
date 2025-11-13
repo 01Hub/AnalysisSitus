@@ -58,6 +58,18 @@
   interp->SetResultMsg(msg); \
   return TCL_ERROR;
 
+#define PRINT_ERROR(msg) \
+  interp->GetProgress().SendLogMessage(LogErr(Normal) << msg);
+
+#define PRINT_WARN(msg) \
+  interp->GetProgress().SendLogMessage(LogWarn(Normal) << msg);
+
+#define PRINT_INFO(msg) \
+  interp->GetProgress().SendLogMessage(LogInfo(Normal) << msg);
+
+#define PRINT_NOTICE(msg) \
+  interp->GetProgress().SendLogMessage(LogNotice(Normal) << msg);
+
 struct Tcl_Interp; // Forward declaration for Tcl C structure.
 
 //! Tcl interpreter interface in Analysis Situs.

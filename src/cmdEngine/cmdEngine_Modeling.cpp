@@ -800,20 +800,29 @@ int ENGINE_MakePoint(const Handle(asiTcl_Interp)& interp,
   }
   else
   {
-    asiEngine_Part partApi( cmdEngine::cf->Model,
-                            cmdEngine::cf->ViewerPart->PrsMgr() );
+    int vid = 0;
+    if ( !interp->GetKeyValue(argc, argv, "vid", vid) )
+    {
+      asiEngine_Part partApi( cmdEngine::cf->Model,
+                              cmdEngine::cf->ViewerPart->PrsMgr() );
 
-    // Get highlighted faces and edges.
-    TColStd_PackedMapOfInteger vertIndices;
-    //
-    partApi.GetHighlightedVertices(vertIndices);
+      // Get highlighted faces and edges.
+      TColStd_PackedMapOfInteger vertIndices;
+      //
+      partApi.GetHighlightedVertices(vertIndices);
+
+      vid = vertIndices.GetMinimalMapped();
+    }
+
+    Handle(asiEngine_Model)
+      M = Handle(asiEngine_Model)::DownCast( interp->GetModel() );
 
     // Take all vertices
     const TopTools_IndexedMapOfShape&
-      allVertices = cmdEngine::cf->Model->GetPartNode()->GetAAG()->RequestMapOfVertices();
+      allVertices = M->GetPartNode()->GetAAG()->RequestMapOfVertices();
 
     // Extract the selected ones.
-    TopoDS_Shape VS = allVertices.FindKey( vertIndices.GetMinimalMapped() );
+    TopoDS_Shape VS = allVertices.FindKey(vid);
     //
     gp_Pnt P = BRep_Tool::Pnt( TopoDS::Vertex(VS) );
 
@@ -830,8 +839,8 @@ int ENGINE_MakePoint(const Handle(asiTcl_Interp)& interp,
 //-----------------------------------------------------------------------------
 
 int ENGINE_MakeAxes(const Handle(asiTcl_Interp)& interp,
-                     int                          argc,
-                     const char**                 argv)
+                    int                          argc,
+                    const char**                 argv)
 {
   double Ox, Oy, Oz, Xx, Xy, Xz, Yx, Yy, Yz, Zx, Zy, Zz;
 
@@ -2798,7 +2807,7 @@ void cmdEngine::Commands_Modeling(const Handle(asiTcl_Interp)&      interp,
   //-------------------------------------------------------------------------//
   interp->AddCommand("make-point",
     //
-    "make-point <pointName> [<x> <y> <z>]\n"
+    "make-point <pointName> [{<x> <y> <z> | -vid <vertexId>}]\n"
     "\t Creates a point with the passed coordinates. If no coordinates are passed, the\n"
     "\t point is created using the coordinates of the selected vertex.",
     //

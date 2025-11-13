@@ -42,6 +42,7 @@
 #include <gp_Pnt.hxx>
 #include <gp_XY.hxx>
 #include <Precision.hxx>
+#include <TopoDS_Wire.hxx>
 
 // STD includes
 #include <vector>
@@ -167,14 +168,16 @@ public:
 public:
 
   //! Calculates the minimum bounding box.
-  //! \param[in] points             points
-  //! \param[in] bbox               bounding box with minimal area.
-  //! \param[in] alignmentTolerance tolerance (in degrees) used for `isAligned`
-  //!                               property of BoundingBox.
+  //! \param[in]  points             the initial points.
+  //! \param[out] bbox               the bounding box with the minimal area.
+  //! \param[out] bestRectWire       the explicit contour of the best rectangle.
+  //! \param[in]  alignmentTolerance the tolerance (in degrees) used for `isAligned`
+  //!                                property of `bbox`.
   //! \return true in case of success, false -- otherwise.
   asiAlgo_EXPORT static bool
     Calculate(const std::vector<gp_Pnt>& points,
               BoundingBox&               bbox,
+              TopoDS_Wire&               bestRectWire,
               const double               alignmentTolerance = Precision::Angular(),
               ActAPI_ProgressEntry       progress           = nullptr,
               ActAPI_PlotterEntry        plotter            = nullptr);

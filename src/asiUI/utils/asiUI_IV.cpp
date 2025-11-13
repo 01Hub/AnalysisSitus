@@ -544,6 +544,15 @@ void asiUI_IV::DRAW_POINTS(const std::vector<gp_XYZ>& pts,
 
 //---------------------------------------------------------------------------//
 
+void asiUI_IV::DRAW_POINTS(const std::vector<gp_Pnt>& pts,
+                           const ActAPI_Color&        color,
+                           const t_extString&         name)
+{
+  this->draw_points(pts, color, name, true);
+}
+
+//---------------------------------------------------------------------------//
+
 void asiUI_IV::REDRAW_POINTS(const t_extString&        name,
                              const Handle(HRealArray)& coords,
                              const ActAPI_Color&       color)
@@ -566,6 +575,15 @@ void asiUI_IV::REDRAW_POINTS(const t_extString&        name,
 
 void asiUI_IV::REDRAW_POINTS(const t_extString&         name,
                              const std::vector<gp_XYZ>& pts,
+                             const ActAPI_Color&        color)
+{
+  this->draw_points(pts, color, name, false);
+}
+
+//---------------------------------------------------------------------------//
+
+void asiUI_IV::REDRAW_POINTS(const t_extString&         name,
+                             const std::vector<gp_Pnt>& pts,
                              const ActAPI_Color&        color)
 {
   this->draw_points(pts, color, name, false);
@@ -1720,6 +1738,24 @@ void asiUI_IV::draw_points(const Handle(HRealArray)& coords,
 //---------------------------------------------------------------------------//
 
 void asiUI_IV::draw_points(const std::vector<gp_XYZ>& pts,
+                           const ActAPI_Color&        color,
+                           const t_extString&         name,
+                           const bool                 newPrimitive)
+{
+  if ( pts.empty() )
+    return;
+
+  Handle(asiAlgo_BaseCloud<double>) ptsCloud = new asiAlgo_BaseCloud<double>;
+  //
+  for ( const auto& pt : pts )
+    ptsCloud->AddElement(pt);
+
+  this->draw_points(ptsCloud->GetCoordsArray(), 8, false, color, name, newPrimitive);
+}
+
+//---------------------------------------------------------------------------//
+
+void asiUI_IV::draw_points(const std::vector<gp_Pnt>& pts,
                            const ActAPI_Color&        color,
                            const t_extString&         name,
                            const bool                 newPrimitive)

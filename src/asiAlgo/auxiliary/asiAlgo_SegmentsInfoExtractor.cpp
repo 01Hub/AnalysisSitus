@@ -33,6 +33,7 @@
 
 // asiAlgo includes
 #include <asiAlgo_AAG.h>
+#include <asiAlgo_BuildMinAreaRect.h>
 #include <asiAlgo_CheckVertexVexity.h>
 #include <asiAlgo_FeatureAngleType.h>
 #include <asiAlgo_Utils.h>
@@ -42,6 +43,7 @@
 #include <BRep_Builder.hxx>
 #include <BRep_Tool.hxx>
 #include <BRepGProp.hxx>
+#include <BRepTools_WireExplorer.hxx>
 #include <Geom_Curve.hxx>
 #include <GProp_GProps.hxx>
 #include <ShapeExtend_WireData.hxx>
@@ -51,6 +53,49 @@
 
 namespace
 {
+  //! Checks if the passed `segments` belongs to the `boundingWire` contour
+  //! using the `pmcTol` value as a point membership tolerance.
+  bool IsOnContour(const asiAlgo_SegmentsInfo& segment,
+                   const TopoDS_Wire&          boundingWire,
+                   const double                pmcTol)
+  {
+    Handle(Geom_Line) segmentLine;
+    //
+    if ( !asiAlgo_Utils::IsStraight(segment.edge, segmentLine) )
+      return false;
+
+    // Loop over the wire edges.
+    for ( BRepTools_WireExplorer wexp(boundingWire); wexp.More(); wexp.Next() )
+    {
+      const TopoDS_Edge& wireLinkEdge = wexp.Current();
+
+      Handle(Geom_Line) wireLink;
+      //
+      asiAlgo_Utils::IsStraight(wireLinkEdge, wireLink);
+
+      // Check the distance to a probe point over a segment.
+      const double d = wireLink->Lin().Distance(segment.midPnt);
+      //
+      if ( d > pmcTol )
+      {
+        continue;
+      }
+
+      // Check direction.
+      if ( !wireLink->Lin().Direction().IsParallel( segmentLine->Lin().Direction(),
+                                                    1.*M_PI/180. ) )
+      {
+        continue;
+      }
+
+      // If here, then we found a link on a wire that is parallel to the segment.
+      return true;
+    }
+
+    return false;
+  }
+
+  //! Checks if the passed chains are smoothly connected to each other.
   bool AreSmoothlyConnected(const asiAlgo_SegmentsInfoVec& chain1,
                             const asiAlgo_SegmentsInfoVec& chain2)
   {
@@ -210,9 +255,88 @@ bool asiAlgo_SegmentsInfoExtractor::ExtractSmooth(const asiAlgo_SegmentsInfoVec&
 
 //-----------------------------------------------------------------------------
 
+bool asiAlgo_SegmentsInfoExtractor::ExtractBoundingRect(asiAlgo_SegmentsInfoVec&  segments,
+                                                        const Handle(Geom_Plane)& refPlane,
+                                                        const double              pmcTol,
+                                                        ActAPI_ProgressEntry      progress,
+                                                        ActAPI_PlotterEntry       plotter)
+{
+  const gp_Ax3& planeAx = refPlane->Position();
+  gp_Ax3        xoy( gp::Origin(), gp::DZ(), gp::DX() );
+
+  gp_Trsf T = asiAlgo_Utils::GetAlignmentTrsf(xoy, planeAx);
+
+  // Collect points over the segments.
+  std::vector<gp_Pnt> pts;
+  //
+  for ( const auto& seg : segments )
+  {
+    TopoDS_Vertex Vx[2];
+    TopExp::Vertices(seg.edge, Vx[0], Vx[1]);
+
+    pts.push_back( BRep_Tool::Pnt(Vx[0]).Transformed(T) );
+    pts.push_back( seg.midPnt.Transformed(T) );
+    pts.push_back( BRep_Tool::Pnt(Vx[1]).Transformed(T) );
+  }
+
+  //plotter.DRAW_POINTS(pts, Color_Red, "refPoints");
+
+  // Compute min rectangle.
+  asiAlgo_BuildMinAreaRect::BoundingBox bbox;
+  TopoDS_Wire                           bboxWire;
+  //
+  if ( !asiAlgo_BuildMinAreaRect::Calculate(pts,
+                                            bbox,
+                                            bboxWire,
+                                            Precision::Angular(),
+                                            nullptr,
+                                            nullptr) )
+  {
+    return false;
+  }
+
+  TopoDS_Wire boundingWire = TopoDS::Wire( bboxWire.Moved( T.Inverted() ) );
+
+  // Classify segments w.r.t. the bounding contour to check which
+  // segments belong to the border.
+  for ( auto& seg : segments )
+  {
+    seg.isOnBorder = ::IsOnContour(seg, boundingWire, pmcTol);
+
+    if ( *(seg.isOnBorder) )
+      plotter.DRAW_SHAPE(seg.edge, Color_Red, 1., true, "boundarySegment");
+  }
+
+  //plotter.DRAW_SHAPE(bboxWire, Color_Red, "bboxWireXOY");
+  plotter.REDRAW_SHAPE("bboxWire", boundingWire, Color_Yellow);
+
+  if ( !progress.Access().IsNull() )
+  {
+    std::stringstream msg;
+
+    TopTools_IndexedMapOfShape wireVertices;
+    TopExp::MapShapes(boundingWire, TopAbs_VERTEX, wireVertices);
+    //
+    for ( int vid = 1; vid <= wireVertices.Extent(); ++vid )
+    {
+      gp_Pnt P = BRep_Tool::Pnt( TopoDS::Vertex( wireVertices(vid) ) );
+
+      msg << "set P" << vid << "x " << P.X() << "\n";
+      msg << "set P" << vid << "y " << P.Y() << "\n";
+      msg << "set P" << vid << "z " << P.Z() << "\n";
+    }
+    //
+    progress.SendLogMessage( LogInfo(Normal) << "\n%1" << msg.str() );
+  }
+
+  return true;
+}
+
+//-----------------------------------------------------------------------------
+
 asiAlgo_SegmentsInfoExtractor::asiAlgo_SegmentsInfoExtractor(ActAPI_ProgressEntry progress,
                                                              ActAPI_PlotterEntry  plotter)
-  : ActAPI_IAlgorithm ( progress, plotter )
+  : ActAPI_IAlgorithm(progress, plotter)
 {}
 
 //-----------------------------------------------------------------------------

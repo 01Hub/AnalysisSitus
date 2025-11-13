@@ -452,6 +452,59 @@ int TEST_NumberOfPoints(const Handle(asiTcl_Interp)& interp,
 
 //-----------------------------------------------------------------------------
 
+int TEST_Point(const Handle(asiTcl_Interp)& interp,
+               int                          argc,
+               const char**                 argv)
+{
+  if ( argc < 5 )
+  {
+    return interp->ErrorOnWrongArgs(argv[0]);
+  }
+
+  gp_Pnt ref(std::atof(argv[2]), std::atof(argv[3]), std::atof(argv[4]));
+
+  // Find Points Node by name.
+  Handle(asiData_IVPointSetNode)
+    pointsNode = Handle(asiData_IVPointSetNode)::DownCast(interp->GetModel()->FindNodeByName(argv[1]));
+  //
+  if ( pointsNode.IsNull() )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "Node '%1' is not a point or a point cloud."
+                                                        << argv[1]);
+    return TCL_OK;
+  }
+
+  // Get point cloud.
+  Handle(asiAlgo_BaseCloud<double>) pts = pointsNode->GetPoints();
+  //
+  if ( pts.IsNull() )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "No points.");
+    return TCL_OK;
+  }
+
+  gp_Pnt pnt = pts->GetElement(0);
+
+  double tol = Precision::Confusion();
+  interp->GetKeyValue(argc, argv, "tol", tol);
+
+  const double d = pnt.Distance(ref);
+
+  if ( d > tol )
+  {
+    PRINT_ERROR( "The distance between the POI "
+                 "and the reference point is %1 (greater than expected)." << d );
+    PRINT_WARN( "Point of interest '%1': (%2, %3, %4)." << argv[1] << pnt.X() << pnt.Y() << pnt.Z() );
+    PRINT_WARN( "Reference point: (%1, %2, %3)." << ref.X() << ref.Y() << ref.Z() );
+    //
+    return TCL_ERROR;
+  }
+
+  return TCL_OK;
+}
+
+//-----------------------------------------------------------------------------
+
 void cmdTest::Commands_Points(const Handle(asiTcl_Interp)&      interp,
                               const Handle(Standard_Transient)& cmdTest_NotUsed(data))
 {
@@ -487,4 +540,12 @@ void cmdTest::Commands_Points(const Handle(asiTcl_Interp)&      interp,
     "\t Checks the number of points",
     //
     __FILE__, group, TEST_NumberOfPoints);
+
+  //-------------------------------------------------------------------------//
+  interp->AddCommand("test-point",
+    //
+    "test-point <pointName> <loc_x> <loc_y> <loc_z> -tol tol\n"
+    "\t Tests the coordinates of a point named <pointName>.",
+    //
+    __FILE__, group, TEST_Point);
 }

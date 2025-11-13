@@ -117,6 +117,9 @@
 #include <vtkBMPWriter.h>
 #pragma warning(pop)
 
+#define IsGui \
+  !cmdEngine::cf.IsNull()
+
 //-----------------------------------------------------------------------------
 
 namespace
@@ -229,12 +232,16 @@ int ENGINE_Explode(const Handle(asiTcl_Interp)& interp,
   //
   TopoDS_Shape partShape = partNode->GetShape();
 
+  int nbSubshapes = 0;
+
   if ( isNoLocation || (argc == 1) )
   {
     // Explode.
     for ( TopoDS_Iterator it(partShape, true, !isNoLocation); it.More(); it.Next() )
     {
       const TopoDS_Shape& subShape = it.Value();
+      //
+      nbSubshapes++;
 
       // Generate name.
       TCollection_AsciiString name = asiAlgo_Utils::ShapeTypeStr(subShape).c_str();
@@ -290,9 +297,14 @@ int ENGINE_Explode(const Handle(asiTcl_Interp)& interp,
     }
 
     // Explode.
-    for ( TopExp_Explorer exp(partShape, subshapeType); exp.More(); exp.Next() )
+    TopTools_IndexedMapOfShape subshapes;
+    TopExp::MapShapes(partShape, subshapeType, subshapes);
+    //
+    for ( int k = 1; k <= subshapes.Extent(); ++k )
     {
-      const TopoDS_Shape& subShape = exp.Current();
+      const TopoDS_Shape& subShape = subshapes(k);
+      //
+      nbSubshapes++;
 
       // Generate name.
       TCollection_AsciiString name = asiAlgo_Utils::ShapeTypeStr(subShape).c_str();
@@ -330,6 +342,7 @@ int ENGINE_Explode(const Handle(asiTcl_Interp)& interp,
   if ( !cmdEngine::cf.IsNull() && cmdEngine::cf->ObjectBrowser )
     cmdEngine::cf->ObjectBrowser->Populate();
 
+  (*interp) << nbSubshapes;
   return TCL_OK;
 }
 
@@ -4585,15 +4598,39 @@ int ENGINE_CheckSegmentsInfo(const Handle(asiTcl_Interp)& interp,
     return TCL_ERROR;
   }
 
+  const TopoDS_Face& face = G->GetFace(fid);
+
   asiAlgo_SegmentsInfoExtractor extractor( interp->GetProgress(), interp->GetPlotter() );
 
   asiAlgo_SegmentsInfoVec segmentsInfoVec;
 
-  if ( !extractor.Perform( G->GetFace(fid), segmentsInfoVec ) )
+  if ( !extractor.Perform( face, segmentsInfoVec ) )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "Failed to extract segments info for the face %1."
                                                         << fid);
     return TCL_ERROR;
+  }
+
+  if ( interp->HasKeyword(argc, argv, "bbox") )
+  {
+    Handle(Geom_Plane) refPlane;
+    //
+    if ( !asiAlgo_Utils::IsPlanar(face, refPlane, false) )
+    {
+      interp->GetProgress().SendLogMessage(LogErr(Normal) << "Face %1 is not planar."
+                                                          << fid);
+      return TCL_ERROR;
+    }
+
+    if ( !asiAlgo_SegmentsInfoExtractor::ExtractBoundingRect( segmentsInfoVec,
+                                                              refPlane,
+                                                              0.1,
+                                                              interp->GetProgress(),
+                                                              interp->GetPlotter() ) )
+    {
+      interp->GetProgress().SendLogMessage(LogErr(Normal) << "Failed to construct the bounding rectangle.");
+      return TCL_ERROR;
+    }
   }
 
   // Arrays for labels.
@@ -4703,28 +4740,31 @@ int ENGINE_CheckSegmentsInfo(const Handle(asiTcl_Interp)& interp,
     }
   }
 
-  std::stringstream out;
-  out << "{";
-  out << "\n  \"" << asiPropName_Segments << "\": [";
+  if ( IsGui )
   {
-    int rsi = 0;
-    for ( const auto& seg : segmentsInfoVec )
+    std::stringstream out;
+    out << "{";
+    out << "\n  \"" << asiPropName_Segments << "\": [";
     {
-      if ( rsi++ != 0 )
-        out << ",";
+      int rsi = 0;
+      for ( const auto& seg : segmentsInfoVec )
+      {
+        if ( rsi++ != 0 )
+          out << ",";
 
-      out << "\n    {";
+        out << "\n    {";
 
-      asiAlgo_SegmentsInfo::ToJSON( seg, 6, out );
+        asiAlgo_SegmentsInfo::ToJSON( seg, 6, out );
 
-      out << "\n    }";
+        out << "\n    }";
+      }
     }
+    out << "\n]}\n";
+    //
+    asiUI_DialogDump* pDumpDlg = new asiUI_DialogDump( "Segments" );
+    pDumpDlg->Populate( out.str() );
+    pDumpDlg->show();
   }
-  out << "\n]}\n";
-  //
-  asiUI_DialogDump* pDumpDlg = new asiUI_DialogDump( "Segments" );
-  pDumpDlg->Populate( out.str() );
-  pDumpDlg->show();
 
   return TCL_OK;
 }
@@ -5602,6 +5642,9 @@ int ENGINE_GetPartHash(const Handle(asiTcl_Interp)& interp,
                        int                          argc,
                        const char**                 argv)
 {
+  (void) argc;
+  (void) argv;
+
   // Get Part Node.
   Handle(asiData_PartNode) partNode = cmdEngine::model->GetPartNode();
   //
@@ -5633,7 +5676,8 @@ void cmdEngine::Commands_Inspection(const Handle(asiTcl_Interp)&      interp,
     "\t Explodes the active part to subshapes of interest. If no subshape\n"
     "\t qualifier is passed, this command explodes the part to its direct\n"
     "\t children (e.g. edges for wire, wires for face, etc.). If the '-noloc'\n"
-    "\t flag is passed, locations are not accumulated on explode.",
+    "\t flag is passed, locations are not accumulated on explode.\n"
+    "\t Returns the number of subshapes the active part is exploded into.",
     //
     __FILE__, group, ENGINE_Explode);
 
@@ -5664,13 +5708,14 @@ void cmdEngine::Commands_Inspection(const Handle(asiTcl_Interp)&      interp,
   //-------------------------------------------------------------------------//
   interp->AddCommand("get-summary-geom",
     //
-    "get-summary-geom <nbSurfBezier>   <nbSurfSpl>        <nbSurfConical> "
-    "                 <nbSurfCyl>      <nbSurfOffset>     <nbSurfSph>     "
-    "                 <nbSurfLinExtr>  <nbSurfOfRevol>    <nbSurfToroidal>"
-    "                 <nbSurfPlane>                                       "
-    "                 <nbCurveBezier>  <nbCurveSpline>    <nbCurveCircle> "
-    "                 <nbCurveEllipse> <nbCurveHyperbola> <nbCurveLine>   "
-    "                 <nbCurveOffset>  <nbCurveParabola>                  "
+    "get-summary-geom"
+    " <nbSurfBezier> <nbSurfSpl> <nbSurfConical>"
+    " <nbSurfCyl> <nbSurfOffset> <nbSurfSph>"
+    " <nbSurfLinExtr> <nbSurfOfRevol> <nbSurfToroidal>"
+    " <nbSurfPlane>"
+    " <nbCurveBezier> <nbCurveSpline> <nbCurveCircle>"
+    " <nbCurveEllipse> <nbCurveHyperbola> <nbCurveLine>"
+    " <nbCurveOffset> <nbCurveParabola>"
     "\n"
     "\t Returns the summary of geometric entities to the specified output variables.\n"
     "\t The rectangular trimmed surfaces are not accounted directly and rather inspected\n"
@@ -6185,11 +6230,13 @@ void cmdEngine::Commands_Inspection(const Handle(asiTcl_Interp)&      interp,
   //-------------------------------------------------------------------------//
   interp->AddCommand("check-segments-info",
     //
-    "check-segments-info [-fid <fid>] [-smooth] [-connected]\n"
+    "check-segments-info [-fid <fid>] [-smooth] [-connected] [-bbox]\n"
     "\t Prints segments info of all edges in the given face.\n"
     "\t If the '-smooth' flag is passed, this function groups\n"
     "\t smoothly connected segments into chains. If the '-connected'\n"
-    "\t flag is passed, this function reports connected contours alone.",
+    "\t flag is passed, this function reports connected contours alone.\n"
+    "\t If the '-bbox' flag is passed, this function computes the minimal\n"
+    "\t bounding rectangle for all segments.",
     //
     __FILE__, group, ENGINE_CheckSegmentsInfo);
 

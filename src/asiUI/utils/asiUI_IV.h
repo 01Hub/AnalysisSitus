@@ -203,6 +203,11 @@ public:
                 const t_extString&) override;
 
   asiUI_EXPORT virtual void
+    DRAW_POINTS(const std::vector<gp_Pnt>&,
+                const ActAPI_Color&,
+                const t_extString&) override;
+
+  asiUI_EXPORT virtual void
     REDRAW_POINTS(const t_extString&,
                   const Handle(HRealArray)&,
                   const ActAPI_Color&) override;
@@ -217,6 +222,11 @@ public:
   asiUI_EXPORT virtual void
     REDRAW_POINTS(const t_extString&,
                   const std::vector<gp_XYZ>&,
+                  const ActAPI_Color&) override;
+
+  asiUI_EXPORT virtual void
+    REDRAW_POINTS(const t_extString&,
+                  const std::vector<gp_Pnt>&,
                   const ActAPI_Color&) override;
 
   asiUI_EXPORT virtual void
@@ -761,6 +771,12 @@ protected:
 
   asiUI_EXPORT void
     draw_points(const std::vector<gp_XYZ>& pts,
+                const ActAPI_Color&        color,
+                const t_extString&         name,
+                const bool                 newPrimitive);
+
+  asiUI_EXPORT void
+    draw_points(const std::vector<gp_Pnt>& pts,
                 const ActAPI_Color&        color,
                 const t_extString&         name,
                 const bool                 newPrimitive);

@@ -207,13 +207,16 @@ void asiVisu_IVPointSetPrs::unHighlight(vtkRenderer*                  asiVisu_No
     Handle(asiVisu_HPipelineList) pls = this->GetSelectionPipelineList();
 
     // Update Data Model.
-    m_model->OpenCommand();
+    if ( !m_model->HasOpenCommand() )
+      m_model->OpenCommand();
+    //
     {
       Handle(asiData_IVPointSetNode)
         pointsNode = Handle(asiData_IVPointSetNode)::DownCast(m_node);
 
       pointsNode->SetFilter(nullptr);
     }
+    //
     m_model->CommitCommand();
 
     // Deactivate picking pipelines.

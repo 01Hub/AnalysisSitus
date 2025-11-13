@@ -70,6 +70,7 @@ public:
   std::optional<gp_Pnt> connectionPointToNextSegment;
   std::optional<double> radius;
   std::optional<double> angle;
+  std::optional<bool>   isOnBorder; // if belongs to an edge of a bounding rectangle
 
 public:
 

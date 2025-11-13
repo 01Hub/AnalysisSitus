@@ -55,6 +55,7 @@ namespace
 
 bool asiAlgo_BuildMinAreaRect::Calculate(const std::vector<gp_Pnt>& points,
                                          BoundingBox&               bbox,
+                                         TopoDS_Wire&               bestRectWire,
                                          const double               alignmentTolerance,
                                          ActAPI_ProgressEntry       progress,
                                          ActAPI_PlotterEntry        plotter)
@@ -214,18 +215,15 @@ bool asiAlgo_BuildMinAreaRect::Calculate(const std::vector<gp_Pnt>& points,
     sumX += point.X();
     sumY += point.Y();
 
-    if ( !plotter.Access().IsNull() )
-    {
-      mkBestRect.Add( ::P3d(point) );
-    }
+    mkBestRect.Add( ::P3d(point) );
   }
+  //
+  mkBestRect.Close();
+  bestRectWire = mkBestRect.Wire();
   //
   if ( !plotter.Access().IsNull() )
   {
-    mkBestRect.Close();
-    TopoDS_Wire bestRect = mkBestRect.Wire();
-    //
-    plotter.DRAW_SHAPE(bestRect, Color_Red, "bestRect");
+    plotter.DRAW_SHAPE(bestRectWire, Color_Red, "bestRectWire");
   }
 
   auto center = gp_XY( sumX / 4., sumY / 4. );

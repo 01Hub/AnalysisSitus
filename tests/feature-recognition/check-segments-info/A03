@@ -1,0 +1,16 @@
+# Set working variables.
+set datafile public/cad/flat-patterns/flat-pattern_03.brep
+set P1x 26
+set P1y 17.910385131835938
+set P1z -250.56788635253906
+set P2x 26
+set P2y 107.45564270019531
+set P2z -250.56788635253906
+set P3x 26
+set P3y 107.45564270019531
+set P3z -59.577373504638672
+set P4x 26
+set P4y 17.910385131835938
+set P4z -59.577373504638672
+
+__check-segments-info

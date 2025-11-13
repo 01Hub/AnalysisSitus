@@ -248,6 +248,11 @@ public:
                 const t_extString&) {}
 
   virtual void
+    DRAW_POINTS(const std::vector<gp_Pnt>&,
+                const ActAPI_Color&,
+                const t_extString&) {}
+
+  virtual void
     REDRAW_POINTS(const t_extString&,
                   const Handle(HRealArray)&,
                   const ActAPI_Color&) {}
@@ -262,6 +267,11 @@ public:
   virtual void
     REDRAW_POINTS(const t_extString&,
                   const std::vector<gp_XYZ>&,
+                  const ActAPI_Color&) {}
+
+  virtual void
+    REDRAW_POINTS(const t_extString&,
+                  const std::vector<gp_Pnt>&,
                   const ActAPI_Color&) {}
 
   //-------------------------------------------------------------------------//
@@ -928,6 +938,18 @@ public:
 
   void
     DRAW_POINTS(const std::vector<gp_XYZ>& pts,
+                const ActAPI_Color&        color,
+                const t_extString&         name = "")
+  {
+    if ( m_iv.IsNull() ) return;
+    //
+    m_iv->DRAW_POINTS(pts, color, name);
+  }
+
+//---------------------------------------------------------------------------//
+
+  void
+    DRAW_POINTS(const std::vector<gp_Pnt>& pts,
                 const ActAPI_Color&        color,
                 const t_extString&         name = "")
   {

@@ -108,6 +108,21 @@ public:
     ExtractSmooth(const asiAlgo_SegmentsInfoVec&        segments,
                   std::vector<asiAlgo_SegmentsInfoVec>& chains);
 
+  //! Computes a minimal bounding rectangle for the passed collection of
+  //! planar segments.
+  //! \param[in] segments the input collection of segments.
+  //! \param[in] refPlane the reference plane all segments belong to.
+  //! \param[in] pmcTol   the point membership classification tolerance.
+  //! \param[in] progress the progress notifier.
+  //! \param[in] plotter  the imperative plotter.
+  //! \return true in the case of success, false -- otherwise.
+  asiAlgo_EXPORT static bool
+    ExtractBoundingRect(asiAlgo_SegmentsInfoVec&  segments,
+                        const Handle(Geom_Plane)& refPlane,
+                        const double              pmcTol,
+                        ActAPI_ProgressEntry      progress = nullptr,
+                        ActAPI_PlotterEntry       plotter  = nullptr);
+
 public:
 
   //! Constructor.

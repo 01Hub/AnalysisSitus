@@ -1,0 +1,63 @@
+set datadir $env(ASI_TEST_DATA)
+
+# This procedure is used to perform the inspection job and this way avoid
+# code duplication in Tcl scripts that are supposed to run this procedure
+# for specific shapes.
+proc __check-segments-info {} {
+  global datadir
+  global P1x
+  global P1y
+  global P1z
+  global P2x
+  global P2y
+  global P2z
+  global P3x
+  global P3y
+  global P3z
+  global P4x
+  global P4y
+  global P4z
+  global datafile
+  global imagedir
+  global test_image
+
+  clear
+
+  puts "Loading '$datadir/$datafile'..."
+
+  # Read input geometry.
+  load-part $datadir/$datafile
+  fit
+
+  vdump -filename "${imagedir}/${test_image}_1.png"
+
+  # Check segments.
+  check-segments-info -bbox -fid 1
+
+  # Prepare a shape to visualize.
+  set-as-var body
+  make-compound res body bboxWire
+  set-as-part res
+  fit
+
+  vdump -filename "${imagedir}/${test_image}_2.png"
+
+  set-as-part bboxWire
+  set numV [explode -vertex]
+
+  if { $numV != 4 } {
+    error "Unexpected number of vertices in the bbox wire."
+  }
+
+  vdump -filename "${imagedir}/${test_image}_3.png"
+
+  make-point P1 -vid 1
+  make-point P2 -vid 2
+  make-point P3 -vid 3
+  make-point P4 -vid 4
+
+  test-point P1 $P1x $P1y $P1z -tol 0.01
+  test-point P2 $P2x $P2y $P2z -tol 0.01
+  test-point P3 $P3x $P3y $P3z -tol 0.01
+  test-point P4 $P4x $P4y $P4z -tol 0.01
+}

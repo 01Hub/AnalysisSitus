@@ -247,10 +247,16 @@ bool asiAlgo_FindOptimalOrientation::Perform()
 
   // Compute min rectangle.
   asiAlgo_BuildMinAreaRect::BoundingBox bbox;
+  TopoDS_Wire                           bboxWire;
   //
-  if ( !asiAlgo_BuildMinAreaRect::Calculate(points, bbox, Precision::Angular(), m_progress, m_plotter) )
+  if ( !asiAlgo_BuildMinAreaRect::Calculate(points,
+                                            bbox,
+                                            bboxWire,
+                                            Precision::Angular(),
+                                            m_progress,
+                                            m_plotter) )
   {
-    m_progress.SendLogMessage(LogErr(Normal) << "Cannot construct minimum area rectangle.");
+    m_progress.SendLogMessage(LogErr(Normal) << "Cannot construct a minimum-area rectangle.");
     return false;
   }
 
