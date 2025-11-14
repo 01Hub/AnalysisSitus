@@ -43,6 +43,7 @@
 #include <asiAlgo_Utils.h>
 
 // asiData includes
+#include <asiData_IVCurveNode.h>
 #include <asiData_IVPointSetNode.h>
 #include <asiData_IVSurfaceNode.h>
 #include <asiData_IVTessItemNode.h>
@@ -69,6 +70,7 @@
 
 // OpenCascade includes
 #include <BRep_Builder.hxx>
+#include <BRepBuilderAPI_MakeEdge.hxx>
 #include <BRepBuilderAPI_MakeFace.hxx>
 #include <BRepBuilderAPI_MakeVertex.hxx>
 #include <TopoDS_Compound.hxx>
@@ -485,13 +487,6 @@ int ENGINE_SetAsPart(const Handle(asiTcl_Interp)& interp,
                      int                          argc,
                      const char**                 argv)
 {
-  if ( argc != 2 && argc != 5 )
-  {
-    return interp->ErrorOnWrongArgs(argv[0]);
-  }
-
-  Handle(ActAPI_INode) sourceNode;
-
   // Faceter parameters to copy to Part Node.
   double linDefl = 1.;
   double angDefl = 1.;
@@ -501,6 +496,8 @@ int ENGINE_SetAsPart(const Handle(asiTcl_Interp)& interp,
   //
   if ( argc == 2 )
   {
+    Handle(ActAPI_INode) sourceNode;
+
     Handle(asiData_IVTopoItemNode)
       topoNode = Handle(asiData_IVTopoItemNode)::DownCast( cmdEngine::model->FindNodeByName(argv[1]) );
     //
@@ -533,7 +530,7 @@ int ENGINE_SetAsPart(const Handle(asiTcl_Interp)& interp,
     if ( cmdEngine::cf && cmdEngine::cf->ViewerPart && !sourceNode.IsNull() )
       cmdEngine::cf->ViewerPart->PrsMgr()->DeRenderPresentation(sourceNode);
   }
-  else
+  else if ( argc > 2 )
   {
     TCollection_AsciiString nodeIdStr, paramIdStr;
     //
@@ -590,6 +587,67 @@ int ENGINE_SetAsPart(const Handle(asiTcl_Interp)& interp,
 
     // Set shape to convert.
     shapeToSet = shapeParam->GetShape();
+  }
+  else if ( argc == 1 )
+  {
+    TopoDS_Compound allShapes;
+    BRep_Builder().MakeCompound(allShapes);
+
+    // Collect all IV curves.
+    {
+      Handle(ActAPI_IPartition)
+        P = cmdEngine::model->Partition(asiEngine_Model::Partition_IV_Curve);
+      //
+      for ( ActData_BasePartition::Iterator pit(P); pit.More(); pit.Next() )
+      {
+        Handle(asiData_IVCurveNode)
+          curveNode = Handle(asiData_IVCurveNode)::DownCast( pit.Value() );
+        //
+        if ( curveNode.IsNull() || curveNode->GetCurve().IsNull() )
+          continue;
+
+        BRep_Builder().Add( allShapes, BRepBuilderAPI_MakeEdge( curveNode->GetCurve() ) );
+      }
+    }
+
+    // Collect all IV surfaces.
+    {
+      Handle(ActAPI_IPartition)
+        P = cmdEngine::model->Partition(asiEngine_Model::Partition_IV_Surface);
+      //
+      for ( ActData_BasePartition::Iterator pit(P); pit.More(); pit.Next() )
+      {
+        Handle(asiData_IVSurfaceNode)
+          surfNode = Handle(asiData_IVSurfaceNode)::DownCast( pit.Value() );
+        //
+        if ( surfNode.IsNull() || surfNode->GetSurface().IsNull() )
+          continue;
+
+        BRep_Builder().Add( allShapes,
+                            BRepBuilderAPI_MakeFace( surfNode->GetSurface(),
+                                                     Precision::Confusion() ) );
+      }
+    }
+
+    // Collect all IV shapes.
+    {
+      Handle(ActAPI_IPartition)
+        P = cmdEngine::model->Partition(asiEngine_Model::Partition_IV_TopoItem);
+      //
+      for ( ActData_BasePartition::Iterator pit(P); pit.More(); pit.Next() )
+      {
+        Handle(asiData_IVTopoItemNode)
+          topoItemNode = Handle(asiData_IVTopoItemNode)::DownCast( pit.Value() );
+        //
+        if ( topoItemNode.IsNull() || topoItemNode->GetShape().IsNull() )
+          continue;
+
+        BRep_Builder().Add( allShapes, topoItemNode->GetShape() );
+      }
+    }
+
+    // Set shape to convert.
+    shapeToSet = allShapes;
   }
 
   // Modify Data Model.

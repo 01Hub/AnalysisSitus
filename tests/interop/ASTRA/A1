@@ -6,6 +6,11 @@ set refNb 2
 set datadir $env(ASI_TEST_DATA)
 set nbLoaded [load-astra $datadir/$datafile]
 
+# Set all loaded geometries as an active part.
+set-as-part
+fit
+vdump -filename "${imagedir}/${test_image}_1.png"
+
 if { $nbLoaded != $refNb } {
   puts "...      error: Expected $refNb entities while loaded $nbLoaded."
   error "Unexpected number of loaded curves and surfaces."
