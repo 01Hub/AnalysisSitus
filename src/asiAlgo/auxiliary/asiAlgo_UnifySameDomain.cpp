@@ -102,10 +102,53 @@
   #pragma message("===== warning: DRAW_DEBUG is enabled")
 #endif
 
+#define SHIFT 1.0e-3
+
+
 IMPLEMENT_STANDARD_RTTIEXT(asiAlgo_UnifySameDomain,Standard_Transient)
 
 namespace
 {
+  void GetProjOfPointOnLine(const gp_Pnt& point,
+                            const gp_Ax1& direction,
+                            gp_Pnt&       projection,
+                            double&       parameter)
+  {
+    // Line:
+    //
+    // (x)   (L_x)       (D_x)
+    // (y) = (L_y) + t * (D_y),
+    // (z)   (L_z)       (D_z)
+    //
+    // where L         - direction.Location(),
+    //       D         - direction.Direction(),
+    //       t         - parameter,
+    //       (x, y, z) - coordinates of point of line.
+    //
+    // Plane with the normal D (D_x, D_y, D_z) and point P (P_x, P_y, P_z)
+    // is on plane:
+    //
+    // D_x * (x - P_x) + D_y * (y - P_y) + D_z * (z - P_z) = 0,
+    //
+    // where P - point;
+    //       N - direction.Direction().
+    //
+    //     D_x * (-L_x + P_x) + D_y * (-L_y + P_y) + D_z * (-L_z + P_z)
+    // t = ------------------------------------------------------------
+    //                  D_x * D_x + D_y * D_y + D_z * D_z
+    //
+    gp_Vec D = direction.Direction();
+    gp_Pnt L = direction.Location();
+    gp_Pnt P = point;
+    parameter = -1.0 * (D.X() * (L.X() - P.X()) +
+                        D.Y() * (L.Y() - P.Y()) +
+                        D.Z() * (L.Z() - P.Z())) /
+                       (D.X()* D.X() + D.Y() * D.Y() + D.Z() * D.Z());
+    projection = parameter * D.XYZ() + L.XYZ();
+  }
+
+  //-----------------------------------------------------------------------------
+
   void ClearRanges(const asiAlgo_Utils::Range::t_ranges& args,
                    const asiAlgo_Utils::Range::t_ranges& tools,
                    asiAlgo_Utils::Range::t_ranges&       result)
@@ -2270,6 +2313,7 @@ bool asiAlgo_UnifySameDomain::IntUnifyFaces(const TopoDS_Shape&                 
     TopAbs_Orientation RefFaceOrientation = aFace.Orientation();
 
     TypesOfOverhang overhangTypeForCylindersRef = TypesOfOverhang::TypesOfOverhang_None;
+    asiAlgo_Utils::Range::t_ranges refRangesRelativeToRef;
     if (mySkipOverhangingCylinders)
     {
       if (!Handle(Geom_CylindricalSurface)::DownCast(aBaseSurface).IsNull() && !myInitAAG.IsNull())
@@ -2278,7 +2322,8 @@ bool asiAlgo_UnifySameDomain::IntUnifyFaces(const TopoDS_Shape&                 
                                   Handle(Geom_CylindricalSurface)::DownCast(aBaseSurface),
                                   Handle(Geom_CylindricalSurface)::DownCast(aBaseSurface),
                                   myInitAAG,
-                                  overhangTypeForCylindersRef);
+                                  overhangTypeForCylindersRef,
+                                  refRangesRelativeToRef);
       }
     }
 
@@ -2338,34 +2383,6 @@ bool asiAlgo_UnifySameDomain::IntUnifyFaces(const TopoDS_Shape&                 
         if (aProcessed.Contains(aCheckedFace))
           continue;
 
-        if (mySkipOverhangingCylinders)
-        {
-          TypesOfOverhang overhangTypeForCylinders = TypesOfOverhang::TypesOfOverhang_None;
-          TopLoc_Location aCheckedFaceLocation;
-          Handle(Geom_Surface) aCheckedFaceSurface = BRep_Tool::Surface(aCheckedFace, aCheckedFaceLocation);
-          aCheckedFaceSurface = ClearRts(aCheckedFaceSurface);
-          if (!Handle(Geom_CylindricalSurface)::DownCast(aCheckedFaceSurface).IsNull() && !myInitAAG.IsNull())
-          {
-            checkOverhangingCylinders(aCheckedFace,
-                                      Handle(Geom_CylindricalSurface)::DownCast(aCheckedFaceSurface),
-                                      Handle(Geom_CylindricalSurface)::DownCast(aBaseSurface),
-                                      myInitAAG,
-                                      overhangTypeForCylinders);
-          }
-
-          if ( (overhangTypeForCylinders == TypesOfOverhang::TypesOfOverhang_Overhang &&
-                overhangTypeForCylindersRef != TypesOfOverhang::TypesOfOverhang_Overhang) ||
-               (overhangTypeForCylinders != TypesOfOverhang::TypesOfOverhang_Overhang &&
-                overhangTypeForCylindersRef == TypesOfOverhang::TypesOfOverhang_Overhang) )
-          {
-
-
-            
-
-            continue;
-          }
-        }
-
         if (bCheckNormals) {
           // get normal of checked face using the same parameter on edge
           gp_Dir aDN2;
@@ -2378,7 +2395,47 @@ bool asiAlgo_UnifySameDomain::IntUnifyFaces(const TopoDS_Shape&                 
           }
         }
         //
-        if (IsSameDomain(aFace,aCheckedFace, myLinTol, myAngTol)) {
+        if (IsSameDomain(aFace,aCheckedFace, myLinTol, myAngTol))
+        {
+          if (mySkipOverhangingCylinders)
+          {
+            asiAlgo_Utils::Range::t_ranges rangesRelativeToRef;
+            TypesOfOverhang overhangTypeForCylinders = TypesOfOverhang::TypesOfOverhang_None;
+            TopLoc_Location aCheckedFaceLocation;
+            Handle(Geom_Surface) aCheckedFaceSurface = BRep_Tool::Surface(aCheckedFace, aCheckedFaceLocation);
+            aCheckedFaceSurface = ClearRts(aCheckedFaceSurface);
+            if (!Handle(Geom_CylindricalSurface)::DownCast(aCheckedFaceSurface).IsNull() && !myInitAAG.IsNull())
+            {
+              checkOverhangingCylinders(aCheckedFace,
+                                        Handle(Geom_CylindricalSurface)::DownCast(aCheckedFaceSurface),
+                                        Handle(Geom_CylindricalSurface)::DownCast(aBaseSurface),
+                                        myInitAAG,
+                                        overhangTypeForCylinders,
+                                        rangesRelativeToRef);
+            }
+
+            if ( (overhangTypeForCylinders == TypesOfOverhang::TypesOfOverhang_Overhang &&
+                  overhangTypeForCylindersRef != TypesOfOverhang::TypesOfOverhang_Overhang) ||
+                 (overhangTypeForCylinders != TypesOfOverhang::TypesOfOverhang_Overhang &&
+                  overhangTypeForCylindersRef == TypesOfOverhang::TypesOfOverhang_Overhang) )
+            {
+              asiAlgo_Utils::Range::t_ranges resultRanges;
+
+              if (overhangTypeForCylinders == TypesOfOverhang::TypesOfOverhang_Overhang)
+              {
+                ClearRanges(refRangesRelativeToRef, rangesRelativeToRef, resultRanges);
+              }
+              else
+              {
+                ClearRanges(rangesRelativeToRef, refRangesRelativeToRef, resultRanges);
+              }
+
+              if (!resultRanges.empty())
+              {
+                continue;
+              }
+            }
+          }
 
           if (AddOrdinaryEdges(edges,aCheckedFace,dummy)) {
             // sequence edges is modified
@@ -3384,7 +3441,8 @@ void asiAlgo_UnifySameDomain::
                             const Handle(Geom_CylindricalSurface)& cylinderSurf,
                             const Handle(Geom_CylindricalSurface)& refCylinderSurf,
                             const Handle(asiAlgo_AAG)&             aag,
-                            TypesOfOverhang&                       overhangType)
+                            TypesOfOverhang&                       overhangType,
+                            asiAlgo_Utils::Range::t_ranges&        rangesRelativeToRef)
 {
   overhangType = TypesOfOverhang_None;
 
@@ -3396,6 +3454,7 @@ void asiAlgo_UnifySameDomain::
   ShapeAnalysis_Edge sae;
   ShapeAnalysis_Curve sac;
 
+  double vLevel = 0.0;
   asiAlgo_Utils::Range::t_ranges globalRanges;
   {
 
@@ -3419,6 +3478,7 @@ void asiAlgo_UnifySameDomain::
     B.Get(umin, vmin, umax, vmax);
 
     globalRanges.push_back(asiAlgo_Utils::Range::t_range(umin, umax));
+    vLevel = vmin;
   }
 
   const gp_Dir refDir = cylinderSurf->Axis().Direction();
@@ -3513,12 +3573,12 @@ void asiAlgo_UnifySameDomain::
     }
   }
 
+  asiAlgo_Utils::Range::t_ranges resultRanges;
   if (!hasUEdgeRanges.empty())
   {
     asiAlgo_Utils::Range::t_ranges mergedRanges;
     MergeRanges(hasUEdgeRanges, mergedRanges);
 
-    asiAlgo_Utils::Range::t_ranges resultRanges;
     ClearRanges(globalRanges, mergedRanges, resultRanges);
 
     if (!resultRanges.empty())
@@ -3529,5 +3589,98 @@ void asiAlgo_UnifySameDomain::
     {
       overhangType = TypesOfOverhang_Overhang;
     }
+  }
+  else
+  {
+    resultRanges = globalRanges;
+  }
+
+  gp_Ax1 cylRefAx = refCylinderSurf->Axis();
+  gp_Vec xRefDir = refCylinderSurf->Cylinder().XAxis().Direction();
+  asiAlgo_Utils::Range::t_ranges::const_iterator itGRs = globalRanges.cbegin();
+  for (; itGRs != globalRanges.cend(); ++itGRs)
+  {
+    const asiAlgo_Utils::Range::t_range& range = *itGRs;
+
+    const double diff = std::abs(range.second - range.first);
+
+    if (diff >= 2.0 * M_PI - Precision::Angular())
+    {
+      rangesRelativeToRef.push_back(asiAlgo_Utils::Range::t_range(0.0, 2.0 * M_PI));
+      continue;
+    }
+
+    gp_Pnt pnt = cylinderSurf->Value(range.first, vLevel);
+    gp_Pnt projection;
+    double param;
+    GetProjOfPointOnLine(pnt, cylRefAx, projection, param);
+    gp_Vec vec = pnt.XYZ() - projection.XYZ();
+    double angle = xRefDir.AngleWithRef(vec, cylRefAx.Direction());
+
+    gp_Pnt pntSmallDiff = cylinderSurf->Value(range.first + SHIFT, vLevel);
+    gp_Pnt projectionSmallDiff;
+    GetProjOfPointOnLine(pntSmallDiff, cylRefAx, projectionSmallDiff, param);
+    gp_Vec vecSmallDiff = pntSmallDiff.XYZ() - projectionSmallDiff.XYZ();
+    double angleSmallDiff = xRefDir.AngleWithRef(vecSmallDiff, cylRefAx.Direction());
+
+    if (angle < 0.0 && angleSmallDiff > 0.0)
+    {
+      angleSmallDiff -= 2.0 * M_PI;
+    }
+    else if (angle > 0.0 && angleSmallDiff < 0.0)
+    {
+      angleSmallDiff += 2.0 * M_PI;
+    }
+
+    if (angleSmallDiff < angle)
+    {
+      pnt = cylinderSurf->Value(range.second, vLevel);
+      GetProjOfPointOnLine(pnt, cylRefAx, projection, param);
+      vec = pnt.XYZ() - projection.XYZ();
+      angle = xRefDir.AngleWithRef(vec, cylRefAx.Direction());
+    }
+
+    while (angle > 0.0)
+    {
+      if (std::abs(angle) < Precision::Angular())
+      {
+        angle = 0.0;
+        break;
+      }
+
+      if (angle - 2.0 * M_PI < 0.0)
+      {
+        break;
+      }
+
+      angle -= 2.0 * M_PI;
+    }
+
+    while (angle < 0.0)
+    {
+      if (std::abs(angle) < Precision::Angular())
+      {
+        angle = 0.0;
+        break;
+      }
+
+      angle += 2.0 * M_PI;
+    }
+
+    if (angle + diff > 2.0 * M_PI)
+    {
+      rangesRelativeToRef.push_back(asiAlgo_Utils::Range::t_range(angle, 2.0 * M_PI));
+      rangesRelativeToRef.push_back(asiAlgo_Utils::Range::t_range(0.0, diff - (2.0 * M_PI - angle)));
+    }
+    else
+    {
+      rangesRelativeToRef.push_back(asiAlgo_Utils::Range::t_range(angle, angle + diff));
+    }
+  }
+
+  {
+    asiAlgo_Utils::Range::t_ranges mergedRanges;
+    MergeRanges(rangesRelativeToRef, mergedRanges);
+    rangesRelativeToRef = mergedRanges;
   }
 }

@@ -190,7 +190,8 @@ protected:
                                  const Handle(Geom_CylindricalSurface)& cylinderSurf,
                                  const Handle(Geom_CylindricalSurface)& refCylinderSurf,
                                  const Handle(asiAlgo_AAG)&             aag,
-                                 TypesOfOverhang&                       overhangType);
+                                 TypesOfOverhang&                       overhangType,
+                                 asiAlgo_Utils::Range::t_ranges&        rangesRelativeToRef);
 
 private:
 
