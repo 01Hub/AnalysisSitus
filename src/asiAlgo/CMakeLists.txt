@@ -92,6 +92,7 @@ set (aux_H_FILES
   auxiliary/asiAlgo_ClassifyPointSolid.h
   auxiliary/asiAlgo_CodeReporter.h
   auxiliary/asiAlgo_Collections.h
+  auxiliary/asiAlgo_CollectSolids.h
   auxiliary/asiAlgo_CompleteEdgeLoop.h
   auxiliary/asiAlgo_ComputeNegativeVolume.h
   auxiliary/asiAlgo_ComputeOutline.h
@@ -153,6 +154,7 @@ set (aux_CPP_FILES
   auxiliary/asiAlgo_CheckValidity.cpp
   auxiliary/asiAlgo_Classifier.cpp
   auxiliary/asiAlgo_ClassifyPointFace.cpp
+  auxiliary/asiAlgo_CollectSolids.cpp
   auxiliary/asiAlgo_CompleteEdgeLoop.cpp
   auxiliary/asiAlgo_ComputeNegativeVolume.cpp
   auxiliary/asiAlgo_ComputeOutline.cpp

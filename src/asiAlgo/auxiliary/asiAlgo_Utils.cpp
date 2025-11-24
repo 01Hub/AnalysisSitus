@@ -7467,3 +7467,49 @@ bool asiAlgo_Utils::IntersectSurfaces(const TopoDS_Face&                   F1,
 
   return true;
 }
+
+//-----------------------------------------------------------------------------
+
+int asiAlgo_Utils::FindNonmanifoldFaces(const TopoDS_Shape&         shape,
+                                        asiAlgo_IndexedMapOfTShape& nmFaces,
+                                        asiAlgo_IndexedMapOfTShape& mFaces,
+                                        ActAPI_PlotterEntry         plotter)
+{
+  typedef NCollection_DataMap<TopoDS_Shape,
+                              int,
+                              asiAlgo_ShapePartnerHasher> t_faceCountMap;
+
+  t_faceCountMap faceCountMap;
+
+  // Count faces.
+  for ( TopExp_Explorer fexp(shape, TopAbs_FACE);
+        fexp.More(); fexp.Next() )
+  {
+    const TopoDS_Face& face = TopoDS::Face( fexp.Current() );
+
+    int *pCount = faceCountMap.ChangeSeek(face);
+    //
+    if ( pCount == nullptr )
+      faceCountMap.Bind(face, 1);
+    else
+      (*pCount)++;
+  }
+
+  int nmCount = 0;
+  //
+  for ( t_faceCountMap::Iterator fit(faceCountMap);
+        fit.More(); fit.Next() )
+  {
+    if ( fit.Value() > 1 )
+    {
+      nmCount++;
+      nmFaces.Add( fit.Key() );
+    }
+    else
+    {
+      mFaces.Add( fit.Key() );
+    }
+  }
+
+  return nmCount;
+}

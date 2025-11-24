@@ -2864,6 +2864,18 @@ namespace asiAlgo_Utils
                       const TopoDS_Face&                   F2,
                       Handle(asiAlgo_IntersectionCurveSS)& res);
 
+  //! Finds all internal (nonmanifold) faces in the passed shape.
+  //! \param[in]  shape   the shape of interest.
+  //! \param[out] nmFaces the collected nonmanifold faces.
+  //! \param[out] mFaces  the collected manifold faces.
+  //! \param[in]  plotter the imperative plotter.
+  //! \return the number of detected nonmanifold faces.
+  asiAlgo_EXPORT int
+    FindNonmanifoldFaces(const TopoDS_Shape&         shape,
+                         asiAlgo_IndexedMapOfTShape& nmFaces,
+                         asiAlgo_IndexedMapOfTShape& mFaces,
+                         ActAPI_PlotterEntry         plotter = nullptr);
+
 } // asiAlgo_Utils namespace.
 
 #endif

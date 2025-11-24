@@ -1,0 +1,24 @@
+# Set working variables.
+set datafile private/partitions/kaplan-flange.brep
+
+set ref_num 8
+
+# Read input geometry.
+set datadir $env(ASI_TEST_DATA)
+clear; load-brep $datadir/$datafile
+fit
+
+vdump -filename "${imagedir}/${test_image}_1.png"
+
+# Check nonmanifold faces.
+set num [check-nonmanifold-faces]
+
+clear-part
+set-as-part
+
+vdump -filename "${imagedir}/${test_image}_2.png"
+
+# Verify result.
+if { $num != $ref_num } {
+  error "Unexpected number of nonmanifold faces ($ref_num expected while $num returned)."
+}

@@ -55,6 +55,7 @@
 #include <asiAlgo_CheckDihedralAngle.h>
 #include <asiAlgo_CheckValidity.h>
 #include <asiAlgo_CheckVertexVexity.h>
+#include <asiAlgo_CollectSolids.h>
 #include <asiAlgo_CompleteEdgeLoop.h>
 #include <asiAlgo_ComputeNegativeVolume.h>
 #include <asiAlgo_ExtractFeatures.h>
@@ -5664,6 +5665,64 @@ int ENGINE_GetPartHash(const Handle(asiTcl_Interp)& interp,
 
 //-----------------------------------------------------------------------------
 
+int ENGINE_CheckNonmanifoldFaces(const Handle(asiTcl_Interp)& interp,
+                                 int                          argc,
+                                 const char**                 argv)
+{
+  (void) argc;
+  (void) argv;
+
+  // Get Part Node.
+  Handle(asiData_PartNode) partNode = cmdEngine::model->GetPartNode();
+  //
+  if ( partNode.IsNull() || !partNode->IsWellFormed() )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "Part is not initialized.");
+    return TCL_ERROR;
+  }
+
+  asiAlgo_IndexedMapOfTShape nmFaces, mFaces;
+
+  (*interp) << asiAlgo_Utils::FindNonmanifoldFaces( partNode->GetShape(),
+                                                    nmFaces,
+                                                    mFaces,
+                                                    interp->GetPlotter() );
+
+  for ( int k = 1; k <= nmFaces.Extent(); ++k )
+    interp->GetPlotter().DRAW_SHAPE( nmFaces(k), Color_Red, 1., false, "nonManifold" );
+
+  return TCL_OK;
+}
+
+//-----------------------------------------------------------------------------
+
+int ENGINE_CollectSolids(const Handle(asiTcl_Interp)& interp,
+                         int                          argc,
+                         const char**                 argv)
+{
+  (void) argc;
+  (void) argv;
+
+  // Get Part Node.
+  Handle(asiData_PartNode) partNode = cmdEngine::model->GetPartNode();
+  //
+  if ( partNode.IsNull() || !partNode->IsWellFormed() )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "Part is not initialized.");
+    return TCL_ERROR;
+  }
+
+  asiAlgo_CollectSolids collect( interp->GetProgress(),
+                                 interp->GetPlotter() );
+
+  asiAlgo_IndexedMapOfTShape solids;
+  collect( partNode->GetShape(), solids );
+
+  return TCL_OK;
+}
+
+//-----------------------------------------------------------------------------
+
 void cmdEngine::Commands_Inspection(const Handle(asiTcl_Interp)&      interp,
                                     const Handle(Standard_Transient)& cmdEngine_NotUsed(data))
 {
@@ -6303,4 +6362,20 @@ void cmdEngine::Commands_Inspection(const Handle(asiTcl_Interp)&      interp,
     "\t Computes a quasi-unique hash code for the active part.",
     //
     __FILE__, group, ENGINE_GetPartHash);
+
+  //-------------------------------------------------------------------------//
+  interp->AddCommand("check-nonmanifold-faces",
+    //
+    "check-nonmanifold-faces\n"
+    "\t Finds all nonmanifold faces in the active part.",
+    //
+    __FILE__, group, ENGINE_CheckNonmanifoldFaces);
+
+  //-------------------------------------------------------------------------//
+  interp->AddCommand("collect-solids",
+    //
+    "collect-solids\n"
+    "\t Collects closed solids in the active part.",
+    //
+    __FILE__, group, ENGINE_CollectSolids);
 }

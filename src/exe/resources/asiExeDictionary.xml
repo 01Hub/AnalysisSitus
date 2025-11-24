@@ -53,6 +53,12 @@
     <description>Allowed part rotation.</description>
   </datum>
 
+  <datum id="Part_Clusterize" format="" label="Clusterize">
+    <domain type="Bool" />
+    <ui widget="CheckBox" />
+    <description>Indicates whether to unite this part in clusters.</description>
+  </datum>
+
   <datum id="Dx" format="%5.3x" label="Dx">
     <dimensions>
       <dimension name="extra" value="mm" />
