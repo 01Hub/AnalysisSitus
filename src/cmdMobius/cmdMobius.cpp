@@ -47,6 +47,7 @@
 #include <asiAlgo_MeshMerge.h>
 #include <asiAlgo_MeshOrient.h>
 #include <asiAlgo_MeshSmooth.h>
+#include <asiAlgo_PolygonDecompose.h>
 #include <asiAlgo_RTCD.h>
 #include <asiAlgo_Timer.h>
 
@@ -2662,6 +2663,151 @@ int MOBIUS_POLY_DecimatePolygon(const Handle(asiTcl_Interp)& interp,
 
 //-----------------------------------------------------------------------------
 
+int MOBIUS_POLY_DecomposePolygon(const Handle(asiTcl_Interp)& interp,
+                                 int                          argc,
+                                 const char**                 argv)
+{
+#if defined USE_MOBIUS
+  Handle(asiEngine_Model)
+    M = Handle(asiEngine_Model)::DownCast( interp->GetModel() );
+
+  interp->GetProgress().SendLogMessage(LogNotice(Normal) << "Decomposing with the PolyPartition algorithm.");
+
+  /* =====================
+   *  Get the target face.
+   * ===================== */
+
+  Handle(asiAlgo_AAG) G = M->GetPartNode()->GetAAG();
+  //
+  if ( G.IsNull() )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "Part's AAG is null.");
+    return TCL_ERROR;
+  }
+
+  // Access selected faces (if any).
+  asiAlgo_Feature selected;
+  //
+  asiEngine_Part partApi(M, (cmdMobius::cf && cmdMobius::cf->ViewerPart) ? cmdMobius::cf->ViewerPart->PrsMgr() 
+                                                                         : nullptr);
+  //
+  if ( !cmdMobius::cf.IsNull() )
+  {
+    partApi.GetHighlightedFaces(selected);
+  }
+
+  int fid = 0;
+  TCollection_AsciiString fidStr;
+  if ( interp->GetKeyValue(argc, argv, "fid", fidStr) )
+  {
+    fid = fidStr.IntegerValue();
+  }
+
+  if ( fid >= 1 )
+  {
+    selected.Add(fid);
+  }
+
+  if ( !selected.Extent() == 1 )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "Please, select exactly one face to proceed with this command.");
+    return TCL_ERROR;
+  }
+
+  const TopoDS_Face& face = G->GetFace( selected.GetMinimalMapped() );
+
+  // Only planar faces are supported.
+  Handle(Geom_Plane) plane;
+  //
+  if ( !asiAlgo_Utils::IsPlanar(face, plane, false) )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "The target face should be planar.");
+    return TCL_ERROR;
+  }
+
+  /* =====================
+   *  Discretize the face.
+   * ===================== */
+
+  // Find out which wire is the outer one.
+  TopoDS_Wire ow = asiAlgo_Utils::ComputeOuterWire(face);
+
+  // Construct a new discrete part.
+  t_ptr<geom_PolygonPart> mbPart = new geom_PolygonPart;
+
+  polygon::Decompose decompose( interp->GetProgress(),
+                                interp->GetPlotter() );
+
+  std::vector< t_ptr<geom_Polygon> > result;
+
+  // Discretize wires.
+  for ( TopExp_Explorer exp(face.Oriented(TopAbs_FORWARD), TopAbs_WIRE); exp.More(); exp.Next() )
+  {
+    const TopoDS_Wire& w = TopoDS::Wire( exp.Current() );
+
+    if ( !w.IsPartner(ow) )
+      continue;
+
+    TopoDS_Wire polyWire;
+
+    asiAlgo_ConvertCurve::Convert2Polyline(w, polyWire);
+
+    // Construct a new polygon.
+    t_ptr<geom_Polygon> mbPolygon = new geom_Polygon;
+
+    // Turn the polygonal wire into a Mobius polygon.
+    for ( BRepTools_WireExplorer wexp(polyWire); wexp.More(); wexp.Next() )
+    {
+      const TopoDS_Vertex& V = wexp.CurrentVertex();
+      gp_Pnt               P = BRep_Tool::Pnt(V);
+
+      // Project `P` onto a plane.
+      double u, v;
+      gp_Pln pln = plane->Pln();
+      ElSLib::Parameters(pln, P, u, v);
+
+      // Populate the polygon.
+      mbPolygon->AddPole( t_uv(u, v) );
+    }
+
+    // Apply RDP.
+    double eps = 0.;
+    //
+    if ( interp->GetKeyValue(argc, argv, "eps", eps) )
+    {
+      mbPolygon = mbPolygon->Simplify(eps);
+    }
+
+    if ( !decompose( mbPolygon, result, interp->HasKeyword(argc, argv, "idle") ) )
+    {
+      interp->GetPlotter().DRAW_SHAPE(cascade::GetOpenCascadeFace(mbPolygon), Color_Red, 1., true, "faulty");
+
+      PRINT_ERROR("Cannot decompose a polygon into convex pieces.");
+    }
+  }
+
+  // Draw.
+  for ( const auto& res : result )
+  {
+    interp->GetPlotter().DRAW_SHAPE(cascade::GetOpenCascadeFace(res), Color_Default, 1., true, "pgon");
+  }
+
+  // Return the number of decomposed polygons.
+  (*interp) << (int) ( result.size() );
+
+  return TCL_OK;
+#else
+  (void) argc;
+  (void) argv;
+
+  interp->GetProgress().SendLogMessage(LogErr(Normal) << "Mobius is not available.");
+
+  return TCL_ERROR;
+#endif
+}
+
+//-----------------------------------------------------------------------------
+
 void cmdMobius::Factory(const Handle(asiTcl_Interp)&      interp,
                         const Handle(Standard_Transient)& data)
 {
@@ -2911,6 +3057,14 @@ void cmdMobius::Factory(const Handle(asiTcl_Interp)&      interp,
     "\t Decimates a polygonal representation of the passed face.",
     //
     __FILE__, group, MOBIUS_POLY_DecimatePolygon);
+
+  //-------------------------------------------------------------------------//
+  interp->AddCommand("poly-decompose-polygon",
+    //
+    "poly-decompose-polygon [-fid <fid>] [-eps <eps>] [-idle]\n"
+    "\t Decomposes a polygonal representation of the passed face into convex subpolygons.",
+    //
+    __FILE__, group, MOBIUS_POLY_DecomposePolygon);
 }
 
 // Declare entry point PLUGINFACTORY

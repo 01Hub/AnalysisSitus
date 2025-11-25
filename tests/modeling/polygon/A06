@@ -1,0 +1,18 @@
+# CAD file.
+set datafile public/cad/flat-patterns/flat-pattern_03.brep
+set refConvexNum 46
+set fid          1
+set eps          0.5
+
+# Read input geometry.
+set datadir $env(ASI_TEST_DATA)
+clear; load-part $datadir/$datafile
+
+# Convex decomposition.
+set convexNum [poly-decompose-polygon -fid 1 -eps $eps]
+set-as-part
+vdump -filename "${imagedir}/${test_image}_1.png"
+
+if { $convexNum != $refConvexNum } {
+  error "Expected ${refConvexNum} convex polygons but returned ${convexNum}."
+}

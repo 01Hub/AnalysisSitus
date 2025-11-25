@@ -630,6 +630,19 @@ set (points_CPP_FILES
 )
 
 #------------------------------------------------------------------------------
+# Polygon
+#------------------------------------------------------------------------------
+
+set (polygon_H_FILES
+  polygon/asiAlgo_PolygonDecompose.h
+  polygon/polypartition.h
+)
+set (polygon_CPP_FILES
+  polygon/asiAlgo_PolygonDecompose.cpp
+  polygon/polypartition.cpp
+)
+
+#------------------------------------------------------------------------------
 # Reverse engineering
 #------------------------------------------------------------------------------
 
@@ -962,6 +975,14 @@ foreach (FILE ${points_CPP_FILES})
   source_group ("Source Files\\Points" FILES "${FILE}")
 endforeach (FILE)
 
+foreach (FILE ${polygon_H_FILES})
+  source_group ("Header Files\\Polygon" FILES "${FILE}")
+endforeach (FILE)
+
+foreach (FILE ${polygon_CPP_FILES})
+  source_group ("Source Files\\Polygon" FILES "${FILE}")
+endforeach (FILE)
+
 foreach (FILE ${re_H_FILES})
   source_group ("Header Files\\RE" FILES "${FILE}")
 endforeach (FILE)
@@ -1015,6 +1036,7 @@ set (asiAlgo_include_dir_loc "${CMAKE_CURRENT_SOURCE_DIR};\
   ${CMAKE_CURRENT_SOURCE_DIR}/mesh;\
   ${CMAKE_CURRENT_SOURCE_DIR}/opt;\
   ${CMAKE_CURRENT_SOURCE_DIR}/points;\
+  ${CMAKE_CURRENT_SOURCE_DIR}/polygon;\
   ${CMAKE_CURRENT_SOURCE_DIR}/re;\
   ${CMAKE_CURRENT_SOURCE_DIR}/gcs;\
   ${CMAKE_CURRENT_SOURCE_DIR}/utils;")
@@ -1079,6 +1101,7 @@ add_library (asiAlgo SHARED
   ${mesh_H_FILES}        ${mesh_CPP_FILES}
   ${opt_H_FILES}         ${opt_CPP_FILES}
   ${points_H_FILES}      ${points_CPP_FILES}
+  ${polygon_H_FILES}     ${polygon_CPP_FILES}
   ${re_H_FILES}          ${re_CPP_FILES}
   ${utils_H_FILES}       ${utils_CPP_FILES}
   ${discr_H_FILES}       ${discr_CPP_FILES}
@@ -1208,6 +1231,7 @@ install (FILES ${interop_H_FILES}     DESTINATION ${SDK_INSTALL_SUBDIR}include)
 install (FILES ${mesh_H_FILES}        DESTINATION ${SDK_INSTALL_SUBDIR}include)
 install (FILES ${opt_H_FILES}         DESTINATION ${SDK_INSTALL_SUBDIR}include)
 install (FILES ${points_H_FILES}      DESTINATION ${SDK_INSTALL_SUBDIR}include)
+install (FILES ${polygon_H_FILES}     DESTINATION ${SDK_INSTALL_SUBDIR}include)
 install (FILES ${re_H_FILES}          DESTINATION ${SDK_INSTALL_SUBDIR}include)
 install (FILES ${utils_H_FILES}       DESTINATION ${SDK_INSTALL_SUBDIR}include)
 install (FILES ${discr_H_FILES}       DESTINATION ${SDK_INSTALL_SUBDIR}include)
