@@ -32,6 +32,7 @@
 #include "cmdEngine.h"
 
 // asiEngine includes
+#include <asiEngine_IV.h>
 #include <asiEngine_Part.h>
 
 // asiTcl includes
@@ -70,6 +71,7 @@
 
 // asiData includes
 #include <asiData_IVCurveNode.h>
+#include <asiData_IVNode.h>
 #include <asiData_IVPointSetNode.h>
 #include <asiData_IVSurfaceNode.h>
 #include <asiData_IVTopoItemNode.h>
@@ -3829,6 +3831,34 @@ int ENGINE_ClearPart(const Handle(asiTcl_Interp)& interp,
 
 //-----------------------------------------------------------------------------
 
+int ENGINE_ClearIV(const Handle(asiTcl_Interp)& interp,
+                   int                          argc,
+                   const char**                 argv)
+{
+  if ( argc != 1 )
+  {
+    return interp->ErrorOnWrongArgs(argv[0]);
+  }
+
+  // Modify Data Model.
+  cmdEngine::model->OpenCommand();
+  {
+    asiEngine_IV(cmdEngine::model).Clean_All();
+  }
+  cmdEngine::model->CommitCommand();
+
+  // Update UI.
+  if ( cmdEngine::cf && cmdEngine::cf->ViewerPart )
+  {
+    cmdEngine::cf->ViewerPart->PrsMgr()->Actualize(cmdEngine::model->GetIVNode(), true);
+    cmdEngine::cf->ObjectBrowser->Populate();
+  }
+
+  return TCL_OK;
+}
+
+//-----------------------------------------------------------------------------
+
 int ENGINE_OrientPart(const Handle(asiTcl_Interp)& interp,
                       int                          argc,
                       const char**                 argv)
@@ -4990,6 +5020,14 @@ void cmdEngine::Commands_Editing(const Handle(asiTcl_Interp)&      interp,
     "\t Resets part shape to empty state.",
     //
     __FILE__, group, ENGINE_ClearPart);
+
+    //-------------------------------------------------------------------------//
+  interp->AddCommand("clear-iv",
+    //
+    "clear-iv\n"
+    "\t Cleans up IV objects.",
+    //
+    __FILE__, group, ENGINE_ClearIV);
 
   //-------------------------------------------------------------------------//
   interp->AddCommand("orient-part",

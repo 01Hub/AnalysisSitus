@@ -100,7 +100,8 @@ namespace
                    const int                          height,
                    const Quantity_Color&              shapeColor,
                    const Quantity_Color&              bgColor,
-                   const Graphic3d_TypeOfShadingModel dm)
+                   const Graphic3d_TypeOfShadingModel dm,
+                   const V3d_TypeOfOrientation        ori = V3d_XposYnegZpos)
   {
 #ifdef _WIN32
     Handle(Aspect_DisplayConnection)
@@ -155,7 +156,7 @@ namespace
     //* View setup
     view->SetWindow(win);
     view->SetComputedMode(false);
-    view->SetProj(V3d_XposYnegZpos);
+    view->SetProj(ori);
     view->AutoZFit();
 
     //* AIS context
@@ -176,7 +177,7 @@ namespace
     shapePrs->Attributes()->ShadingAspect()->Aspect()->SetShadingModel(dm);
 
     Handle(Prs3d_LineAspect)
-      lineAspect = new Prs3d_LineAspect(Quantity_Color(Quantity_NOC_BLACK), Aspect_TOL_SOLID, 1.0);
+      lineAspect = new Prs3d_LineAspect(Quantity_Color(Quantity_NOC_BLACK), Aspect_TOL_SOLID, 2.0);
     //
     shapePrs->Attributes()->SetFaceBoundaryAspect(lineAspect);
     shapePrs->Attributes()->SetFreeBoundaryAspect(lineAspect);
@@ -209,10 +210,11 @@ namespace
                        const std::string&                 filename,
                        const Quantity_Color&              shapeColor,
                        const Quantity_Color&              bgColor,
-                       const Graphic3d_TypeOfShadingModel dm)
+                       const Graphic3d_TypeOfShadingModel dm,
+                       const V3d_TypeOfOrientation        ori = V3d_XposYnegZpos)
   {
     Handle(Image_AlienPixMap)
-      pixmap = GeneratePixmap(shape, width, height, shapeColor, bgColor, dm);
+      pixmap = GeneratePixmap(shape, width, height, shapeColor, bgColor, dm, ori);
 
     if ( pixmap.IsNull() )
       return false;
@@ -788,13 +790,13 @@ static int dmeminfo (const Handle(asiTcl_Interp)& interp,
 //-----------------------------------------------------------------------------
 
 int vdump(const Handle(asiTcl_Interp)& interp,
-          int                          n,
-          const char**                 a)
+          int                          argc,
+          const char**                 argv)
 {
   // Read the target filename.
   std::string filename;
   //
-  if ( !interp->GetKeyValue( n, a, "filename", filename ) )
+  if ( !interp->GetKeyValue( argc, argv, "filename", filename ) )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "Filename is not provided.");
     return TCL_ERROR;
@@ -806,11 +808,11 @@ int vdump(const Handle(asiTcl_Interp)& interp,
                            0.0 / 255.0 };
   int k = -1;
   //
-  if ( interp->HasKeyword( n, a, "color", k ) )
+  if ( interp->HasKeyword( argc, argv, "color", k ) )
   {
-    shapeRgb[0] = atof( a[++k] );
-    shapeRgb[1] = atof( a[++k] );
-    shapeRgb[2] = atof( a[++k] );
+    shapeRgb[0] = atof( argv[++k] );
+    shapeRgb[1] = atof( argv[++k] );
+    shapeRgb[2] = atof( argv[++k] );
   }
 
   // Read image size. The default is 1024x1024 to work on limited devices and
@@ -831,26 +833,26 @@ int vdump(const Handle(asiTcl_Interp)& interp,
   double w = 1024.;
   //
   k = -1;
-  if ( interp->HasKeyword( n, a, "height", k ) )
+  if ( interp->HasKeyword( argc, argv, "height", k ) )
   {
-    h = atof( a[++k] );
+    h = atof( argv[++k] );
   }
 
   k = -1;
-  if ( interp->HasKeyword( n, a, "width", k ) )
+  if ( interp->HasKeyword( argc, argv, "width", k ) )
   {
-    w = atof( a[++k] );
+    w = atof( argv[++k] );
   }
 
   // Read background color.
   double bgRgb[3] = { 0., 0., 0. }; // black is the default
   k = -1;
   //
-  if ( interp->HasKeyword( n, a, "bgcolor", k) )
+  if ( interp->HasKeyword( argc, argv, "bgcolor", k) )
   {
-    bgRgb[0] = atof( a[++k] );
-    bgRgb[1] = atof( a[++k] );
-    bgRgb[2] = atof( a[++k] );
+    bgRgb[0] = atof( argv[++k] );
+    bgRgb[1] = atof( argv[++k] );
+    bgRgb[2] = atof( argv[++k] );
   }
 
   // Get shape to make picture of.
@@ -916,7 +918,8 @@ int vdump(const Handle(asiTcl_Interp)& interp,
                                       Quantity_TOC_RGB),
                        Quantity_Color(bgRgb[0], bgRgb[1], bgRgb[2],
                                       Quantity_TOC_RGB),
-                       Graphic3d_TypeOfShadingModel_DEFAULT );
+                       Graphic3d_TypeOfShadingModel_DEFAULT,
+                       interp->HasKeyword(argc, argv, "top") ? V3d_Zpos : V3d_XposYnegZpos );
   }
 
   return TCL_OK;

@@ -34,19 +34,19 @@
 // asiAlgo includes
 #include "asiAlgo_Timer.h"
 
-#include <list>
+// PolyPartition includes
+#include "polypartition.h"
 
-#include <stdio.h>
-#include <limits>
+// Standard includes
 #include <list>
 
 using namespace asiAlgo::polygon;
 using namespace mobius;
 
-#include "polypartition.h"
-
 namespace
 {
+  //! Converts the passed Mobius polygon to the polygon of
+  //! PolyPartition data type.
   void convert(const t_ptr<geom_Polygon>& mbPolygon,
                TPPLPoly&                  res)
   {
@@ -63,6 +63,8 @@ namespace
     }
   }
 
+  //! Converts the passed PolyPartition polygon to the Mobius
+  //! data structure.
   t_ptr<geom_Polygon> convert(const TPPLPoly& polygon)
   {
     const int nbPoints = polygon.GetNumPoints();
@@ -113,34 +115,33 @@ bool Decompose::operator()(const t_ptr<geom_Polygon>&          pgon,
   //ReadPolyList("C:/Users/serge/Desktop/test_input.txt", &testpolys);
 
  /* printf("Testing Triangulate_EC: ");
-  pp.Triangulate_EC(&testpolys, &result);
-  DrawPolyList(&result, m_plotter);
+    pp.Triangulate_EC(&testpolys, &result);
+    DrawPolyList(&result, m_plotter);
 
-  result.clear();
-  expectedResult.clear();
+    result.clear();
+    expectedResult.clear();
 
-  printf("Testing Triangulate_OPT: ");
-  pp.Triangulate_OPT(&(*testpolys.begin()), &result);
-  DrawPolyList(&result, m_plotter);
+    printf("Testing Triangulate_OPT: ");
+    pp.Triangulate_OPT(&(*testpolys.begin()), &result);
+    DrawPolyList(&result, m_plotter);
 
-  result.clear();
-  expectedResult.clear();
+    result.clear();
+    expectedResult.clear();
 
-  printf("Testing Triangulate_MONO: ");
-  pp.Triangulate_MONO(&testpolys, &result);
-  DrawPolyList(&result, m_plotter);
+    printf("Testing Triangulate_MONO: ");
+    pp.Triangulate_MONO(&testpolys, &result);
+    DrawPolyList(&result, m_plotter);
 
-  result.clear();
-  expectedResult.clear();
+    result.clear();
+    expectedResult.clear();
 
-  printf("Testing ConvexPartition_HM: ");
-  pp.ConvexPartition_HM(&testpolys, &result);
-  DrawPolyList(&result, m_plotter);
+    printf("Testing ConvexPartition_HM: ");
+    pp.ConvexPartition_HM(&testpolys, &result);
+    DrawPolyList(&result, m_plotter);
 
-  result.clear();
-  expectedResult.clear();*/
-
-  printf("Testing ConvexPartition_OPT: ");
+    result.clear();
+    expectedResult.clear();
+  */
 
   TIMER_NEW
   TIMER_GO
