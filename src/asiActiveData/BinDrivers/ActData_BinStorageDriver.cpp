@@ -38,6 +38,8 @@
 
 // OCCT includes
 #include <BinDrivers.hxx>
+#include <BinMNaming_NamedShapeDriver.hxx>
+#include <TNaming_NamedShape.hxx>
 
 #undef COUT_DEBUG
 
@@ -55,6 +57,15 @@ ActData_BinStorageDriver::AttributeDrivers(const Handle(Message_Messenger)& theM
 {
   // Standard drivers
   Handle(BinMDF_ADriverTable) aTable = BinDrivers::AttributeDrivers(theMsgDriver);
+
+  // Make sure to pass triangulation through.
+  Handle(BinMDF_ADriver) nsDriver;
+  aTable->GetDriver(STANDARD_TYPE(TNaming_NamedShape), nsDriver);
+  //
+  if ( !nsDriver.IsNull() )
+  {
+    Handle(BinMNaming_NamedShapeDriver)::DownCast(nsDriver)->SetWithTriangles(true);
+  }
 
   // Custom drivers
   ActData_BinDrivers::AddDrivers(aTable, theMsgDriver);
