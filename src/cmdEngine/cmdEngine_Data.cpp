@@ -588,10 +588,35 @@ int ENGINE_SetAsPart(const Handle(asiTcl_Interp)& interp,
     // Set shape to convert.
     shapeToSet = shapeParam->GetShape();
   }
-  else if ( argc == 1 )
+  else if ( argc == 1 ) // Pass all supported IV objects to the active part.
   {
     TopoDS_Compound allShapes;
     BRep_Builder().MakeCompound(allShapes);
+
+    // Collect all IV points.
+    {
+      Handle(ActAPI_IPartition)
+        P = cmdEngine::model->Partition(asiEngine_Model::Partition_IV_PointSet);
+      //
+      for ( ActData_BasePartition::Iterator pit(P); pit.More(); pit.Next() )
+      {
+        Handle(asiData_IVPointSetNode)
+          ptsNode = Handle(asiData_IVPointSetNode)::DownCast( pit.Value() );
+        //
+        if ( ptsNode.IsNull() )
+          continue;
+
+        Handle(asiAlgo_BaseCloud<double>) pts = ptsNode->GetPoints();
+
+        TopoDS_Compound ptsComp;
+        BRep_Builder().MakeCompound(ptsComp);
+        //
+        for ( int k = 0; k < pts->GetNumberOfElements(); ++k )
+          BRep_Builder().Add( ptsComp, BRepBuilderAPI_MakeVertex( pts->GetElement(k) ) );
+
+        BRep_Builder().Add(allShapes, ptsComp);
+      }
+    }
 
     // Collect all IV curves.
     {
@@ -2080,10 +2105,10 @@ void cmdEngine::Commands_Data(const Handle(asiTcl_Interp)&      interp,
     "\t with its source Parameter ID storing the shape to transfer to the\n"
     "\t Part Node. The latter option is useful if your shape is not stored\n"
     "\t in the section of imperative plotter data (i.e., you use custom Node\n"
-    "\t as storage).",
+    "\t as storage). If no arguments are passed, all IV objects that can be\n"
+    "\t turned into topological shapes are passed to the active part.",
     //
     __FILE__, group, ENGINE_SetAsPart);
-
 
   //-------------------------------------------------------------------------//
   interp->AddCommand("set-as-triangulation",

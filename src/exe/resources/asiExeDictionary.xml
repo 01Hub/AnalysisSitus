@@ -104,6 +104,12 @@
     <description>Min part distance</description>
   </datum>
 
+  <datum id="MagicCoeff" format="%5.3x" label="Magic coeff.">
+    <domain type="Float" min="0" max="1" />
+    <ui widget="SpinBox" widgetParams="step=0.1" />
+    <description>Magic coefficient for cursoring</description>
+  </datum>
+
   <datum id="POI_X" format="%5.3x" label="x">
     <dimensions>
       <dimension name="extra" value="mm" />

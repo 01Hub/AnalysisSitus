@@ -47,6 +47,7 @@
 #include <asiAlgo_MeshMerge.h>
 #include <asiAlgo_MeshOrient.h>
 #include <asiAlgo_MeshSmooth.h>
+#include <asiAlgo_PolygonBestOrientation.h>
 #include <asiAlgo_PolygonDecompose.h>
 #include <asiAlgo_RTCD.h>
 #include <asiAlgo_Timer.h>
@@ -2808,6 +2809,104 @@ int MOBIUS_POLY_DecomposePolygon(const Handle(asiTcl_Interp)& interp,
 
 //-----------------------------------------------------------------------------
 
+int MOBIUS_POLY_OrientPolygon(const Handle(asiTcl_Interp)& interp,
+                              int                          argc,
+                              const char**                 argv)
+{
+#if defined USE_MOBIUS
+  Handle(asiEngine_Model)
+    M = Handle(asiEngine_Model)::DownCast( interp->GetModel() );
+
+  interp->GetProgress().SendLogMessage(LogNotice(Normal) << "Decomposing with the PolyPartition algorithm.");
+
+  /* =====================
+   *  Get the target face.
+   * ===================== */
+
+  Handle(asiAlgo_AAG) G = M->GetPartNode()->GetAAG();
+  //
+  if ( G.IsNull() )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "Part's AAG is null.");
+    return TCL_ERROR;
+  }
+
+  const TopoDS_Face& face = G->GetFace(1);
+
+  // Only planar faces are supported.
+  Handle(Geom_Plane) plane;
+  //
+  if ( !asiAlgo_Utils::IsPlanar(face, plane, false) )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "The target face should be planar.");
+    return TCL_ERROR;
+  }
+
+  /* =====================
+   *  Discretize the face.
+   * ===================== */
+
+  // Find out which wire is the outer one.
+  TopoDS_Wire ow = asiAlgo_Utils::ComputeOuterWire(face);
+
+  TopoDS_Wire polyWire;
+  asiAlgo_ConvertCurve::Convert2Polyline(ow, polyWire);
+
+  // Construct a new polygon.
+  t_ptr<geom_Polygon> mbPolygon = new geom_Polygon;
+
+  // Turn the polygonal wire into a Mobius polygon.
+  for ( BRepTools_WireExplorer wexp(polyWire); wexp.More(); wexp.Next() )
+  {
+    const TopoDS_Vertex& V = wexp.CurrentVertex();
+    gp_Pnt               P = BRep_Tool::Pnt(V);
+
+    // Project `P` onto a plane.
+    double u, v;
+    gp_Pln pln = plane->Pln();
+    ElSLib::Parameters(pln, P, u, v);
+
+    // Populate the polygon.
+    mbPolygon->AddPole( t_uv(u, v) );
+  }
+
+  /* ================
+   *  Orient polygon.
+   * ================ */
+
+  polygon::BestOrientation orient( interp->GetProgress(),
+                                   interp->GetPlotter() );
+
+  // Get the mode of computation.
+  int mode = 0;
+  interp->GetKeyValue(argc, argv, "mode", mode);
+
+  // Get the angular increment (0 means fixed orientation).
+  double stepAngleDeg = 45.;
+  interp->GetKeyValue(argc, argv, "ang", stepAngleDeg);
+
+  // Compute.
+  if ( !orient(mbPolygon,
+               stepAngleDeg,
+               mode) )
+  {
+    PRINT_ERROR("Failed to orient the polygon.");
+    return TCL_ERROR;
+  }
+
+  return TCL_OK;
+#else
+  (void) argc;
+  (void) argv;
+
+  interp->GetProgress().SendLogMessage(LogErr(Normal) << "Mobius is not available.");
+
+  return TCL_ERROR;
+#endif
+}
+
+//-----------------------------------------------------------------------------
+
 void cmdMobius::Factory(const Handle(asiTcl_Interp)&      interp,
                         const Handle(Standard_Transient)& data)
 {
@@ -3065,6 +3164,14 @@ void cmdMobius::Factory(const Handle(asiTcl_Interp)&      interp,
     "\t Decomposes a polygonal representation of the passed face into convex subpolygons.",
     //
     __FILE__, group, MOBIUS_POLY_DecomposePolygon);
+
+  //-------------------------------------------------------------------------//
+  interp->AddCommand("poly-orient-polygon",
+    //
+    "poly-orient-polygon [-ang <stepAngleDeg>]\n"
+    "\t Find the best orientation for a polygon stored in the active part.",
+    //
+    __FILE__, group, MOBIUS_POLY_OrientPolygon);
 }
 
 // Declare entry point PLUGINFACTORY

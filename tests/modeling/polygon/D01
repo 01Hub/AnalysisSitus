@@ -1,0 +1,11 @@
+# CAD file.
+set datafile public/cad/flat-patterns/flat-pattern_01.brep
+
+# Read input geometry.
+set datadir $env(ASI_TEST_DATA)
+clear; load-part $datadir/$datafile
+
+# Find best orientation.
+poly-orient-polygon -mode 3 -ang 90
+set-as-part
+vdump -filename "${imagedir}/${test_image}_1.png" -top

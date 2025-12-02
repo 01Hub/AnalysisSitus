@@ -634,10 +634,12 @@ set (points_CPP_FILES
 #------------------------------------------------------------------------------
 
 set (polygon_H_FILES
+  polygon/asiAlgo_PolygonBestOrientation.h
   polygon/asiAlgo_PolygonDecompose.h
   polygon/polypartition.h
 )
 set (polygon_CPP_FILES
+  polygon/asiAlgo_PolygonBestOrientation.cpp
   polygon/asiAlgo_PolygonDecompose.cpp
   polygon/polypartition.cpp
 )
@@ -815,6 +817,7 @@ if (USE_MOBIUS)
     mobiusBSpl
     mobiusCascade
     mobiusGeom
+    mobiusNest
   )
 endif()
 #------------------------------------------------------------------------------
