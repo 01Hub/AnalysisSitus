@@ -2313,9 +2313,12 @@ bool asiAlgo_Utils::IsCircular(const Handle(Geom_Curve)& curve)
 //-----------------------------------------------------------------------------
 
 bool asiAlgo_Utils::IsCircular(const Handle(Geom_Curve)& curve,
-                               gp_Circ&                  circ)
+                               gp_Circ&                  circ,
+                               const bool                canrec,
+                               const double              canrecTol)
 {
-  if( curve.IsNull() ) {
+  if ( curve.IsNull() )
+  {
     return false;
   }
 
@@ -2336,6 +2339,31 @@ bool asiAlgo_Utils::IsCircular(const Handle(Geom_Curve)& curve,
     }
   }
 
+  // If canonical conversion is allowed, let's do the last-chance
+  // check for splines.
+  if ( canrec )
+  {
+    if ( curve->IsKind( STANDARD_TYPE(Geom_BSplineCurve) ) )
+    {
+      Handle(Geom_BSplineCurve)
+        spl = Handle(Geom_BSplineCurve)::DownCast(curve);
+
+      double dev = 0.0, cf = 0.0, cl = 0.0;
+      Handle(Geom_Curve)
+        newCurve = asiAlgo_RecognizeCanonical::FitCircle(curve,
+                                                         canrecTol,
+                                                         spl->FirstParameter(),
+                                                         spl->LastParameter(),
+                                                         cf, cl, dev);
+      //
+      if ( !newCurve.IsNull() )
+      {
+        circ = Handle(Geom_Circle)::DownCast(newCurve)->Circ();
+        return true;
+      }
+    }
+  }
+
   return false;
 }
 
@@ -2353,27 +2381,9 @@ bool asiAlgo_Utils::IsCircular(const TopoDS_Edge& edge,
     return false;
   }
 
-  if ( IsCircular(curve, circ) )
+  if ( IsCircular(curve, circ, canrec) )
   {
     return true;
-  }
-
-  // If canonical conversion is allowed, let's do the last-chance check for splines.
-  if ( canrec )
-  {
-    if ( curve->IsKind( STANDARD_TYPE(Geom_BSplineCurve) ) )
-    {
-      Handle(Geom_BSplineCurve)
-        spl = Handle(Geom_BSplineCurve)::DownCast(curve);
-
-      double dev = 0.0, cf = 0.0, cl = 0.0;
-      Handle(Geom_Curve) newCurve = asiAlgo_RecognizeCanonical::FitCircle(curve, 1.e-2, f, l, cf, cl, dev);
-      if ( !newCurve.IsNull() )
-      {
-        circ = Handle(Geom_Circle)::DownCast(newCurve)->Circ();
-        return true;
-      }
-    }
   }
 
   return false;

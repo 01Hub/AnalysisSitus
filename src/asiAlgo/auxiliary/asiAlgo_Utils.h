@@ -1352,12 +1352,18 @@ namespace asiAlgo_Utils
     IsCircular(const Handle(Geom_Curve)& curve);
 
   //! Checks if the passed curve is circular.
-  //! \param[in]  curve the curve to check.
-  //! \param[out] circ  the extracted circle.
+  //! \param[in]  curve     the curve to check.
+  //! \param[out] circ      the extracted circle.
+  //! \param[in]  canrec    the Boolean flag indicating whether to try
+  //!                       canonical recognition.
+  //! \param[in]  canrecTol the canonical recognition tolerance (if this
+  //!                       mode is activated with the previous argument).
   //! \return true/false.
   asiAlgo_EXPORT bool
     IsCircular(const Handle(Geom_Curve)& curve,
-               gp_Circ&                  circ);
+               gp_Circ&                  circ,
+               const bool                canrec = false,
+               const double              canrecTol = 0.01);
 
   //! Checks if the passed edge is circular with canonical conversion for freeform
   //! curves plugged in.

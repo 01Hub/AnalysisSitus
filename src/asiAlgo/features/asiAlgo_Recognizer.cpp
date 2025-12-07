@@ -115,8 +115,10 @@ bool asiAlgo_Recognizer::Classify(asiAlgo_Feature& feature,
           cit != ccomps.cend() && !m_progress.IsCancelling();
           ++cit )
     {
+      const asiAlgo_Feature& featureFids = *cit;
+
       // Recognize features in each connected component separately.
-      G->PushSubgraph(*cit);
+      G->PushSubgraph(featureFids);
       {
         this->matchConnectedComponent(G, feature);
       }
