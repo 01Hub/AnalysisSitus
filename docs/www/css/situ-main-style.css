@@ -358,11 +358,11 @@ a.footer-href {
 }
 
 .toc-panel {
-  padding: 2rem 2rem 2rem 0rem;
+  padding: 1.5rem 1.5rem 1.5rem 0rem;
   float: right;
   background-color: rgb(245, 245, 245);
   list-style-type: none;
-  font-size: 1.5rem;
+  font-size: 1.3rem;
 }
 
 .toc-panel a {
