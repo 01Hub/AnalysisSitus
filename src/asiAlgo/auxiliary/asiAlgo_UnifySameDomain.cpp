@@ -2312,6 +2312,7 @@ bool asiAlgo_UnifySameDomain::IntUnifyFaces(const TopoDS_Shape&                 
     aBaseSurface = ClearRts(aBaseSurface);
     TopAbs_Orientation RefFaceOrientation = aFace.Orientation();
 
+    bool isCheckedRef = false;
     TypesOfOverhang overhangTypeForCylindersRef = TypesOfOverhang::TypesOfOverhang_None;
     asiAlgo_Utils::Range::t_ranges refRangesRelativeToRef;
     if (mySkipOverhangingCylinders)
@@ -2324,6 +2325,7 @@ bool asiAlgo_UnifySameDomain::IntUnifyFaces(const TopoDS_Shape&                 
                                   myInitAAG,
                                   overhangTypeForCylindersRef,
                                   refRangesRelativeToRef);
+        isCheckedRef = true;
       }
     }
 
@@ -2399,6 +2401,7 @@ bool asiAlgo_UnifySameDomain::IntUnifyFaces(const TopoDS_Shape&                 
         {
           if (mySkipOverhangingCylinders)
           {
+            bool isCheckedFace = false;
             asiAlgo_Utils::Range::t_ranges rangesRelativeToRef;
             TypesOfOverhang overhangTypeForCylinders = TypesOfOverhang::TypesOfOverhang_None;
             TopLoc_Location aCheckedFaceLocation;
@@ -2412,27 +2415,31 @@ bool asiAlgo_UnifySameDomain::IntUnifyFaces(const TopoDS_Shape&                 
                                         myInitAAG,
                                         overhangTypeForCylinders,
                                         rangesRelativeToRef);
+              isCheckedFace = true;
             }
 
-            if ( (overhangTypeForCylinders == TypesOfOverhang::TypesOfOverhang_Overhang &&
-                  overhangTypeForCylindersRef != TypesOfOverhang::TypesOfOverhang_Overhang) ||
-                 (overhangTypeForCylinders != TypesOfOverhang::TypesOfOverhang_Overhang &&
-                  overhangTypeForCylindersRef == TypesOfOverhang::TypesOfOverhang_Overhang) )
+            if (isCheckedRef && isCheckedFace)
             {
-              asiAlgo_Utils::Range::t_ranges resultRanges;
+              if ( (overhangTypeForCylinders == TypesOfOverhang::TypesOfOverhang_Overhang &&
+                    overhangTypeForCylindersRef != TypesOfOverhang::TypesOfOverhang_Overhang) ||
+                   (overhangTypeForCylinders != TypesOfOverhang::TypesOfOverhang_Overhang &&
+                    overhangTypeForCylindersRef == TypesOfOverhang::TypesOfOverhang_Overhang) )
+              {
+                asiAlgo_Utils::Range::t_ranges resultRanges;
 
-              if (overhangTypeForCylinders == TypesOfOverhang::TypesOfOverhang_Overhang)
-              {
-                ClearRanges(refRangesRelativeToRef, rangesRelativeToRef, resultRanges);
-              }
-              else
-              {
-                ClearRanges(rangesRelativeToRef, refRangesRelativeToRef, resultRanges);
-              }
-
-              if (!resultRanges.empty())
-              {
-                continue;
+                if (overhangTypeForCylinders == TypesOfOverhang::TypesOfOverhang_Overhang)
+                {
+                  ClearRanges(refRangesRelativeToRef, rangesRelativeToRef, resultRanges);
+                }
+                else
+                {
+                  ClearRanges(rangesRelativeToRef, refRangesRelativeToRef, resultRanges);
+                }
+                
+                if (!resultRanges.empty())
+                {
+                  continue;
+                }
               }
             }
           }
