@@ -104,9 +104,9 @@ namespace {
     Handle(asiAlgo_BaseCloud<double>)
       pts = new asiAlgo_BaseCloud<double>;
     //
-    for ( int j = 0; j < grid->Ny; ++j )
+    for ( int j = 0; j < grid->Nv; ++j )
     {
-      for ( int i = 0; i < grid->Nx; ++i )
+      for ( int i = 0; i < grid->Nu; ++i )
       {
         bool addPt = false;
         if ( filter == nest_Sheet::PointFilter_All )
