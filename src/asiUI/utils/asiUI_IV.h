@@ -1003,6 +1003,7 @@ public:
 
   virtual void
     DRAW_POINTS(const std::vector<mobius::core_XYZ>& coordsVec,
+                const float                          size,
                 const mobius::core_Color&            color,
                 const std::string&                   name)
   {
@@ -1020,12 +1021,13 @@ public:
       coordsOcc->ChangeValue(idx++) = P.Z();
     }
 
-    m_plotter->DRAW_POINTS( coordsOcc, this->getColor(color), name.c_str() );
+    m_plotter->DRAW_POINTS( coordsOcc, size, false, this->getColor(color), name.c_str() );
   }
 
   virtual void
     REDRAW_POINTS(const std::string&                   name,
                   const std::vector<mobius::core_XYZ>& coordsVec,
+                  const float                          size,
                   const mobius::core_Color&            color)
   {
     int idx = 0;
@@ -1039,7 +1041,7 @@ public:
       coordsOcc->ChangeValue(idx++) = P.Z();
     }
 
-    m_plotter->REDRAW_POINTS( name.c_str(), coordsOcc, this->getColor(color) );
+    m_plotter->REDRAW_POINTS( name.c_str(), coordsOcc, size, false, this->getColor(color) );
   }
 
   //-------------------------------------------------------------------------//
