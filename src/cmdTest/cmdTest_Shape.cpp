@@ -35,6 +35,9 @@
 // asiEngine includes
 #include <asiEngine_Model.h>
 
+// asiAlgo includes
+#include <asiAlgo_UnifySameDomain.h>
+
 // asiTcl includes
 #include <asiTcl_PluginMacro.h>
 
@@ -433,6 +436,48 @@ int TEST_DeleteStream(const Handle(asiTcl_Interp)& interp,
 
 //-----------------------------------------------------------------------------
 
+int TEST_MaximizeFaces(const Handle(asiTcl_Interp)& interp,
+                       int                          argc,
+                       const char**                 argv)
+{
+  if (argc != 1)
+  {
+    return interp->ErrorOnWrongArgs(argv[0]);
+  }
+
+  Handle(asiEngine_Model)
+    M = Handle(asiEngine_Model)::DownCast(interp->GetModel());
+  if (M.IsNull())
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "Model is NULL.");
+    return TCL_OK;
+  }
+  //
+  TopoDS_Shape partShape = M->GetPartNode()->GetShape();
+  if (partShape.IsNull())
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "Shape is NULL.");
+    return TCL_OK;
+  }
+
+  asiAlgo_UnifySameDomain Unify(partShape);
+  try
+  {
+    if (!Unify.Build())
+    {
+      return TCL_ERROR;
+    }
+  }
+  catch (...)
+  {
+    return TCL_ERROR;
+  }
+
+  return TCL_OK;
+}
+
+//-----------------------------------------------------------------------------
+
 void cmdTest::Commands_Shape(const Handle(asiTcl_Interp)&      interp,
                              const Handle(Standard_Transient)& cmdTest_NotUsed(data))
 {
@@ -486,4 +531,11 @@ void cmdTest::Commands_Shape(const Handle(asiTcl_Interp)&      interp,
     "\t Delete IStream.",
     //
     __FILE__, group, TEST_DeleteStream);
+  //-------------------------------------------------------------------------//
+  interp->AddCommand("test-maximize-faces",
+    //
+    "test-maximize-faces\n"
+    "\t Maximizes canonical faces.",
+    //
+    __FILE__, group, TEST_MaximizeFaces);
 }
