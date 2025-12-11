@@ -105,6 +105,7 @@ typedef rapidjson::Document::Object    t_jsonObject;
 #include <BRepBuilderAPI_Copy.hxx>
 #include <BRepBuilderAPI_MakeEdge.hxx>
 #include <BRepBuilderAPI_MakeFace.hxx>
+#include <BRepBuilderAPI_MakeSolid.hxx>
 #include <BRepBuilderAPI_MakeWire.hxx>
 #include <BRepBuilderAPI_NurbsConvert.hxx>
 #include <BRepBuilderAPI_Sewing.hxx>
@@ -476,6 +477,51 @@ namespace
                    char*        buff)
   {
     return format_fortran_float(buff, ASI_FORTRAN_BUFSIZE, val);
+  }
+
+  //! Populates the native history tracker of Analysis Situs from the evolution records
+  //! available in the sewing tool of OpenCascade.
+  //!
+  //! Read more: https://quaoar.su/blog/page/tip-of-the-week-007-modification-history-in-sewing
+  Handle(asiAlgo_History)
+    BuildSewingHistory(const TopoDS_Shape&          shape,
+                       const BRepBuilderAPI_Sewing& tool)
+  {
+    Handle(asiAlgo_History) history = new asiAlgo_History();
+
+    // Shells, compounds and wires are not supported by BRepTools_History.
+    if ( BRepTools_History::IsSupportedType(shape) && tool.IsModified(shape) )
+    {
+      history->AddModified(shape.Located(TopLoc_Location()), tool.Modified(shape));
+    }
+
+    // Add faces.
+    for ( TopExp_Explorer faceIt(shape, TopAbs_FACE); faceIt.More(); faceIt.Next() )
+    {
+      const TopoDS_Shape& oldShape = faceIt.Current();
+
+      // Find modified face.
+      TopoDS_Shape newShape;
+      if ( tool.IsModifiedSubShape(oldShape) )
+        newShape = tool.ModifiedSubShape(oldShape);
+      if ( !newShape.IsNull() )
+        history->AddModified(oldShape.Located(TopLoc_Location()), newShape);
+    }
+
+    // Add edges.
+    for ( TopExp_Explorer edgeIt(shape, TopAbs_EDGE); edgeIt.More(); edgeIt.Next() )
+    {
+      const TopoDS_Shape& oldShape = edgeIt.Current();
+
+      // Find modified edge.
+      TopoDS_Shape newShape;
+      if ( tool.IsModifiedSubShape(oldShape) )
+        newShape = tool.ModifiedSubShape(oldShape);
+      if ( !newShape.IsNull() )
+        history->AddModified(oldShape.Located(TopLoc_Location()), newShape);
+    }
+
+    return history;
   }
 }
 
@@ -3477,16 +3523,74 @@ TopoDS_Shape asiAlgo_Utils::MakeSkin(const TopTools_SequenceOfShape& wires)
 
 //-----------------------------------------------------------------------------
 
-bool asiAlgo_Utils::Sew(const TopoDS_Shape& shape,
-                        const double        tolerance,
-                        TopoDS_Shape&       result)
+bool asiAlgo_Utils::Sew(const TopoDS_Shape&      shape,
+                        const double             tolerance,
+                        const bool               nonmanifold,
+                        TopoDS_Shape&            result,
+                        Handle(asiAlgo_History)& history)
 {
   BRepBuilderAPI_Sewing Sewer(tolerance);
   Sewer.Load(shape);
+  Sewer.SetNonManifoldMode(nonmanifold);
 
-  // Perform sewing
+  // Perform sewing.
   Sewer.Perform();
-  result = Sewer.SewedShape();
+
+  // Fill history tracker.
+  history = ::BuildSewingHistory(shape, Sewer);
+
+  // Check if we need to restore solids.
+  bool recoverSolids = true;
+
+  TopoDS_Iterator iter;
+  for ( iter.Initialize(shape); iter.More(); iter.Next() )
+  {
+    const TopAbs_ShapeEnum& type = iter.Value().ShapeType();
+
+    if ( type != TopAbs_COMPSOLID &&
+         type != TopAbs_SOLID )
+    {
+      recoverSolids = false;
+
+      break;
+    }
+  }
+
+  if ( !recoverSolids )
+  {
+    result = Sewer.SewedShape();
+
+    return true;
+  }
+
+  // Restore solids using the history.
+  BRep_Builder bbuilder;
+
+  TopoDS_Compound comp;
+  bbuilder.MakeCompound(comp);
+
+  TopExp_Explorer solidExpl( shape, TopAbs_SOLID );
+  for ( ; solidExpl.More(); solidExpl.Next() )
+  {
+    TopoDS_Shell shell;
+    bbuilder.MakeShell( shell );
+
+    TopExp_Explorer faceExpl( solidExpl.Value(), TopAbs_FACE );
+    for ( ; faceExpl.More(); faceExpl.Next() )
+    {
+      const TopoDS_Face& F = TopoDS::Face( faceExpl.Value() );
+
+      bbuilder.Add( shell, history->GetLastModifiedOrArg( F ) );
+    }
+
+    BRepBuilderAPI_MakeSolid mkSolid;
+    mkSolid.Add( shell );
+
+    bbuilder.Add( comp, mkSolid.Shape() );
+  }
+
+  result = comp;
+
   return true;
 }
 
