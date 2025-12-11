@@ -76,7 +76,6 @@ asiUI_DialogSewing::asiUI_DialogSewing(const Handle(asiEngine_Model)& model,
   // Editors
   m_widgets.pTolerance     = new asiUI_LineEdit;
   m_widgets.pIsNonmanifold = new QCheckBox;
-  m_widgets.pExtractSolids = new QCheckBox;
 
   // Sizing
   m_widgets.pTolerance->setMinimumWidth(CONTROL_EDIT_WIDTH);
@@ -90,7 +89,6 @@ asiUI_DialogSewing::asiUI_DialogSewing(const Handle(asiEngine_Model)& model,
 
   // Default values
   m_widgets.pTolerance->setText( QString::number(defaultTolerance) );
-  m_widgets.pExtractSolids->setChecked(true);
 
   //---------------------------------------------------------------------------
   // Buttons
@@ -119,9 +117,6 @@ asiUI_DialogSewing::asiUI_DialogSewing(const Handle(asiEngine_Model)& model,
   pGrid->addWidget(new QLabel("Non-manifold:"), 1, 0);
   pGrid->addWidget(m_widgets.pIsNonmanifold,    1, 1);
   //
-  pGrid->addWidget(new QLabel("Keep solids:"), 2, 0);
-  pGrid->addWidget(m_widgets.pExtractSolids,   2, 1);
-  //
   pGrid->setColumnStretch(0, 0);
   pGrid->setColumnStretch(1, 1);
   pGrid->setAlignment(Qt::AlignTop | Qt::AlignLeft);
@@ -139,9 +134,6 @@ asiUI_DialogSewing::asiUI_DialogSewing(const Handle(asiEngine_Model)& model,
   this->setLayout(m_pMainLayout);
   this->setWindowModality(Qt::WindowModal);
   this->setWindowTitle("Sewing parameters");
-
-  // Set good initial size.
-  this->setMinimumSize( QSize(500, 260) );
 }
 
 //! Destructor.
@@ -158,7 +150,6 @@ void asiUI_DialogSewing::onPerform()
   // Read inputs
   const double toler         = QVariant( m_widgets.pTolerance->text() ).toDouble();
   const bool   isNonmanifold = m_widgets.pIsNonmanifold->isChecked();
-  const bool   recoverSolids = m_widgets.pExtractSolids->isChecked();
 
   //---------------------------------------------------------------------------
   // Sewing

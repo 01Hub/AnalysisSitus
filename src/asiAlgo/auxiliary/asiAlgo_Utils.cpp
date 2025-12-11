@@ -106,6 +106,7 @@ typedef rapidjson::Document::Object    t_jsonObject;
 #include <BRepBuilderAPI_Copy.hxx>
 #include <BRepBuilderAPI_MakeEdge.hxx>
 #include <BRepBuilderAPI_MakeFace.hxx>
+#include <BRepBuilderAPI_MakeSolid.hxx>
 #include <BRepBuilderAPI_MakeWire.hxx>
 #include <BRepBuilderAPI_NurbsConvert.hxx>
 #include <BRepBuilderAPI_Sewing.hxx>
@@ -3642,10 +3643,61 @@ bool asiAlgo_Utils::Sew(const TopoDS_Shape&      shape,
 
   // Perform sewing.
   Sewer.Perform();
-  result = Sewer.SewedShape();
 
   // Fill history tracker.
   history = ::BuildSewingHistory(shape, Sewer);
+
+  // Check if we need to restore solids.
+  bool recoverSolids = true;
+
+  TopoDS_Iterator iter;
+  for ( iter.Initialize(shape); iter.More(); iter.Next() )
+  {
+    const TopAbs_ShapeEnum& type = iter.Value().ShapeType();
+
+    if ( type != TopAbs_COMPSOLID &&
+         type != TopAbs_SOLID )
+    {
+      recoverSolids = false;
+
+      break;
+    }
+  }
+
+  if ( !recoverSolids )
+  {
+    result = Sewer.SewedShape();
+
+    return true;
+  }
+
+  // Restore solids using the history.
+  BRep_Builder bbuilder;
+
+  TopoDS_Compound comp;
+  bbuilder.MakeCompound(comp);
+
+  TopExp_Explorer solidExpl( shape, TopAbs_SOLID );
+  for ( ; solidExpl.More(); solidExpl.Next() )
+  {
+    TopoDS_Shell shell;
+    bbuilder.MakeShell( shell );
+
+    TopExp_Explorer faceExpl( solidExpl.Value(), TopAbs_FACE );
+    for ( ; faceExpl.More(); faceExpl.Next() )
+    {
+      const TopoDS_Face& F = TopoDS::Face( faceExpl.Value() );
+
+      bbuilder.Add( shell, history->GetLastModifiedOrArg( F ) );
+    }
+
+    BRepBuilderAPI_MakeSolid mkSolid;
+    mkSolid.Add( shell );
+
+    bbuilder.Add( comp, mkSolid.Shape() );
+  }
+
+  result = comp;
 
   return true;
 }

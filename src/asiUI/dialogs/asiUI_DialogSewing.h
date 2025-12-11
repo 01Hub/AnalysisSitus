@@ -72,13 +72,11 @@ protected:
   //---------------------------------------------------------------------------
     asiUI_LineEdit* pTolerance;     //!< Sewing tolerance.
     QCheckBox*      pIsNonmanifold; //!< Non-manifold mode.
-    QCheckBox*      pExtractSolids; //!< Whether to extract solid blocks.
   //---------------------------------------------------------------------------
 
     t_widgets() : pPerform       (nullptr),
                   pTolerance     (nullptr),
-                  pIsNonmanifold (nullptr),
-                  pExtractSolids (nullptr)
+                  pIsNonmanifold (nullptr)
     {}
 
     void Release()
@@ -86,7 +84,6 @@ protected:
       delete pPerform;       pPerform       = nullptr;
       delete pTolerance;     pTolerance     = nullptr;
       delete pIsNonmanifold; pIsNonmanifold = nullptr;
-      delete pExtractSolids; pExtractSolids = nullptr;
     }
   };
 
