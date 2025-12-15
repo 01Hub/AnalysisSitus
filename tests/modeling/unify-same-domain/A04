@@ -1,5 +1,5 @@
 # Set working variables.
-set datafile private/unify-same-domain/UnifySameDomain4.stp
+set datafile private/unify-same-domain/UnifySameDomain3.stp
 
 # Read input geometry.
 set datadir $env(ASI_TEST_DATA)
