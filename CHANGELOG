@@ -1,4 +1,74 @@
 -------------------------------------------------------------------------------
+v2025.2, 21 December 2025
+
+Milestone "ver 2025.2": https://gitlab.com/ssv/AnalysisSitus/-/milestones/8
+-------------------------------------------------------------------------------
+
+## Algorithms
+
+- Finish up `asiAlgo_NamingInfo` to get it prepared for persistent feature reporting.
+- #1223: Improvements for 'recognize-probe' algo. Introduce the `recognize-probes` function and algorithm for face sampling at one (random) point.
+- Cache UV bounds for faces in a random point sampler.
+- Fixed crash caused by outline's memory issue.
+- Add gap filling for the outline's contour in case of small (max 1 mm) gaps (#398, #399, #400, #402, #403, #404); skip dangling edges by default.
+- Fix #364: Outliner generates a contour with a gap for extracted walls of a prismatic feature.
+- Add two algorithms to extract connected segments and smooth contours over the reported segments.
+- Add solids auto collection after the sewing operation.
+- Introduce non-manifold mode in sewing.
+- Fix #389: Collect history for sewing and enable history tracking for CAD edges.
+- Make face maximization work on surfaces of revolution.
+- Check for invalid imbrication of wires after face maximization is done.
+- Introduce geometry hasher and `get-part-hash` Tcl command.
+- Fix #408: use OBB dimensions instead of max point as a reference in part hashes.
+- Fix #394: Finish up bend suppression mechanics for shells.
+- Correct a bunch of cases for the bend-on-shell suppression algorithm.
+- Add the basic SMM (Sheet Metal Modeler) package.
+- Finish up the `smm-make-edge-flange` prototype.
+- Fix the treatment of arguments in the `smm-make-block` command: they were incorrectly parsed.
+- Add the `smm-trim` command to split thickness faces before flanging.
+- Add a dialog to define a flange.
+- Fix #378: Wrong "thickness" face is detected when modeling a sheet metal flange for the provided part.
+- Add PlaneGCS as a 2D constraint solver algorithmically (no sketcher yet).
+- Make canonical recognition attempt in the `asiAlgo_Utils::IsCircular()` function.
+- Introduce the `SetProgressOn`/`SetProgressOff` methods in the notifier.
+- Fix #377: `split-closed` command corrupts some periodic faces.
+- Protect `asiAlgo_FeatureAttrAngle` AAG attribute from being removed in the `RemoveNodeAttributes()` function.
+- Make sure that the spring edges finder for fillets is stable across operating systems.
+- Introduce a memory allocator and face-edges cache in the dihedral angle computation for the sake of better performance on specific cases.
+- Speed up incremental blend suppression and ensure that it verifies the validity of reconstructed faces only once at the very end.
+- Add history of modification to `asiAlgo_FindOptimalOrientation`.
+- Clean up the Data Model API to remove useless Partition accessors.
+- Add a prototype for `asm-xde-extract` to extract subassemblies from XDE.
+
+## Interoperability
+
+- Enable triangulation reading/writing in shape retrieval/storage drivers (OCAF).
+- Fix #392: Rework the interface of asiAlgo_WriteSVG to allow for customization in subclasses.
+- Changes for multiple file selection in "Load from BREP" + Tcl command.
+
+## Infrastructure
+
+- Added basic functionality to run TCL test cases.
+- Switch over to C++17 in CMake.
+- Fix #380: get rid of `tl::optional` in favor of `std::optional` from C++17.
+- Add more test cases for polygon decomposition; add `clear-iv` command; add '-top' argument for the `vdump` commands.
+- Make `set-as-part` work without arguments; add yet another test case for interop.
+- Introduce `transform` and `make-axes` commands.
+- Fix missing freeimage configuration in the Dockerfile.
+- Make sure that FreeImage and oneTBB libraries are installed with the "Complete" distribution.
+
+## Quality of life
+
+- Add a callback for press for interactive distance measurement.
+- dd a line width parameter to IV Curve Nodes.
+- Fix #393: Introduce the `vgl-dump` command for dumping shapes with the specified color and background color.
+- Fix #385: Add interaction for local reference frames and attach them to the corresponding geometries.
+- Fix #383: Add the possibility to select several actors with the presentation manager.
+- Introduce the camera orientation gizmo: backport the corresponding widget from VTK 9.5 with small ameliorations.
+- Fix NPE crash on click in the Domain viewer with no part loaded in.
+- Fix #371: Make it possible to add more functions to the same plotting canvas by several `draw-plot` invocations.
+
+-------------------------------------------------------------------------------
 v2025.1, 09 May 2025
 
 Milestone "ver 2025.1": https://gitlab.com/ssv/AnalysisSitus/-/milestones/6
@@ -22,7 +92,7 @@ Milestone "ver 2025.1": https://gitlab.com/ssv/AnalysisSitus/-/milestones/6
 - Pass an option to the XDE document to load subshape names from STEP files.
 - Make sure to skip prototype IDs in the assembly item IDs reported in Scene Trees.
 - #359: Add a function to combine assemblies into compound parts.
-- Introduce Ramer–Douglas–Peucker algorithm for polygon decimation.
+- Introduce Ramerï¿½Douglasï¿½Peucker algorithm for polygon decimation.
 - Add `scale-triangulation` Tcl command.
 - Add `asiAlgo_MeshExtractPortion` tool for the selection of mesh elements algorithmically.
 - Introduce `bop-common` Tcl command.
