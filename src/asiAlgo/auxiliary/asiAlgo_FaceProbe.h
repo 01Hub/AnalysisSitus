@@ -52,10 +52,14 @@ struct asiAlgo_FaceProbe
   asiAlgo_FaceProbe() : fid(-1), s(0.) {} //!< Default ctor.
 
   //! Checks if this data structure equals the passed `other` one.
-  //! \param[in] other the other data structure to compare with.
+  //! \param[in] other       the other data structure to compare with.
+  //! \param[in] linToler    the linear tolerance (in model units).
+  //! \param[in] angTolerDeg the angular tolerance (in degrees).
   //! \return true in the case of equality, false -- otherwise.
   asiAlgo_EXPORT bool
-    IsEqual(const asiAlgo_FaceProbe& other) const;
+    IsEqual(const asiAlgo_FaceProbe& other,
+            const double             linToler,
+            const double             angTolerDeg) const;
 };
 
 #endif

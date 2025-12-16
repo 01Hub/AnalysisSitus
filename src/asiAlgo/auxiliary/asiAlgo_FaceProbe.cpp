@@ -36,21 +36,23 @@
 
 //-----------------------------------------------------------------------------
 
-bool asiAlgo_FaceProbe::IsEqual(const asiAlgo_FaceProbe& other) const
+bool asiAlgo_FaceProbe::IsEqual(const asiAlgo_FaceProbe& other,
+                                const double             linToler,
+                                const double             angTolerDeg) const
 {
   if ( this->fid != other.fid )
     return false;
 
-  if (Abs(s - other.s) > Precision::Confusion())
+  if ( Abs(s - other.s) > linToler )
     return false;
 
   if ( this->s != other.s )
     return false;
 
-  if (!this->P.IsEqual(other.P, Precision::Confusion()))
+  if ( !this->P.IsEqual(other.P, linToler) )
     return false;
 
-  if (!this->N.IsEqual(other.N, Precision::Confusion(), Precision::Angular()))
+  if ( !this->N.IsEqual(other.N, linToler, angTolerDeg*M_PI/180.) )
     return false;
 
   return true;
