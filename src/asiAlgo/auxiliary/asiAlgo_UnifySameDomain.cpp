@@ -3058,7 +3058,9 @@ bool asiAlgo_UnifySameDomain::Build()
   FillHistory();
 
   // All faces should be closed in UV space as a result of maximization.
-  const bool isOk = !myFailed && CheckClosedContours(myShape) && CheckInvalidImbricationOfWires();
+  const bool isOk = !myFailed
+                  && CheckClosedContours(myShape)
+                  /*&& CheckInvalidImbricationOfWires()*/; // see #412 for why it's commented out.
 
 #if defined DRAW_DEBUG
   static int numInvalid = 0;

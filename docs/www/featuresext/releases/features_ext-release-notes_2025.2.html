@@ -87,11 +87,11 @@
 <div class="toc-panel"><div id="toc"></div></div>
 
 <p>
-  This page describes the functional changes made to the Analysis Situs Commercial SDK in version 2025.2. The first paragraph of each section provides a changelog with the list of all important commits as well as pointers to the associated private tickets. If you inquired about improvements or bug fixes in the commercial SDK and were given a ticket number for reference, you may want look up the ticket number in the changelog.
+  This page describes the functional changes made to the Analysis Situs Commercial SDK in version 2025.2. Each section starts with a changelog with the list of all important commits as well as pointers to the associated private tickets. If you inquired about improvements or bug fixes in the commercial SDK and were given a ticket number for reference, you may want look up the ticket number in the changelog.
 </p>
 
 <p>
-  Changelog distinguishes between two types of contributions: important (in green) and ordinary (in grey). The importance of each single improvement is judged subjectively by our team and reflects either high added value of the corresponding functionality or major change in the algorithms or their architecture.
+  Changelog distinguishes between two types of enhancements: important (in green) and ordinary (in grey). The importance of each single improvement is judged subjectively by our team and reflects either high added value of the corresponding functionality or major change in the algorithms or their architecture.
 </p>
 
 <table>
@@ -138,7 +138,8 @@
   <li class="no_bullet commit-msg">[SMRU] #1231: A rolled part is misrecognized as a flat shape.
   <li class="no_bullet commit-msg-i">[SMRU] #1231: Recognize UPN profiles (C-beams).
   <li class="no_bullet commit-msg">[SMRU] #1246: Hole locations should belong to the "part space" and be reported without optimal transformation in JSON.
-  <li class="no_bullet commit-msg">[SMRU] Fix #1248: Introduce forced reorientation mode for computing oriented bounding boxes of parts that remain unaligned.
+  <li class="no_bullet commit-msg">[SMRU] #1248: Introduce forced reorientation mode for computing oriented bounding boxes of parts that remain unaligned.
+  <li class="no_bullet commit-msg">[SMRU] #1278: The order of distances to parallel bends is inconsistent with the reported order of bend IDs.
 </ul>
 
 <h3 id="toc-details-1217">Report geometry hashes</h3>
@@ -162,6 +163,10 @@
   <td class="code-cell commercial">#1234</td>
 </tr>
 </table>
+
+<p>
+  Abnormal bends reported by SMRU were excessive: the same pair of faces could have been reported several times. The issue is fixed in ver. 2025.2.
+</p>
 
 <div align="center"><a href="../../imgs/ext/v2025.2/abnormal-bends.png"><img src="../../imgs/ext/v2025.2/abnormal-bends.png" width="60%"/></a></div>
 
@@ -276,6 +281,51 @@
 <p>
   The body-level JSON properties <span class="code-inline">bboxDx/bboxDy/bboxDz</span> now refer to the computed local reference frame. The X direction is the longest, the Y direction is medium, and the Z direction corresponds to the shortest dimension of the oriented bounding box.
 </p>
+
+<h3 id="toc-details-1248">Forced orientation mode</h3>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1248</td>
+</tr>
+</table>
+
+<p>
+  SMRU can now work in the forced reorientation mode for computing oriented bounding boxes of parts that remain unaligned. The <a href="../features_smru-orientation.html">feature-oriented</a> bounding box of a part (computed by default) may at times yield non-optimal orientations in terms of packaging. If you'd like to be sure that the part is always oriented optimally (which may not be the most visually appealing orientation), use the new <span class="code-inline">-forceOrient</span> flag.
+</p>
+
+<div align="center"><a href="../../imgs/versions/v2025.2/1248.png"><img src="../../imgs/versions/v2025.2/1248.png" width="60%"/></a></div>
+
+<p>
+  In the forced mode, SMRU may yield locations that are more compact but less suitable for technical drawings.
+</p>
+
+<table align="center" style="border: 1px solid rgb(220, 220, 220);" cellpadding="5" cellspacing="0" width="100%">
+  <tr>
+    <td align="center" class="table-content-header" width="40%">
+      Distribution
+    </td>
+    <td class="table-content-header">
+      Activation
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-block" width="40%">
+      CLI/Executable
+    </td>
+    <td class="table-content-block code">
+      -forceOrient
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-block" width="40%">
+      C++/C#
+    </td>
+    <td class="table-content-block code">
+      InspectFile::SetForceOrient()
+    </td>
+  </tr>
+</table>
 
 <h3 id="toc-details-1170">Sheet metal side faces</h3>
 
