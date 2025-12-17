@@ -420,8 +420,6 @@ bool asiAlgo_JoinEdges::joinEdges(const TopoDS_Edge& eFirst,
                                   const TopoDS_Face& face,
                                   TopoDS_Edge&       eResult) const
 {
-  ShapeAnalysis_Edge sae;
-
   Handle(Geom2d_Curve) c2d1, c2d2;
   double first1, last1, first2, last2;
 
@@ -432,10 +430,34 @@ bool asiAlgo_JoinEdges::joinEdges(const TopoDS_Edge& eFirst,
   //
   for ( TopExp_Explorer exp(face, TopAbs_EDGE); exp.More(); exp.Next() )
   {
-    if ( exp.Current().IsPartner(eFirst) )
-      eFirstOri = exp.Current().Orientation();
-    else if ( exp.Current().IsPartner(eSecond) )
-      eSecondOri = exp.Current().Orientation();
+    const TopoDS_Edge& nextEdge = TopoDS::Edge( exp.Current() );
+
+    double f, l;
+    Handle(Geom2d_Curve)
+      c2d = BRep_Tool::CurveOnSurface(nextEdge, face, f, l);
+
+    const bool isFirst  = nextEdge.IsPartner(eFirst);
+    const bool isSecond = nextEdge.IsPartner(eSecond);
+
+    if ( isFirst )
+    {
+      eFirstOri = nextEdge.Orientation();
+      c2d1      = c2d;
+      first1    = f;
+      last1     = l;
+    }
+
+    if ( isSecond )
+    {
+      eSecondOri = nextEdge.Orientation();
+      c2d2       = c2d;
+      first2     = f;
+      last2      = l;
+    }
+
+    // Check early exit condition: both edges are initialized.
+    if ( (eFirstOri != TopAbs_EXTERNAL) && (eSecondOri != TopAbs_EXTERNAL) )
+      break;
   }
 
   // Choose orientation of the bridge edge being built.
@@ -444,12 +466,6 @@ bool asiAlgo_JoinEdges::joinEdges(const TopoDS_Edge& eFirst,
     eForward = eFirst;
   else if ( eSecondOri == TopAbs_FORWARD )
     eForward = eSecond;
-
-  if ( !sae.PCurve(eFirst, face, c2d1, first1, last1, false) )
-    return false;
-
-  if ( !sae.PCurve(eSecond, face, c2d2, first2, last2, false) )
-    return false;
 
   Handle(Geom2d_Curve) c2dRes;
   //

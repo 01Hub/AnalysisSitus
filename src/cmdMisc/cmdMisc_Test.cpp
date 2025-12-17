@@ -69,136 +69,110 @@
 
 using namespace gcs;
 
+#include <BRepBuilderAPI_MakeFace.hxx>
+#include <BRepBuilderAPI_MakeVertex.hxx>
+#include <GeomAPI_ProjectPointOnSurf.hxx>
+#include <BRepClass_FaceClassifier.hxx>
+#include <BRep_Builder.hxx>
+#include <IMeshTools_Parameters.hxx>
+#include <BRepMesh_IncrementalMesh.hxx>
+
+// Helper to encapsulate the proper topological and parametric description of an internal vertex
+// Force-project the input vertex using GeomAPI, and obtain it's surface parametrization
+//
+TopoDS_Vertex Face_AddInternalVertex(TopoDS_Face aFace, TopoDS_Vertex iVertex)
+{
+  Handle(Geom_Surface)       aSurf = BRep_Tool::Surface(aFace);
+  gp_Pnt                     vPnt  = BRep_Tool::Pnt(iVertex);
+  GeomAPI_ProjectPointOnSurf aProjection(vPnt, aSurf);
+  if (!aProjection.IsDone())
+    return TopoDS_Vertex();
+  double minDist = aProjection.LowerDistance();
+  BRepClass_FaceClassifier pOnFaceClassifier(aFace, vPnt, 1E-4, false);
+  int                      pState = pOnFaceClassifier.State();
+  if (aProjection.IsDone())
+  {
+    if (aProjection.NbPoints() > 0)
+    {
+      double u, v;
+      aProjection.Parameters(1, u, v);
+      TopoDS_Vertex V(BRepBuilderAPI_MakeVertex(aProjection.Point(1)));
+      V.Orientation(TopAbs_INTERNAL);
+      BRep_Builder().UpdateVertex(V, u, v, aFace, Precision::Confusion());
+      //aFace.Free(true);
+      BRep_Builder().Add(aFace, V);
+      return V;
+    }
+    else
+      return TopoDS_Vertex();
+  }
+  else
+    return TopoDS_Vertex();
+}
+
 //-----------------------------------------------------------------------------
 
 int MISC_Test(const Handle(asiTcl_Interp)& interp,
               int                          argc,
               const char**                 argv)
 {
-  Handle(Geom_Plane) XOY = new Geom_Plane( gp::XOY() );
+  printf("Creating BRep topology... ");
+    gp_Pln plane(gp_Pnt(0.0, 0.0, 0.0), gp::DZ());
+    const Standard_Real uMin = 0.0;
+    const Standard_Real uMax = 100.0;
+    const Standard_Real vMin = 0.0;
+    const Standard_Real vMax = 50.0;
+    TopoDS_Face face = BRepBuilderAPI_MakeFace(plane, uMin, uMax, vMin, vMax);
+    
+    // Now add some INTERNAL vertices on the Face
+    Face_AddInternalVertex(face, BRepBuilderAPI_MakeVertex(gp_Pnt(40.0, 20.0, 0.0)));
+    Face_AddInternalVertex(face, BRepBuilderAPI_MakeVertex(gp_Pnt(60.0, 30.0, 0.0)));
+    Face_AddInternalVertex(face, BRepBuilderAPI_MakeVertex(gp_Pnt(77.0, 33.0, 0.0)));
+    printf(" OK\n");
 
-  int iter = 1;
-  interp->GetKeyValue(argc, argv, "iter", iter);
+    printf("Performing Incremental Mesh using BRepMesh...");
+    IMeshTools_Parameters    params;
+    params.Deflection = 1.0;
+    params.Angle      = 0.5;
+    // Make sure we request TopABS_Internal vertices to be included in the mesh
+    params.InternalVerticesMode = true;
+    BRepMesh_IncrementalMesh mesher(face, params);
 
-  const double angleStep = 179. / (double)(iter);
+    if (!mesher.IsDone())
+    {
+      printf(" FAILED!\n");
+      return TCL_ERROR;
+    }
+    // Let's see what just transpired... hm
+    TopLoc_Location            loc;
+    Handle(Poly_Triangulation) tri = BRep_Tool::Triangulation(face, loc);
+    if (tri.IsNull())
+    {
+      printf("FAILED!\n");
+      return TCL_ERROR;
+    }
+    printf(" OK\n");
 
-  int i = 1;
-  for ( i = 1; i <= iter; ++i )
-  {
-    const double angleRad = i*angleStep*M_PI / 180.;
+    // BOOM GOES THE DYNAMITE (observe the first 3 entries coordinates'...)
+    printf("\n=== Nodes ===\n");
+    printf("Idx    |        X        |        Y        |        Z\n");
+    printf("-------+-----------------+-----------------+-----------------\n");
+    for (Standard_Integer i = 1; i <= tri->NbNodes(); ++i)
+    {
+      gp_Pnt p = tri->Node(i).Transformed(loc);
+      printf("%5d  | %15.6f | %15.6f | %15.6f\n", i, p.X(), p.Y(), p.Z());
+    }
 
-    const double xi = Cos(angleRad);
-    const double yi = Sin(angleRad);
-
-    // Prepare geometric objects.
-    Point p11, p12;
-    p11.x = new double(0);
-    p11.y = new double(0);
-    p12.x = new double(1);
-    p12.y = new double(0);
-    Point p21, p22;
-    p21.x = new double(1);
-    p21.y = new double(0);
-    p22.x = new double(xi);
-    p22.y = new double(yi);
-    Point p31, p32;
-    p31.x = new double(0);
-    p31.y = new double(0);
-    p32.x = new double(xi);
-    p32.y = new double(yi);
-
-    double* posX = new double(0);
-    double* posY = new double(0);
-    double* dist = new double(1.5);
-
-    Line l12, l23, l13;
-    l12.p1 = p11; // 0 0
-    l12.p2 = p12; // 1 0
-    l23.p1 = p21; // 1 0
-    l23.p2 = p22; // 1 1
-    l13.p1 = p31; // 0 0
-    l13.p2 = p32; // 1 1
-
-    // Draw calls.
-    interp->GetPlotter().REDRAW_LINK("l12",
-                                      XOY->Value(*l12.p1.x, *l12.p1.y),
-                                      XOY->Value(*l12.p2.x, *l12.p2.y),
-                                      Color_Red);
-    //
-    interp->GetPlotter().REDRAW_LINK("l23",
-                                      XOY->Value(*l23.p1.x, *l23.p1.y),
-                                      XOY->Value(*l23.p2.x, *l23.p2.y),
-                                      Color_Red);
-    //
-    interp->GetPlotter().REDRAW_LINK("l13",
-                                      XOY->Value(*l13.p1.x, *l13.p1.y),
-                                      XOY->Value(*l13.p2.x, *l13.p2.y),
-                                      Color_Red);
-
-    // Prepare constraints.
-    double* angle = new double(M_PI/3.);
-
-    // Construct and populate the system of constraints.
-    System* sys = new System();
-    //
-    sys->addConstraintCoordinateX(l12.p1, posX);
-    sys->addConstraintCoordinateY(l12.p1, posY);
-    //sys->addConstraintHorizontal(l12);
-    //sys->addConstraintP2PDistance(l12.p1, l12.p2, dist);
-    //
-    sys->addConstraintEqualLength(l12, l23);
-    sys->addConstraintEqualLength(l12, l13);
-    sys->addConstraintEqualLength(l23, l13);
-    //
-    sys->addConstraintEqual(l12.p2.x, l23.p1.x);
-    sys->addConstraintEqual(l12.p2.y, l23.p1.y);
-    //
-    sys->addConstraintEqual(l12.p1.x, l13.p1.x);
-    sys->addConstraintEqual(l12.p1.y, l13.p1.y);
-    //
-    sys->addConstraintEqual(l23.p2.x, l13.p2.x);
-    sys->addConstraintEqual(l23.p2.y, l13.p2.y);
-    //
-    std::vector<double*> p_parameters;
-    p_parameters.push_back(l12.p1.x);
-    p_parameters.push_back(l12.p1.y);
-    p_parameters.push_back(l12.p2.x);
-    p_parameters.push_back(l12.p2.y);
-    p_parameters.push_back(l13.p1.x);
-    p_parameters.push_back(l13.p1.y);
-    p_parameters.push_back(l13.p2.x);
-    p_parameters.push_back(l13.p2.y);
-    p_parameters.push_back(l23.p1.x);
-    p_parameters.push_back(l23.p1.y);
-    p_parameters.push_back(l23.p2.x);
-    p_parameters.push_back(l23.p2.y);
-
-    // Solve and apply.
-    sys->solve(p_parameters);
-    sys->applySolution();
-
-    // Draw calls.
-    // Draw calls.
-    interp->GetPlotter().REDRAW_LINK("l12_sol",
-                                      XOY->Value(*l12.p1.x, *l12.p1.y),
-                                      XOY->Value(*l12.p2.x, *l12.p2.y),
-                                      Color_Green);
-    //
-    interp->GetPlotter().REDRAW_LINK("l23_sol",
-                                      XOY->Value(*l23.p1.x, *l23.p1.y),
-                                      XOY->Value(*l23.p2.x, *l23.p2.y),
-                                      Color_Green);
-    //
-    interp->GetPlotter().REDRAW_LINK("l13_sol",
-                                      XOY->Value(*l13.p1.x, *l13.p1.y),
-                                      XOY->Value(*l13.p2.x, *l13.p2.y),
-                                      Color_Green);
-
-    t_asciiString itername = "Iteration ";
-    itername += i;
-    //
-    interp->GetPlotter().REDRAW_TEXT("caption", itername);
-  }
+    // BOOM AGAIN (degenerate triangles with duplicate vertex indices...)
+    printf("\n=== Triangles ===\n");
+    printf("Idx    |   N1   |   N2   |   N3\n");
+    printf("-------+--------+--------+--------\n");
+    for (Standard_Integer i = 1; i <= tri->NbTriangles(); ++i)
+    {
+      Standard_Integer n1, n2, n3;
+      tri->Triangle(i).Get(n1, n2, n3);
+      printf("%5d  | %6d | %6d | %6d\n", i, n1, n2, n3);
+    }
 
   return TCL_OK;
 }
@@ -210,5 +184,5 @@ void cmdMisc::Commands_Test(const Handle(asiTcl_Interp)&      interp,
 {
   static const char* group = "cmdMisc";
 
-  interp->AddCommand("test", "Test anything.", __FILE__, group, MISC_Test);
+  interp->AddCommand("misc-test", "Test anything.", __FILE__, group, MISC_Test);
 }

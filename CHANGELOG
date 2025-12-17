@@ -7,7 +7,7 @@ Milestone "ver 2025.2": https://gitlab.com/ssv/AnalysisSitus/-/milestones/8
 ## Algorithms
 
 - Finish up `asiAlgo_NamingInfo` to get it prepared for persistent feature reporting.
-- #1223: Improvements for 'recognize-probe' algo. Introduce the `recognize-probes` function and algorithm for face sampling at one (random) point.
+- Improvements for 'recognize-probe' algo. Introduce the `recognize-probes` function and algorithm for face sampling at one (random) point.
 - Cache UV bounds for faces in a random point sampler.
 - Fixed crash caused by outline's memory issue.
 - Add gap filling for the outline's contour in case of small (max 1 mm) gaps (#398, #399, #400, #402, #403, #404); skip dangling edges by default.
@@ -92,7 +92,7 @@ Milestone "ver 2025.1": https://gitlab.com/ssv/AnalysisSitus/-/milestones/6
 - Pass an option to the XDE document to load subshape names from STEP files.
 - Make sure to skip prototype IDs in the assembly item IDs reported in Scene Trees.
 - #359: Add a function to combine assemblies into compound parts.
-- Introduce Ramer�Douglas�Peucker algorithm for polygon decimation.
+- Introduce Ramer-Douglas-Peucker algorithm for polygon decimation.
 - Add `scale-triangulation` Tcl command.
 - Add `asiAlgo_MeshExtractPortion` tool for the selection of mesh elements algorithmically.
 - Introduce `bop-common` Tcl command.
