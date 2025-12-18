@@ -35,8 +35,8 @@ concat-pcurves -face 4 -edges 4 5
 concat-pcurves -face 2 -edges 2 3
 concat-pcurves -face 2 -edges 9 8
 concat-pcurves -face 2 -edges 8 7
+concat-pcurves -face 2 -edges 2 3
 concat-pcurves -face 2 -edges 5 4
-concat-pcurves -face 2 -edges 3 4
 concat-pcurves -face 2 -edges 3 2
 concat-pcurves -face 1 -edges 3 2
 

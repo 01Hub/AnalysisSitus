@@ -357,6 +357,13 @@ bool asiAlgo_JoinEdges::Perform(const TopTools_IndexedMapOfShape& edges,
   if ( face.Orientation() == TopAbs_REVERSED )
     newFace.Reverse();
 
+  // Heal defects.
+  ShapeFix_Face ShapeHealer(newFace);
+  ShapeHealer.Perform();
+  newFace = ShapeHealer.Face();
+
+  //m_plotter.REDRAW_SHAPE("newFace", newFace, Color_Default, 1., false);
+
   // Contract check of validity.
   if ( !checker.CheckBasic(newFace) )
   {
@@ -498,6 +505,8 @@ bool asiAlgo_JoinEdges::joinEdges(const TopoDS_Edge& eFirst,
   // Recover missing geometry
   ShapeFix_Edge SFE;
   SFE.FixAddCurve3d(eResult);
+
+  //m_plotter.REDRAW_SHAPE("edgeRes", eResult, Color_Green);
 
   return true;
 }

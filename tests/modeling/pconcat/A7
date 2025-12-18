@@ -1,14 +1,11 @@
-todo "all" "\\\[ERROR\\\] .*"
-todo "all" "TEST INCOMPLETE"
-
 # CAD file.
 set datafile private/partitions/runner-segment-2.brep
 
 # Expected cardinal numbers.
-set nbVertices 18
-set nbEdges 27
-set nbWires 11
-set nbFaces 11
+set nbVertices 28
+set nbEdges 42
+set nbWires 18
+set nbFaces 17
 set nbShells 1
 set nbsolids 0
 set nbCompsolids 0
@@ -32,7 +29,10 @@ set-as-part "SOLID 1"
 maximize-faces
 
 # Apply geometric operators.
-concat-pcurves -face 4 -edges 3 4
+concat-pcurves -face 4 -edges 4 5
+concat-pcurves -face 1 -edges 3 4
+concat-pcurves -face 4 -edges 1 5
+concat-pcurves -face 14 -edges 4 5
 
 # Check that tolerance has not significantly degraded.
 set finalToler [get-tolerance]
