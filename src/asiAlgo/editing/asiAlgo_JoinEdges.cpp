@@ -57,7 +57,7 @@
 #include <ShapeConstruct_Curve.hxx>
 #include <ShapeExtend_WireData.hxx>
 #include <ShapeFix_Edge.hxx>
-#include <ShapeFix_Face.hxx>
+#include <ShapeFix_Shape.hxx>
 #include <ShapeFix_ShapeTolerance.hxx>
 #include <ShapeFix_ShapeTolerance.hxx>
 #include <ShapeFix_Wire.hxx>
@@ -358,9 +358,9 @@ bool asiAlgo_JoinEdges::Perform(const TopTools_IndexedMapOfShape& edges,
     newFace.Reverse();
 
   // Heal defects.
-  ShapeFix_Face ShapeHealer(newFace);
+  ShapeFix_Shape ShapeHealer(newFace);
   ShapeHealer.Perform();
-  newFace = ShapeHealer.Face();
+  newFace = TopoDS::Face( ShapeHealer.Shape() );
 
   //m_plotter.REDRAW_SHAPE("newFace", newFace, Color_Default, 1., false);
 
