@@ -445,6 +445,17 @@ int main(int argc, char** argv)
     // Prepare common facilities for batch mode.
     Handle(asiUI_BatchFacilities) cf = asiUI_BatchFacilities::Instance();
 
+    // Disable visualization for batch mode.
+    {
+      Handle(asiUI_IV)
+        IV = Handle(asiUI_IV)::DownCast( cf->Plotter.Access() );
+
+      if ( !IV.IsNull() )
+      {
+        IV->VISUALIZATION_OFF();
+      }
+    }
+
     // Load default commands.
     EXE_LOAD_MODULE(cf, "cmdMisc")
     EXE_LOAD_MODULE(cf, "cmdEngine")
