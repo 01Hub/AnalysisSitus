@@ -1,0 +1,696 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+ <head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <title>Analysis Situs: Extensions ver.2025.2</title>
+  <link rel="shortcut icon" type="image/png" href="../../imgs/favicon.png"/>
+  <link rel="stylesheet" type="text/css" href="../../css/situ-main-style.css">
+
+  <!-- [begin] Global site tag (gtag.js) - Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-112292727-2"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'UA-112292727-2');
+  </script>
+  <!-- [end] Google Analytics -->
+
+  <!--
+    Quick navigation script. Use a div with "toc-panel" class having a
+    nested div with "toc" id to place the navigation panel.
+  -->
+  <script src="../../js/jquery-3.5.1.min.js"></script>
+  <script src="../../js/toc.js"></script>
+
+  <!-- [begin] Code highlight -->
+  <link rel="stylesheet" href="../../css/highlight.min.css">
+  <script src="../../js/highlight.min.js"></script>
+  <!-- [end] Code highlight -->
+
+  <!-- [begin] Pseudocode -->
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
+          integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
+          crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+        tex2jax: {
+            inlineMath: [['$','$'], ['\\(','\\)']],
+            displayMath: [['$$','$$'], ['\\[','\\]']],
+            processEscapes: true,
+            processEnvironments: true,
+        }
+    });
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pseudocode@latest/build/pseudocode.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/pseudocode@latest/build/pseudocode.min.js"></script>
+  <!-- [end] Pseudocode -->
+
+</head>
+<body>
+
+<a name="top"></a> <!-- anchor for 'back to top' link -->
+<table width="100%"><tr><td>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td align="left" class="header">
+    <span class="header-logo"><a href="../../index.html" class="header-href">Analysis&nbsp;Situs</a></span>
+    &nbsp;
+    ./<a class="header-href" href="../../featuresext.html">extensions</a>/<a class="header-href" href="../features_extensions-release-notes.html">releases</a>/ver.2025.2
+  </td>
+</tr>
+</table>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td class="header-menu"><a href="../../get_started.html">Get started</a></td>
+  <td class="header-menu">
+    <div class="dropdown">
+      <button class="dropbtn">Features &rarr;</button>
+      <div class="dropdown-content">
+        <a href="../../features.html">Open source</a>
+        <a href="../../featuresext.html">Commercial</a>
+      </div>
+    </div>
+  </td>
+  <td class="header-menu"><a href="http://analysissitus.org/forum/index.php">Forum</a></td>
+  <td class="header-menu"><a href="../../contact_us.html">Contact us</a></td>
+</tr>
+</table>
+</td></tr></table>
+
+<div class="content-body">
+<!-- [BEGIN] contents -->
+
+<h1 id="toc-changelog">Analysis Situs Extensions ver. 2025.2</h1>
+
+<div class="toc-panel"><div id="toc"></div></div>
+
+<p>
+  This page describes the functional changes made to the Analysis Situs Commercial SDK in version 2025.2. Each section starts with a changelog with the list of all important commits as well as pointers to the associated private tickets. If you inquired about improvements or bug fixes in the commercial SDK and were given a ticket number for reference, you may want look up the ticket number in the changelog.
+</p>
+
+<p>
+  Changelog distinguishes between two types of enhancements: important (in green) and ordinary (in grey). The importance of each single improvement is judged subjectively by our team and reflects either high added value of the corresponding functionality or major change in the algorithms or their architecture.
+</p>
+
+<table>
+  <tr>
+    <td class="code-cell commit-msg-i">Important enhancement</td>
+  </tr>
+  <tr>
+    <td class="code-cell commit-msg">Ordinary enhancement</td>
+  </tr>
+</table>
+
+<p>
+  Highlights of the most essential features and fixes are given in details after the corresponding changelogs.
+</p>
+
+<p>
+  Feel free to <a href="../../contact_us.html">contact us</a> for feature requests and commercial offers.
+</p>
+
+<h2 id="toc-changelog-smru-dxf">SMRU, DXF</h2>
+
+<ul>
+  <li class="no_bullet commit-msg">[SMRU] #1069: Holes that have full-depth countersinks not having a correct hole location.
+  <li class="no_bullet commit-msg-i">[SMRU] #1140, #1053: Improve recognition of thick plates.
+  <li class="no_bullet commit-msg-i">[SMRU] #1118: Make feature recognition report the named B-rep entities corresponding to the serial face IDs (for running feature recognition from native CAD systems).
+  <li class="no_bullet commit-msg">[SMRU] #1170: Report lower and upper side sheet faces in JSON.
+  <li class="no_bullet commit-msg">[SMRU] #1171: Total cutting length for a round tube needs double-checking w.r.t. the sum of all individual cutting lengths.
+  <li class="no_bullet commit-msg">[SMRU] #1172: Update the list of error codes w.r.t. the present state of error reporting in SMRU.
+  <li class="no_bullet commit-msg-i">[SMRU] #1177: Facilitate DFM checks for grouped bends that are not necessarily constrained hard.
+  <li class="no_bullet commit-msg">[SMRU] #1138, #1186: Report optimal orientation axes for a part to be used in the in-assembly context.
+  <li class="no_bullet commit-msg">[SMRU] #1111: Add another (3-rd) attempt to find the opposite side face if previous two have failed.
+  <li class="no_bullet commit-msg">[SMRU] #1193: Non-isolated cutouts at bend features remain listed in the array of thickness faces.
+  <li class="no_bullet commit-msg-i">[SMRU] #1194: Associate SVG primitives with holes on a flat pattern by tagging them correspondingly
+  <li class="no_bullet commit-msg">[SMRU] #1196: JSON output gets trimmed for large perforated parts leading to JSON outcomes with broken syntax.
+  <li class="no_bullet commit-msg">[SMRU] Refine the angular tolerance for checking alignment of parts from 0.1 deg. to 0.05 deg.
+  <li class="no_bullet commit-msg-i">[SMRU] #1031: Optimize processing (STEP import, feature recognition, STEP export) of perforated sheets.
+  <li class="no_bullet commit-msg-i">[SMRU] #1209, #90: Automatically perform canonical conversion (CANCONV) before sheet metal processing.
+  <li class="no_bullet commit-msg">[SMRU] #1214: Non-sheet parts representing "hardware" accessories are misrecognized as sheet metal profiles.
+  <li class="no_bullet commit-msg">[SMRU] #1210: Add a Boolean flag to label inner bendings in sheet metal parts.
+  <li class="no_bullet commit-msg">[SMRU] Add a bunch of synthetic profile shapes to regression tests and make use of some basic optimizations applied to dihedral angle computation in Analysis Situs.
+  <li class="no_bullet commit-msg">[SMRU] #1217: Report quasi-unique geometry hashes for part bodies.
+  <li class="no_bullet commit-msg">[SMRU] #1234: Excessively reported abnormal bends (warning 3302) for rectangular tubes with mismatching corner radii.
+  <li class="no_bullet commit-msg">[SMRU] #1225: Incorrect corner radius is reported for rectangular tubes with "abnormal bends".
+  <li class="no_bullet commit-msg">[SMRU] #1231: A rolled part is misrecognized as a flat shape.
+  <li class="no_bullet commit-msg-i">[SMRU] #1231: Recognize UPN profiles (C-beams).
+  <li class="no_bullet commit-msg">[SMRU] #1246: Hole locations should belong to the "part space" and be reported without optimal transformation in JSON.
+  <li class="no_bullet commit-msg">[SMRU] #1248: Introduce forced reorientation mode for computing oriented bounding boxes of parts that remain unaligned.
+  <li class="no_bullet commit-msg">[SMRU] #1278: The order of distances to parallel bends is inconsistent with the reported order of bend IDs.
+</ul>
+
+<h3 id="toc-details-1217">Report geometry hashes</h3>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1217</td>
+</tr>
+</table>
+
+<p>
+  Read on: "<a href="https://quaoar.su/blog/page/hash-codes-for-identical-cad-geometries">Hash codes for identical CAD geometries</a>."
+</p>
+
+<div align="center"><a href="../../imgs/ext/v2025.2/geometry-hash.png"><img src="../../imgs/ext/v2025.2/geometry-hash.png" width="60%"/></a></div>
+
+<h3 id="toc-details-1234">Better reporting of abnormal bends</h3>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1234</td>
+</tr>
+</table>
+
+<p>
+  Abnormal bends reported by SMRU were excessive: the same pair of faces could have been reported several times. The issue is fixed in ver. 2025.2.
+</p>
+
+<div align="center"><a href="../../imgs/ext/v2025.2/abnormal-bends.png"><img src="../../imgs/ext/v2025.2/abnormal-bends.png" width="60%"/></a></div>
+
+<h3 id="toc-details-1209">Automatic canonical conversion</h3>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1209, #90</td>
+</tr>
+</table>
+
+<p>
+  SMRU now makes sure to convert all spline geometries of a CAD part to canonical form whenever possible. This modification has the following important implications:
+</p>
+
+<ul>
+  <li class="fancy_ul_item">More parts now get recognized.</li>
+  <li class="fancy_ul_item">Some folded sheet metal parts with spline bends will now be recognized as <span class="code-inline">SHEET_METAL_FOLDED</span> instead of being of <span class="code-inline">PROFILE</span> type.</li>
+  <li class="fancy_ul_item">Some previously "arbitrary" cutouts and "complex" holes will turn into plain cylindrical holes if they were represented with splines that allow for simplification to cylinders.</li>
+  <li class="fancy_ul_item">Bend clearance measurements will get more precise and report "support" and "closest parallel" properties more adequately.</li>
+</ul>
+
+<p>
+  All in all, the introduction of canonical conversion is an important improvement for the entire workflow.
+</p>
+
+<h3 id="toc-details-1194">Hole mapping between 3D and 2D</h3>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1194</td>
+</tr>
+</table>
+
+<p>
+  SMRU provides the <a href="../../features/features_history.html">history of modifications</a> for the unfolding algorithm. This history service has long been used to map 3D flanges and bends onto a flat pattern. What was missing was a mapping of features to flat pattern contours.
+</p>
+
+<p>
+  With the new release, SMRU now supports automatic mapping of drilled holes to flat pattern contours. This functionality allows users to deal with a two-dimensional shape, which is sometimes more convenient (for example, marking holes for tapping). The <span class="code-inline">holeLocations</span> array now contains a property named <span class="code-inline">flatPatternWireIndex</span>, which indicates the 2D contour for each drilled hole.
+</p>
+
+<div align="center"><a href="../../imgs/versions/v2025.2/hole-locations-changes.png"><img src="../../imgs/versions/v2025.2/hole-locations-changes.png" width="60%"/></a></div>
+
+<p>
+  The value of the <span class="code-inline">flatPatternWireIndex</span> property may appear to be <span class="code-inline">null</span> if, for example, a hole does not have any image on the flat pattern. The latter occurs when a hole is drilled through the material's thickness, which is not prohibited for thick enough pieces (e.g., those created by waterjet cutting).
+</p>
+
+<div align="center"><a href="../../imgs/versions/v2025.2/hole-locations-mapping.png"><img src="../../imgs/versions/v2025.2/hole-locations-mapping.png" width="60%"/></a></div>
+
+<p>
+  The provided <span class="code-inline">flatPatternWireIndex</span> should be read with reference to the flat pattern's maximum face (MFACE). This index is a 1-based serial index for the associated flat wire.
+</p>
+
+<div align="center"><a href="../../imgs/ext/v2025.2/svg-wires.gif"><img src="../../imgs/ext/v2025.2/svg-wires.gif" width="90%"/></a></div>
+
+<p>
+  The identified indices are not only included in the JSON output, but they are also used to group the corresponding primitives in SVG images for flat patterns. All wires on a maximum face are reported as distinct groups, while everything else is ungrouped.
+</p>
+
+<h3 id="toc-details-1138">Optimal orientation axes</h3>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1138</td>
+</tr>
+</table>
+
+<p>
+  SMRU has long included an intelligent <a href="../features_smru-orientation.html">part reorientation algorithm</a> to ensure that recognized bodies are appropriately aligned before processing. While such alignment is not essential for feature detection, it is necessary for correctly orienting flat patterns and geometry views on drawings.
+</p>
+
+<p>
+  The new version of SMRU now reports these optimal orientation axes in the JSON outcome. An example of such reporting is given below:
+</p>
+
+<pre class="code">
+"localReferenceFrame": 
+  {
+    "origin": [92.4572, 107.173, -5.35534],
+    "axes": [[-0.0794593, -0.862372, -0.5], 
+             [0.612372, 0.353553, -0.707107], 
+             [0.786566, -0.362372, 0.5]]
+  }
+</pre>
+
+<p>
+  The local reference frame is "rigidly pinned" to a part. Passing the <span class="code-inline">-noorient</span> flag to SMRU, you can disable the smart orientation algorithm and therefore see the part in its as-designed position.
+</p>
+
+<p class="note">
+  It should be stressed that "as-designed" position does not imply "meaningful." The reason for this is that parts are frequently modeled in the context of bigger assemblies, with part bodies being repositioned to ensure good alignment with each other. SMRU must reverse these assembly constraints and bring back the analyzed parts to their local referentials.
+</p>
+
+<div align="center"><a href="../../imgs/ext/v2025.2/1138.gif"><img src="../../imgs/ext/v2025.2/1138.gif" width="60%"/></a></div>
+
+<p>
+  The animation above shows new interactive handlers that we added to the basic Analysis Situs workbench. By selecting the local reference frame of a part and clicking the "Align with global axes" action, you can see the effect of smart orientation algorithm. It is this small interactive reference frame whose axes and origin point are dumped to the JSON file.
+</p>
+
+<div align="center"><a href="../../imgs/ext/v2025.2/1138_2.gif"><img src="../../imgs/ext/v2025.2/1138_2.gif" width="60%"/></a></div>
+
+<p>
+  The newly dumped information can be used in several contexts:
+</p>
+
+<ul>
+  <li class="fancy_ul_item">You may want to use the reported axes for the selection of grinding directions.</li>
+  <li class="fancy_ul_item">If the parts are analyzed in the bigger assembly, their glTF files are not automatically relocated (such relocation would break the mutual placements of assembly components). Still, you can use the reported <span class="code-inline">localReferenceFrame</span> property to switch between an "assembly view" and a "part view" if your application has such distinction. If so, then it is you who applies the corresponding transformation to get your parts [temporarily] aligned.</li>
+</ul>
+
+<p>
+  The body-level JSON properties <span class="code-inline">bboxDx/bboxDy/bboxDz</span> now refer to the computed local reference frame. The X direction is the longest, the Y direction is medium, and the Z direction corresponds to the shortest dimension of the oriented bounding box.
+</p>
+
+<h3 id="toc-details-1248">Forced orientation mode</h3>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1248</td>
+</tr>
+</table>
+
+<p>
+  SMRU can now work in the forced reorientation mode for computing oriented bounding boxes of parts that remain unaligned. The <a href="../features_smru-orientation.html">feature-oriented</a> bounding box of a part (computed by default) may at times yield non-optimal orientations in terms of packaging. If you'd like to be sure that the part is always oriented optimally (which may not be the most visually appealing orientation), use the new <span class="code-inline">-forceOrient</span> flag.
+</p>
+
+<div align="center"><a href="../../imgs/versions/v2025.2/1248.png"><img src="../../imgs/versions/v2025.2/1248.png" width="60%"/></a></div>
+
+<p>
+  In the forced mode, SMRU may yield locations that are more compact but less suitable for technical drawings.
+</p>
+
+<table align="center" style="border: 1px solid rgb(220, 220, 220);" cellpadding="5" cellspacing="0" width="100%">
+  <tr>
+    <td align="center" class="table-content-header" width="40%">
+      Distribution
+    </td>
+    <td class="table-content-header">
+      Activation
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-block" width="40%">
+      CLI/Executable
+    </td>
+    <td class="table-content-block code">
+      -forceOrient
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-block" width="40%">
+      C++/C#
+    </td>
+    <td class="table-content-block code">
+      InspectFile::SetForceOrient()
+    </td>
+  </tr>
+</table>
+
+<h3 id="toc-details-1170">Sheet metal side faces</h3>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1170</td>
+</tr>
+</table>
+
+<p>
+  SMRU now reports the sheet metal side faces, i.e., the shells separated by the thickness faces. You may want to watch our conference talk, where those faces are denoted as $\sigma_1$ and $\sigma_2$: <a href="https://www.youtube.com/watch?v=T3b2WvjHCv0">Bending simulation framework for rapid feasibility checks of sheet metal parts (CAD Conference 2025)</a>.
+</p>
+
+<div align="center"><a href="../../imgs/ext/v2025.2/1170.gif"><img src="../../imgs/ext/v2025.2/1170.gif" width="40%"/></a></div>
+
+<p>
+  The format of reporting is the array of plain arrays as shown in the following example:
+</p>
+
+<pre class="code">"sheetFaces": [[1, 2, 3], [4, 5]]</pre>
+
+<p>
+  Such a format allows reporting the side faces not only for the two-sided metal parts but also for multisided pieces, such as H-profiles.
+</p>
+
+<h3 id="toc-details-1171">Cutting contour properties</h3>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1171</td>
+</tr>
+</table>
+
+<p>
+  In the new release of SMRU, cutting contours of cutouts are pinned to what we now call a "reference side" of a sheet metal. This side is chosen as the one having the max total area:
+</p>
+
+  $$\sigma_{r} = \arg \max\{\texttt{area}(\sigma_1), \texttt{area}(\sigma_2)\}$$
+
+<p>
+  This makes difference for non-symmetric parts. Having the fixed reference side allows us to make sure that the contours belong to the same side of a sheet metal, not "jumping" to the opposite side depending on the internal indexation used in the algorithm.
+</p>
+
+<p>
+  As a result of this patch, we get the total cutting length reported for a part body equal to the sum of all elementary cutting lengths for the cutouts and thickness faces:
+</p>
+
+$$
+T = \sum{t_i} + \sum{c_j}
+$$
+
+<p>
+  Here $T$ is the total cutting length (<span class="code-inline">body::totalFoldedCuttingLength</span>), $t_i$ is the cutting length per thickness face (<span class="code-inline">body::thicknessFace::cuttingLength</span>), and $c_j$ is the cutting length for a cutout (<span class="code-inline">body::cutout::totalCuttingLength</span>). In the images below, the cutout areas are depicted with green zones. Notice that in the right image, all cutouts reside on the same side of the metal sheet.
+</p>
+
+<div align="center"><a href="../../imgs/ext/v2025.2/1171-before-after.png"><img src="../../imgs/ext/v2025.2/1171-before-after.png" width="70%"/></a></div>
+
+<p>
+  In the animation below, the reference side $\sigma_{r}$ has a larger area than the opposite side. In this case, this makes the reported cutting lengths closer to the manufacturing reality as we do not take into account the perimeters of machined edges.
+</p>
+
+<div align="center"><a href="../../imgs/ext/v2025.2/1171.gif"><img src="../../imgs/ext/v2025.2/1171.gif" width="40%"/></a></div>
+
+<p>
+  Together with this modification, the <span class="code-inline">sm-perform</span> command was enriched with the following new flags:
+</p>
+
+<ul>
+  <li class="fancy_ul_item"><span class="code-inline">-draw</span> to enable visual diagnostics;</li>
+  <li class="fancy_ul_item"><span class="code-inline">-noorient</span> to turn off the "smart" orientation algorithm.</li>
+</ul>
+
+<h3 id="toc-details-1069">Missing hole locations</h3>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1069</td>
+</tr>
+</table>
+
+<p>
+  To decrease the verbosity of the output JSON, SMRU groups recognized drilled holes based on their attributes. However, sometimes drill locations are important, and we need to know the center point and axis of every hole. <a href="./features_ext-release-notes_2025.1.html#toc-details-smru-dxf-holes">SMRU ver.2025.1</a> introduced such detailization, and we rectified a few edge cases in the latest release.
+</p>
+
+<div align="center"><a href="../../imgs/ext/v2025.2/hole-locations.png"><img src="../../imgs/ext/v2025.2/hole-locations.png" width="50%"/></a></div>
+
+<p>
+  In particular, all drilled holes with collapsed bores due to large countersinks now have the correct axes and locations reported.
+</p>
+
+<h3 id="toc-details-1031">Optimize processing of perforated sheets</h3>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1031</td>
+</tr>
+</table>
+
+<p>
+  SMRU has been optimized for more efficient processing of perforated sheet metal parts. These are the parts that contain hundreds if not thousands of holes and cutouts. Our analysis revealed the following central hotspots in the algorithm:
+</p>
+
+<ul>
+  <li class="fancy_ul_item">STEP import.</li>
+  <li class="fancy_ul_item">Recognition of drilled holes.</li>
+  <li class="fancy_ul_item">STEP export.</li>
+</ul>
+
+<p>
+  All three problemstic spots have been carefully reviewed and optimized. Read more on our blog: "<a href="https://quaoar.su/blog/page/perforated-sheet-metals">Perforated sheet metals and performance of the OpenCascade STEP translator</a>."
+</p>
+
+<h3 id="toc-details-1214">Misrecognition of CNC parts as profiles</h3>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1214</td>
+</tr>
+</table>
+
+<p>
+  The following image is a good illustration of a typical "purchased" subassembly that could be encountered in a sheet metal assembly together with normal sheet metal parts:
+</p>
+
+<div align="center"><a href="../../imgs/ext/v2025.2/miscrecognized-profiles.png"><img src="../../imgs/ext/v2025.2/miscrecognized-profiles.png" width="40%"/></a></div>
+
+<p>
+  The job of the feature recognizer is to leave such parts "UNRECOGNIZED" as otherwise they might be messed up with the parts targeted for fabrication. In the release 2025.2, SMRU adds a couple of strong heuristics to make <a href="https://quaoar.su/blog/page/profile-recognition">PROFILE recognition</a> more reliable and avoid false-positives for such typical hardware parts as depicted above. What SMRU does from now on is it applies the following extra rules:
+</p>
+
+<ul>
+  <li class="fancy_ul_item">A part should not contain any explicit <a href="https://quaoar.su/blog/page/recognition-of-shafts-has-been-open-sourced">shafts</a>.</li>
+  <li class="fancy_ul_item">It is usual for profiles to have secondary features, such as blends or chamfers all the way along the extrusion axis. Still, we would like to be sure that the chord lengths of such rounded corners do not massively exceed the max thickness of the material. This check is now conducted at the end of the PROFILE recognition to verify its results.</li>
+</ul>
+
+<h3 id="toc-details-1210">Report internal bendings</h3>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1210</td>
+</tr>
+</table>
+
+<p>
+  Some manufacturing concerns demand a distinction between regular bends and bends made within a flange. Starting with ver.2025.2, SMRU reports inner bendings using the corresponding <span class="code-inline">isInternal</span> Boolean flag.
+</p>
+
+<div align="center"><a href="../../imgs/ext/v2025.2/internal-bends.png"><img src="../../imgs/ext/v2025.2/internal-bends.png" width="80%"/></a></div>
+
+<h3 id="toc-details-1140">Improve recognition of thick sheet metals</h3>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1140, #1053</td>
+</tr>
+</table>
+
+<p>
+  SMRU can now recognize thick plates where the area ratio between the sheet and thickness faces exceeds a certain threshold. In practice, thicker materials are cut using specific techniques such as waterjet cutting. In computing, however, it is not always clear which faces of a CAD part reflect material thickness and which faces comprise sheet sides.
+</p>
+
+<div align="center"><a href="../../imgs/versions/v2025.2/1053.png"><img src="../../imgs/versions/v2025.2/1053.png" width="60%"/></a></div>
+
+<p>
+  The algorithm can now tell when we encounter an edge case. If this is happening, it does several checks to give a part one more chance before canceling the recognition result (previous behavior). As a result, SMRU can now process many more parts, which used to be seen as the algorithm's limitations.
+</p>
+
+<div align="center"><a href="../../imgs/versions/v2025.2/1053_2.png"><img src="../../imgs/versions/v2025.2/1053_2.png" width="60%"/></a></div>
+
+<p>
+  This enhancement is accompanied by a number of minor improvements to the recognition algorithm's logic. Aside from the additional tests required to "verdict" on an edge situation, we also modified the logic of seed face selection. In the new release, each subsequent attempt to recognize a part as sheet metal (SMRU conducts several such attempts in a specific order) now excludes the previously used seed candidates. As a result, each subsequent attempt always leads to a unique recognition route and never repeats what has already been tested.
+</p>
+
+<h3 id="toc-details-1231">Rolled part misrecognized as flat</h3>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1231</td>
+</tr>
+</table>
+
+<div align="center"><a href="../../imgs/versions/v2025.2/1231.png"><img src="../../imgs/versions/v2025.2/1231.png" width="60%"/></a></div>
+
+<p>
+  Some parts can be regarded as rolled and flat at the same time, because they formally satisfy the rule sets for both types. SMRU does several attempts to recognize a part and selects the cleanest result for reporting. After internal recalibrarion of decision rules, we ended up with more reliable recognition outcomes for such edge cases as prismatic rolled parts.
+</p>
+
+<h3 id="toc-details-1230">Recognize UPN profiles (C-beams)</h3>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1230</td>
+</tr>
+</table>
+
+<p>
+  The profile recognition algorithm has been extended to work on UPN (universal normal profile) types.
+</p>
+
+<div align="center"><a href="../../imgs/versions/v2025.2/1230.png"><img src="../../imgs/versions/v2025.2/1230.png" width="40%"/></a></div>
+
+<p>
+  One of the algorithmic difficulties regarding such parts is their uneven thickness that complicates pairing of "parallel" faces. SMRU now comes with a dedicated algorithm to process such geometry types and extract their properties.
+</p>
+
+<h3 id="toc-details-1177">Bending segments</h3>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1177</td>
+</tr>
+</table>
+
+<p>
+  SMRU reports bend lengths for folded sheet metal parts in two ways: "net" length (without cuts) and "gross" length, which includes inner gaps in the bend features. All bends are grouped to "operational folds," which suggest that many features can be performed simultaneously. While practical, such grouping can sometimes complicate feasibility checks for long parts that cannot fit into a machine.
+</p>
+
+<div align="center"><a href="../../imgs/ext/v2025.2/bending-segments.png"><img src="../../imgs/ext/v2025.2/bending-segments.png" width="60%"/></a></div>
+
+<p>
+  Version 2025.2 of SMRU provides a solution. Starting with the current version, bend groups are reported with individual segments that can be finished independently. If the entire bend line is too long to process, you can now examine the reported lengths of bending segments to see if they are shorter than the permitted maximum length.
+</p>
+
+<div align="center"><a href="../../imgs/ext/v2025.2/bending-segments-json.png"><img src="../../imgs/ext/v2025.2/bending-segments-json.png" width="60%"/></a></div>
+
+<p>
+  Each reported segment is guaranteed to be feasible, which means that the part will not break down geometrically if it is laid out segment after segment rather than by a complete bend group. You may want to read more in the corresponding blog article: "<a href="https://quaoar.su/blog/page/segmentation-of-bending-groups-for-dfm-checks-in-sheet-metal">Segmentation of bending groups for DFM checks in sheet metal</a>."
+</p>
+
+<h2 id="toc-changelog-cnc">CNC</h2>
+
+<ul>
+  <li class="no_bullet commit-msg-i">[CNC] #1144: Introduce concentric pocket (c-pocket) recognizer for turned+milled parts.
+  <li class="no_bullet commit-msg-i">[CNC] #1118: Make feature recognition report the named B-rep entities corresponding to the serial face IDs (for running feature recognition from native CAD systems).
+  <li class="no_bullet commit-msg">[CNC] #1159: Unexpected difference between the globally reported Z depth of a 2D part and local depths of features.
+  <li class="no_bullet commit-msg">[CNC] Improve stability of CNC recognition on Linux platforms.
+  <li class="no_bullet commit-msg">[CNC] Rework computation of max concave curvatures for vertex blends.
+  <li class="no_bullet commit-msg">[CNC] #1208: Dump AAG alongside feature recognition results in JSON.
+  <li class="no_bullet commit-msg">[CNC] Improve outline computation with gap filling and refinement of self-intersecting spline curves.
+  <li class="no_bullet commit-msg-i">[CNC] #1232: Improve recognition of gear-like parts where obstructions are misrecognized at axial depressions.
+  <li class="no_bullet commit-msg">[CNC] #1271: Drilled holes remain partially unrecognized when canonical conversion is applied without converting curves.
+</ul>
+
+<h3 id="toc-details-1232">Improve recognition of gear-like parts</h3>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1232</td>
+</tr>
+</table>
+
+<div align="center"><a href="../../imgs/ext/v2025.2/gears2.png"><img src="../../imgs/ext/v2025.2/gears2.png" width="60%"/></a></div>
+
+<p>
+  The CNC recognition SDK has been improved to cover more geometric situations with turned+milled parts. In gear-like models, there are pairs of turned faces that span the same axial range but have different diameters. We assume that the smaller-diameter faces should be canceled unless they span a large-enough angle around the main turning axis. The canceled faces are normally small depressions at gear teeth.
+</p>
+
+<h3 id="toc-details-1159">More precise bounding boxes</h3>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1159</td>
+</tr>
+</table>
+
+<div align="center"><a href="../../imgs/versions/v2025.2/1159.png"><img src="../../imgs/versions/v2025.2/1159.png" width="50%"/></a></div>
+
+<p>
+  The computation of bounding boxes is made more precise to avoid accumulating geometric imprecisions optionally associated with parts.
+</p>
+
+<h3 id="toc-details-1144">Recognize concentric pockets (c-pockets)</h3>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1144</td>
+</tr>
+</table>
+
+<h3 id="toc-details-vbf">Better max concave curvature computation</h3>
+
+<p>
+  CNC recognition now comes with a refined processing of toroidal and freeform surfaces that model vertex blends and 3D-milled fillets. A blend is considered to be concave if it has local concavity at the arbitrarily chosen probe points.
+</p>
+
+<div align="center"><a href="../../imgs/ext/v2025.2/cnc-vbf-vexity.png"><img src="../../imgs/ext/v2025.2/cnc-vbf-vexity.png" width="50%"/></a></div>
+
+<p>
+  Accurate probing of surface curvatures is required for proper tooling. However, it is necessary to make probing strategy stable, so that it behaves identically on different platforms (Linux, Windows). In the new version of the CNC recognition engine, we now have a deterministic strategy of choosing curvature probe points.
+</p>
+
+<h3 id="toc-details-1208">Dump AAG</h3>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1208</td>
+</tr>
+</table>
+
+<p>
+  The CNC recognition SDK now allows to dump the attributed adjacency graph (AAG) alongside recognition results in JSON.
+</p>
+
+<div align="center"><a href="../../imgs/ext/v2025.2/cnc-aag.png"><img src="../../imgs/ext/v2025.2/cnc-aag.png" width="50%"/></a></div>
+
+<p>
+  Having AAG in a serialized form, you are free to reconstruct the formal adjacency graph of a CAD body in your preferred environment (e.g., some of our clients do this in Python to train AI).
+</p>
+
+<table align="center" style="border: 1px solid rgb(220, 220, 220);" cellpadding="5" cellspacing="0" width="100%">
+  <tr>
+    <td align="center" class="table-content-header" width="40%">
+      Distribution
+    </td>
+    <td class="table-content-header">
+      Activation
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-block" width="40%">
+      CLI/Executable
+    </td>
+    <td class="table-content-block code">
+      -aag
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-block" width="40%">
+      C++/C#
+    </td>
+    <td class="table-content-block code">
+      InspectFile::SetDumpAAG()
+    </td>
+  </tr>
+</table>
+
+<h2 id="toc-changelog-common">Common</h2>
+
+<ul>
+  <li class="no_bullet commit-msg">[Common] #1207: Add possibility to set custom background color for thumbnail images.
+  <li class="no_bullet commit-msg">[Common] #1217: Find a way to generate a unique hash code per part body.
+  <li class="no_bullet commit-msg">[Common] #1223: Report face location points for geometric association of the reported feature faces with the CAD model in its originating system.
+</ul>
+
+<h2 id="toc-changelog-simpl">Simplification</h2>
+
+<ul>
+  <li class="no_bullet commit-msg-i">[Simplification] Introduce simplification SDK.
+</ul>
+
+<!-- [END] contents -->
+</div>
+<br/>
+<table class="footer" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td>
+    <small>&copy; Quaoar&nbsp;Studio&nbsp;LLC 2015-present &nbsp; (Yerevan, Armenia)</small> | &nbsp; <a class="footer-href" href="#top">^^^</a>  &nbsp; | &nbsp; <a href="../contact_us.html" class="footer-href">contact us</a> &nbsp; | &nbsp; <a href="https://www.youtube.com/channel/UCc0exKIoqbeOSqKoc1RnfBQ" class="icon brands fa-youtube"></a> &nbsp; | &nbsp; <a href="https://quaoar.su" class="icon brands fa-medium"></a> &nbsp; | &nbsp; <a href="https://www.linkedin.com/in/sergey-slyadnev-277496b1" class="icon brands fa-linkedin"></a>
+  </td>
+</tr>
+</table>
+
+<script>
+hljs.highlightAll();
+pseudocode.renderClass("pseudocode");
+</script>
+
+</body>
+</html>

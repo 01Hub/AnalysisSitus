@@ -3529,6 +3529,8 @@ bool asiAlgo_Utils::Sew(const TopoDS_Shape&      shape,
                         TopoDS_Shape&            result,
                         Handle(asiAlgo_History)& history)
 {
+  const bool isSolidInput = ( shape.ShapeType() == TopAbs_SOLID );
+
   BRepBuilderAPI_Sewing Sewer(tolerance);
   Sewer.Load(shape);
   Sewer.SetNonManifoldMode(nonmanifold);
@@ -3542,17 +3544,20 @@ bool asiAlgo_Utils::Sew(const TopoDS_Shape&      shape,
   // Check if we need to restore solids.
   bool recoverSolids = true;
 
-  TopoDS_Iterator iter;
-  for ( iter.Initialize(shape); iter.More(); iter.Next() )
+  if ( !isSolidInput ) // Check first-level children.
   {
-    const TopAbs_ShapeEnum& type = iter.Value().ShapeType();
-
-    if ( type != TopAbs_COMPSOLID &&
-         type != TopAbs_SOLID )
+    TopoDS_Iterator iter;
+    for ( iter.Initialize(shape); iter.More(); iter.Next() )
     {
-      recoverSolids = false;
+      const TopAbs_ShapeEnum& type = iter.Value().ShapeType();
 
-      break;
+      if ( type != TopAbs_COMPSOLID &&
+           type != TopAbs_SOLID )
+      {
+        recoverSolids = false;
+
+        break;
+      }
     }
   }
 
@@ -3565,9 +3570,15 @@ bool asiAlgo_Utils::Sew(const TopoDS_Shape&      shape,
 
   // Restore solids using the history.
   BRep_Builder bbuilder;
+  TopoDS_Shape outputShape;
 
-  TopoDS_Compound comp;
-  bbuilder.MakeCompound(comp);
+  if ( !isSolidInput )
+  {
+    TopoDS_Compound comp;
+    bbuilder.MakeCompound(comp);
+    //
+    outputShape = comp;
+  }
 
   TopExp_Explorer solidExpl( shape, TopAbs_SOLID );
   for ( ; solidExpl.More(); solidExpl.Next() )
@@ -3586,10 +3597,13 @@ bool asiAlgo_Utils::Sew(const TopoDS_Shape&      shape,
     BRepBuilderAPI_MakeSolid mkSolid;
     mkSolid.Add( shell );
 
-    bbuilder.Add( comp, mkSolid.Shape() );
+    if ( isSolidInput )
+      outputShape = mkSolid.Shape(); // direct solid
+    else
+      bbuilder.Add( outputShape, mkSolid.Shape() );
   }
 
-  result = comp;
+  result = outputShape;
 
   return true;
 }
