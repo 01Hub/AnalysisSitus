@@ -7,7 +7,7 @@ set nbEdges 35
 set nbWires 15
 set nbFaces 15
 set nbShells 1
-set nbsolids 0
+set nbsolids 1
 set nbCompsolids 0
 set nbCompound 0
 

@@ -521,6 +521,16 @@ $$
 </tr>
 </table>
 
+<p>
+  The profile recognition algorithm has been extended to work on UPN (universal normal profile) types.
+</p>
+
+<div align="center"><a href="../../imgs/versions/v2025.2/1230.png"><img src="../../imgs/versions/v2025.2/1230.png" width="40%"/></a></div>
+
+<p>
+  One of the algorithmic difficulties regarding such parts is their uneven thickness that complicates pairing of "parallel" faces. SMRU now comes with a dedicated algorithm to process such geometry types and extract their properties.
+</p>
+
 <h3 id="toc-details-1177">Bending segments</h3>
 
 <table>
@@ -567,9 +577,11 @@ $$
 </tr>
 </table>
 
-<div align="center"><a href="../../imgs/ext/v2025.2/gears.png"><img src="../../imgs/ext/v2025.2/gears.png" width="60%"/></a></div>
-
 <div align="center"><a href="../../imgs/ext/v2025.2/gears2.png"><img src="../../imgs/ext/v2025.2/gears2.png" width="60%"/></a></div>
+
+<p>
+  The CNC recognition SDK has been improved to cover more geometric situations with turned+milled parts. In gear-like models, there are pairs of turned faces that span the same axial range but have different diameters. We assume that the smaller-diameter faces should be canceled unless they span a large-enough angle around the main turning axis. The canceled faces are normally small depressions at gear teeth.
+</p>
 
 <h3 id="toc-details-1159">More precise bounding boxes</h3>
 
@@ -580,6 +592,10 @@ $$
 </table>
 
 <div align="center"><a href="../../imgs/versions/v2025.2/1159.png"><img src="../../imgs/versions/v2025.2/1159.png" width="50%"/></a></div>
+
+<p>
+  The computation of bounding boxes is made more precise to avoid accumulating geometric imprecisions optionally associated with parts.
+</p>
 
 <h3 id="toc-details-1144">Recognize concentric pockets (c-pockets)</h3>
 
