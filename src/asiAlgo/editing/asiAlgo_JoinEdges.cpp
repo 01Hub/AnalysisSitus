@@ -57,7 +57,7 @@
 #include <ShapeConstruct_Curve.hxx>
 #include <ShapeExtend_WireData.hxx>
 #include <ShapeFix_Edge.hxx>
-#include <ShapeFix_Face.hxx>
+#include <ShapeFix_Shape.hxx>
 #include <ShapeFix_ShapeTolerance.hxx>
 #include <ShapeFix_ShapeTolerance.hxx>
 #include <ShapeFix_Wire.hxx>
@@ -356,6 +356,11 @@ bool asiAlgo_JoinEdges::Perform(const TopTools_IndexedMapOfShape& edges,
   //
   if ( face.Orientation() == TopAbs_REVERSED )
     newFace.Reverse();
+
+  // Heal defects.
+  ShapeFix_Shape ShapeHealer(newFace);
+  ShapeHealer.Perform();
+  newFace = TopoDS::Face( ShapeHealer.Shape() );
 
   // Contract check of validity.
   if ( !checker.CheckBasic(newFace) )
