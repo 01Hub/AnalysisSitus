@@ -48,6 +48,7 @@
 #include <asiAlgo_MeshOrient.h>
 #include <asiAlgo_MeshSmooth.h>
 #include <asiAlgo_PolygonBestOrientation.h>
+#include <asiAlgo_PolygonConvexNFP.h>
 #include <asiAlgo_PolygonDecompose.h>
 #include <asiAlgo_RTCD.h>
 #include <asiAlgo_Timer.h>
@@ -83,6 +84,90 @@ typedef std::unordered_set<int> t_domain;
 
 namespace
 {
+  //! Converts the 1-st face of the active part to a planar polygon.
+  t_ptr<geom_Polygon>
+    GetPartAsPolygon(const Handle(asiTcl_Interp)& interp,
+                     int                          argc,
+                     const char**                 argv)
+  {
+    Handle(asiEngine_Model)
+      M = Handle(asiEngine_Model)::DownCast( interp->GetModel() );
+
+    Handle(asiAlgo_AAG) G = M->GetPartNode()->GetAAG();
+    //
+    if ( G.IsNull() )
+    {
+      interp->GetProgress().SendLogMessage(LogErr(Normal) << "Part's AAG is null.");
+      return nullptr;
+    }
+
+    // Access selected faces (if any).
+    asiAlgo_Feature selected;
+    //
+    asiEngine_Part partApi(M, (cmdMobius::cf && cmdMobius::cf->ViewerPart) ? cmdMobius::cf->ViewerPart->PrsMgr()
+                                                                           : nullptr);
+    //
+    if ( !cmdMobius::cf.IsNull() )
+    {
+      partApi.GetHighlightedFaces(selected);
+    }
+
+    int fid = 0;
+    TCollection_AsciiString fidStr;
+    if ( interp->GetKeyValue(argc, argv, "fid", fidStr) )
+    {
+      fid = fidStr.IntegerValue();
+    }
+
+    if ( fid >= 1 )
+    {
+      selected.Add(fid);
+    }
+
+    if ( !selected.Extent() == 1 )
+    {
+      interp->GetProgress().SendLogMessage(LogErr(Normal) << "Please, select exactly one face to proceed with this command.");
+      return TCL_ERROR;
+    }
+
+    const TopoDS_Face& face = G->GetFace( selected.GetMinimalMapped() );
+
+    // Only planar faces are supported.
+    Handle(Geom_Plane) plane;
+    //
+    if ( !asiAlgo_Utils::IsPlanar(face, plane, false) )
+    {
+      interp->GetProgress().SendLogMessage(LogErr(Normal) << "The target face should be planar.");
+      return TCL_ERROR;
+    }
+
+    // Find out which wire is the outer one.
+    TopoDS_Wire ow = asiAlgo_Utils::ComputeOuterWire(face);
+
+    TopoDS_Wire polyWire;
+    asiAlgo_ConvertCurve::Convert2Polyline(ow, polyWire);
+
+    // Construct a new polygon.
+    t_ptr<geom_Polygon> mbPolygon = new geom_Polygon;
+
+    // Turn the polygonal wire into a Mobius polygon.
+    for ( BRepTools_WireExplorer wexp(polyWire); wexp.More(); wexp.Next() )
+    {
+      const TopoDS_Vertex& V = wexp.CurrentVertex();
+      gp_Pnt               P = BRep_Tool::Pnt(V);
+
+      // Project `P` onto a plane.
+      double u, v;
+      gp_Pln pln = plane->Pln();
+      ElSLib::Parameters(pln, P, u, v);
+
+      // Populate the polygon.
+      mbPolygon->AddPole( t_uv(u, v) );
+    }
+
+    return mbPolygon;
+  }
+
   //! The derived polygon class.
   class SimplePolygon : public Intf_Polygon2d
   {
@@ -2814,65 +2899,10 @@ int MOBIUS_POLY_OrientPolygon(const Handle(asiTcl_Interp)& interp,
                               const char**                 argv)
 {
 #if defined USE_MOBIUS
-  Handle(asiEngine_Model)
-    M = Handle(asiEngine_Model)::DownCast( interp->GetModel() );
-
   interp->GetProgress().SendLogMessage(LogNotice(Normal) << "Decomposing with the PolyPartition algorithm.");
 
-  /* =====================
-   *  Get the target face.
-   * ===================== */
-
-  Handle(asiAlgo_AAG) G = M->GetPartNode()->GetAAG();
-  //
-  if ( G.IsNull() )
-  {
-    interp->GetProgress().SendLogMessage(LogErr(Normal) << "Part's AAG is null.");
-    return TCL_ERROR;
-  }
-
-  const TopoDS_Face& face = G->GetFace(1);
-
-  // Only planar faces are supported.
-  Handle(Geom_Plane) plane;
-  //
-  if ( !asiAlgo_Utils::IsPlanar(face, plane, false) )
-  {
-    interp->GetProgress().SendLogMessage(LogErr(Normal) << "The target face should be planar.");
-    return TCL_ERROR;
-  }
-
-  /* =====================
-   *  Discretize the face.
-   * ===================== */
-
-  // Find out which wire is the outer one.
-  TopoDS_Wire ow = asiAlgo_Utils::ComputeOuterWire(face);
-
-  TopoDS_Wire polyWire;
-  asiAlgo_ConvertCurve::Convert2Polyline(ow, polyWire);
-
-  // Construct a new polygon.
-  t_ptr<geom_Polygon> mbPolygon = new geom_Polygon;
-
-  // Turn the polygonal wire into a Mobius polygon.
-  for ( BRepTools_WireExplorer wexp(polyWire); wexp.More(); wexp.Next() )
-  {
-    const TopoDS_Vertex& V = wexp.CurrentVertex();
-    gp_Pnt               P = BRep_Tool::Pnt(V);
-
-    // Project `P` onto a plane.
-    double u, v;
-    gp_Pln pln = plane->Pln();
-    ElSLib::Parameters(pln, P, u, v);
-
-    // Populate the polygon.
-    mbPolygon->AddPole( t_uv(u, v) );
-  }
-
-  /* ================
-   *  Orient polygon.
-   * ================ */
+  // Get polygon.
+  t_ptr<geom_Polygon> mbPolygon = ::GetPartAsPolygon(interp, argc, argv);
 
   polygon::BestOrientation orient( interp->GetProgress(),
                                    interp->GetPlotter() );
@@ -2893,6 +2923,63 @@ int MOBIUS_POLY_OrientPolygon(const Handle(asiTcl_Interp)& interp,
     PRINT_ERROR("Failed to orient the polygon.");
     return TCL_ERROR;
   }
+
+  return TCL_OK;
+#else
+  (void) argc;
+  (void) argv;
+
+  interp->GetProgress().SendLogMessage(LogErr(Normal) << "Mobius is not available.");
+
+  return TCL_ERROR;
+#endif
+}
+
+//-----------------------------------------------------------------------------
+
+int MOBIUS_POLY_ConvexNFP(const Handle(asiTcl_Interp)& interp,
+                          int                          argc,
+                          const char**                 argv)
+{
+#if defined USE_MOBIUS
+  // Get polygon A.
+  t_ptr<geom_Polygon> A = ::GetPartAsPolygon(interp, argc, argv);
+  //
+  t_uv T = A->GetPoles()[0];
+  T.Invert();
+  //
+  A->Move(T);
+
+  double angDeg = 0.;
+  interp->GetKeyValue(argc, argv, "ang", angDeg);
+
+  // Let B be a copy of A.
+  t_ptr<geom_Polygon> B = A->CopyRotated(angDeg);
+
+  interp->GetPlotter().REDRAW_SHAPE("A",
+                                     cascade::GetOpenCascadeFace(A),
+                                     Color_White, 1, true);
+  //
+  interp->GetPlotter().REDRAW_SHAPE("B",
+                                     cascade::GetOpenCascadeFace(B),
+                                     Color_White, 1, true);
+
+  // Result.
+  t_ptr<geom_Polygon> NFP;
+
+  // Compute.
+  polygon::ConvexNFP computeNFP( interp->GetProgress(),
+                                 interp->GetPlotter() );
+  //
+  if ( !computeNFP(A, B, NFP) )
+  {
+    PRINT_ERROR("Failed to compute a convex NFP.");
+    return TCL_ERROR;
+  }
+
+  interp->GetPlotter().REDRAW_SHAPE("NFP_AB",
+                                     cascade::GetOpenCascadeFace(NFP),
+                                     Color_Green, 1., true);
 
   return TCL_OK;
 #else
@@ -3169,9 +3256,17 @@ void cmdMobius::Factory(const Handle(asiTcl_Interp)&      interp,
   interp->AddCommand("poly-orient-polygon",
     //
     "poly-orient-polygon [-ang <stepAngleDeg>]\n"
-    "\t Find the best orientation for a polygon stored in the active part.",
+    "\t Finds the best orientation for a polygon stored in the active part.",
     //
     __FILE__, group, MOBIUS_POLY_OrientPolygon);
+
+  //-------------------------------------------------------------------------//
+  interp->AddCommand("poly-convex-nfp",
+    //
+    "poly-convex-nfp [-fid <fid>] [-ang <angDeg>]\n"
+    "\t Build convex-shape NFP for the active polygon with (rotated) itself.",
+    //
+    __FILE__, group, MOBIUS_POLY_ConvexNFP);
 }
 
 // Declare entry point PLUGINFACTORY
