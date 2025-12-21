@@ -2946,7 +2946,7 @@ int MOBIUS_POLY_ConvexNFP(const Handle(asiTcl_Interp)& interp,
   t_ptr<geom_Polygon> A = ::GetPartAsPolygon(interp, argc, argv);
   //
   t_uv T = A->GetPoles()[0];
-  T.Invert();
+  T = T.Inverted();
   //
   A->Move(T);
 
