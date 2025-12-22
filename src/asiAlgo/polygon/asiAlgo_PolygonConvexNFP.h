@@ -68,7 +68,8 @@ public:
   asiAlgo_EXPORT bool
     operator()(const mobius::t_ptr<mobius::geom_Polygon>& A,
                const mobius::t_ptr<mobius::geom_Polygon>& B,
-               mobius::t_ptr<mobius::geom_Polygon>&       NFP) const;
+               mobius::t_ptr<mobius::geom_Polygon>&       NFP,
+               const bool                                 animate) const;
 
 };
 

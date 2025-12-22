@@ -84,11 +84,13 @@ typedef std::unordered_set<int> t_domain;
 
 namespace
 {
-  //! Converts the 1-st face of the active part to a planar polygon.
-  t_ptr<geom_Polygon>
-    GetPartAsPolygon(const Handle(asiTcl_Interp)& interp,
-                     int                          argc,
-                     const char**                 argv)
+  //! Returns the face selected either interactively or by the passed
+  //! `faceKey` keyword.
+  TopoDS_Face
+    GetSelectedFace(const Handle(asiTcl_Interp)& interp,
+                    const std::string&           faceKey,
+                    int                          argc,
+                    const char**                 argv)
   {
     Handle(asiEngine_Model)
       M = Handle(asiEngine_Model)::DownCast( interp->GetModel() );
@@ -98,7 +100,7 @@ namespace
     if ( G.IsNull() )
     {
       interp->GetProgress().SendLogMessage(LogErr(Normal) << "Part's AAG is null.");
-      return nullptr;
+      return TopoDS_Face();
     }
 
     // Access selected faces (if any).
@@ -112,32 +114,39 @@ namespace
       partApi.GetHighlightedFaces(selected);
     }
 
-    int fid = 0;
+    int selectedFid = 0;
     TCollection_AsciiString fidStr;
-    if ( interp->GetKeyValue(argc, argv, "fid", fidStr) )
+    if ( interp->GetKeyValue(argc, argv, faceKey, fidStr) )
     {
-      fid = fidStr.IntegerValue();
+      selectedFid = fidStr.IntegerValue();
     }
 
-    if ( fid >= 1 )
+    if ( selectedFid >= 1 )
     {
-      selected.Add(fid);
+      selected.Add(selectedFid);
     }
 
     if ( !selected.Extent() == 1 )
     {
-      interp->GetProgress().SendLogMessage(LogErr(Normal) << "Please, select exactly one face to proceed with this command.");
-      return TCL_ERROR;
+      return TopoDS_Face();
     }
 
     const TopoDS_Face& face = G->GetFace( selected.GetMinimalMapped() );
 
+    return face;
+  }
+
+  //! Converts the 1-st face of the active part to a planar polygon.
+  t_ptr<geom_Polygon>
+    ConvertFaceToPolygon(const TopoDS_Face&   face,
+                         ActAPI_ProgressEntry progress)
+  {
     // Only planar faces are supported.
     Handle(Geom_Plane) plane;
     //
     if ( !asiAlgo_Utils::IsPlanar(face, plane, false) )
     {
-      interp->GetProgress().SendLogMessage(LogErr(Normal) << "The target face should be planar.");
+      progress.SendLogMessage(LogErr(Normal) << "The target face should be planar.");
       return TCL_ERROR;
     }
 
@@ -2902,7 +2911,9 @@ int MOBIUS_POLY_OrientPolygon(const Handle(asiTcl_Interp)& interp,
   interp->GetProgress().SendLogMessage(LogNotice(Normal) << "Decomposing with the PolyPartition algorithm.");
 
   // Get polygon.
-  t_ptr<geom_Polygon> mbPolygon = ::GetPartAsPolygon(interp, argc, argv);
+  t_ptr<geom_Polygon>
+    mbPolygon = ::ConvertFaceToPolygon( ::GetSelectedFace(interp, "fid", argc, argv),
+                                        interp->GetProgress() );
 
   polygon::BestOrientation orient( interp->GetProgress(),
                                    interp->GetPlotter() );
@@ -2942,27 +2953,56 @@ int MOBIUS_POLY_ConvexNFP(const Handle(asiTcl_Interp)& interp,
                           const char**                 argv)
 {
 #if defined USE_MOBIUS
+  TopoDS_Face faceA = ::GetSelectedFace(interp, "fid", argc, argv);
+  TopoDS_Face faceB;
+  //
+  if ( faceA.IsNull() )
+  {
+    faceA = ::GetSelectedFace(interp, "fidA", argc, argv);
+    faceB = ::GetSelectedFace(interp, "fidB", argc, argv);
+  }
+
+  // Angle of rotation for B.
+  double angDeg = 0.;
+  interp->GetKeyValue(argc, argv, "ang", angDeg);
+
   // Get polygon A.
-  t_ptr<geom_Polygon> A = ::GetPartAsPolygon(interp, argc, argv);
+  t_ptr<geom_Polygon>
+    A = ::ConvertFaceToPolygon( TopoDS::Face( faceA.Oriented(TopAbs_FORWARD) ),
+                                interp->GetProgress() );
   //
   t_uv T = A->GetPoles()[0];
   T = T.Inverted();
   //
   A->Move(T);
 
-  double angDeg = 0.;
-  interp->GetKeyValue(argc, argv, "ang", angDeg);
-
-  // Let B be a copy of A.
-  t_ptr<geom_Polygon> B = A->CopyRotated(angDeg);
+  // Prepare the polygon B.
+  t_ptr<geom_Polygon> B;
+  //
+  if ( faceB.IsNull() )
+  {
+    // Let B be a copy of A.
+    B = A->CopyRotated(angDeg)->CopyReversed();
+  }
+  else
+  {
+    B = ::ConvertFaceToPolygon( TopoDS::Face( faceB.Oriented(TopAbs_FORWARD) ),
+                                interp->GetProgress() );
+    //
+    T = B->GetPoles()[0];
+    T = T.Inverted();
+    //
+    B->Move(T);
+    B = B->CopyRotated(angDeg)->CopyReversed();
+  }
 
   interp->GetPlotter().REDRAW_SHAPE("A",
                                      cascade::GetOpenCascadeFace(A),
-                                     Color_White, 1, true);
+                                     Color_DarkGray, 1, true);
   //
   interp->GetPlotter().REDRAW_SHAPE("B",
                                      cascade::GetOpenCascadeFace(B),
-                                     Color_White, 1, true);
+                                     Color_DarkGray, 1, true);
 
   // Result.
   t_ptr<geom_Polygon> NFP;
@@ -2971,15 +3011,11 @@ int MOBIUS_POLY_ConvexNFP(const Handle(asiTcl_Interp)& interp,
   polygon::ConvexNFP computeNFP( interp->GetProgress(),
                                  interp->GetPlotter() );
   //
-  if ( !computeNFP(A, B, NFP) )
+  if ( !computeNFP(A, B, NFP, true) )
   {
     PRINT_ERROR("Failed to compute a convex NFP.");
     return TCL_ERROR;
   }
-
-  interp->GetPlotter().REDRAW_SHAPE("NFP_AB",
-                                     cascade::GetOpenCascadeFace(NFP),
-                                     Color_Green, 1., true);
 
   return TCL_OK;
 #else
@@ -3263,8 +3299,8 @@ void cmdMobius::Factory(const Handle(asiTcl_Interp)&      interp,
   //-------------------------------------------------------------------------//
   interp->AddCommand("poly-convex-nfp",
     //
-    "poly-convex-nfp [-fid <fid>] [-ang <angDeg>]\n"
-    "\t Build convex-shape NFP for the active polygon with (rotated) itself.",
+    "poly-convex-nfp [-fid <fid> | -fidA <fid> -fidB <fid>] [-ang <angDeg>]\n"
+    "\t Build convex-shape NFP for the active polygon with (rotated) itself or another polygon.",
     //
     __FILE__, group, MOBIUS_POLY_ConvexNFP);
 }
