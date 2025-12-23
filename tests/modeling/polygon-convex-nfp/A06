@@ -1,0 +1,17 @@
+# CAD file.
+set datafile public/cad/flat-patterns/nesting_001_decomposed.brep
+set refLength 1417.73736
+
+# Read input geometry.
+set datadir $env(ASI_TEST_DATA)
+clear; load-part $datadir/$datafile
+
+# Build NFP.
+poly-convex-nfp -fidA 9 -fidB 3 -ang 0
+set-as-part NFP_AB
+set length [check-length]
+vdump -filename "${imagedir}/${test_image}_1.png" -top
+
+if { [expr abs($length - $refLength)] > 1e-2 } {
+  error "Expected ${refLength} NFP length but returned ${length}."
+}
