@@ -99,16 +99,11 @@ bool ConvexNFP::operator()(const t_ptr<geom_Polygon>& A,
 
     A_with_angles.push_back({v, angleDeg, true});
 
-    /*m_plotter.DRAW_VECTOR_AT( gp::Origin(),
-                              gp_Vec(v.U(), v.V(), 0.),
-                              Color_Red,
-                              t_asciiString("vec A") + angleDeg );*/
+    //m_plotter.DRAW_VECTOR_AT( gp::Origin(),
+    //                          gp_Vec(v.U(), v.V(), 0.),
+    //                          Color_Red,
+    //                          t_asciiString("vec A") + angleDeg );
   }
-
-  //m_plotter.DRAW_VECTOR_AT( gp::Origin(),
-  //                          gp_Vec(A_vec[0].U(), A_vec[0].V(), 0.),
-  //                          Color_Red,
-  //                         "ref" );
 
   for ( const auto& v : B_vec )
   {
@@ -119,10 +114,10 @@ bool ConvexNFP::operator()(const t_ptr<geom_Polygon>& A,
 
     B_with_angles.push_back({v, angleDeg, false});
 
-    /*m_plotter.DRAW_VECTOR_AT( gp::Origin(),
-                              gp_Vec(v.U(), v.V(), 0.),
-                              Color_Green,
-                              t_asciiString("vec B") + angleDeg );*/
+    //m_plotter.DRAW_VECTOR_AT( gp::Origin(),
+    //                          gp_Vec(v.U(), v.V(), 0.),
+    //                          Color_Green,
+    //                          t_asciiString("vec B") + angleDeg );
   }
 
   // E is a union of A and B.
@@ -140,17 +135,6 @@ bool ConvexNFP::operator()(const t_ptr<geom_Polygon>& A,
                       return a.angleDeg < b.angleDeg;
                     } );
 
-  //for ( const auto& E : E_with_angles )
-  //{
-  //  const t_uv&  v        = E.first;
-  //  const double angleDeg = E.second;
-
-  //  m_plotter.DRAW_VECTOR_AT( gp::Origin(),
-  //                            gp_Vec(v.U(), v.V(), 0.),
-  //                            Color_Red,
-  //                            t_asciiString("E") + angleDeg );
-  //}
-
   // Sum up all vectors to obtain the outcome NFP.
   std::vector<t_uv> NFP_poles = {E_with_angles[0].uv};
   //
@@ -159,10 +143,10 @@ bool ConvexNFP::operator()(const t_ptr<geom_Polygon>& A,
     const t_uv& lastPole = NFP_poles[NFP_poles.size() - 1];
     t_uv        P        = lastPole + E_with_angles[k].uv;
 
-    /*m_plotter.DRAW_VECTOR_AT( ::P3D(lastPole),
-                              ::P3D(E_with_angles[k].uv),
-                              E_with_angles[k].isA ? Color_Red : Color_Green,
-                              t_asciiString("E") + E_with_angles[k].angleDeg );*/
+    //m_plotter.DRAW_VECTOR_AT( ::P3D(lastPole),
+    //                          ::P3D(E_with_angles[k].uv),
+    //                          E_with_angles[k].isA ? Color_Red : Color_Green,
+    //                          t_asciiString("E") + E_with_angles[k].angleDeg );
 
     NFP_poles.push_back(P);
   }
@@ -176,26 +160,20 @@ bool ConvexNFP::operator()(const t_ptr<geom_Polygon>& A,
   //
   A->Move(A_transform);
 
-  m_plotter.REDRAW_SHAPE("A_moved",
-                          cascade::GetOpenCascadeFace(A),
-                          Color_White, 1, true);
+  if ( !m_plotter.Access().IsNull() )
+    m_plotter.REDRAW_SHAPE("A_moved",
+                            cascade::GetOpenCascadeFace(A),
+                            Color_White, 1, true);
 
-  m_plotter.REDRAW_POINT("A_moved_anchor",
-                        ::P3D( A->GetPoles()[A_refIdx] ),
-                          Color_Red);
-
- /* {
-    for ( auto& B_pole : B->ChangePoles() )
-    {
-      B_pole *= -1;
-    }
-  }*/
+  //m_plotter.REDRAW_POINT("A_moved_anchor",
+  //                      ::P3D( A->GetPoles()[A_refIdx] ),
+  //                        Color_Red);
 
   const size_t B_refIdx = B->GetMinUPoleIdx();
 
   t_ptr<geom_Polygon> NFP_quantified = NFP;
 
-  if ( animate )
+  if ( animate && !m_plotter.Access().IsNull() )
   {
     double NFP_uMin, NFP_uMax, NFP_vMin, NFP_vMax;
     NFP->GetBounds(NFP_uMin, NFP_uMax, NFP_vMin, NFP_vMax);
@@ -204,33 +182,31 @@ bool ConvexNFP::operator()(const t_ptr<geom_Polygon>& A,
 
     // Make extra poles at a distance of the passed step.
     NFP_quantified = NFP->Quantify(quant);
-  }
-  //
-  NFP_poles = NFP_quantified->GetPoles();
+    NFP_poles = NFP_quantified->GetPoles();
 
-  m_plotter.REDRAW_SHAPE("NFP_AB",
-                          cascade::GetOpenCascadeFace(NFP_quantified),
-                          Color_Yellow, 1., true);
+    m_plotter.REDRAW_SHAPE("NFP_AB",
+                            cascade::GetOpenCascadeFace(NFP_quantified),
+                            Color_Yellow, 1., true);
 
-  for ( const auto& NFP_pole : NFP_poles )
-  {
-    //Sleep(1000);
+    for ( const auto& NFP_pole : NFP_poles )
+    {
+      //Sleep(1000);
 
-    t_uv B_transform = NFP_pole - B->GetPoles()[B_refIdx];
+      t_uv B_transform = NFP_pole - B->GetPoles()[B_refIdx];
 
-    B->Move(B_transform);
+      B->Move(B_transform);
 
-    m_plotter.REDRAW_SHAPE("B_moved",
-                            cascade::GetOpenCascadeFace(B),
-                            Color_White, 1, true);
-    //
-    m_plotter.REDRAW_POINT("B_moved_anchor",
-                          ::P3D( B->GetPoles()[B_refIdx] ),
-                            Color_Green);
+      if ( !m_plotter.Access().IsNull() )
+      m_plotter.REDRAW_SHAPE("B_moved",
+                              cascade::GetOpenCascadeFace(B),
+                              Color_White, 1, true);
+      //
+      //m_plotter.REDRAW_POINT("B_moved_anchor",
+      //                      ::P3D( B->GetPoles()[B_refIdx] ),
+      //                        Color_Green);
 
-    B->Move( B_transform.Inverted() );
-
-    //break;
+      B->Move( B_transform.Inverted() );
+    }
   }
 
   return true;

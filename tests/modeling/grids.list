@@ -11,9 +11,10 @@
 11 kill-blend
 12 misc
 13 pconcat
-14 polygon
-15 repatch
-16 suppress-features
-17 topo-killer
-18 untrim
-19 unify-same-domain
+14 polygon-convex-nfp
+15 polygon-decompose
+16 repatch
+17 suppress-features
+18 topo-killer
+19 untrim
+20 unify-same-domain

@@ -1,0 +1,17 @@
+# CAD file.
+set datafile public/cad/ANC101.stp
+set refLength 1332.8688
+
+# Read input geometry.
+set datadir $env(ASI_TEST_DATA)
+clear; load-part $datadir/$datafile
+
+# Build NFP.
+poly-convex-nfp -fidA 49 -fidB 19 -ang 0
+set-as-part NFP_AB
+set length [check-length]
+vdump -filename "${imagedir}/${test_image}_1.png" -top
+
+if { [expr abs($length - $refLength)] > 1e-2 } {
+  error "Expected ${refLength} NFP length but returned ${length}."
+}

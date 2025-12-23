@@ -2962,6 +2962,9 @@ int MOBIUS_POLY_ConvexNFP(const Handle(asiTcl_Interp)& interp,
     faceB = ::GetSelectedFace(interp, "fidB", argc, argv);
   }
 
+  // Diagnostic draw.
+  const bool doDraw = interp->HasKeyword(argc, argv, "draw");
+
   // Angle of rotation for B.
   double angDeg = 0.;
   interp->GetKeyValue(argc, argv, "ang", angDeg);
@@ -3007,15 +3010,25 @@ int MOBIUS_POLY_ConvexNFP(const Handle(asiTcl_Interp)& interp,
   // Result.
   t_ptr<geom_Polygon> NFP;
 
+  TIMER_NEW
+  TIMER_GO
+
   // Compute.
   polygon::ConvexNFP computeNFP( interp->GetProgress(),
-                                 interp->GetPlotter() );
+                                 doDraw ? interp->GetPlotter() : nullptr );
   //
-  if ( !computeNFP(A, B, NFP, true) )
+  if ( !computeNFP(A, B, NFP, doDraw ? true : false) )
   {
     PRINT_ERROR("Failed to compute a convex NFP.");
     return TCL_ERROR;
   }
+
+  TIMER_FINISH
+  TIMER_COUT_RESULT_NOTIFIER(interp->GetProgress(), "Build convex-polygon NFP")
+
+  interp->GetPlotter().REDRAW_SHAPE("NFP_AB",
+                                     cascade::GetOpenCascadeWire(NFP),
+                                     Color_Yellow, 1., true);
 
   return TCL_OK;
 #else
@@ -3299,7 +3312,7 @@ void cmdMobius::Factory(const Handle(asiTcl_Interp)&      interp,
   //-------------------------------------------------------------------------//
   interp->AddCommand("poly-convex-nfp",
     //
-    "poly-convex-nfp [-fid <fid> | -fidA <fid> -fidB <fid>] [-ang <angDeg>]\n"
+    "poly-convex-nfp [-fid <fid> | -fidA <fid> -fidB <fid>] [-ang <angDeg>] [-draw]\n"
     "\t Build convex-shape NFP for the active polygon with (rotated) itself or another polygon.",
     //
     __FILE__, group, MOBIUS_POLY_ConvexNFP);

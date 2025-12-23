@@ -2005,6 +2005,9 @@ int ENGINE_CheckLength(const Handle(asiTcl_Interp)& interp,
   Handle(asiEngine_Model)
     M = Handle(asiEngine_Model)::DownCast( interp->GetModel() );
 
+  // AAG.
+  Handle(asiAlgo_AAG) G = M->GetPartNode()->GetAAG();
+
   // Attempt to get the highlighted sub-shapes.
   TColStd_PackedMapOfInteger selectedEdgeIds;
   //
@@ -2018,6 +2021,18 @@ int ENGINE_CheckLength(const Handle(asiTcl_Interp)& interp,
     PartAPI.GetHighlightedEdges(selectedEdgeIds);
   }
 
+  if ( selectedEdgeIds.IsEmpty() )
+  {
+    // Take all edges.
+    const TopTools_IndexedMapOfShape&
+      allEdges = G->RequestMapOfEdges();
+    //
+    for ( int eidx = 1; eidx <= allEdges.Extent(); ++eidx )
+    {
+      selectedEdgeIds.Add(eidx);
+    }
+  }
+
   // Get total length.
   double len = 0.0;
   for ( TColStd_MapIteratorOfPackedMapOfInteger eit(selectedEdgeIds); eit.More(); eit.Next() )
@@ -2026,7 +2041,7 @@ int ENGINE_CheckLength(const Handle(asiTcl_Interp)& interp,
 
     // Get edge.
     const TopoDS_Shape&
-      edge = M->GetPartNode()->GetAAG()->RequestMapOfEdges()(edgeId);
+      edge = G->RequestMapOfEdges()(edgeId);
 
     // Calculate global properties.
     GProp_GProps props;
@@ -2034,7 +2049,7 @@ int ENGINE_CheckLength(const Handle(asiTcl_Interp)& interp,
     len += props.Mass();
   }
 
-  interp->GetProgress().SendLogMessage(LogInfo(Normal) << "Length: %1." << len);
+  interp->GetProgress().SendLogMessage(LogInfo(Normal) << "Total length: %1." << len);
   *interp << len;
 
   return TCL_OK;
@@ -5868,7 +5883,8 @@ void cmdEngine::Commands_Inspection(const Handle(asiTcl_Interp)&      interp,
   interp->AddCommand("check-length",
     //
     "check-length\n"
-    "\t Checks length of the selected edges.",
+    "\t Checks the summary length of all or the selected edges and returns\n"
+    "\t the computed value to the interpreter.",
     //
     __FILE__, group, ENGINE_CheckLength);
 
