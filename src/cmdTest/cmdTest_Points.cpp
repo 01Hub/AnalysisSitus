@@ -127,29 +127,34 @@ int TEST_BuildQuickHull(const Handle(asiTcl_Interp)& interp,
   sparser.PerformCommon< asiAlgo_PointWithAttrCloud<gp_XY>,
     asiAlgo_PointWithAttrInspector2d<gp_XY> >(0.01, cloud, sparsedCloud);
 
-  ///
-  asiAlgo_QuickHull2d<gp_XY> qHull(sparsedCloud, interp->GetProgress(), interp->GetPlotter());
+  std::vector<gp_XY> pcloud, resHull;
   //
-  if ( !qHull.Perform() )
+  for ( int idx = 0; idx < sparsedCloud->GetNumberOfElements(); ++idx )
+  {
+    pcloud.push_back( sparsedCloud->GetElement(idx).Coord );
+  }
+
+  ///
+  asiAlgo_QuickHull2d qHull( interp->GetProgress(), interp->GetPlotter() );
+  //
+  if ( !qHull(pcloud, resHull) )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "Quick hull failed.");
     return TCL_OK;
   }
 
-  // Get hull indices.
-  const Handle(TColStd_HSequenceOfInteger)& hull = qHull.GetHull();
-
   // Make polygon
   std::vector<gp_XYZ> chPoints;
   BRepBuilderAPI_MakePolygon mkPolygon;
-  for ( int hidx = hull->Lower(); hidx <= hull->Upper(); ++hidx )
+  //
+  for ( const auto& hullPt : resHull )
   {
-    gp_Pnt pnt = plane->Value(sparsedCloud->GetElement(hull->Value(hidx)).Coord.X(),
-                              sparsedCloud->GetElement(hull->Value(hidx)).Coord.Y());
+    gp_Pnt pnt = plane->Value( hullPt.X(),
+                               hullPt.Y() );
 
     mkPolygon.Add(pnt);
 
-    chPoints.push_back(pnt.XYZ());
+    chPoints.push_back( pnt.XYZ() );
   }
   //
   mkPolygon.Close(); // Polygon should be closed

@@ -184,22 +184,6 @@ public:
 
 private:
 
-  //! Calculates cross product.
-  //! \param[in] o start of vectors.
-  //! \param[in] a end of first vector.
-  //! \param[in] b end of second vector.
-  //! \return cross product.
-  static double cross(const gp_XY& o,
-                      const gp_XY& a,
-                      const gp_XY& b);
-
-  //! Checks that two numbers are equal.
-  //! \param[in] v1 first number.
-  //! \param[in] v2 second number.
-  //! \return result of the comparison. True, if the numbers are equal.
-  static bool isDoubleEqual(const double v1,
-                            const double v2);
-
   //! Constructs 2d convex hull.
   //! \param[in]  points     points lying in a plan parallel to XOY.
   //! \param[out] hullPoints convex hull.

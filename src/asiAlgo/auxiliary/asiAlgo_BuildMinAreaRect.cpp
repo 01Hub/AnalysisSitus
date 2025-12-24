@@ -31,6 +31,9 @@
 // Own include
 #include "asiAlgo_BuildMinAreaRect.h"
 
+// asiAlgo includes
+#include "asiAlgo_QuickHull2d.h"
+
 // OpenCascade includes
 #include <BRepBuilderAPI_MakePolygon.hxx>
 #include <TopoDS_Wire.hxx>
@@ -280,70 +283,9 @@ bool asiAlgo_BuildMinAreaRect::convexHull(const std::vector<gp_Pnt>& points,
     sortedPoints[Pi++] = { P.X(), P.Y() };
   }
 
-  // Sort vector.
-  std::sort( sortedPoints.begin(), sortedPoints.end(),
-    [&](const gp_XY& p1, const gp_XY& p2) -> bool {
-      if ( isDoubleEqual( p1.X(), p2.X() ) )
-      {
-        if ( isDoubleEqual( p1.Y(), p2.Y() ) )
-        {
-          return false;
-        }
-
-        return ( p1.Y() < p2.Y() );
-      }
-
-      return ( p1.X() < p2.X() );
-    });
-
-  hullPoints = std::vector<gp_XY>( sortedPoints.size() * 2 );
-
-  int pointLength = (int) sortedPoints.size();
-  int counter = 0;
-
-  // Iterate for lowerHull.
-  for ( int i = 0; i < pointLength; ++i )
-  {
-    while ( counter >= 2 && cross( hullPoints[ counter - 2 ], hullPoints[ counter - 1 ], sortedPoints[i] ) <= 0 )
-    {
-      counter--;
-    }
-
-    hullPoints[ counter++ ] = sortedPoints[i];
-  }
-
-  // Iterate for upperHull.
-  for ( int i = (int) pointLength - 2, j = counter + 1; i >= 0; i-- )
-  {
-    while ( counter >= j && cross( hullPoints[ counter - 2 ], hullPoints[ counter - 1 ], sortedPoints[i] ) <= 0 )
-    {
-      counter--;
-    }
-
-    hullPoints[ counter++ ] = sortedPoints[i];
-  }
-
-  // Remove duplicate start points.
-  hullPoints.erase( hullPoints.begin() + counter, hullPoints.end() );
-
-  return true;
-}
-
-//-----------------------------------------------------------------------------
-
-double asiAlgo_BuildMinAreaRect::cross(const gp_XY& o,
-                                       const gp_XY& a,
-                                       const gp_XY& b)
-{
-  return ( a.X() - o.X() ) * ( b.Y() - o.Y() ) - ( a.Y() - o.Y() ) * ( b.X() - o.X() );
-}
-
-//-----------------------------------------------------------------------------
-
-bool asiAlgo_BuildMinAreaRect::isDoubleEqual(const double v1,
-                                             const double v2)
-{
-  return std::abs( v1 - v2 ) < DBL_EPSILON;
+  asiAlgo_QuickHull2d qhull;
+  //
+  return qhull(sortedPoints, hullPoints);
 }
 
 //-----------------------------------------------------------------------------

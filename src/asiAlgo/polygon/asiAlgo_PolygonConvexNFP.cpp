@@ -79,35 +79,32 @@ namespace
                          const t_ptr<geom_Polygon>& B,
                          t_ptr<geom_Polygon>&       res)
   {
-    Handle(asiAlgo_PointWithAttrCloud<gp_XY>)
-      pcloud = new asiAlgo_PointWithAttrCloud<gp_XY>;
-    //
     const std::vector<t_uv>& A_poles = A->GetPoles();
     const std::vector<t_uv>& B_poles = B->GetPoles();
+
+    std::vector<gp_XY> pcloud, hull;
+    pcloud.reserve( A_poles.size() + B_poles.size() );
     //
     for ( const auto& pole : A_poles )
-      pcloud->AddElement( asiAlgo_PointWithAttr<gp_XY>( gp_XY( pole.U(), pole.V() ) ) );
+      pcloud.push_back( gp_XY( pole.U(), pole.V() ) );
     //
     for ( const auto& pole : B_poles )
-      pcloud->AddElement( asiAlgo_PointWithAttr<gp_XY>( gp_XY( pole.U(), pole.V() ) ) );
+      pcloud.push_back( gp_XY( pole.U(), pole.V() ) );
 
-    asiAlgo_QuickHull2d<gp_XY> qHull(pcloud);
+    asiAlgo_QuickHull2d qHull;
     //
-    if ( !qHull.Perform() )
+    if ( !qHull(pcloud, hull) )
     {
       return false;
     }
 
-    // Get hull indices.
-    const Handle(TColStd_HSequenceOfInteger)& hull = qHull.GetHull();
-
     // Make polygon.
     std::vector<t_uv> chPoints;
+    chPoints.reserve( hull.size() );
     //
-    for ( int hidx = hull->Lower(); hidx <= hull->Upper(); ++hidx )
+    for ( const auto& hullPt : hull )
     {
-      gp_XY P = pcloud->GetElement( hull->Value(hidx) ).Coord;
-      chPoints.push_back( { P.X(), P.Y() } );
+      chPoints.push_back( { hullPt.X(), hullPt.Y() } );
     }
 
     res = new geom_Polygon(chPoints);
@@ -244,9 +241,6 @@ bool ConvexNFP::OptimizePair(const t_ptr<geom_Polygon>& A,
 
   resA = bestA;
   resB = bestB;
-
-  progress.SendLogMessage(LogNotice(Normal) << "Reached best area: %1."
-                                            << bestArea);
 
   return true;
 }
