@@ -3043,6 +3043,77 @@ int MOBIUS_POLY_ConvexNFP(const Handle(asiTcl_Interp)& interp,
 
 //-----------------------------------------------------------------------------
 
+int MOBIUS_POLY_ConvexNFPOpt(const Handle(asiTcl_Interp)& interp,
+                             int                          argc,
+                             const char**                 argv)
+{
+#if defined USE_MOBIUS
+  TopoDS_Face faceA = ::GetSelectedFace(interp, "fid", argc, argv);
+
+  // Initial angle of A.
+  double initAngDeg = 0.;
+  //
+  interp->GetKeyValue(argc, argv, "initAng", initAngDeg);
+
+  // Diagnostic draw.
+  const bool doDraw = interp->HasKeyword(argc, argv, "draw");
+
+  // Get polygon A.
+  t_ptr<geom_Polygon>
+    A = ::ConvertFaceToPolygon( TopoDS::Face( faceA.Oriented(TopAbs_FORWARD) ),
+                                interp->GetProgress() );
+  //
+  t_uv T = A->GetPoles()[0];
+  T = T.Inverted();
+  //
+  A->Move(T);
+  A = A->CopyRotated(initAngDeg);
+
+  interp->GetPlotter().REDRAW_SHAPE("A",
+                                     cascade::GetOpenCascadeFace(A),
+                                     Color_DarkGray, 1, true);
+
+  TIMER_NEW
+  TIMER_GO
+
+  t_ptr<geom_Polygon> optA, optB;
+
+  // Compute complementary polygon.
+  if ( !polygon::ConvexNFP::OptimizePair( A,
+                                          45.,
+                                          optA,
+                                          optB,
+                                          interp->GetProgress(),
+                                          doDraw ? interp->GetPlotter() : nullptr ) )
+  {
+    PRINT_ERROR("Failed to compute a complementary polygon via NFP.");
+    return TCL_ERROR;
+  }
+
+  TIMER_FINISH
+  TIMER_COUT_RESULT_NOTIFIER(interp->GetProgress(), "Build complementary polygon")
+
+  interp->GetPlotter().REDRAW_SHAPE("optA",
+                                     cascade::GetOpenCascadeFace(optA),
+                                     Color_White, 1, true);
+
+  interp->GetPlotter().REDRAW_SHAPE("optB",
+                                     cascade::GetOpenCascadeFace(optB),
+                                     Color_Green, 1, true);
+
+  return TCL_OK;
+#else
+  (void) argc;
+  (void) argv;
+
+  interp->GetProgress().SendLogMessage(LogErr(Normal) << "Mobius is not available.");
+
+  return TCL_ERROR;
+#endif
+}
+
+//-----------------------------------------------------------------------------
+
 void cmdMobius::Factory(const Handle(asiTcl_Interp)&      interp,
                         const Handle(Standard_Transient)& data)
 {
@@ -3313,9 +3384,17 @@ void cmdMobius::Factory(const Handle(asiTcl_Interp)&      interp,
   interp->AddCommand("poly-convex-nfp",
     //
     "poly-convex-nfp [-fid <fid> | -fidA <fid> -fidB <fid>] [-ang <angDeg>] [-draw]\n"
-    "\t Build convex-shape NFP for the active polygon with (rotated) itself or another polygon.",
+    "\t Builds a convex-shape NFP for the active polygon with (rotated) itself or another polygon.",
     //
     __FILE__, group, MOBIUS_POLY_ConvexNFP);
+
+  //-------------------------------------------------------------------------//
+  interp->AddCommand("poly-convex-nfp-opt",
+    //
+    "poly-convex-nfp-opt -fid <fid> [-draw] [-initAng <angDeg>]\n"
+    "\t Builds an optimal complement for the passed polygon.",
+    //
+    __FILE__, group, MOBIUS_POLY_ConvexNFPOpt);
 }
 
 // Declare entry point PLUGINFACTORY

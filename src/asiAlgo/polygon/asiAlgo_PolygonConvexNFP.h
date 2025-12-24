@@ -56,6 +56,24 @@ class ConvexNFP : public ActAPI_IAlgorithm
 {
 public:
 
+  //! Finds an optimal complementary part for the given one.
+  //! \param[in]  A            the part in question.
+  //! \param[in]  stepAngleDeg the angular increment for the complementary part.
+  //! \param[out] resA         the optimization outcome (A).
+  //! \param[out] resB         the optimization outcome (B).
+  //! \param[in]  progress     the progress notifier.
+  //! \param[in]  plotter      the imperative plotter.
+  //! \return true in the case of success, false -- otherwise.
+  asiAlgo_EXPORT static bool
+    OptimizePair(const mobius::t_ptr<mobius::geom_Polygon>& A,
+                 const double                               stepAngleDeg,
+                 mobius::t_ptr<mobius::geom_Polygon>&       resA,
+                 mobius::t_ptr<mobius::geom_Polygon>&       resB,
+                 ActAPI_ProgressEntry                       progress = nullptr,
+                 ActAPI_PlotterEntry                        plotter  = nullptr);
+
+public:
+
   //! Ctor.
   asiAlgo_EXPORT
     ConvexNFP(ActAPI_ProgressEntry progress = nullptr,

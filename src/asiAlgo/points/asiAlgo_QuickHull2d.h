@@ -60,8 +60,8 @@ public:
   //! \param[in] plotter  imperative plotter.
   asiAlgo_EXPORT
     asiAlgo_QuickHull2d(const Handle(asiAlgo_PointWithAttrCloud<TPoint>)& cloud,
-                        ActAPI_ProgressEntry                              progress,
-                        ActAPI_PlotterEntry                               plotter);
+                        ActAPI_ProgressEntry                              progress = nullptr,
+                        ActAPI_PlotterEntry                               plotter  = nullptr);
 
   //! Destructor.
   asiAlgo_EXPORT

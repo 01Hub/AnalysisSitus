@@ -33,9 +33,11 @@
 
 // asiAlgo includes
 #include "asiAlgo_BaseCloud.h"
+#include "asiAlgo_QuickHull2d.h"
 #include "asiAlgo_Timer.h"
 
 // Mobius includes
+#include <mobius/core_BBox2d.h>
 #include <mobius/cascade.h>
 
 // Standard includes
@@ -46,10 +48,207 @@ using namespace mobius;
 
 namespace
 {
+  //! Returns the UV coordinates in the XOY plane with `Z=0`.
   gp_XYZ P3D(const t_uv& uv)
   {
     return gp_XYZ( uv.U(), uv.V(), 0. );
   }
+
+  //! Computes the bounding box for two polygons.
+  t_bbox2d ComputeBbox(const t_ptr<geom_Polygon>& A,
+                       const t_ptr<geom_Polygon>& B)
+  {
+    t_bbox2d resBbox;
+
+    double A_uMin, A_uMax, A_vMin, A_vMax;
+    double B_uMin, B_uMax, B_vMin, B_vMax;
+    //
+    A->GetBounds(A_uMin, A_uMax, A_vMin, A_vMax);
+    B->GetBounds(B_uMin, B_uMax, B_vMin, B_vMax);
+
+    resBbox.Add(A_uMin, A_vMin);
+    resBbox.Add(A_uMax, A_vMax);
+    resBbox.Add(B_uMin, B_vMin);
+    resBbox.Add(B_uMax, B_vMax);
+
+    return resBbox;
+  }
+
+  //! Builds a convex hull around the two passed polygons.
+  bool ComputeConvexHull(const t_ptr<geom_Polygon>& A,
+                         const t_ptr<geom_Polygon>& B,
+                         t_ptr<geom_Polygon>&       res)
+  {
+    Handle(asiAlgo_PointWithAttrCloud<gp_XY>)
+      pcloud = new asiAlgo_PointWithAttrCloud<gp_XY>;
+    //
+    const std::vector<t_uv>& A_poles = A->GetPoles();
+    const std::vector<t_uv>& B_poles = B->GetPoles();
+    //
+    for ( const auto& pole : A_poles )
+      pcloud->AddElement( asiAlgo_PointWithAttr<gp_XY>( gp_XY( pole.U(), pole.V() ) ) );
+    //
+    for ( const auto& pole : B_poles )
+      pcloud->AddElement( asiAlgo_PointWithAttr<gp_XY>( gp_XY( pole.U(), pole.V() ) ) );
+
+    asiAlgo_QuickHull2d<gp_XY> qHull(pcloud);
+    //
+    if ( !qHull.Perform() )
+    {
+      return false;
+    }
+
+    // Get hull indices.
+    const Handle(TColStd_HSequenceOfInteger)& hull = qHull.GetHull();
+
+    // Make polygon.
+    std::vector<t_uv> chPoints;
+    //
+    for ( int hidx = hull->Lower(); hidx <= hull->Upper(); ++hidx )
+    {
+      gp_XY P = pcloud->GetElement( hull->Value(hidx) ).Coord;
+      chPoints.push_back( { P.X(), P.Y() } );
+    }
+
+    res = new geom_Polygon(chPoints);
+    return true;
+  }
+
+  //! Returns the area of the bounding box for two polygons.
+  double ComputeBboxArea(const t_ptr<geom_Polygon>& A,
+                         const t_ptr<geom_Polygon>& B)
+  {
+    t_bbox2d bbox = ComputeBbox(A, B);
+
+    return bbox.ComputeArea();
+  }
+
+  //! Returns the area of the convex hull for two polygons.
+  std::optional<double>
+    ComputeHullArea(const t_ptr<geom_Polygon>& A,
+                    const t_ptr<geom_Polygon>& B)
+  {
+    t_ptr<geom_Polygon> hull;
+    const bool isOk = ComputeConvexHull(A, B, hull);
+    //
+    if ( !isOk )
+      return std::nullopt;
+
+    return hull->ComputeArea(true);
+  }
+}
+
+//-----------------------------------------------------------------------------
+
+bool ConvexNFP::OptimizePair(const t_ptr<geom_Polygon>& A,
+                             const double               stepAngleDeg,
+                             t_ptr<geom_Polygon>&       resA,
+                             t_ptr<geom_Polygon>&       resB,
+                             ActAPI_ProgressEntry       progress,
+                             ActAPI_PlotterEntry        plotter)
+{
+  double              nextAngleDeg = 0;
+  bool                stop         = false;
+  double              bestArea     = DBL_MAX;
+  t_ptr<geom_Polygon> bestA, bestB;
+
+  // NFP algorithm.
+  ConvexNFP computeNFP(progress, plotter);
+
+  // Optimization loop.
+  do
+  {
+    // Let B be a copy of A.
+    t_ptr<geom_Polygon>
+      B = A->CopyRotated(nextAngleDeg)->CopyReversed();
+    //
+    const size_t B_refIdx = B->GetMinUPoleIdx();
+
+    // Build NFP for A and B.
+    t_ptr<geom_Polygon> NFP_AB;
+    //
+    if ( !computeNFP(A, B, NFP_AB, false) )
+    {
+      progress.SendLogMessage(LogErr(Normal) << "Failed to compute NFP for the angle "
+                                                "value of %1 deg." << nextAngleDeg);
+      return false;
+    }
+
+    // Snap A to NFP.
+    {
+      const size_t A_refIdx   = A->GetMaxUPoleIdx();
+      const size_t NFP_refIdx = NFP_AB->GetMaxUPoleIdx();
+
+      t_uv A_transform = NFP_AB->GetPoles()[NFP_refIdx] - A->GetPoles()[A_refIdx];
+      //
+      A->Move(A_transform);
+    }
+
+    // Quantify NFP.
+    //{
+    //  double NFP_uMin, NFP_uMax, NFP_vMin, NFP_vMax;
+    //  NFP_AB->GetBounds(NFP_uMin, NFP_uMax, NFP_vMin, NFP_vMax);
+    //  //
+    //  const double quant = Min(NFP_uMax - NFP_uMin, NFP_vMax - NFP_vMin)*0.1;
+
+    //  // Make extra poles at a distance of the passed step.
+    //  NFP_AB = NFP_AB->Quantify(quant);
+    //}
+
+    // Check different positions of B w.r.t. NFP to choose the most
+    // optimal one.
+    const std::vector<t_uv>& NFP_poles = NFP_AB->GetPoles();
+    //
+    for ( const auto& NFP_pole : NFP_poles )
+    {
+      t_uv B_transform = NFP_pole - B->GetPoles()[B_refIdx];
+
+      B->Move(B_transform);
+
+      const double area = *( ::ComputeHullArea(A, B) );
+      //
+      if ( area < bestArea )
+      {
+        bestArea = area;
+        bestA    = A->Copy();
+        bestB    = B->Copy();
+      }
+
+      if ( !plotter.Access().IsNull() )
+      {
+        t_asciiString B_name = "B_moved_";
+        B_name += "pairArea";
+        B_name += area;
+
+        plotter.DRAW_SHAPE(cascade::GetOpenCascadeFace(B),
+                           Color_Blue, 1, true, B_name);
+      }
+
+      //
+      //m_plotter.REDRAW_POINT("B_moved_anchor",
+      //                      ::P3D( B->GetPoles()[B_refIdx] ),
+      //                        Color_Green);
+
+      B->Move( B_transform.Inverted() );
+    }
+
+    nextAngleDeg += stepAngleDeg;
+    //
+    if ( nextAngleDeg > 360. )
+    {
+      stop = true;
+      continue;
+    }
+  }
+  while ( !stop );
+
+  resA = bestA;
+  resB = bestB;
+
+  progress.SendLogMessage(LogNotice(Normal) << "Reached best area: %1."
+                                            << bestArea);
+
+  return true;
 }
 
 //-----------------------------------------------------------------------------
@@ -197,9 +396,9 @@ bool ConvexNFP::operator()(const t_ptr<geom_Polygon>& A,
       B->Move(B_transform);
 
       if ( !m_plotter.Access().IsNull() )
-      m_plotter.REDRAW_SHAPE("B_moved",
-                              cascade::GetOpenCascadeFace(B),
-                              Color_White, 1, true);
+        m_plotter.REDRAW_SHAPE("B_moved",
+                                cascade::GetOpenCascadeFace(B),
+                                Color_White, 1, true);
       //
       //m_plotter.REDRAW_POINT("B_moved_anchor",
       //                      ::P3D( B->GetPoles()[B_refIdx] ),

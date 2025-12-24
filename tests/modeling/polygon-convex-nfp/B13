@@ -1,0 +1,21 @@
+# CAD file.
+set datafile public/cad/bolt-colored-faces.stp
+set xDim     39.7528
+set yDim     26.3287
+set zDim     0.0
+set tol      1.0e-2
+
+# Read input geometry.
+set datadir $env(ASI_TEST_DATA)
+clear; load-part $datadir/$datafile
+
+# Build NFP and a complementary part (B) to the input part (A).
+poly-convex-nfp-opt -fid 9 -initAng 13
+
+# Set the result as an active part.
+make-compound res optA optB
+set-as-part res
+vdump -filename "${imagedir}/${test_image}_1.png" -top
+
+# Check bbox.
+test-check-shape-aabb-dim -xDim $xDim -yDim $yDim -zDim $zDim -tol $tol
