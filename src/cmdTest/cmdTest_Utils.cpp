@@ -89,6 +89,11 @@
 #include <V3d_View.hxx>
 #include <V3d_Viewer.hxx>
 
+// Qt includes
+#pragma warning(push, 0)
+#include <QApplication>
+#pragma warning(pop)
+
 //-----------------------------------------------------------------------------
 
 namespace
@@ -314,7 +319,20 @@ static int source_tcl_commands(const Handle(asiTcl_Interp)& interp,
                                int                          cmdTest_NotUsed( n ),
                                const char**                 cmdTest_NotUsed( a ))
 {
-  std::string script = R"(
+  // Try to use application's path in case of missed 'ASI_TCL_SCRIPTS' environment variable.
+  std::string appDirPath = QCoreApplication::applicationDirPath().toLocal8Bit().constData();
+
+  std::string script = "if { ![info exists env(ASI_TCL_SCRIPTS) ] } { set env(ASI_TCL_SCRIPTS) \"" + appDirPath + "/tcl\" }";
+
+  int result = interp->Eval( script.c_str() );
+
+  if ( result != TCL_OK )
+  {
+    interp->Eval( "dlog add error \"$errorInfo\"" );
+  }
+
+  // Source tcl scripts.
+  script = R"(
     foreach F { StandardCommands.tcl TestCommands.tcl } {
       if { [info exists ::env(ASI_TCL_SCRIPTS) ] && [file exists $env(ASI_TCL_SCRIPTS)/$F ] } {
         source "$env(ASI_TCL_SCRIPTS)/$F"
@@ -328,7 +346,7 @@ static int source_tcl_commands(const Handle(asiTcl_Interp)& interp,
     }
   )";
 
-  int result = interp->Eval( script.c_str() );
+  result = interp->Eval( script.c_str() );
 
   if ( result != TCL_OK )
   {
