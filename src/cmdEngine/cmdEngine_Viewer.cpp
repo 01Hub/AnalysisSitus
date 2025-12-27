@@ -49,6 +49,9 @@
 
 asiUI_InputEventFilter* pEventFilter = nullptr;
 
+#define IsGui \
+  !cmdEngine::cf.IsNull()
+
 //-----------------------------------------------------------------------------
 
 int ENGINE_Erase(const Handle(asiTcl_Interp)& interp,
@@ -69,19 +72,24 @@ int ENGINE_Erase(const Handle(asiTcl_Interp)& interp,
     }
 
     // Hide
-    if ( cmdEngine::cf->ViewerPart->PrsMgr()->IsPresented(node) )
+    if ( IsGui )
     {
-      cmdEngine::cf->ViewerPart->PrsMgr()->DeRenderPresentation(node);
+      if ( cmdEngine::cf->ViewerPart->PrsMgr()->IsPresented(node) )
+      {
+        cmdEngine::cf->ViewerPart->PrsMgr()->DeRenderPresentation(node);
+      }
+      else
+        interp->GetProgress().SendLogMessage(LogErr(Normal) << "There is no presentable object with name %1." << argv[k]);
     }
-    else
-      interp->GetProgress().SendLogMessage(LogErr(Normal) << "There is no presentable object with name %1." << argv[k]);
   }
 
-  if ( erasePart )
-    cmdEngine::cf->ViewerPart->PrsMgr()->DeRenderPresentation( cmdEngine::model->GetPartNode() );
+  if ( IsGui )
+    if ( erasePart )
+      cmdEngine::cf->ViewerPart->PrsMgr()->DeRenderPresentation( cmdEngine::model->GetPartNode() );
 
   // Repaint
-  cmdEngine::cf->ViewerPart->Repaint();
+  if ( IsGui )
+    cmdEngine::cf->ViewerPart->Repaint();
 
   return TCL_OK;
 }

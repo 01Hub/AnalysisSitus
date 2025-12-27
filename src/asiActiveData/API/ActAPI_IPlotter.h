@@ -94,6 +94,32 @@ public:
     return red << 16 | green << 8 | blue;
   }
 
+  //! Returns "some color" by a numerical index. Use this function when
+  //! you want to somehow colorize entities, no matter which colors are
+  //! used.
+  static ActAPI_Color ColorByIndex(const int i)
+  {
+    static ActAPI_Color
+      ColorBank[] = { ActAPI_Color(0./255.,   0./255.,   255./255., Quantity_TOC_RGB),   // 0
+                      ActAPI_Color(0./255.,   0./255.,   223./255., Quantity_TOC_RGB),   // 1
+                      ActAPI_Color(0./255.,   100./255., 248./255., Quantity_TOC_RGB),   // 2
+                      ActAPI_Color(0./255.,   155./255., 255./255., Quantity_TOC_RGB),   // 3
+                      ActAPI_Color(0./255.,   201./255., 200./255., Quantity_TOC_RGB),   // 4
+                      ActAPI_Color(0./255.,   255./255., 206./255., Quantity_TOC_RGB),   // 5
+                      ActAPI_Color(0./255.,   147./255., 57./255.,  Quantity_TOC_RGB),   // 6
+                      ActAPI_Color(33./255.,  225./255., 28./255.,  Quantity_TOC_RGB),   // 7
+                      ActAPI_Color(100./255., 250./255., 37./255.,  Quantity_TOC_RGB),   // 8
+                      ActAPI_Color(218./255., 254./255., 0./255.,   Quantity_TOC_RGB),   // 9
+                      ActAPI_Color(255./255., 200./255., 0./255.,   Quantity_TOC_RGB),   // 10
+                      ActAPI_Color(255./255., 125./255., 0./255.,   Quantity_TOC_RGB),   // 11
+                      ActAPI_Color(255./255., 0./255.,   0./255.,   Quantity_TOC_RGB),   // 12
+                      ActAPI_Color(255./255., 255./255., 255./255., Quantity_TOC_RGB) }; // 13
+
+    const int num = (int) sizeof(ColorBank)/sizeof(ActAPI_Color);
+    ActAPI_Color res = ColorBank[i % num];
+    return res;
+  }
+
 public:
 
   //! Ctor.
@@ -143,7 +169,7 @@ protected:
 #define Color_Magenta   ActAPI_Color(Quantity_NOC_MAGENTA1)
 #define Color_Maroon    ActAPI_Color(Quantity_NOC_MAROON)
 #define Color_LightGray ActAPI_Color(Quantity_NOC_LIGHTGRAY)
-#define Color_DarkGray  ActAPI_Color(0.2, 0.2, 0.2, Quantity_TOC_RGB)
+#define Color_DarkGray  ActAPI_Color(0.4, 0.4, 0.4, Quantity_TOC_RGB)
 
 //-----------------------------------------------------------------------------
 

@@ -1,7 +1,7 @@
 # CAD file.
 set datafile public/cad/bolt-colored-faces.stp
-set xDim     39.7528
-set yDim     26.3287
+set xDim     47.8146
+set yDim     26.328733
 set zDim     0.0
 set tol      1.0e-2
 

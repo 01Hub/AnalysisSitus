@@ -34,6 +34,13 @@
 // Standard includes
 #include <algorithm>
 
+#define CrossProductTol 1.e-12
+
+#undef DRAW_DEBUG
+#if defined DRAW_DEBUG
+  #pragma message("===== warning: DRAW_DEBUG is enabled")
+#endif
+
 //-----------------------------------------------------------------------------
 
 namespace
@@ -48,16 +55,34 @@ namespace
     return std::abs( v1 - v2 ) < DBL_EPSILON;
   }
 
-  //! Calculates cross product.
-  //! \param[in] o start of vectors.
-  //! \param[in] a end of first vector.
-  //! \param[in] b end of second vector.
-  //! \return cross product.
+  //! Calculates cross product for a turn test. The cross product
+  //! replaces expensive trigonometric angle calculations with
+  //! simple multiplication and subtraction.
+  //!
+  //! \param[in] o the start of the probe vectors.
+  //! \param[in] a the end of the first vector.
+  //! \param[in] b the end of the second vector.
+  //! \return the computed cross product.
   double cross(const gp_XY& o,
                const gp_XY& a,
-               const gp_XY& b)
+               const gp_XY& b,
+               ActAPI_PlotterEntry plotter)
   {
-    return ( a.X() - o.X() ) * ( b.Y() - o.Y() ) - ( a.Y() - o.Y() ) * ( b.X() - o.X() );
+#if defined DRAW_DEBUG
+    plotter.DRAW_VECTOR_AT( gp_XYZ(o.X(), o.Y(), 0.),
+                            gp_XYZ(a.X() - o.X(), a.Y() - o.Y(), 0.), Color_Green, "a");
+    plotter.DRAW_VECTOR_AT( gp_XYZ(o.X(), o.Y(), 0.),
+                            gp_XYZ(b.X() - o.X(), b.Y() - o.Y(), 0.), Color_Blue, "b");
+
+    plotter.DRAW_POINT( gp_XYZ(o.X(), o.Y(), 0.), Color_Red, "o");
+    plotter.DRAW_POINT( gp_XYZ(a.X(), a.Y(), 0.), Color_Green, "a");
+    plotter.DRAW_POINT( gp_XYZ(b.X(), b.Y(), 0.), Color_Blue, "b");
+#endif
+
+    const double
+      cross = ( a.X() - o.X() ) * ( b.Y() - o.Y() ) - ( a.Y() - o.Y() ) * ( b.X() - o.X() );
+
+    return cross;
   }
 }
 
@@ -73,6 +98,8 @@ asiAlgo_QuickHull2d::asiAlgo_QuickHull2d(ActAPI_ProgressEntry progress,
 bool asiAlgo_QuickHull2d::operator()(std::vector<gp_XY>& points,
                                      std::vector<gp_XY>& hullPoints)
 {
+  /* Monotone Chain (Andrew's Algorithm) */
+
   // Sort vector.
   std::sort( points.begin(), points.end(),
     [&](const gp_XY& p1, const gp_XY& p2) -> bool {
@@ -97,28 +124,39 @@ bool asiAlgo_QuickHull2d::operator()(std::vector<gp_XY>& points,
   // Iterate for lowerHull.
   for ( int i = 0; i < pointLength; ++i )
   {
-    while ( counter >= 2 && cross( hullPoints[ counter - 2 ],
-                                   hullPoints[ counter - 1 ],
-                                   points[i] ) <= 0 )
+    while ( counter >= 2 && cross( hullPoints[ counter - 2 ], // o
+                                   hullPoints[ counter - 1 ], // a
+                                   points[i],                 // b
+                                   m_plotter ) <= CrossProductTol )
     {
       counter--;
     }
 
     hullPoints[ counter++ ] = points[i];
+
+    //
+    
   }
+
+  //for ( const auto& hp : hullPoints )
+  //  m_plotter.DRAW_POINT( gp_XYZ(hp.X(), hp.Y(), 0.), Color_Red, "lowerHull");
 
   // Iterate for upperHull.
   for ( int i = (int) pointLength - 2, j = counter + 1; i >= 0; i-- )
   {
-    while ( counter >= j && cross( hullPoints[ counter - 2 ],
-                                   hullPoints[ counter - 1 ],
-                                   points[i] ) <= 0 )
+    while ( counter >= j && cross( hullPoints[ counter - 2 ], // o
+                                   hullPoints[ counter - 1 ], // a
+                                   points[i],                 // b
+                                   m_plotter ) <= CrossProductTol )
     {
       counter--;
     }
 
     hullPoints[ counter++ ] = points[i];
   }
+
+  //for ( const auto& hp : hullPoints )
+  //  m_plotter.DRAW_POINT( gp_XYZ(hp.X(), hp.Y(), 0.), Color_Green, "upperHull");
 
   // Remove duplicate start points.
   hullPoints.erase( hullPoints.begin() + counter, hullPoints.end() );

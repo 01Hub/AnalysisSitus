@@ -1,7 +1,7 @@
 # CAD file.
 set datafile public/cad/bolt-colored-faces.stp
-set xDim     35.9999
-set yDim     31.176
+set xDim     44.9999
+set yDim     31.1769
 set zDim     0.0
 set tol      1.0e-2
 
@@ -10,7 +10,7 @@ set datadir $env(ASI_TEST_DATA)
 clear; load-part $datadir/$datafile
 
 # Build NFP and a complementary part (B) to the input part (A).
-poly-convex-nfp-opt -fid 9 -initAng 0
+poly-convex-nfp-opt -fid 9 -initAng 0 -draw
 
 # Set the result as an active part.
 make-compound res optA optB

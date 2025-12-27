@@ -7,10 +7,10 @@ set tol      1.0e-2
 
 # Read input geometry.
 set datadir $env(ASI_TEST_DATA)
-clear; load-part $datadir/$datafile
+clear; load-part $datadir/$datafile; hide
 
 # Build NFP and a complementary part (B) to the input part (A).
-poly-convex-nfp-opt -fid 48 -initAng 0
+poly-convex-nfp-opt -fid 48 -initAng 0 -draw
 
 # Set the result as an active part.
 make-compound res optA optB

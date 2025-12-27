@@ -1,0 +1,18 @@
+# CAD file.
+set datafile public/cad/ANC101.stp
+set refLength 344.526397
+
+# Read input geometry.
+set datadir $env(ASI_TEST_DATA)
+clear; load-part $datadir/$datafile; hide
+
+# Build NFP and a complementary part (B) to the input part (A).
+poly-convex-nfp -fid 56 -initAng 45 -ang 180 -draw -minkowski
+
+set-as-part NFP_AB
+set length [check-length]
+vdump -filename "${imagedir}/${test_image}_1.png" -top
+
+if { [expr abs($length - $refLength)] > 1e-2 } {
+  error "Expected ${refLength} NFP length but returned ${length}."
+}

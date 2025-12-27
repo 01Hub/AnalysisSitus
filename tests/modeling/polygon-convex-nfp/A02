@@ -7,7 +7,7 @@ set datadir $env(ASI_TEST_DATA)
 clear; load-part $datadir/$datafile
 
 # Build NFP.
-poly-convex-nfp -fidA 49 -fidB 19 -ang 0
+poly-convex-nfp -fidA 49 -fidB 19 -ang 0 -animate -draw -minkowski
 set-as-part NFP_AB
 set length [check-length]
 vdump -filename "${imagedir}/${test_image}_1.png" -top

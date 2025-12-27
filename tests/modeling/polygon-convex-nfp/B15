@@ -1,7 +1,7 @@
 # CAD file.
 set datafile public/cad/chamfers/chamfer_7.stp
-set xDim     13.07106
-set yDim     10.2426
+set xDim     18.230865786510137
+set yDim     14.313708498984756
 set zDim     0.0
 set tol      1.0e-2
 

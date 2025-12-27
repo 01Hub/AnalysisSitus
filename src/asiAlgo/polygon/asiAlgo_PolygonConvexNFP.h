@@ -39,6 +39,9 @@
 // Mobius includes
 #include <mobius/geom_Polygon.h>
 
+// Standard includes
+#include <optional>
+
 //-----------------------------------------------------------------------------
 
 namespace asiAlgo {
@@ -84,10 +87,40 @@ public:
   //! Computes the no-fit polygon for the fixed polygon `A` and
   //! the movable polygon `B`.
   asiAlgo_EXPORT bool
-    operator()(const mobius::t_ptr<mobius::geom_Polygon>& A,
-               const mobius::t_ptr<mobius::geom_Polygon>& B,
-               mobius::t_ptr<mobius::geom_Polygon>&       NFP,
+    operator()(const mobius::t_ptr<mobius::geom_Polygon>& a,
+               const mobius::t_ptr<mobius::geom_Polygon>& b,
+               mobius::t_ptr<mobius::geom_Polygon>&       nfp,
+               const bool                                 minkowski,
                const bool                                 animate) const;
+
+protected:
+
+  asiAlgo_EXPORT bool
+    computeEdgeOrdering(const mobius::t_ptr<mobius::geom_Polygon>& a,
+                        const mobius::t_ptr<mobius::geom_Polygon>& b,
+                        mobius::t_ptr<mobius::geom_Polygon>&       nfp) const;
+
+  asiAlgo_EXPORT bool
+    computeMinkowski(const mobius::t_ptr<mobius::geom_Polygon>& a,
+                     const mobius::t_ptr<mobius::geom_Polygon>& b,
+                     mobius::t_ptr<mobius::geom_Polygon>&       nfp) const;
+
+//public:
+//
+//  void SetReferenceVectorA(const std::optional<mobius::t_uv>& shift)
+//  {
+//    m_refShiftA = shift;
+//  }
+//
+//  void SetReferenceVectorB(const std::optional<mobius::t_uv>& shift)
+//  {
+//    m_refShiftB = shift;
+//  }
+
+//protected:
+//
+//  std::optional<mobius::t_uv> m_refShiftA;
+//  std::optional<mobius::t_uv> m_refShiftB;
 
 };
 

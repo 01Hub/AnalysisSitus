@@ -4,10 +4,10 @@ set refLength 1846.71550
 
 # Read input geometry.
 set datadir $env(ASI_TEST_DATA)
-clear; load-part $datadir/$datafile
+clear; load-part $datadir/$datafile; hide
 
 # Build NFP.
-poly-convex-nfp -fid 9 -ang 60 -draw
+poly-convex-nfp -fid 9 -ang 60 -draw -animate -draw -minkowski
 set-as-part NFP_AB
 set length [check-length]
 vdump -filename "${imagedir}/${test_image}_1.png" -top

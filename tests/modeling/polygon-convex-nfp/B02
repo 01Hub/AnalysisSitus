@@ -10,7 +10,7 @@ set datadir $env(ASI_TEST_DATA)
 clear; load-part $datadir/$datafile
 
 # Build NFP and a complementary part (B) to the input part (A).
-poly-convex-nfp-opt -fid 56 -initAng 45
+poly-convex-nfp-opt -fid 56 -initAng 45 -draw
 
 # Set the result as an active part.
 make-compound res optA optB

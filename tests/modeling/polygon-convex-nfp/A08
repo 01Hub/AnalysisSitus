@@ -1,13 +1,13 @@
 # CAD file.
 set datafile public/cad/ANC101.stp
-set xDim     34.504
-set yDim     34.504
+set xDim     37.9589
+set yDim     65.4439
 set zDim     0.0
 set tol      1.0e-2
 
 # Read input geometry.
 set datadir $env(ASI_TEST_DATA)
-clear; load-part $datadir/$datafile
+clear; load-part $datadir/$datafile; hide
 
 # Build NFP and a complementary part (B) to the input part (A).
 poly-convex-nfp-opt -fid 57 -initAng 45

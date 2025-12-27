@@ -1,7 +1,7 @@
 # CAD file.
 set datafile public/cad/ANC101.stp
-set xDim     366.069
-set yDim     254.2334
+set xDim     478.95877
+set yDim     419.82231
 set zDim     0.0
 set tol      1.0e-2
 

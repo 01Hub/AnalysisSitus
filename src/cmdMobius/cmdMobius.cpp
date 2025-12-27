@@ -47,14 +47,17 @@
 #include <asiAlgo_MeshMerge.h>
 #include <asiAlgo_MeshOrient.h>
 #include <asiAlgo_MeshSmooth.h>
+#include <asiAlgo_PolygonAnimateNFP.h>
 #include <asiAlgo_PolygonBestOrientation.h>
 #include <asiAlgo_PolygonConvexNFP.h>
+#include <asiAlgo_PolygonDecompNFP.h>
 #include <asiAlgo_PolygonDecompose.h>
 #include <asiAlgo_RTCD.h>
 #include <asiAlgo_Timer.h>
 
 // asiData includes
 #include <asiData_IVTessItemNode.h>
+#include <asiData_IVTopoItemNode.h>
 
 // asiTcl includes
 #include <asiTcl_PluginMacro.h>
@@ -2965,19 +2968,39 @@ int MOBIUS_POLY_ConvexNFP(const Handle(asiTcl_Interp)& interp,
   // Diagnostic draw.
   const bool doDraw = interp->HasKeyword(argc, argv, "draw");
 
+  // Initial angle of A.
+  double initAngDeg = 0.;
+  //
+  interp->GetKeyValue(argc, argv, "initAng", initAngDeg);
+
   // Angle of rotation for B.
   double angDeg = 0.;
   interp->GetKeyValue(argc, argv, "ang", angDeg);
+
+  // Whether direct Minkowski is requested.
+  const bool minkowski = interp->HasKeyword(argc, argv, "minkowski");
+
+  // Reference shift for B.
+  std::optional<t_uv> refShiftB;
+  int                 refShiftBIdx = -1;
+  //
+  if ( interp->HasKeyword(argc, argv, "refShiftB", refShiftBIdx) )
+  {
+    const double u = atof(argv[++refShiftBIdx]);
+    const double v = atof(argv[++refShiftBIdx]);
+    //
+    refShiftB = t_uv(u, v);
+  }
 
   // Get polygon A.
   t_ptr<geom_Polygon>
     A = ::ConvertFaceToPolygon( TopoDS::Face( faceA.Oriented(TopAbs_FORWARD) ),
                                 interp->GetProgress() );
-  //
-  t_uv T = A->GetPoles()[0];
-  T = T.Inverted();
-  //
-  A->Move(T);
+  ////
+  //t_uv T = A->GetPoles()[0];
+  //T = T.Inverted();
+  ////
+  A = A->CopyRotated(initAngDeg);
 
   // Prepare the polygon B.
   t_ptr<geom_Polygon> B;
@@ -2985,26 +3008,45 @@ int MOBIUS_POLY_ConvexNFP(const Handle(asiTcl_Interp)& interp,
   if ( faceB.IsNull() )
   {
     // Let B be a copy of A.
-    B = A->CopyRotated(angDeg)->CopyReversed();
+    B = A->CopyRotated(angDeg);
+
+    if ( refShiftB.has_value() )
+      B->Move(*refShiftB);
+
+    interp->GetPlotter().REDRAW_SHAPE("B_orig",
+                                       cascade::GetOpenCascadeFace(B),
+                                       Color_DarkGray, 1, true);
   }
   else
   {
     B = ::ConvertFaceToPolygon( TopoDS::Face( faceB.Oriented(TopAbs_FORWARD) ),
                                 interp->GetProgress() );
     //
-    T = B->GetPoles()[0];
-    T = T.Inverted();
+    //t_uv T = B->GetPoles()[0];
+
+    //T = T.Inverted();
+    ////
+    if ( refShiftB.has_value() )
+      B->Move(*refShiftB);
     //
-    B->Move(T);
-    B = B->CopyRotated(angDeg)->CopyReversed();
+    B = B->CopyRotated(angDeg);
+
+    interp->GetPlotter().REDRAW_SHAPE("B_orig",
+                                       cascade::GetOpenCascadeFace(B),
+                                       Color_DarkGray, 1, true);
   }
 
-  interp->GetPlotter().REDRAW_SHAPE("A",
-                                     cascade::GetOpenCascadeFace(A),
-                                     Color_DarkGray, 1, true);
+  //t_uv B_ref = B->GetPoles()[ B->GetMinUPoleIdx() ];
+  ////
+  //if ( refShiftB.has_value() )
+  //{
+  //  B_ref += *refShiftB;
+  //}
   //
-  interp->GetPlotter().REDRAW_SHAPE("B",
-                                     cascade::GetOpenCascadeFace(B),
+  //B->ChangeRefPoint() = B_ref;
+
+  interp->GetPlotter().REDRAW_SHAPE("A_orig",
+                                     cascade::GetOpenCascadeFace(A),
                                      Color_DarkGray, 1, true);
 
   // Result.
@@ -3017,7 +3059,9 @@ int MOBIUS_POLY_ConvexNFP(const Handle(asiTcl_Interp)& interp,
   polygon::ConvexNFP computeNFP( interp->GetProgress(),
                                  doDraw ? interp->GetPlotter() : nullptr );
   //
-  if ( !computeNFP(A, B, NFP, doDraw ? true : false) )
+  //computeNFP.SetReferenceVectorB(refShiftB);
+  //
+  if ( !computeNFP(A, B, NFP, minkowski, doDraw ? true : false) )
   {
     PRINT_ERROR("Failed to compute a convex NFP.");
     return TCL_ERROR;
@@ -3063,11 +3107,12 @@ int MOBIUS_POLY_ConvexNFPOpt(const Handle(asiTcl_Interp)& interp,
     A = ::ConvertFaceToPolygon( TopoDS::Face( faceA.Oriented(TopAbs_FORWARD) ),
                                 interp->GetProgress() );
   //
-  t_uv T = A->GetPoles()[0];
-  T = T.Inverted();
-  //
-  A->Move(T);
   A = A->CopyRotated(initAngDeg);
+  ////
+  //t_uv T = A->GetPoles()[ A->GetMinUPoleIdx() ];
+  //T = T.Inverted();
+  ////
+  //A->Move(T);
 
   interp->GetPlotter().REDRAW_SHAPE("A",
                                      cascade::GetOpenCascadeFace(A),
@@ -3100,6 +3145,180 @@ int MOBIUS_POLY_ConvexNFPOpt(const Handle(asiTcl_Interp)& interp,
   interp->GetPlotter().REDRAW_SHAPE("optB",
                                      cascade::GetOpenCascadeFace(optB),
                                      Color_Green, 1, true);
+
+  return TCL_OK;
+#else
+  (void) argc;
+  (void) argv;
+
+  interp->GetProgress().SendLogMessage(LogErr(Normal) << "Mobius is not available.");
+
+  return TCL_ERROR;
+#endif
+}
+
+//-----------------------------------------------------------------------------
+
+int MOBIUS_POLY_DecompNFP(const Handle(asiTcl_Interp)& interp,
+                          int                          argc,
+                          const char**                 argv)
+{
+#if defined USE_MOBIUS
+  TopoDS_Face faceA = ::GetSelectedFace(interp, "fid", argc, argv);
+  TopoDS_Face faceB;
+  //
+  if ( faceA.IsNull() )
+  {
+    faceA = ::GetSelectedFace(interp, "fidA", argc, argv);
+    faceB = ::GetSelectedFace(interp, "fidB", argc, argv);
+  }
+
+  // Diagnostic draw.
+  const bool doDraw = interp->HasKeyword(argc, argv, "draw");
+
+  // Angle of rotation for B.
+  double angDeg = 0.;
+  interp->GetKeyValue(argc, argv, "ang", angDeg);
+
+  // Get polygon A.
+  t_ptr<geom_Polygon>
+    A = ::ConvertFaceToPolygon( TopoDS::Face( faceA.Oriented(TopAbs_FORWARD) ),
+                                interp->GetProgress() );
+  //
+  t_uv T = A->GetPoles()[0];
+  T = T.Inverted();
+  //
+  A->Move(T);
+
+  // Prepare the polygon B.
+  t_ptr<geom_Polygon> B;
+  //
+  if ( faceB.IsNull() )
+  {
+    // Let B be a copy of A.
+    B = A->CopyRotated(angDeg);
+  }
+  else
+  {
+    B = ::ConvertFaceToPolygon( TopoDS::Face( faceB.Oriented(TopAbs_FORWARD) ),
+                                interp->GetProgress() );
+    //
+    T = B->GetPoles()[0];
+    T = T.Inverted();
+    //
+    B->Move(T);
+    B = B->CopyRotated(angDeg);
+  }
+
+  interp->GetPlotter().REDRAW_SHAPE("A",
+                                     cascade::GetOpenCascadeFace(A),
+                                     Color_DarkGray, 1, true);
+  //
+  interp->GetPlotter().REDRAW_SHAPE("B",
+                                     cascade::GetOpenCascadeFace(B),
+                                     Color_DarkGray, 1, true);
+
+  // Result.
+  t_ptr<geom_Polygon> NFP;
+
+  TIMER_NEW
+  TIMER_GO
+
+  // Compute.
+  polygon::DecompNFP computeNFP( interp->GetProgress(),
+                                 doDraw ? interp->GetPlotter() : nullptr );
+  //
+  if ( !computeNFP(A, B, NFP, doDraw ? true : false) )
+  {
+    PRINT_ERROR("Failed to compute a decomposition-based NFP.");
+    return TCL_ERROR;
+  }
+
+  TIMER_FINISH
+  TIMER_COUT_RESULT_NOTIFIER(interp->GetProgress(), "Build decompositiong NFP")
+
+  if ( !NFP.IsNull() )
+    interp->GetPlotter().REDRAW_SHAPE("NFP_AB",
+                                       cascade::GetOpenCascadeWire(NFP),
+                                       Color_Yellow, 1., true);
+
+  return TCL_OK;
+#else
+  (void) argc;
+  (void) argv;
+
+  interp->GetProgress().SendLogMessage(LogErr(Normal) << "Mobius is not available.");
+
+  return TCL_ERROR;
+#endif
+}
+
+
+//-----------------------------------------------------------------------------
+
+int MOBIUS_POLY_AnimateNFP(const Handle(asiTcl_Interp)& interp,
+                           int                          argc,
+                           const char**                 argv)
+{
+#if defined USE_MOBIUS
+  const Handle(ActAPI_IModel)& model = interp->GetModel();
+
+  // Read A.
+  Handle(asiData_IVTopoItemNode)
+    node_A = Handle(asiData_IVTopoItemNode)::DownCast( model->FindNodeByName(argv[1]) );
+  //
+  if ( node_A.IsNull() )
+  {
+    PRINT_ERROR("Cannot find topological object with name '%1'." << argv[1]);
+    return false;
+  }
+
+  // Read B.
+  Handle(asiData_IVTopoItemNode)
+    node_B = Handle(asiData_IVTopoItemNode)::DownCast( model->FindNodeByName(argv[2]) );
+  //
+  if ( node_B.IsNull() )
+  {
+    PRINT_ERROR("Cannot find topological object with name '%1'." << argv[2]);
+    return false;
+  }
+
+  // Read NFP.
+  Handle(asiData_IVTopoItemNode)
+    node_NFP = Handle(asiData_IVTopoItemNode)::DownCast( model->FindNodeByName(argv[3]) );
+  //
+  if ( node_NFP.IsNull() )
+  {
+    PRINT_ERROR("Cannot find topological object with name '%1'." << argv[3]);
+    return false;
+  }
+
+  // Reference shift for B.
+  std::optional<t_uv> refShiftB;
+  int                 refShiftBIdx = -1;
+  //
+  if ( interp->HasKeyword(argc, argv, "refShiftB", refShiftBIdx) )
+  {
+    const double u = atof(argv[++refShiftBIdx]);
+    const double v = atof(argv[++refShiftBIdx]);
+    //
+    refShiftB = t_uv(u, v);
+  }
+
+  // Convert shapes to polygons.
+  t_ptr<t_polygon>
+    A = cascade::GetMobiusPgon( TopoDS::Face( node_A->GetShape() ) );
+  //
+  t_ptr<t_polygon>
+    B = cascade::GetMobiusPgon( TopoDS::Face( node_B->GetShape() ) );
+  //
+  t_ptr<t_polygon>
+    NFP = cascade::GetMobiusPgon( TopoDS::Face( node_NFP->GetShape() ) );
+
+  // Run animation.
+  polygon::AnimateNFP doAnimate( interp->GetProgress(),
+                                 interp->GetPlotter() );
+  doAnimate(A, B, NFP);
 
   return TCL_OK;
 #else
@@ -3383,7 +3602,7 @@ void cmdMobius::Factory(const Handle(asiTcl_Interp)&      interp,
   //-------------------------------------------------------------------------//
   interp->AddCommand("poly-convex-nfp",
     //
-    "poly-convex-nfp [-fid <fid> | -fidA <fid> -fidB <fid>] [-ang <angDeg>] [-draw]\n"
+    "poly-convex-nfp [-fid <fid> | -fidA <fid> -fidB <fid>] [-refShiftB <u> <v>] [-ang <angDeg>] [-draw]\n"
     "\t Builds a convex-shape NFP for the active polygon with (rotated) itself or another polygon.",
     //
     __FILE__, group, MOBIUS_POLY_ConvexNFP);
@@ -3395,6 +3614,22 @@ void cmdMobius::Factory(const Handle(asiTcl_Interp)&      interp,
     "\t Builds an optimal complement for the passed polygon.",
     //
     __FILE__, group, MOBIUS_POLY_ConvexNFPOpt);
+
+  //-------------------------------------------------------------------------//
+  interp->AddCommand("poly-decomp-nfp",
+    //
+    "poly-decomp-nfp [-fid <fid> | -fidA <fid> -fidB <fid>] [-ang <angDeg>] [-draw]\n"
+    "\t Builds decomposition-based NFP for the active polygon with (rotated) itself or another polygon.",
+    //
+    __FILE__, group, MOBIUS_POLY_DecompNFP);
+
+  //-------------------------------------------------------------------------//
+  interp->AddCommand("poly-animate-nfp",
+    //
+    "poly-animate-nfp <name_A> <name_B> <name_NFP> [-refShiftB <u> <v>]\n"
+    "\t Animates NFP.",
+    //
+    __FILE__, group, MOBIUS_POLY_AnimateNFP);
 }
 
 // Declare entry point PLUGINFACTORY

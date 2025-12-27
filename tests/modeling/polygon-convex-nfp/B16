@@ -1,7 +1,7 @@
 # CAD file.
 set datafile public/cad/chamfers/chamfer_7.stp
-set xDim     4.73205
-set yDim     2.7320
+set xDim     3.4641016151377539
+set yDim     3.9423942386139537
 set zDim     0.0
 set tol      1.0e-2
 
@@ -10,7 +10,7 @@ set datadir $env(ASI_TEST_DATA)
 clear; load-part $datadir/$datafile
 
 # Build NFP and a complementary part (B) to the input part (A).
-poly-convex-nfp-opt -fid 5 -initAng 15
+poly-convex-nfp-opt -fid 5 -initAng 15 -draw
 
 # Set the result as an active part.
 make-compound res optA optB

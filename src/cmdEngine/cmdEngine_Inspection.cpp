@@ -5646,7 +5646,7 @@ int ENGINE_RecognizeProbes(const Handle(asiTcl_Interp)& interp,
   *interp << ids;
 
   // Print out.
-  interp->GetProgress().SendLogMessage(LogInfo(Normal) << "Convex-hull faces: %1" << ids);
+  interp->GetProgress().SendLogMessage(LogInfo(Normal) << "Probed faces: %1" << ids);
 
   return TCL_OK;
 }

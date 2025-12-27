@@ -1,0 +1,17 @@
+# CAD file.
+set datafile public/cad/nesting/nfp-test_01.stp
+set refLength 21.73197
+
+# Read input geometry.
+set datadir $env(ASI_TEST_DATA)
+clear; load-part $datadir/$datafile; hide
+
+# Build NFP.
+poly-convex-nfp -fidA 6 -fidB 12 -ang 0 -draw -animate -minkowski
+set-as-part NFP_AB
+set length [check-length]
+vdump -filename "${imagedir}/${test_image}_1.png" -top
+
+if { [expr abs($length - $refLength)] > 1e-2 } {
+  error "Expected ${refLength} NFP length but returned ${length}."
+}

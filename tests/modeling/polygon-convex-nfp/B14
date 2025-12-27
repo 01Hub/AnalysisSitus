@@ -1,6 +1,6 @@
 # CAD file.
 set datafile public/cad/gehause_rohteil.stp
-set xDim     9.3346
+set xDim     13.024510
 set yDim     5.6392223
 set zDim     0.0
 set tol      1.0e-2
