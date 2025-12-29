@@ -847,8 +847,8 @@ int vdump(const Handle(asiTcl_Interp)& interp,
     Info, tiling image dump is used, image size (1200x1200) exceeds hardware limits (1024x1024)
     Warning, on screen buffer is used for image dump - content might be invalid
   */
-  double h = 1024.;
-  double w = 1024.;
+  double h = 768.;
+  double w = 768.;
   //
   k = -1;
   if ( interp->HasKeyword( argc, argv, "height", k ) )
