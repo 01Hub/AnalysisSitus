@@ -3049,6 +3049,9 @@ int MOBIUS_POLY_ConvexNFP(const Handle(asiTcl_Interp)& interp,
                                      cascade::GetOpenCascadeFace(A),
                                      Color_DarkGray, 1, true);
 
+  int sleep = 0;
+  interp->GetKeyValue(argc, argv, "sleep", sleep);
+
   // Result.
   t_ptr<geom_Polygon> NFP;
 
@@ -3061,7 +3064,7 @@ int MOBIUS_POLY_ConvexNFP(const Handle(asiTcl_Interp)& interp,
   //
   //computeNFP.SetReferenceVectorB(refShiftB);
   //
-  if ( !computeNFP(A, B, NFP, minkowski, doDraw ? true : false) )
+  if ( !computeNFP(A, B, NFP, minkowski, doDraw, sleep) )
   {
     PRINT_ERROR("Failed to compute a convex NFP.");
     return TCL_ERROR;
@@ -3176,9 +3179,17 @@ int MOBIUS_POLY_DecompNFP(const Handle(asiTcl_Interp)& interp,
   // Diagnostic draw.
   const bool doDraw = interp->HasKeyword(argc, argv, "draw");
 
+  // Whether to use exact OpenCascade's fuse.
+  const bool doFuse = interp->HasKeyword(argc, argv, "fuse");
+
   // Angle of rotation for B.
   double angDeg = 0.;
   interp->GetKeyValue(argc, argv, "ang", angDeg);
+
+  // Simplification with tolerance.
+  double simplTol = 1.;
+  //
+  interp->GetKeyValue(argc, argv, "simplify", simplTol);
 
   // Get polygon A.
   t_ptr<geom_Polygon>
@@ -3210,6 +3221,12 @@ int MOBIUS_POLY_DecompNFP(const Handle(asiTcl_Interp)& interp,
     B = B->CopyRotated(angDeg);
   }
 
+  if ( simplTol )
+  {
+    A = A->Simplify(simplTol);
+    B = B->Simplify(simplTol);
+  }
+
   interp->GetPlotter().REDRAW_SHAPE("A",
                                      cascade::GetOpenCascadeFace(A),
                                      Color_DarkGray, 1, true);
@@ -3217,6 +3234,9 @@ int MOBIUS_POLY_DecompNFP(const Handle(asiTcl_Interp)& interp,
   interp->GetPlotter().REDRAW_SHAPE("B",
                                      cascade::GetOpenCascadeFace(B),
                                      Color_DarkGray, 1, true);
+
+  int sleep = 0;
+  interp->GetKeyValue(argc, argv, "sleep", sleep);
 
   // Result.
   t_ptr<geom_Polygon> NFP;
@@ -3228,14 +3248,17 @@ int MOBIUS_POLY_DecompNFP(const Handle(asiTcl_Interp)& interp,
   polygon::DecompNFP computeNFP( interp->GetProgress(),
                                  doDraw ? interp->GetPlotter() : nullptr );
   //
-  if ( !computeNFP(A, B, NFP, doDraw ? true : false) )
+  computeNFP.SetFuseAlgo( doFuse ? polygon::DecompNFP::FuseAlgo_Boolean
+                                 : polygon::DecompNFP::FuseAlgo_Outliner );
+  //
+  if ( !computeNFP( A, B, NFP, doDraw, sleep ) )
   {
     PRINT_ERROR("Failed to compute a decomposition-based NFP.");
     return TCL_ERROR;
   }
 
   TIMER_FINISH
-  TIMER_COUT_RESULT_NOTIFIER(interp->GetProgress(), "Build decompositiong NFP")
+  TIMER_COUT_RESULT_NOTIFIER(interp->GetProgress(), "Build decomposition NFP")
 
   if ( !NFP.IsNull() )
     interp->GetPlotter().REDRAW_SHAPE("NFP_AB",
@@ -3293,32 +3316,23 @@ int MOBIUS_POLY_AnimateNFP(const Handle(asiTcl_Interp)& interp,
     return false;
   }
 
-  // Reference shift for B.
-  std::optional<t_uv> refShiftB;
-  int                 refShiftBIdx = -1;
-  //
-  if ( interp->HasKeyword(argc, argv, "refShiftB", refShiftBIdx) )
-  {
-    const double u = atof(argv[++refShiftBIdx]);
-    const double v = atof(argv[++refShiftBIdx]);
-    //
-    refShiftB = t_uv(u, v);
-  }
+  int sleep = 0;
+  interp->GetKeyValue(argc, argv, "sleep", sleep);
 
   // Convert shapes to polygons.
   t_ptr<t_polygon>
-    A = cascade::GetMobiusPgon( TopoDS::Face( node_A->GetShape() ) );
+    A = cascade::GetMobiusPgonDiscardZ( TopoDS::Face( node_A->GetShape() ) );
   //
   t_ptr<t_polygon>
-    B = cascade::GetMobiusPgon( TopoDS::Face( node_B->GetShape() ) );
+    B = cascade::GetMobiusPgonDiscardZ( TopoDS::Face( node_B->GetShape() ) );
   //
   t_ptr<t_polygon>
-    NFP = cascade::GetMobiusPgon( TopoDS::Face( node_NFP->GetShape() ) );
+    NFP = cascade::GetMobiusPgonDiscardZ( TopoDS::Face( node_NFP->GetShape() ) );
 
   // Run animation.
   polygon::AnimateNFP doAnimate( interp->GetProgress(),
                                  interp->GetPlotter() );
-  doAnimate(A, B, NFP);
+  doAnimate(A, B, NFP, sleep);
 
   return TCL_OK;
 #else
@@ -3618,7 +3632,7 @@ void cmdMobius::Factory(const Handle(asiTcl_Interp)&      interp,
   //-------------------------------------------------------------------------//
   interp->AddCommand("poly-decomp-nfp",
     //
-    "poly-decomp-nfp [-fid <fid> | -fidA <fid> -fidB <fid>] [-ang <angDeg>] [-draw]\n"
+    "poly-decomp-nfp [-fid <fid> | -fidA <fid> -fidB <fid>] [-ang <angDeg>] [-draw] [-simplify <tol>] [-fuse]\n"
     "\t Builds decomposition-based NFP for the active polygon with (rotated) itself or another polygon.",
     //
     __FILE__, group, MOBIUS_POLY_DecompNFP);
@@ -3626,7 +3640,7 @@ void cmdMobius::Factory(const Handle(asiTcl_Interp)&      interp,
   //-------------------------------------------------------------------------//
   interp->AddCommand("poly-animate-nfp",
     //
-    "poly-animate-nfp <name_A> <name_B> <name_NFP> [-refShiftB <u> <v>]\n"
+    "poly-animate-nfp <name_A> <name_B> <name_NFP> [-sleep <sleep>]\n"
     "\t Animates NFP.",
     //
     __FILE__, group, MOBIUS_POLY_AnimateNFP);

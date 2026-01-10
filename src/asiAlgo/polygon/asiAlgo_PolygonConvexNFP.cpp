@@ -259,7 +259,8 @@ bool ConvexNFP::operator()(const t_ptr<geom_Polygon>& a,
                            const t_ptr<geom_Polygon>& b,
                            t_ptr<geom_Polygon>&       nfp,
                            const bool                 minkowski,
-                           const bool                 animate) const
+                           const bool                 animate,
+                           const int                  sleep) const
 {
   bool isOk = false;
 
@@ -275,7 +276,7 @@ bool ConvexNFP::operator()(const t_ptr<geom_Polygon>& a,
   if ( animate && isOk )
   {
     AnimateNFP doAnimate(m_progress, m_plotter);
-    doAnimate(a, b, nfp);
+    doAnimate(a, b, nfp, sleep);
   }
 
   return isOk;

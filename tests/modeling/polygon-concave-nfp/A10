@@ -1,0 +1,18 @@
+# CAD file.
+set datafile public/cad/flat-patterns/flat-pattern_14.brep
+set refLength 4020.6905690958006
+
+# Read input geometry.
+set datadir $env(ASI_TEST_DATA)
+clear; load-part $datadir/$datafile; hide
+
+# Build NFP and a complementary part (B) to the input part (A).
+poly-decomp-nfp -fid 1 -ang 180 -simplify 2.5 -draw -sleep 0
+
+set-as-part NFP_AB
+set length [check-length]
+vdump -filename "${imagedir}/${test_image}_1.png" -top
+
+if { [expr abs($length - $refLength)] > 1e-2 } {
+  error "Expected ${refLength} NFP length but returned ${length}."
+}

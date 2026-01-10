@@ -49,7 +49,8 @@ AnimateNFP::AnimateNFP(ActAPI_ProgressEntry progress,
 
 bool AnimateNFP::operator()(const t_ptr<geom_Polygon>& a,
                             const t_ptr<geom_Polygon>& b,
-                            const t_ptr<geom_Polygon>& nfp) const
+                            const t_ptr<geom_Polygon>& nfp,
+                            const int                  sleep) const
 {
   // Make copies to make sure that the inputs are not affected.
   t_ptr<t_polygon> A   = a->Copy();
@@ -84,7 +85,8 @@ bool AnimateNFP::operator()(const t_ptr<geom_Polygon>& a,
     //
     for ( const auto& NFP_pole : NFP_poles )
     {
-      //Sleep(1000);
+      if ( sleep )
+        Sleep(sleep);
 
       t_uv B_transform = NFP_pole - B->GetRefOrigin();
 

@@ -20,12 +20,21 @@
 #include "asiAlgo_PolygonDecompNFP.h"
 
 // asiAlgo includes
+#include "asiAlgo_ComputeOutline.h"
+#include "asiAlgo_MeshGen.h"
+#include "asiAlgo_PolygonAnimateNFP.h"
 #include "asiAlgo_PolygonConvexNFP.h"
 #include "asiAlgo_PolygonDecompose.h"
+#include "asiAlgo_Timer.h"
 #include "asiAlgo_Utils.h"
 
 // Mobius includes
 #include <mobius/cascade.h>
+
+// OpenCascade includes
+#include <BRep_Builder.hxx>
+#include <BRepBuilderAPI_MakeFace.hxx>
+#include <BRepTools.hxx>
 
 using namespace asiAlgo::polygon;
 using namespace mobius;
@@ -68,8 +77,9 @@ namespace
 
 bool DecompNFP::operator()(const t_ptr<geom_Polygon>& a,
                            const t_ptr<geom_Polygon>& b,
-                           t_ptr<geom_Polygon>&       res,
-                           const bool                 animate) const
+                           t_ptr<geom_Polygon>&       nfp,
+                           const bool                 animate,
+                           const int                  sleep) const
 {
   // Make copies to make sure that the inputs are not affected.
   t_ptr<t_polygon> A = a->Copy();
@@ -79,11 +89,6 @@ bool DecompNFP::operator()(const t_ptr<geom_Polygon>& a,
 
   if ( A->NbPoles() < 3 || B->NbPoles() < 3 )
     return false;
-
-  const size_t A_refIdx = A->GetMaxUPoleIdx();
-  const size_t B_refIdx = B->GetMinUPoleIdx();
-
-  //
 
   /* =============================================
    *  Perform convex decomposition of `A` and `B`.
@@ -106,25 +111,6 @@ bool DecompNFP::operator()(const t_ptr<geom_Polygon>& a,
     return false;
   }
 
-  // Compute reference points for each convex sub-polygon.
-  for ( auto& poly : A_convex )
-  {
-    //poly->ChangeRefPoint() = poly->GetPoles()[ poly->GetMaxUPoleIdx() ];
-
-    m_plotter.DRAW_SHAPE( cascade::GetOpenCascadeFace( poly/*, poly->GetRefPoint()*/ ),
-                          Color_Khaki, 1., true,
-                         "A_i" );
-  }
-  //
-  for ( auto& poly : B_convex )
-  {
-    //poly->ChangeRefPoint() = poly->GetPoles()[ poly->GetMinUPoleIdx() ];
-
-    m_plotter.DRAW_SHAPE( cascade::GetOpenCascadeFace( poly/*, poly->GetRefPoint()*/ ),
-                          Color_Khaki, 1., true,
-                         "B_i" );
-  }
-
   /* =============================================================
    *  Build convex-shape NFPs for `A` and `B` components pairwise.
    * ============================================================= */
@@ -144,21 +130,10 @@ bool DecompNFP::operator()(const t_ptr<geom_Polygon>& a,
 
       // Prepare `A`.
       t_ptr<t_polygon> A_i = A_convex[i]->Copy();
-      //{
-      //  t_uv T = A_i->GetPoles()[0];
-      //  T = T.Inverted();
-      //  //
-      //  A_i->Move(T);
-      //}
 
       // Prepare `B`.
       t_ptr<t_polygon> B_j = B_convex[j]->Copy();
       {
-        //t_uv T = B_j->GetPoles()[0];
-        //T = T.Inverted();
-        ////
-        //B_j->Move(T);
-        
         if ( minkowski )
         {
           std::vector<t_uv>& B_poles = B->ChangePoles();
@@ -187,15 +162,15 @@ bool DecompNFP::operator()(const t_ptr<geom_Polygon>& a,
     }
   }
 
-  /* =============================================
-   *  Move convex-shape NFPs to original position.
-   * ============================================= */
+  /* =========================
+   *  Unite convex-shape NFPs.
+   * ========================= */
 
   for ( auto& cell : convexNFPs )
   {
-    m_plotter.DRAW_SHAPE( cascade::GetOpenCascadeFace(cell.A),
+    /*m_plotter.DRAW_SHAPE( cascade::GetOpenCascadeFace(cell.A),
                           Color_LightGray, 1., true,
-                         "cell_A_beforeMove" );
+                         "cell_A_beforeMove" );*/
 
     //t_uv newRefPt = cell.A->GetPoles()[ cell.A->GetMaxUPoleIdx() ];
     //t_uv oldRefPt = cell.A->GetRefPoint();
@@ -212,7 +187,7 @@ bool DecompNFP::operator()(const t_ptr<geom_Polygon>& a,
     cell.NFPF = cascade::GetOpenCascadeFace(cell.NFP);
   }
 
-  if ( !m_plotter.Access().IsNull() )
+  /*if ( !m_plotter.Access().IsNull() )
   {
     int counter = 0;
     for ( const auto& cell : convexNFPs )
@@ -230,27 +205,95 @@ bool DecompNFP::operator()(const t_ptr<geom_Polygon>& a,
                             Color_Yellow, 1., true,
                            "cell_B" );
     }
-  }
+  }*/
+
+  TopoDS_Compound comp;
+  BRep_Builder bbuilder;
+  bbuilder.MakeCompound(comp);
 
   TopTools_ListOfShape cellFaces;
   //
   for ( const auto& cell : convexNFPs )
   {
     cellFaces.Append(cell.NFPF);
+
+    bbuilder.Add(comp, cell.NFPF);
   }
 
-  // Merge all NFP cells.
-  TopoDS_Shape NFPF_shape = asiAlgo_Utils::BooleanFuse(cellFaces);
-  //
-  asiAlgo_Utils::MaximizeFaces(NFPF_shape);
+  // Generate meshes.
+  {
+    asiAlgo_MeshInfo meshInfo;
 
-  TopTools_IndexedMapOfShape NFPF_faces;
-  TopExp::MapShapes(NFPF_shape, TopAbs_FACE, NFPF_faces);
-  //
-  TopoDS_Face NFPF = TopoDS::Face( NFPF_faces(1) );
+    const double linDefl = asiAlgo_MeshGen::AutoSelectLinearDeflection(comp);
+    const double angDefl = asiAlgo_MeshGen::AutoSelectAngularDeflection(comp);
 
+    if ( !asiAlgo_MeshGen::DoNative(comp,
+                                    linDefl,
+                                    angDefl,
+                                    meshInfo) )
+    {
+      m_progress.SendLogMessage(LogErr(Normal) << "Failed to mesh NFP cells.");
+      return false;
+    }
+  }
+
+  ///
+  //m_plotter.DRAW_SHAPE(comp, "comp");
+  //return true;
   //
-  t_ptr<t_polygon> NFP = cascade::GetMobiusPgon( TopoDS::Face(NFPF) );
+  /////
+
+  TopoDS_Face NFPF;
+
+  if ( m_fuseAlgo == FuseAlgo_Boolean )
+  {
+    TIMER_NEW
+    TIMER_GO
+
+    // Merge all NFP cells.
+    TopoDS_Shape NFPF_shape = asiAlgo_Utils::BooleanFuse(cellFaces);
+    //
+    asiAlgo_Utils::MaximizeFaces(NFPF_shape);
+
+    TopTools_IndexedMapOfShape NFPF_faces;
+    TopExp::MapShapes(NFPF_shape, TopAbs_FACE, NFPF_faces);
+    //
+    NFPF = TopoDS::Face( NFPF_faces(1) );
+
+    TIMER_FINISH
+    TIMER_COUT_RESULT_NOTIFIER(m_progress, "Fuse NFP cells")
+  }
+
+  if ( m_fuseAlgo == FuseAlgo_Outliner )
+  {
+    TIMER_NEW
+    TIMER_GO
+
+    asiAlgo_ComputeOutline outliner( new asiAlgo_AAG(comp, true), m_progress, m_plotter );
+
+    outliner.SetLinearTolerance( 0.01 );
+    outliner.SetIncludeDanglingEdges( true );
+
+    std::vector< Handle(algo::Outline) > outlines;
+
+    if ( !outliner.Perform( gp::DZ(), outlines, asiAlgo_ComputeOutline::Mode_Discrete ) )
+    {
+      return false;
+    }
+
+    TIMER_FINISH
+    TIMER_COUT_RESULT_NOTIFIER(m_progress, "Compute NFP outline")
+
+    for ( const auto& outline : outlines )
+    {
+      NFPF = BRepBuilderAPI_MakeFace(outline->Wire(), true);
+      break;
+    }
+  }
+
+  /* ==========
+   *  Finalize.
+   * ========== */
 
   m_plotter.DRAW_SHAPE( NFPF,
                         Color_Yellow,
@@ -258,40 +301,12 @@ bool DecompNFP::operator()(const t_ptr<geom_Polygon>& a,
                         true,
                        "NFPF" );
 
-  //const size_t B_refIdx = B->GetMinUPoleIdx();
+  nfp = cascade::GetMobiusPgonDiscardZ(NFPF);
 
-  t_ptr<geom_Polygon> NFP_quantified = NFP;
-
-  if ( animate && !m_plotter.Access().IsNull() )
+  if ( animate )
   {
-    double NFP_uMin, NFP_uMax, NFP_vMin, NFP_vMax;
-    NFP->GetBounds(NFP_uMin, NFP_uMax, NFP_vMin, NFP_vMax);
-    //
-    const double quant = Min(NFP_uMax - NFP_uMin, NFP_vMax - NFP_vMin)*0.1;
-
-    // Make extra poles at a distance of the passed step.
-    NFP_quantified = NFP->Quantify(quant);
-    const std::vector<t_uv>& NFP_poles = NFP_quantified->GetPoles();
-
-    for ( const auto& NFP_pole : NFP_poles )
-    {
-      Sleep(1000);
-
-      t_uv B_transform = NFP_pole/* - B->GetPoles()[B_refIdx]*/;
-
-      B->Move(B_transform);
-
-      if ( !m_plotter.Access().IsNull() )
-        m_plotter.REDRAW_SHAPE("B_moved",
-                                cascade::GetOpenCascadeFace(B),
-                                Color_White, 1, true);
-      //
-      //m_plotter.REDRAW_POINT("B_moved_anchor",
-      //                      ::P3D( B->GetPoles()[B_refIdx] ),
-      //                        Color_Green);
-
-      B->Move( B_transform.Inverted() );
-    }
+    AnimateNFP doAnimate(m_progress, m_plotter);
+    doAnimate(a, b, nfp, sleep);
   }
 
   return true;

@@ -65,31 +65,57 @@ class DecompNFP : public ActAPI_IAlgorithm
 
 public:
 
+  enum FuseAlgo
+  {
+    FuseAlgo_Boolean,
+    FuseAlgo_Outliner
+  };
+
+public:
+
   //! Constructor.
   //! \param[in] progress the progress entry.
   //! \param[in] plotter  the plotter entry.
   DecompNFP(ActAPI_ProgressEntry progress = nullptr,
             ActAPI_PlotterEntry  plotter  = nullptr)
   //
-  : ActAPI_IAlgorithm(progress, plotter)
+  : ActAPI_IAlgorithm (progress, plotter),
+    m_fuseAlgo        (FuseAlgo_Boolean)
   {}
 
 public:
 
   //! According to the commonly accepted notations, `A` is the
   //! fixed polygon and `B` is orbiting around it.
-  //! \param[in]  A       the first (fixed) polygon.
-  //! \param[in]  B       the second (sliding) polygon.
-  //! \param[out] NFP     the constructed no-fit polygon.
-  //! \param[in]  animate the Boolean flag to enable iterative plotting
-  //!                     of different positions of `B` around `A` w.r.t.
-  //!                     the computed `NFP`.
+  //! \param[in]  a       the first (fixed) polygon.
+  //! \param[in]  b       the second (sliding) polygon.
+  //! \param[out] nfp     the constructed no-fit polygon.
+  //! \param[in]  animate the Boolean flag that indicates whether to
+  //!                     animate the resulting orbiting process.
+  //! \param[in]  sleep   the millisecond pause between animation frames.
   //! \return true in the case of success, false -- otherwise.
   asiAlgo_EXPORT bool
-    operator()(const mobius::t_ptr<mobius::geom_Polygon>& A,
-               const mobius::t_ptr<mobius::geom_Polygon>& B,
-               mobius::t_ptr<mobius::geom_Polygon>&       NFP,
-               const bool                                 animate) const;
+    operator()(const mobius::t_ptr<mobius::geom_Polygon>& a,
+               const mobius::t_ptr<mobius::geom_Polygon>& b,
+               mobius::t_ptr<mobius::geom_Polygon>&       nfp,
+               const bool                                 animate,
+               const int                                  sleep = 0) const;
+
+public:
+
+  void SetFuseAlgo(const FuseAlgo algo)
+  {
+    m_fuseAlgo = algo;
+  }
+
+  FuseAlgo GetFuseAlgo() const
+  {
+    return m_fuseAlgo;
+  }
+
+protected:
+
+  FuseAlgo m_fuseAlgo; //!< Fuse algorithm to use.
 
 };
 

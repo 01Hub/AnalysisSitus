@@ -84,14 +84,24 @@ public:
 
 public:
 
-  //! Computes the no-fit polygon for the fixed polygon `A` and
-  //! the movable polygon `B`.
+  //! Computes the no-fit polygon for the fixed polygon `a` and
+  //! the movable polygon `b`.
+  //! \param[in]  a         the first (fixed) polygon.
+  //! \param[in]  b         the second (sliding) polygon.
+  //! \param[out] nfp       the constructed no-fit polygon.
+  //! \param[in]  minkowski the Boolean flag that enables Minkowski summation
+  //!                       instead of edge ordering algorithm.
+  //! \param[in]  animate   the Boolean flag that indicates whether to
+  //!                       animate the resulting orbiting process.
+  //! \param[in]  sleep     the millisecond pause between animation frames.
+  //! \return true in the case of success, false -- otherwise.
   asiAlgo_EXPORT bool
     operator()(const mobius::t_ptr<mobius::geom_Polygon>& a,
                const mobius::t_ptr<mobius::geom_Polygon>& b,
                mobius::t_ptr<mobius::geom_Polygon>&       nfp,
                const bool                                 minkowski,
-               const bool                                 animate) const;
+               const bool                                 animate,
+               const int                                  sleep = 0) const;
 
 protected:
 
