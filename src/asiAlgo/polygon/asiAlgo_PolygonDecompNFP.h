@@ -31,7 +31,7 @@
 #pragma once
 
 // asiAlgo includes
-#include "asiAlgo.h"
+#include "asiAlgo_JsonDict.h"
 
 // Active Data includes
 #include <ActAPI_IAlgorithm.h>
@@ -68,8 +68,50 @@ public:
   enum FuseAlgo
   {
     FuseAlgo_Boolean,
-    FuseAlgo_Outliner
+    FuseAlgo_Outliner,
+    FuseAlgo_Clipper
   };
+
+  static const char* GetFuseAlgoName(const FuseAlgo type)
+  {
+    switch ( type )
+    {
+      case FuseAlgo_Boolean:  return asiPropVal_FuseAlgo_Boolean;
+      case FuseAlgo_Outliner: return asiPropVal_FuseAlgo_Outliner;
+      case FuseAlgo_Clipper:  return asiPropVal_FuseAlgo_Clipper;
+      default: break;
+    }
+
+    return asiPropVal_Type_Unknown;
+  }
+
+  static FuseAlgo GetFuseAlgoByName(const std::string& name)
+  {
+    if ( name == asiPropVal_FuseAlgo_Boolean )
+      return FuseAlgo_Boolean;
+    if ( name == asiPropVal_FuseAlgo_Outliner )
+      return FuseAlgo_Outliner;
+    if ( name == asiPropVal_FuseAlgo_Clipper )
+      return FuseAlgo_Clipper;
+
+    return FuseAlgo_Outliner; // Default.
+  }
+
+public:
+
+  //! Finds an optimal complementary part for the given one.
+  //! \param[in]  A        the part in question.
+  //! \param[out] resA     the optimization outcome (A).
+  //! \param[out] resB     the optimization outcome (B).
+  //! \param[in]  progress the progress notifier.
+  //! \param[in]  plotter  the imperative plotter.
+  //! \return true in the case of success, false -- otherwise.
+  asiAlgo_EXPORT static bool
+    OptimizePair(const mobius::t_ptr<mobius::geom_Polygon>& A,
+                 mobius::t_ptr<mobius::geom_Polygon>&       resA,
+                 mobius::t_ptr<mobius::geom_Polygon>&       resB,
+                 ActAPI_ProgressEntry                       progress = nullptr,
+                 ActAPI_PlotterEntry                        plotter  = nullptr);
 
 public:
 
@@ -103,11 +145,13 @@ public:
 
 public:
 
+  //! Sets the algorithm for fusing several NFP polygons into one.
   void SetFuseAlgo(const FuseAlgo algo)
   {
     m_fuseAlgo = algo;
   }
 
+  //! \return the algorithm used for fusing elementary NFP polygons into one.
   FuseAlgo GetFuseAlgo() const
   {
     return m_fuseAlgo;

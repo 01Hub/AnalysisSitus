@@ -261,6 +261,30 @@ set (canrec_CPP_FILES
 )
 
 #------------------------------------------------------------------------------
+# Clipper
+#------------------------------------------------------------------------------
+
+set (clipper_H_FILES
+  clipper/asiAlgo_Clipper.h
+  clipper/clipper2/clipper.core.h
+  clipper/clipper2/clipper.engine.h
+  clipper/clipper2/clipper.export.h
+  clipper/clipper2/clipper.h
+  clipper/clipper2/clipper.minkowski.h
+  clipper/clipper2/clipper.offset.h
+  clipper/clipper2/clipper.rectclip.h
+  clipper/clipper2/clipper.triangulation.h
+  clipper/clipper2/clipper.version.h
+)
+set (clipper_CPP_FILES
+  clipper/asiAlgo_Clipper.cpp
+  clipper/clipper2/clipper.engine.cpp
+  clipper/clipper2/clipper.offset.cpp
+  clipper/clipper2/clipper.rectclip.cpp
+  clipper/clipper2/clipper.triangulation.cpp
+)
+
+#------------------------------------------------------------------------------
 # Dictionary
 #------------------------------------------------------------------------------
 
@@ -905,6 +929,14 @@ foreach (FILE ${canrec_CPP_FILES})
   source_group ("Source Files\\Canonical" FILES "${FILE}")
 endforeach (FILE)
 
+foreach (FILE ${clipper_H_FILES})
+  source_group ("Header Files\\Clipper" FILES "${FILE}")
+endforeach (FILE)
+
+foreach (FILE ${clipper_CPP_FILES})
+  source_group ("Source Files\\Clipper" FILES "${FILE}")
+endforeach (FILE)
+
 foreach (FILE ${collision_H_FILES})
   source_group ("Header Files\\Collision" FILES "${FILE}")
 endforeach (FILE)
@@ -1035,6 +1067,7 @@ set (asiAlgo_include_dir_loc "${CMAKE_CURRENT_SOURCE_DIR};\
   ${CMAKE_CURRENT_SOURCE_DIR}/auxiliary;\
   ${CMAKE_CURRENT_SOURCE_DIR}/blends;\
   ${CMAKE_CURRENT_SOURCE_DIR}/canrec;\
+  ${CMAKE_CURRENT_SOURCE_DIR}/clipper;\
   ${CMAKE_CURRENT_SOURCE_DIR}/collision;\
   ${CMAKE_CURRENT_SOURCE_DIR}/discr;\
   ${CMAKE_CURRENT_SOURCE_DIR}/dict;\
@@ -1101,6 +1134,7 @@ add_library (asiAlgo SHARED
   ${aux_H_FILES}         ${aux_CPP_FILES}
   ${blends_H_FILES}      ${blends_CPP_FILES}
   ${canrec_H_FILES}      ${canrec_CPP_FILES}
+  ${clipper_H_FILES}     ${clipper_CPP_FILES}
   ${collision_H_FILES}   ${collision_CPP_FILES}
   ${dict_H_FILES}        ${dict_CPP_FILES}
   ${dict_salome_H_FILES} ${dict_salome_CPP_FILES}
@@ -1231,6 +1265,7 @@ install (FILES ${appsurf_H_FILES}     DESTINATION ${SDK_INSTALL_SUBDIR}include)
 install (FILES ${aux_H_FILES}         DESTINATION ${SDK_INSTALL_SUBDIR}include)
 install (FILES ${blends_H_FILES}      DESTINATION ${SDK_INSTALL_SUBDIR}include)
 install (FILES ${canrec_H_FILES}      DESTINATION ${SDK_INSTALL_SUBDIR}include)
+install (FILES ${clipper_H_FILES}      DESTINATION ${SDK_INSTALL_SUBDIR}include)
 install (FILES ${collision_H_FILES}   DESTINATION ${SDK_INSTALL_SUBDIR}include)
 install (FILES ${dict_H_FILES}        DESTINATION ${SDK_INSTALL_SUBDIR}include)
 install (FILES ${dict_salome_H_FILES} DESTINATION ${SDK_INSTALL_SUBDIR}include)

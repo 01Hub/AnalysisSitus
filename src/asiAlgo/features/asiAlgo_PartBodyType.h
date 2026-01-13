@@ -258,11 +258,11 @@ namespace asiAlgo_PartBodyTypeUtils
       return PartBodyType_CylTube;
     if ( name == asiPropVal_Type_Wire )
       return PartBodyType_Wire;
-    if (name == asiPropVal_Type_RoundBentTube)
+    if ( name == asiPropVal_Type_RoundBentTube )
       return PartBodyType_RoundBentTube;
-    if (name == asiPropVal_Type_RectangularBentTube)
+    if ( name == asiPropVal_Type_RectangularBentTube )
       return PartBodyType_RectangularBentTube;
-    if (name == asiPropVal_Type_BentWire)
+    if ( name == asiPropVal_Type_BentWire )
       return PartBodyType_BentWire;
     if ( name == asiPropVal_Type_OtherTube )
       return PartBodyType_OtherTube;

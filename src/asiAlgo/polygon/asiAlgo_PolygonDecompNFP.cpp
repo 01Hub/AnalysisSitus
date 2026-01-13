@@ -20,6 +20,7 @@
 #include "asiAlgo_PolygonDecompNFP.h"
 
 // asiAlgo includes
+#include "asiAlgo_Clipper.h"
 #include "asiAlgo_ComputeOutline.h"
 #include "asiAlgo_MeshGen.h"
 #include "asiAlgo_PolygonAnimateNFP.h"
@@ -33,8 +34,13 @@
 
 // OpenCascade includes
 #include <BRep_Builder.hxx>
+#include <BRepBuilderAPI_MakeEdge.hxx>
 #include <BRepBuilderAPI_MakeFace.hxx>
+#include <BRepBuilderAPI_MakePolygon.hxx>
+#include <BRepBuilderAPI_MakeVertex.hxx>
+#include <BRepBuilderAPI_MakeWire.hxx>
 #include <BRepTools.hxx>
+#include <TopoDS_Edge.hxx>
 
 using namespace asiAlgo::polygon;
 using namespace mobius;
@@ -71,6 +77,17 @@ namespace
   {
     return gp_XYZ( uv.U(), uv.V(), 0. );
   }
+}
+
+//-----------------------------------------------------------------------------
+
+bool DecompNFP::OptimizePair(const t_ptr<geom_Polygon>& A,
+                             t_ptr<geom_Polygon>&       resA,
+                             t_ptr<geom_Polygon>&       resB,
+                             ActAPI_ProgressEntry       progress,
+                             ActAPI_PlotterEntry        plotter)
+{
+  return false;
 }
 
 //-----------------------------------------------------------------------------
@@ -288,6 +305,60 @@ bool DecompNFP::operator()(const t_ptr<geom_Polygon>& a,
     {
       NFPF = BRepBuilderAPI_MakeFace(outline->Wire(), true);
       break;
+    }
+  }
+
+  if ( m_fuseAlgo == FuseAlgo_Clipper )
+  {
+    TIMER_NEW
+    TIMER_GO
+
+    std::vector<std::vector<gp_Pnt2d>> paths;
+    asiAlgo_Clipper::Union(comp, paths);
+
+    TIMER_FINISH
+    TIMER_COUT_RESULT_NOTIFIER(m_progress, "Compute NFP clipper")
+
+    // Create NFPF
+    // We take first (external) contour.
+    if ( !paths.empty() )
+    {
+      const std::vector<gp_Pnt2d>& path = paths.front();
+      if ( path.size() < 3 )
+      {
+        return false;
+      }
+
+      // Create vertices.
+      std::vector<gp_Pnt> points;
+      std::vector<gp_Pnt2d>::const_iterator itPath = path.cbegin();
+      for (; itPath != path.cend(); ++itPath)
+      {
+        gp_Pnt2d pnt2d = *itPath;
+        gp_Pnt pnt = gp_Pnt(pnt2d.X(), pnt2d.Y(), 0.0);
+        points.push_back(pnt);
+      }
+
+      if (points.size() < 3)
+      {
+        return false;
+      }
+
+      BRepBuilderAPI_MakePolygon mkPoly;
+      for (const auto& itP : points)
+      {
+        mkPoly.Add(itP);
+      }
+      mkPoly.Close();
+      mkPoly.Build();
+      try
+      {
+        NFPF = BRepBuilderAPI_MakeFace(mkPoly.Wire(), true);
+      }
+      catch (...)
+      {
+        return false;
+      }
     }
   }
 

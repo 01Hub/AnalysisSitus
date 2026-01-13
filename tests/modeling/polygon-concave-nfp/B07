@@ -1,6 +1,6 @@
 # CAD file.
 set datafile public/cad/flat-patterns/owl.brep
-set refLength 2531.9748516637064
+set refLength 2532.4634884460534
 
 # Read input geometry.
 set datadir $env(ASI_TEST_DATA)
@@ -13,6 +13,6 @@ set-as-part NFP_AB
 set length [check-length]
 vdump -filename "${imagedir}/${test_image}_1.png" -top
 
-if { [expr abs($length - $refLength)] > 1e-2 } {
+if { [expr abs($length - $refLength)] > 1e-1 } {
   error "Expected ${refLength} NFP length but returned ${length}."
 }

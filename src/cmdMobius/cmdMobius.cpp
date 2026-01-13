@@ -3179,8 +3179,15 @@ int MOBIUS_POLY_DecompNFP(const Handle(asiTcl_Interp)& interp,
   // Diagnostic draw.
   const bool doDraw = interp->HasKeyword(argc, argv, "draw");
 
-  // Whether to use exact OpenCascade's fuse.
-  const bool doFuse = interp->HasKeyword(argc, argv, "fuse");
+  // Fuse algorithm.
+  polygon::DecompNFP::FuseAlgo
+    fuseAlgo = polygon::DecompNFP::FuseAlgo_Clipper;
+  //
+  std::string fuseAlgoStr;
+  if ( interp->GetKeyValue(argc, argv, "fuseAlgo", fuseAlgoStr) )
+  {
+    fuseAlgo = polygon::DecompNFP::GetFuseAlgoByName(fuseAlgoStr);
+  }
 
   // Angle of rotation for B.
   double angDeg = 0.;
@@ -3248,8 +3255,7 @@ int MOBIUS_POLY_DecompNFP(const Handle(asiTcl_Interp)& interp,
   polygon::DecompNFP computeNFP( interp->GetProgress(),
                                  doDraw ? interp->GetPlotter() : nullptr );
   //
-  computeNFP.SetFuseAlgo( doFuse ? polygon::DecompNFP::FuseAlgo_Boolean
-                                 : polygon::DecompNFP::FuseAlgo_Outliner );
+  computeNFP.SetFuseAlgo(fuseAlgo);
   //
   if ( !computeNFP( A, B, NFP, doDraw, sleep ) )
   {
@@ -3632,7 +3638,7 @@ void cmdMobius::Factory(const Handle(asiTcl_Interp)&      interp,
   //-------------------------------------------------------------------------//
   interp->AddCommand("poly-decomp-nfp",
     //
-    "poly-decomp-nfp [-fid <fid> | -fidA <fid> -fidB <fid>] [-ang <angDeg>] [-draw] [-simplify <tol>] [-fuse]\n"
+    "poly-decomp-nfp [-fid <fid> | -fidA <fid> -fidB <fid>] [-ang <angDeg>] [-draw] [-simplify <tol>] [-fuseAlgo <algo>]\n"
     "\t Builds decomposition-based NFP for the active polygon with (rotated) itself or another polygon.",
     //
     __FILE__, group, MOBIUS_POLY_DecompNFP);

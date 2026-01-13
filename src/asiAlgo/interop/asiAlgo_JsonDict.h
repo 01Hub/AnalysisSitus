@@ -54,6 +54,9 @@
 #define asiPropVal_Type_CncLathe                          "CNC_LATHE"
 #define asiPropVal_Type_CncLatheMilling                   "CNC_LATHE_MILLING"
 #define asiPropVal_Type_Unknown                           "UNKNOWN"
+#define asiPropVal_FuseAlgo_Boolean                       "boolean"
+#define asiPropVal_FuseAlgo_Outliner                      "outliner"
+#define asiPropVal_FuseAlgo_Clipper                       "clipper"
 
 // Common props
 #define asiPropName_Sdk                                   "sdk"
