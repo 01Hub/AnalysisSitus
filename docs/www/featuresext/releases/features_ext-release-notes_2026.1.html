@@ -108,6 +108,10 @@
 <h2 id="toc-changelog-smru-dxf">SMRU, DXF</h2>
 
 <ul>
+  <li class="no_bullet commit-msg-wip">[SMRU] #1290: Inspector fails with segmentation fault on Linux.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1282: Unify hash code for mirrored parts.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1289: Missing bend line for the ordinary folded part.
+  <li class="no_bullet commit-msg">[SMRU] #1288: Neither net nor gross lengths are reported for a rolled part consisting of a single "bend" feature.
   <li class="no_bullet commit-msg-wip">[SMRU] #1280: Weird part name after processing.
   <li class="no_bullet commit-msg-wip">[SMRU] #1279: More detailed reporting is requested for unrecognized parts.
   <li class="no_bullet commit-msg-wip">[SMRU] Report face IDs of the base faces a hole belongs to.
@@ -139,6 +143,20 @@
   <li class="no_bullet commit-msg-wip">[SMRU] #1205: Distinguish blind holes from through holes to report that the former ones cannot be done with a laser.
   <li class="no_bullet commit-msg-wip">[SMRU] #1213: Introduce warning code for the presence of nonmanifold edges.
 </ul>
+
+<h3 id="toc-details-1288">Bend segments for pure rolled parts</h3>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1288</td>
+</tr>
+</table>
+
+<p>
+  SMRU now computes bend segments for the rolled parts having no planar sheet faces. In the previous versions, this information was not available.
+</p>
+
+<div align="center"><a href="../../imgs/versions/v2026.1/1288.png"><img src="../../imgs/versions/v2026.1/1288.png" width="70%"/></a></div>
 
 <h2 id="toc-changelog-cnc">CNC</h2>
 

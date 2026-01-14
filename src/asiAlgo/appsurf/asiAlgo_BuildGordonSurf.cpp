@@ -103,6 +103,65 @@ namespace
     return 0;
   }
 
+//! Interpolates the passed curves as a multicurve with the specified
+//! degree and number of discretization points.
+bool InterpMultiCurve(const int                                     degree,
+                      const std::vector<Handle(Geom_BSplineCurve)>& curves,
+                      const int                                     numPts,
+                      std::vector<double>&                          params,
+                      std::vector<double>&                          knots,
+                      std::vector<Handle(Geom_BSplineCurve)>&       result,
+                      ActAPI_PlotterEntry                           plotter)
+{
+  // Prepare interpolation tool.
+  geom_InterpolateMultiCurve interpTool(degree,
+                                        ParamsSelection_ChordLength,
+                                        KnotsSelection_Average);
+
+  for ( const auto& C : curves )
+  {
+    // Discretize with a uniform curvilinear step.
+    GeomAdaptor_Curve gac(C);
+    GCPnts_QuasiUniformAbscissa Defl(gac, numPts);
+    //
+    if ( !Defl.IsDone() )
+      return false;
+
+    // Fill row of points.
+    std::vector<t_xyz> ptsRow;
+    //
+    for ( int i = 1; i <= numPts; ++i )
+    {
+      const double param = Defl.Parameter(i);
+      t_xyz P = cascade::GetMobiusPnt( C->Value(param) );
+      //
+      ptsRow.push_back(P);
+    }
+
+    // Add points to the interpolation tool.
+    interpTool.AddRow(ptsRow);
+  }
+
+  // Interpolate multicurve.
+  if ( !interpTool.Perform() )
+    return false;
+
+  params = interpTool.GetResultParams();
+  knots  = interpTool.GetResultKnots();
+
+  for ( int k = 0; k < interpTool.GetNumRows(); ++k )
+  {
+    Handle(Geom_BSplineCurve)
+      resCurve = cascade::GetOpenCascadeBCurve( interpTool.GetResult(k) );
+
+    result.push_back(resCurve);
+
+    plotter.DRAW_CURVE(resCurve, Color_Khaki, true, "reapproxedCurve");
+  }
+
+  return true;
+}
+
   //! Polygonizes the passed edges with the passed tolerance taken as
   //! a uniform step over the corresponding curves.
   void DiscretizeEdges(const std::vector<TopoDS_Edge>&    edges,
@@ -602,10 +661,16 @@ bool asiAlgo_BuildGordonSurf::Build(const std::vector<TopoDS_Edge>& profiles,
    *  Reapproximate curves.
    * ====================== */
 
+  std::vector<Handle(Geom_BSplineCurve)> profileCurvesReapprox;
+  std::vector<Handle(Geom_BSplineCurve)> guideCurvesReapprox;
+
   std::vector<double> uParams, uKnots, vParams, vKnots;
   //
-  this->reapproxCurves(profileCurves, profileCurves, uParams, uKnots);
-  this->reapproxCurves(guideCurves,   guideCurves,   vParams, vKnots);
+  this->reapproxCurves(profileCurves, profileCurvesReapprox, uParams, uKnots);
+  this->reapproxCurves(guideCurves,   guideCurvesReapprox,   vParams, vKnots);
+
+  profileCurves = profileCurvesReapprox;
+  guideCurves   = guideCurvesReapprox;
 
   /* ====================================
    *  Find curve intersection parameters.
@@ -1233,58 +1298,13 @@ bool asiAlgo_BuildGordonSurf::reapproxCurves(const std::vector<Handle(Geom_BSpli
     degree = Max( degree, C->Degree() );
   }
 
-  // Prepare interpolation tool.
-  geom_InterpolateMultiCurve interpTool(degree,
-                                        ParamsSelection_ChordLength,
-                                        KnotsSelection_Average);
+  result.clear(); // in case it's the same as the input.
 
-  for ( const auto& C : curves )
-  {
-    // Discretize with a uniform curvilinear step.
-    GeomAdaptor_Curve gac(C);
-    GCPnts_QuasiUniformAbscissa Defl(gac, numPts);
-    //
-    if ( !Defl.IsDone() )
-      return false;
-
-    // Fill row of points.
-    std::vector<t_xyz> ptsRow;
-    //
-    for ( int i = 1; i <= numPts; ++i )
-    {
-      const double param = Defl.Parameter(i);
-      t_xyz P = cascade::GetMobiusPnt( C->Value(param) );
-      //
-      ptsRow.push_back(P);
-    }
-
-    // Add points to the interpolation tool.
-    interpTool.AddRow(ptsRow);
-  }
-
-  /* ========================
-   *  Interpolate multicurve.
-   * ======================== */
-
-  if ( !interpTool.Perform() )
+  // Interpolate multicurve.
+  if ( !::InterpMultiCurve(degree, curves, numPts, params, knots, result, m_plotter) )
   {
     m_progress.SendLogMessage(LogErr(Normal) << "Multicurve interpolation failed.");
     return false;
-  }
-
-  result.clear(); // in case it's the same as the input
-
-  params = interpTool.GetResultParams();
-  knots  = interpTool.GetResultKnots();
-
-  for ( int k = 0; k < interpTool.GetNumRows(); ++k )
-  {
-    Handle(Geom_BSplineCurve)
-      resCurve = cascade::GetOpenCascadeBCurve( interpTool.GetResult(k) );
-
-    result.push_back(resCurve);
-
-    m_plotter.DRAW_CURVE(resCurve, Color_Khaki, true, "reapproxedCurve");
   }
 
   return true;

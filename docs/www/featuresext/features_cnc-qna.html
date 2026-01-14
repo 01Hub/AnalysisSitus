@@ -146,7 +146,6 @@
   <div align="center"><a href="../imgs/ext/cnc-gltf-serial-ids.png"><img src="../imgs/ext/cnc-gltf-serial-ids.png" width="80%"/></a></div>
 </div>
 
-
 <br/>
 
 <div class="faq">
@@ -155,6 +154,35 @@
   <b>Answer:</b>
   <p>
     We assume that all faces are machined because the CNC recognizer makes no predictions about the stock shape. Even if some faces overlap with a bounding box of a "virtual" stock, they are still recognized to expose all of the properties needed for finishing. If you want to skip some faces (e.g., <a href="https://quaoar.su/blog/page/why-convex-hull-attribute">belonging to the convex hull</a>), you can do so programmatically (with the SDK's C++ functions) filtering out the corresponding AAG attributes. However, the presence of the CH attributes does not impact the JSON output if the recognition is performed through the executable.
+  </p>
+</div>
+
+<br/>
+
+<div class="faq">
+  <b>Question:</b> What is the difference between the following properties reported for milled faces?
+  <ul>
+    <li class="fancy_ul_item"><span class="code-inline">milledFaces3Axes.clearance</span></li>
+    <li class="fancy_ul_item"><span class="code-inline">prismaticMilled.oppositeFaceDistance</span>: should it behave like the previous one if it always returned the minimum opposite distance? If so, there doesn't seem to be much use for this property.</li>
+    <li class="fancy_ul_item"><span class="code-inline">prismaticMilled.clearance</span></li>
+  </ul>
+  <hr>
+  <b>Answer:</b>
+  <p>
+    The <span class="code-inline">milledFaces3Axes.clearance</span> property is computed independently of features. For example, for each face that is meant to be finished, the algorithm attempts to calculate the shortest distance to other faces directly reachable from the current one using straight lines. The probe directions are selected based on the available milling axes. For side-milled faces, we use a perpendicular route with a pair of extra probes under 45 degrees to the normal.
+  </p>
+  <div align="center"><a href="../imgs/ext/cnc-clr-probes.png"><img src="../imgs/ext/cnc-clr-probes.png" width="60%"/></a></div>
+  <p>
+    The <span class="code-inline">prismaticMilled.oppositeFaceDistance</span> property is computed for the walls of primatic features. Normally, walls are side milled, thus the probe ray is chosen as a local perpendicular at a probe location. To save computation, the algorithm employs only one probe point, which is located in the same point where local milling axes are attached. This measurement is conceptually equivalent to <span class="code-inline">milledFaces3Axes.clearance</span>, although it is slightly faster to compute due to the reduced number of probes utilized (one point per face). The <span class="code-inline">milledFaces3Axes.clearance</span> property was formerly employed in computationally "heavier" DFM checks that were not originally included in feature recognition. You can disable these checks in the code without losing feature recognition. <i>We keep the "opposite face distance" property reported because we want to be able to assess the pockets' minimum widths even when all DFM tests are deactivated.</i>
+  </p>
+  <p>
+    The <span class="code-inline">prismaticMilled.clearance</span> property is a minimum value chosen among all precomputed <span class="code-inline">prismaticMilled.oppositeFaceDistance</span> values in the scope of a single feature. So it's simply the $\min()$ of all opposite distances by walls.
+  </p>
+  <p>
+    The <span class="code-inline">prismaticMilled.oppositeFaceDistance</span> is similar to <span class="code-inline">milledFaces3Axes.clearance</span>. Consider this "opposite" distance a punctual distance probe rather than a heavier clearance study, which would require hundreds of probes to get a higher precision. It is possible that the computed "opposite" distance is not exactly minimal due to geometry curvature. Nonetheless, we presume that the computed distance and derived clearance of a pocket are a good enough approximation for tooling.
+  </p>
+  <p>
+    What might make sense for us to try in the CNC recognition code is making the <span class="code-inline">prismaticMilled.oppositeFaceDistance</span> behave more like <span class="code-inline">milledFaces3Axes.clearance</span>, i.e., give it more probes instead of using just one reference point where milling axes are computed. Having said this, we are still not sure if it is worth the computation as the result will anyways be not 100% precise as long as we use punctual tests (1 or 10 or 100). The motivation behind the "opposite" distance and "clearance" per pocket is just this: assess the minimal pocket width. The motivation behind <span class="code-inline">milledFaces3Axes.clearance</span> is to verify the approachability of a single face, regardless of whether it is a pocket feature or something else.
   </p>
 </div>
 
