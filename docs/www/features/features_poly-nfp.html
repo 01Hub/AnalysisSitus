@@ -1,0 +1,269 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+ <head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <title>Analysis Situs: No-Fit Polygons (NFP)</title>
+  <link rel="shortcut icon" type="image/png" href="../imgs/favicon.png"/>
+  <link rel="stylesheet" type="text/css" href="../css/situ-main-style.css">
+
+  <!-- [begin] Global site tag (gtag.js) - Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-112292727-2"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'UA-112292727-2');
+  </script>
+  <!-- [end] Google Analytics -->
+
+  <!--
+     Quick navigation script. Use a div with "toc-panel" class having a
+     nested div with "toc" id to place the navigation panel.
+    -->
+    <script src="../js/jquery-3.5.1.min.js"></script>
+    <script src="../js/toc.js"></script>
+
+  <!-- [begin] Code highlight -->
+  <link rel="stylesheet" href="../css/highlight.min.css">
+  <script src="../js/highlight.min.js"></script>
+  <!-- [end] Code highlight -->
+
+  <!-- [begin] Pseudocode -->
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
+          integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
+          crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+        tex2jax: {
+            inlineMath: [['$','$'], ['\\(','\\)']],
+            displayMath: [['$$','$$'], ['\\[','\\]']],
+            processEscapes: true,
+            processEnvironments: true,
+        }
+    });
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pseudocode@latest/build/pseudocode.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/pseudocode@latest/build/pseudocode.min.js"></script>
+  <!-- [end] Pseudocode -->
+
+</head>
+<body>
+
+<a name="top"></a> <!-- anchor for 'back to top' link -->
+<table width="100%"><tr><td>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td align="left" class="header">
+    <span class="header-logo"><a href="../index.html" class="header-href">Analysis&nbsp;Situs</a></span>
+    &nbsp;
+    ./<a class="header-href" href="../features.html">features</a>/No-Fit Polygons
+  </td>
+</tr>
+</table>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td class="header-menu"><a href="../get_started.html">Get started</a></td>
+  <td class="header-menu">
+    <div class="dropdown">
+      <button class="dropbtn">Features &rarr;</button>
+      <div class="dropdown-content">
+        <a href="../features.html">Open source</a>
+        <a href="../featuresext.html">Commercial</a>
+      </div>
+    </div>
+  </td>
+  <td class="header-menu"><a href="http://analysissitus.org/forum/index.php">Forum</a></td>
+  <td class="header-menu"><a href="../contact_us.html">Contact us</a></td>
+</tr>
+</table>
+</td></tr></table>
+
+<div class="content-body">
+<!-- [BEGIN] contents -->
+
+<h1 id="toc-nfp">No-Fit Polygons</h1>
+
+<!-- <div class="toc-panel"><div id="toc"></div></div> -->
+
+<blockquote>
+  "Computing no-fit polygons for concave shapes is where true shape nesting gets interesting." 
+</blockquote>
+
+<p>
+  The <code>poly-concave-nfp</code> command computes the <strong>no-fit polygon (NFP)</strong> for two arbitrary (potentially concave) polygons. The NFP represents the locus of positions where a sliding polygon can be placed relative to a fixed polygon such that they touch but do not overlap. This is a fundamental operation in 2D shape nesting algorithms used for optimizing material usage in cutting   applications such as sheet metal fabrication, fabric cutting, and glass manufacturing.
+</p>
+
+<div align="center"><img src="../imgs/poly/concave_anim20.gif"/></div>
+
+ <h2>Motivation</h2>
+
+<p>
+  No-fit polygons are essential for solving the <strong>irregular shape nesting problem</strong>, which is known to be NP-hard. While computing NFPs for convex polygons is straightforward (using Minkowski differences), handling concave polygons introduces significant complexity.
+</p>
+
+<p>
+  The <code>poly-concave-nfp</code> command addresses these challenges through a 
+  <strong>convex decomposition approach</strong>, which breaks down concave polygons into manageable convex pieces, computes elementary NFPs, and fuses them back together.
+</p>
+
+<h2>Algorithm Overview</h2>
+
+<p>The implementation follows these steps:</p>
+
+<ol>
+    <li>
+        <strong>Convex Decomposition:</strong> Each input polygon (A and B) is decomposed into convex sub-polygons using the <code>polypartition</code> library. This converts the hard problem of computing NFP(concave, concave) into multiple easier problems of NFP(convex, convex).
+    </li>
+    <li>
+        <strong>Elementary NFP Computation:</strong> For each pair of convex cells (one from A, one from B), compute the elementary no-fit polygon using the standard Minkowski difference algorithm. This step is efficient because convex NFP computation is well-understood and robust.
+    </li>
+    <li>
+        <strong>Fusion:</strong> Merge all elementary NFPs into a single composite NFP using one of three available fusion algorithms:
+        <ul>
+            <li><strong>Boolean operations</strong>: Uses OpenCascade Boolean union
+            <li><strong>Outliner</strong>: Custom outline extraction algorithm
+            <li><strong>Clipper</strong>: Fast polygon clipping library
+        </ul>
+    </li>
+</ol>
+
+<div class="note">
+    <strong>Note:</strong> The choice of fusion algorithm can significantly impact performance. We recommend <code>-clipper</code> option (which is the default) as it offers excellent performance and robustness.
+</div>
+
+<h2>Command Syntax</h2>
+
+<div class="command-syntax">
+    <strong>poly-concave-nfp</strong> <em>polygon_A polygon_B</em> [options]
+</div>
+
+<h3>Arguments</h3>
+
+<table class="fancy">
+    <tr class="fancy">
+        <th class="fancy">Parameter</th>
+        <th class="fancy">Type</th>
+        <th class="fancy">Description</th>
+    </tr>
+    <tr class="fancy">
+        <td class="fancy"><code>polygon_A</code></td>
+        <td class="fancy">Polygon</td>
+        <td class="fancy">The fixed (stationary) polygon in the NFP computation</td>
+    </tr>
+    <tr class="fancy">
+        <td class="fancy"><code>polygon_B</code></td>
+        <td class="fancy">Polygon</td>
+        <td class="fancy">The sliding (orbiting) polygon that moves around polygon A</td>
+    </tr>
+</table>
+
+<h3>Options</h3>
+
+<table class="fancy">
+    <tr class="fancy">
+        <th class="fancy">Option</th>
+        <th class="fancy">Values</th>
+        <th class="fancy">Description</th>
+    </tr>
+    <tr class="fancy">
+        <td class="fancy"><code>-fuse</code></td>
+        <td class="fancy">boolean | outliner | clipper</td>
+        <td class="fancy">Algorithm for fusing elementary NFPs (default: <code>outliner</code>)</td>
+    </tr>
+    <tr class="fancy">
+        <td class="fancy"><code>-animate</code></td>
+        <td class="fancy">N/A</td>
+        <td class="fancy">Enable animation of the NFP computation process (default: <code>0</code>)</td>
+    </tr>
+    <tr class="fancy">
+        <td class="fancy"><code>-sleep</code></td>
+        <td class="fancy">integer</td>
+        <td class="fancy">Milliseconds to pause between animation frames (default: <code>0</code>)</td>
+    </tr>
+</table>
+
+ <h2>Usage Examples</h2>
+
+<p>Compute the NFP for two concave polygons:</p>
+
+<pre><code># Create two sample polygons
+set polyA [create-sample-polygon-A]
+set polyB [create-sample-polygon-B]
+
+# Compute NFP using default settings
+poly-concave-nfp $polyA $polyB -fuse clipper</code></pre>
+
+<p>Visualize the NFP computation process with animation:</p>
+
+        <pre><code># Enable animation with 100ms pause between frames
+poly-concave-nfp $polyA $polyB -animate 1 -sleep 100</code></pre>
+
+<p>
+  This will show how polygon B orbits around polygon A.
+</p>
+
+<div align="center"><img src="../imgs/poly/concave_anim07.gif"/></div>
+
+ <h2>Mathematical Background</h2>
+
+<p>
+    The no-fit polygon is mathematically defined as the <strong>Minkowski difference</strong> of two polygons:
+</p>
+
+<pre><code>NFP(A, B) = A ⊖ B = {a - b | a ∈ A, b ∈ B}</code></pre>
+
+<p>
+    Equivalently, this can be computed as:
+</p>
+
+<pre><code>NFP(A, B) = A ⊕ (-B)</code></pre>
+
+<p>
+    where ⊕ denotes the Minkowski sum and -B is polygon B reflected through the origin.
+</p>
+
+<p>
+    The NFP has the following important property: if the reference point of polygon B is placed at any position <strong>on the boundary</strong> of NFP(A, B), then B will touch A without overlapping. If the reference point is <strong>inside</strong> NFP(A, B), then B overlaps with A. If it's <strong>outside</strong>, the polygons don't touch.
+</p>
+
+<h2>Implementation Details</h2>
+
+<p>
+    The algorithm uses the <code>polypartition</code> library to decompose concave polygons into convex pieces. This decomposition is not unique, but the algorithm strives for a decomposition with the minimum number of convex cells to optimize performance.
+</p>
+
+<h2>Related Commands</h2>
+
+<ul>
+    <li><code>poly-convex-nfp</code>: Compute NFP for convex polygons (faster, specialized algorithm)</li>
+    <li><code>poly-decompose</code>: Decompose a concave polygon into convex sub-polygons</li>
+    <li><code>poly-animate-nfp</code>: Animate the NFP orbiting process</li>
+</ul>
+
+<!-- Optional references to community resources -->
+<div class="mg">
+  <div class="mg-headline">Community reading:</div>
+  <ul>
+    <li class="community_ul_item">MG // <a href="https://quaoar.su/blog/page/true-shape-nesting-21-getting-started-with-nfp">True Shape Nesting 21: getting started with NFP</a>.</li>
+  </ul>
+</div>
+
+<!-- [END] contents -->
+</div>
+<br/>
+<table class="footer" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td>
+    <small>&copy; Quaoar&nbsp;Studio&nbsp;LLC 2015-present &nbsp; (Yerevan, Armenia)</small> | &nbsp; <a class="footer-href" href="#top">^^^</a>  &nbsp; | &nbsp; <a href="../contact_us.html" class="footer-href">contact us</a> &nbsp; | &nbsp; <a href="https://www.youtube.com/channel/UCc0exKIoqbeOSqKoc1RnfBQ" class="icon brands fa-youtube"></a> &nbsp; | &nbsp; <a href="https://quaoar.su" class="icon brands fa-medium"></a> &nbsp; | &nbsp; <a href="https://www.linkedin.com/in/sergey-slyadnev-277496b1" class="icon brands fa-linkedin"></a>
+  </td>
+</tr>
+</table>
+
+<script>
+hljs.highlightAll();
+pseudocode.renderClass("pseudocode");
+</script>
+
+</body>
+</html>

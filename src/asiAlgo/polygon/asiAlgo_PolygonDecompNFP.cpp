@@ -77,6 +77,20 @@ namespace
   {
     return gp_XYZ( uv.U(), uv.V(), 0. );
   }
+
+  //! Returns the area of the convex hull for two polygons.
+  std::optional<double>
+    ComputeHullArea(const t_ptr<geom_Polygon>& A,
+                    const t_ptr<geom_Polygon>& B)
+  {
+    t_ptr<geom_Polygon> hull;
+    const bool isOk = ComputeConvexHull(A, B, hull);
+    //
+    if ( !isOk )
+      return std::nullopt;
+
+    return hull->ComputeArea(true);
+  }
 }
 
 //-----------------------------------------------------------------------------
@@ -87,6 +101,93 @@ bool DecompNFP::OptimizePair(const t_ptr<geom_Polygon>& A,
                              ActAPI_ProgressEntry       progress,
                              ActAPI_PlotterEntry        plotter)
 {
+  double              bestArea = DBL_MAX;
+  t_ptr<geom_Polygon> bestA, bestB;
+
+  // NFP algorithm.
+  DecompNFP computeNFP(progress, plotter);
+
+  // Let B be a flipped copy of A.
+  t_ptr<geom_Polygon> B = A->CopyRotated(180);
+
+  plotter.DRAW_SHAPE(cascade::GetOpenCascadeFace(B),
+                     Color_Blue, 1, true, "next_B");
+
+  // Build NFP for A and B.
+  t_ptr<geom_Polygon> NFP_AB;
+  //
+  if ( !computeNFP(A, B, NFP_AB, true, false) )
+  {
+    progress.SendLogMessage(LogErr(Normal) << "Failed to compute NFP for the "
+                                              "polygon A and its flipped copy B.");
+    return false;
+  }
+
+  plotter.DRAW_SHAPE(cascade::GetOpenCascadeFace(NFP_AB),
+                     Color_Yellow, 1, true, "next_NFP");
+
+  // Quantify NFP.
+  {
+    double NFP_uMin, NFP_uMax, NFP_vMin, NFP_vMax;
+    NFP_AB->GetBounds(NFP_uMin, NFP_uMax, NFP_vMin, NFP_vMax);
+    //
+    const double quant = Min(NFP_uMax - NFP_uMin, NFP_vMax - NFP_vMin)*0.1;
+
+    // Make extra poles at a distance of the passed step.
+    NFP_AB = NFP_AB->QuantifyMid(quant);
+  }
+
+  // Check different positions of B w.r.t. NFP to choose the most
+  // optimal one.
+  const std::vector<t_uv>& NFP_poles = NFP_AB->GetPoles();
+  //
+  for ( const auto& NFP_pole : NFP_poles )
+  {
+    t_uv B_transform = NFP_pole - B->GetRefOrigin();
+
+    B->Move(B_transform, true);
+
+    const double area = *( ::ComputeHullArea(A, B) );
+    //
+    if ( area < bestArea )
+      {
+        bestArea = area;
+        bestA    = A->Copy();
+        bestB    = B->Copy();
+      }
+
+      /*if ( !plotter.Access().IsNull() )
+      {
+        t_asciiString B_name = "B_moved_";
+        B_name += "pairArea";
+        B_name += area;
+
+        plotter.DRAW_SHAPE(cascade::GetOpenCascadeFace(B),
+                           Color_Blue, 1, true, B_name);
+      }*/
+
+      //
+      //m_plotter.REDRAW_POINT("B_moved_anchor",
+      //                      ::P3D( B->GetPoles()[B_refIdx] ),
+      //                        Color_Green);
+
+      B->Move( B_transform.Inverted(), true );
+    }
+
+    nextAngleDeg += stepAngleDeg;
+    //
+    if ( nextAngleDeg > 360. )
+    {
+      stop = true;
+      continue;
+    }
+  }
+  while ( !stop );
+
+  resA = bestA;
+  resB = bestB;
+
+  return true;
   return false;
 }
 

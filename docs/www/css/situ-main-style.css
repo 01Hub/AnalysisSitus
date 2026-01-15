@@ -134,14 +134,38 @@ code {
   font-style: italic;
 }
 
-.note, .alert {
+.command-syntax {
+  background-color: #fffbdd;
+  border-left: 4px solid #f9c74f;
+  padding: 10px 16px;
+  margin: 20px 0;
+}
+.note {
+  background-color: #e7f3ff;
+  border-left: 4px solid #0366d6;
+  padding: 10px 16px;
+  margin: 20px 0;
+}
+
+.alert {
   padding: 1rem 1.5rem 1rem 1.5rem;
   /* margin-right: 25%; */
   background-color: rgb(255, 247, 228);
 }
 
-.alert {
-  background-color: rgb(255, 230, 230);
+table.fancy {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 20px 0;
+}
+th.fancy, td.fancy {
+  border: 1px solid #e1e4e8;
+  padding: 8px 12px;
+  text-align: left;
+}
+th.fancy {
+  background-color: #f6f8fa;
+  font-weight: 600;
 }
 
 .open-source {
