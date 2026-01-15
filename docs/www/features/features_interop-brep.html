@@ -1,0 +1,297 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+ <head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <title>Analysis Situs: BREP import/export</title>
+  <link rel="shortcut icon" type="image/png" href="../imgs/favicon.png"/>
+  <link rel="stylesheet" type="text/css" href="../css/situ-main-style.css">
+
+  <!-- [begin] Global site tag (gtag.js) - Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-112292727-2"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'UA-112292727-2');
+  </script>
+  <!-- [end] Google Analytics -->
+
+  <!-- [begin] Code highlight -->
+  <link rel="stylesheet" href="../css/highlight.min.css">
+  <script src="../js/highlight.min.js"></script>
+  <!-- [end] Code highlight -->
+
+  <!-- [begin] Pseudocode -->
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
+          integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
+          crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+        tex2jax: {
+            inlineMath: [['$','$'], ['\\(','\\)']],
+            displayMath: [['$$','$$'], ['\\[','\\]']],
+            processEscapes: true,
+            processEnvironments: true,
+        }
+    });
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pseudocode@latest/build/pseudocode.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/pseudocode@latest/build/pseudocode.min.js"></script>
+  <!-- [end] Pseudocode -->
+
+</head>
+<body>
+
+<a name="top"></a> <!-- anchor for 'back to top' link -->
+<table width="100%"><tr><td>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td align="left" class="header">
+    <span class="header-logo"><a href="../index.html" class="header-href">Analysis&nbsp;Situs</a></span>
+    &nbsp;
+    ./<a class="header-href" href="../features.html">features</a>/BREP import & export
+  </td>
+</tr>
+</table>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td class="header-menu"><a href="../get_started.html">Get started</a></td>
+  <td class="header-menu">
+    <div class="dropdown">
+      <button class="dropbtn">Features &rarr;</button>
+      <div class="dropdown-content">
+        <a href="../features.html">Open source</a>
+        <a href="../featuresext.html">Commercial</a>
+      </div>
+    </div>
+  </td>
+  <td class="header-menu"><a href="http://analysissitus.org/forum/index.php">Forum</a></td>
+  <td class="header-menu"><a href="../contact_us.html">Contact us</a></td>
+</tr>
+</table>
+</td></tr></table>
+
+<div class="content-body">
+<!-- [BEGIN] contents -->
+
+<h1>BREP import/export</h1>
+
+<h2>Introduction</h2>
+
+<p>
+  BREP (Boundary Representation) is the native file format of OpenCascade for storing B-Rep geometry. It preserves the complete topological and geometric structure of CAD models, including exact curve and surface definitions, tolerances, and sub-shape relationships.
+</p>
+
+<p>
+  BREP format is ideal for:
+</p>
+
+<ul>
+  <li>Archiving CAD data with full precision.</li>
+  <li>Exchanging geometry between OpenCascade-based applications.</li>
+  <li>Storing intermediate results during algorithm development.</li>
+  <li>Debugging and testing geometric operations.</li>
+</ul>
+
+<h2>File formats</h2>
+
+<p>
+  OpenCascade supports two BREP file variants:
+</p>
+
+<table align="center" style="border: 1px solid rgb(220, 220, 220);" cellpadding="5" cellspacing="0" width="100%">
+  <tr>
+    <td align="center" class="table-content-header" width="120px">
+      ASCII (.brep)
+    </td>
+    <td class="table-content-block">
+      Human-readable text format. Larger file size but can be inspected and edited with a text editor. This is the default format used by Analysis Situs.
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="120px">
+      Binary (.bin)
+    </td>
+    <td class="table-content-block">
+      Compact binary format. Smaller file size and faster read/write, but not human-readable. Analysis Situs automatically detects and reads binary BREP files.
+    </td>
+  </tr>
+</table>
+
+<h1>load-brep</h1>
+
+<h2>Synopsis</h2>
+
+<div class="code">
+load-brep &lt;filename&gt; [-add]
+</div>
+
+<h2>Description</h2>
+
+<p>
+  Loads a BREP file into the active part. The command automatically detects whether the file is in ASCII or binary format and reads it accordingly.
+</p>
+
+<h2>Arguments</h2>
+
+<table align="center" style="border: 1px solid rgb(220, 220, 220);" cellpadding="5" cellspacing="0" width="100%">
+  <tr>
+    <td align="center" class="table-content-header" width="150px">
+      <span class="code-inline">&lt;filename&gt;</span>
+    </td>
+    <td class="table-content-block">
+      Path to the BREP file to load.
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="150px">
+      <span class="code-inline">-add</span>
+    </td>
+    <td class="table-content-block">
+      Appends the loaded geometry to the existing active part instead of replacing it. If the active part already contains geometry, the new shape is added to a compound.
+    </td>
+  </tr>
+</table>
+
+<h2>Behavior</h2>
+
+<ul>
+  <li>Without <span class="code-inline">-add</span>: The loaded shape replaces the current active part geometry.</li>
+  <li>With <span class="code-inline">-add</span>: The loaded shape is appended to the existing geometry. If the current part is already a compound, the new shape is added to it. Otherwise, a new compound is created containing both shapes.</li>
+</ul>
+
+<h2>Examples</h2>
+
+<pre class="code">
+# Load a BREP file as the active part
+load-brep mymodel.brep
+
+# Load multiple BREP files into a single part
+load-brep part1.brep
+load-brep part2.brep -add
+load-brep part3.brep -add
+</pre>
+
+<h1>save-brep</h1>
+
+<h2>Synopsis</h2>
+
+<div class="code">
+save-brep [&lt;varName&gt;] &lt;filename&gt;
+</div>
+
+<h2>Description</h2>
+
+<p>
+  Saves the active part or a specified topological variable to a BREP file. The file is written in ASCII format (OpenCascade format version 2).
+</p>
+
+<h2>Arguments</h2>
+
+<table align="center" style="border: 1px solid rgb(220, 220, 220);" cellpadding="5" cellspacing="0" width="100%">
+  <tr>
+    <td align="center" class="table-content-header" width="150px">
+      <span class="code-inline">&lt;varName&gt;</span>
+    </td>
+    <td class="table-content-block">
+      Optional. Name of a topological variable (created via imperative plotter) to save. If not specified, the active part is saved.
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="150px">
+      <span class="code-inline">&lt;filename&gt;</span>
+    </td>
+    <td class="table-content-block">
+      Path to the output BREP file. The file will be created or overwritten.
+    </td>
+  </tr>
+</table>
+
+<h2>Examples</h2>
+
+<h3>Save the active part</h3>
+
+<pre class="code">
+# Load and modify a model
+load-step input.stp
+sew -toler 0.01
+maximize-faces
+
+# Save the result
+save-brep output.brep
+</pre>
+
+<h3>Save a specific variable</h3>
+
+<pre class="code">
+# Create some geometry in the imperative viewer
+set myShape [explode -face]
+
+# Save a specific topological variable
+save-brep face_1 single_face.brep
+</pre>
+
+<h2>Typical workflows</h2>
+
+<h3>Round-trip testing</h3>
+
+<pre class="code">
+# Load a model and save it in BREP format
+load-step original.stp
+save-brep outcome.brep
+</pre>
+
+<h3>Batch processing</h3>
+
+<pre class="code">
+# Process multiple files
+foreach file [glob *.stp] {
+    load-step $file
+    sew -toler 0.001
+    maximize-faces
+    save-brep [file rootname $file].brep
+}
+</pre>
+
+<h2>BREP file structure</h2>
+
+<p>
+  An ASCII BREP file contains the following sections:
+</p>
+
+<ol>
+  <li><b>Header:</b> Format version identifier.</li>
+  <li><b>Geometry:</b> Definitions of curves (lines, circles, B-splines, etc.) and surfaces (planes, cylinders, B-spline surfaces, etc.).</li>
+  <li><b>Topology:</b> Definitions of vertices, edges, wires, faces, shells, solids, and compounds, including their relationships and orientations.</li>
+  <li><b>Tolerances:</b> Precision values for vertices and edges.</li>
+</ol>
+
+<h2>Related commands</h2>
+
+<ul>
+  <li><span class="code-inline">load-step</span> &mdash; loads STEP files (standard CAD exchange format).</li>
+  <li><span class="code-inline">save-step</span> &mdash; saves to STEP format.</li>
+  <li><span class="code-inline">load-iges</span> &mdash; loads IGES files.</li>
+  <li><span class="code-inline">print-summary</span> &mdash; prints topology summary of the loaded model.</li>
+  <li><span class="code-inline">check-shape</span> &mdash; validates the loaded geometry.</li>
+</ul>
+
+<!-- [END] contents -->
+</div>
+<br/>
+<table class="footer" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td>
+    <small>&copy; Quaoar&nbsp;Studio&nbsp;LLC 2015-present &nbsp; (Yerevan, Armenia)</small> | &nbsp; <a class="footer-href" href="#top">^^^</a>  &nbsp; | &nbsp; <a href="../contact_us.html" class="footer-href">contact us</a> &nbsp; | &nbsp; <a href="https://www.youtube.com/channel/UCc0exKIoqbeOSqKoc1RnfBQ" class="icon brands fa-youtube"></a> &nbsp; | &nbsp; <a href="https://quaoar.su" class="icon brands fa-medium"></a> &nbsp; | &nbsp; <a href="https://www.linkedin.com/in/sergey-slyadnev-277496b1" class="icon brands fa-linkedin"></a>
+  </td>
+</tr>
+</table>
+
+<script>
+hljs.highlightAll();
+pseudocode.renderClass("pseudocode");
+</script>
+
+</body>
+</html>

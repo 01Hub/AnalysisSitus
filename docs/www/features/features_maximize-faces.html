@@ -1,0 +1,237 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+ <head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <title>Analysis Situs: maximize-faces command</title>
+  <link rel="shortcut icon" type="image/png" href="../imgs/favicon.png"/>
+  <link rel="stylesheet" type="text/css" href="../css/situ-main-style.css">
+
+  <!-- [begin] Global site tag (gtag.js) - Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-112292727-2"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'UA-112292727-2');
+  </script>
+  <!-- [end] Google Analytics -->
+
+  <!-- [begin] Code highlight -->
+  <link rel="stylesheet" href="../css/highlight.min.css">
+  <script src="../js/highlight.min.js"></script>
+  <!-- [end] Code highlight -->
+
+  <!-- [begin] Pseudocode -->
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
+          integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
+          crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+        tex2jax: {
+            inlineMath: [['$','$'], ['\\(','\\)']],
+            displayMath: [['$$','$$'], ['\\[','\\]']],
+            processEscapes: true,
+            processEnvironments: true,
+        }
+    });
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pseudocode@latest/build/pseudocode.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/pseudocode@latest/build/pseudocode.min.js"></script>
+  <!-- [end] Pseudocode -->
+
+</head>
+<body>
+
+<a name="top"></a> <!-- anchor for 'back to top' link -->
+<table width="100%"><tr><td>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td align="left" class="header">
+    <span class="header-logo"><a href="../index.html" class="header-href">Analysis&nbsp;Situs</a></span>
+    &nbsp;
+    ./<a class="header-href" href="../features.html">features</a>/maximize-faces
+  </td>
+</tr>
+</table>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td class="header-menu"><a href="../get_started.html">Get started</a></td>
+  <td class="header-menu">
+    <div class="dropdown">
+      <button class="dropbtn">Features &rarr;</button>
+      <div class="dropdown-content">
+        <a href="../features.html">Open source</a>
+        <a href="../featuresext.html">Commercial</a>
+      </div>
+    </div>
+  </td>
+  <td class="header-menu"><a href="http://analysissitus.org/forum/index.php">Forum</a></td>
+  <td class="header-menu"><a href="../contact_us.html">Contact us</a></td>
+</tr>
+</table>
+</td></tr></table>
+
+<div class="content-body">
+<!-- [BEGIN] contents -->
+
+<h1>Maximize-faces command</h1>
+
+<h2>Introduction</h2>
+
+<p>
+  The <span class="code-inline">maximize-faces</span> command unifies adjacent faces that lie on the same underlying surface (same domain) into larger, consolidated faces. This process, also known as "face maximization" or "unify same domain," simplifies model topology by removing unnecessary internal edges between coplanar or coaxial faces.
+</p>
+
+<p>
+  Face maximization is commonly used when:
+</p>
+
+<ul>
+  <li>Simplifying imported geometry that has been over-segmented.</li>
+  <li>Reducing the number of faces after Boolean operations that create artificial splits.</li>
+  <li>Preparing models for downstream operations that benefit from simpler topology.</li>
+  <li>Cleaning up models after <a href="./features_sew.html">face stitching</a> operations.</li>
+</ul>
+
+<h2>Synopsis</h2>
+
+<div class="code">
+maximize-faces [-linTol &lt;l&gt;] [-angTol &lt;a&gt;]
+</div>
+
+<h2>Arguments</h2>
+
+<table align="center" style="border: 1px solid rgb(220, 220, 220);" cellpadding="5" cellspacing="0" width="100%">
+  <tr>
+    <td align="center" class="table-content-header" width="180px">
+      <span class="code-inline">-linTol &lt;l&gt;</span>
+    </td>
+    <td class="table-content-block">
+      Linear tolerance for determining if surfaces are coincident. Faces whose underlying surfaces are within this distance are considered candidates for unification. Default value is <span class="code-inline">Precision::Confusion</span> (approximately 1e-7).
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="180px">
+      <span class="code-inline">-angTol &lt;a&gt;</span>
+    </td>
+    <td class="table-content-block">
+      Angular tolerance (in radians) for determining if surfaces have the same orientation. Faces whose surface normals differ by less than this angle are considered candidates for unification. Default value is <span class="code-inline">0.1</span> radians (approximately 5.7 degrees).
+    </td>
+  </tr>
+</table>
+
+<h2>How it works</h2>
+
+<p>
+  The algorithm uses the <span class="code-inline">asiAlgo_UnifySameDomain</span> class, which performs the following steps:
+</p>
+
+<ol>
+  <li><b>Surface analysis:</b> Groups neighboring faces that lie on coincident surfaces (planes, cylinders, cones, spheres, etc.).</li>
+  <li><b>Edge analysis:</b> Groups neighboring edges that lie on coincident curves.</li>
+  <li><b>Face unification:</b> Merges groups of same-domain faces into single faces by removing internal edges.</li>
+  <li><b>Edge unification:</b> Merges groups of same-domain edges into single edges by removing internal vertices.</li>
+  <li><b>History tracking:</b> Records all modifications to enable tracing of original sub-shapes.</li>
+</ol>
+
+<p class="note">
+  The algorithm preserves the structure of solids, shells, and wires. Faces belonging to different shells will not be unified even if they share an edge on the same surface, as this would break the shell structure.
+</p>
+
+<h2>Canonical surfaces</h2>
+
+<p>
+  Face maximization works best with canonical (analytic) surfaces:
+</p>
+
+<ul>
+  <li><b>Planes</b> &mdash; adjacent coplanar faces are merged.</li>
+  <li><b>Cylinders</b> &mdash; adjacent faces on the same cylindrical surface are merged.</li>
+  <li><b>Cones</b> &mdash; adjacent faces on the same conical surface are merged.</li>
+  <li><b>Spheres</b> &mdash; adjacent faces on the same spherical surface are merged.</li>
+  <li><b>Tori</b> &mdash; adjacent faces on the same toroidal surface are merged.</li>
+</ul>
+
+<p>
+  For surfaces of revolution, adjacent faces are merged only if their underlying surfaces are geometrically identical.
+</p>
+
+<h2>Examples</h2>
+
+<h3>Basic face maximization</h3>
+
+<pre class="code">
+# Load a model with fragmented faces
+load-step fragmented_model.stp
+
+# Count faces before maximization
+print-summary
+
+# Maximize faces with default tolerances
+maximize-faces
+
+# Count faces after maximization
+print-summary
+</pre>
+
+<h3>Face maximization with custom tolerances</h3>
+
+<pre class="code">
+# Use larger tolerances for less precise geometry
+maximize-faces -linTol 0.001 -angTol 0.17
+</pre>
+
+<h3>Combined sewing and maximization</h3>
+
+<pre class="code">
+# Load geometry with gaps
+load-brep open_shell.brep
+
+# First stitch faces together
+sew -toler 0.01
+
+# Then maximize the unified faces
+maximize-faces
+</pre>
+
+<p class="note">
+  For convenience, the <span class="code-inline">sew-maximize</span> command performs both operations in sequence.
+</p>
+
+<h2>Limitations</h2>
+
+<ul>
+  <li>Faces with different orientations (forward vs. reversed) on the same surface will not be unified.</li>
+  <li>Non-manifold configurations may prevent face unification to preserve topological validity.</li>
+  <li>Very large tolerance values may cause unintended merging of faces that should remain separate.</li>
+</ul>
+
+<h2>Related commands</h2>
+
+<ul>
+  <li><span class="code-inline">sew</span> &mdash; stitches faces by merging edges within tolerance.</li>
+  <li><span class="code-inline">sew-maximize</span> &mdash; performs sewing followed by face maximization.</li>
+  <li><span class="code-inline">convert-canonical</span> &mdash; converts B-spline surfaces to canonical forms where possible.</li>
+  <li><span class="code-inline">print-summary</span> &mdash; prints the number of sub-shapes to verify the effect of maximization.</li>
+  <li><span class="code-inline">print-summary-geom</span> &mdash; prints geometric entity counts.</li>
+</ul>
+
+<!-- [END] contents -->
+</div>
+<br/>
+<table class="footer" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td>
+    <small>&copy; Quaoar&nbsp;Studio&nbsp;LLC 2015-present &nbsp; (Yerevan, Armenia)</small> | &nbsp; <a class="footer-href" href="#top">^^^</a>  &nbsp; | &nbsp; <a href="../contact_us.html" class="footer-href">contact us</a> &nbsp; | &nbsp; <a href="https://www.youtube.com/channel/UCc0exKIoqbeOSqKoc1RnfBQ" class="icon brands fa-youtube"></a> &nbsp; | &nbsp; <a href="https://quaoar.su" class="icon brands fa-medium"></a> &nbsp; | &nbsp; <a href="https://www.linkedin.com/in/sergey-slyadnev-277496b1" class="icon brands fa-linkedin"></a>
+  </td>
+</tr>
+</table>
+
+<script>
+hljs.highlightAll();
+pseudocode.renderClass("pseudocode");
+</script>
+
+</body>
+</html>

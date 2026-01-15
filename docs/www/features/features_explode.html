@@ -1,0 +1,238 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+ <head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <title>Analysis Situs: explode command</title>
+  <link rel="shortcut icon" type="image/png" href="../imgs/favicon.png"/>
+  <link rel="stylesheet" type="text/css" href="../css/situ-main-style.css">
+
+  <!-- [begin] Global site tag (gtag.js) - Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-112292727-2"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'UA-112292727-2');
+  </script>
+  <!-- [end] Google Analytics -->
+
+  <!-- [begin] Code highlight -->
+  <link rel="stylesheet" href="../css/highlight.min.css">
+  <script src="../js/highlight.min.js"></script>
+  <!-- [end] Code highlight -->
+
+  <!-- [begin] Pseudocode -->
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
+          integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
+          crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+        tex2jax: {
+            inlineMath: [['$','$'], ['\\(','\\)']],
+            displayMath: [['$$','$$'], ['\\[','\\]']],
+            processEscapes: true,
+            processEnvironments: true,
+        }
+    });
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pseudocode@latest/build/pseudocode.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/pseudocode@latest/build/pseudocode.min.js"></script>
+  <!-- [end] Pseudocode -->
+
+</head>
+<body>
+
+<a name="top"></a> <!-- anchor for 'back to top' link -->
+<table width="100%"><tr><td>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td align="left" class="header">
+    <span class="header-logo"><a href="../index.html" class="header-href">Analysis&nbsp;Situs</a></span>
+    &nbsp;
+    ./<a class="header-href" href="../features.html">features</a>/explode
+  </td>
+</tr>
+</table>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td class="header-menu"><a href="../get_started.html">Get started</a></td>
+  <td class="header-menu">
+    <div class="dropdown">
+      <button class="dropbtn">Features &rarr;</button>
+      <div class="dropdown-content">
+        <a href="../features.html">Open source</a>
+        <a href="../featuresext.html">Commercial</a>
+      </div>
+    </div>
+  </td>
+  <td class="header-menu"><a href="http://analysissitus.org/forum/index.php">Forum</a></td>
+  <td class="header-menu"><a href="../contact_us.html">Contact us</a></td>
+</tr>
+</table>
+</td></tr></table>
+
+<div class="content-body">
+<!-- [BEGIN] contents -->
+
+<h1>Explode command</h1>
+
+<h2>Introduction</h2>
+
+<p>
+  The <span class="code-inline">explode</span> command decomposes the active part into its constituent subshapes and displays them in the Imperative Viewer. This is useful for inspecting the topological structure of a B-Rep model and for isolating specific geometric elements for further analysis.
+</p>
+
+<h2>Synopsis</h2>
+
+<div class="code">
+explode [{-vertex | -edge | -wire | -face | -shell | -solid | -noloc}]
+</div>
+
+<h2>Arguments</h2>
+
+<table align="center" style="border: 1px solid rgb(220, 220, 220);" cellpadding="5" cellspacing="0" width="100%">
+  <tr>
+    <td align="center" class="table-content-header" width="160px">
+      <span class="code-inline">-vertex</span>
+    </td>
+    <td class="table-content-block">
+      Explodes the part to all vertices.
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="160px">
+      <span class="code-inline">-edge</span>
+    </td>
+    <td class="table-content-block">
+      Explodes the part to all edges.
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="160px">
+      <span class="code-inline">-wire</span>
+    </td>
+    <td class="table-content-block">
+      Explodes the part to all wires.
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="160px">
+      <span class="code-inline">-face</span>
+    </td>
+    <td class="table-content-block">
+      Explodes the part to all faces.
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="160px">
+      <span class="code-inline">-shell</span>
+    </td>
+    <td class="table-content-block">
+      Explodes the part to all shells.
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="160px">
+      <span class="code-inline">-solid</span>
+    </td>
+    <td class="table-content-block">
+      Explodes the part to all solids.
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="160px">
+      <span class="code-inline">-noloc</span>
+    </td>
+    <td class="table-content-block">
+      Explodes to direct children without accumulating locations. Cannot be combined with subshape qualifiers.
+    </td>
+  </tr>
+</table>
+
+<h2>Behavior</h2>
+
+<p>
+  When called without arguments, the command explodes the part to its direct children. For example:
+</p>
+
+<ul>
+  <li>A <b>compound</b> explodes to its direct child shapes.</li>
+  <li>A <b>solid</b> explodes to its shells.</li>
+  <li>A <b>shell</b> explodes to its faces.</li>
+  <li>A <b>face</b> explodes to its wires.</li>
+  <li>A <b>wire</b> explodes to its edges.</li>
+</ul>
+
+<p>
+  When called with a subshape qualifier (e.g., <span class="code-inline">-face</span>), the command extracts all subshapes of the specified type from the entire part hierarchy using topological exploration.
+</p>
+
+<h2>Return value</h2>
+
+<p>
+  The command returns the number of subshapes the active part was exploded into. This value can be captured in a Tcl variable for scripting purposes.
+</p>
+
+<pre class="code">
+> set n [explode -face]
+> puts "Part has $n faces"
+</pre>
+
+<h2>Side effects</h2>
+
+<p>
+  Each extracted subshape is drawn in the Imperative Viewer and added to the Object Browser. The subshapes inherit the tessellation properties (linear and angular deflection) from the parent part.
+</p>
+
+<h2>Examples</h2>
+
+<h3>Explode to direct children</h3>
+
+<pre class="code">
+# Load a part and explode to direct children
+load-brep mypart.brep
+explode
+</pre>
+
+<h3>Explode to all faces</h3>
+
+<pre class="code">
+# Extract all faces from the part
+load-step assembly.stp
+set numFaces [explode -face]
+puts "Extracted $numFaces faces"
+</pre>
+
+<h3>Explode without locations</h3>
+
+<pre class="code">
+# Explode without accumulating transformations
+explode -noloc
+</pre>
+
+<h2>Related commands</h2>
+
+<ul>
+  <li><span class="code-inline">print-summary</span> &mdash; prints summary (number of sub-shapes) for the active part.</li>
+  <li><span class="code-inline">get-summary</span> &mdash; returns sub-shape counts to output variables.</li>
+</ul>
+
+<!-- [END] contents -->
+</div>
+<br/>
+<table class="footer" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td>
+    <small>&copy; Quaoar&nbsp;Studio&nbsp;LLC 2015-present &nbsp; (Yerevan, Armenia)</small> | &nbsp; <a class="footer-href" href="#top">^^^</a>  &nbsp; | &nbsp; <a href="../contact_us.html" class="footer-href">contact us</a> &nbsp; | &nbsp; <a href="https://www.youtube.com/channel/UCc0exKIoqbeOSqKoc1RnfBQ" class="icon brands fa-youtube"></a> &nbsp; | &nbsp; <a href="https://quaoar.su" class="icon brands fa-medium"></a> &nbsp; | &nbsp; <a href="https://www.linkedin.com/in/sergey-slyadnev-277496b1" class="icon brands fa-linkedin"></a>
+  </td>
+</tr>
+</table>
+
+<script>
+hljs.highlightAll();
+pseudocode.renderClass("pseudocode");
+</script>
+
+</body>
+</html>

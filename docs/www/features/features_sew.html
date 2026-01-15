@@ -1,0 +1,243 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+ <head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <title>Analysis Situs: sew command</title>
+  <link rel="shortcut icon" type="image/png" href="../imgs/favicon.png"/>
+  <link rel="stylesheet" type="text/css" href="../css/situ-main-style.css">
+
+  <!-- [begin] Global site tag (gtag.js) - Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-112292727-2"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'UA-112292727-2');
+  </script>
+  <!-- [end] Google Analytics -->
+
+  <!-- [begin] Code highlight -->
+  <link rel="stylesheet" href="../css/highlight.min.css">
+  <script src="../js/highlight.min.js"></script>
+  <!-- [end] Code highlight -->
+
+  <!-- [begin] Pseudocode -->
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
+          integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
+          crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+        tex2jax: {
+            inlineMath: [['$','$'], ['\\(','\\)']],
+            displayMath: [['$$','$$'], ['\\[','\\]']],
+            processEscapes: true,
+            processEnvironments: true,
+        }
+    });
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pseudocode@latest/build/pseudocode.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/pseudocode@latest/build/pseudocode.min.js"></script>
+  <!-- [end] Pseudocode -->
+
+</head>
+<body>
+
+<a name="top"></a> <!-- anchor for 'back to top' link -->
+<table width="100%"><tr><td>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td align="left" class="header">
+    <span class="header-logo"><a href="../index.html" class="header-href">Analysis&nbsp;Situs</a></span>
+    &nbsp;
+    ./<a class="header-href" href="../features.html">features</a>/sew
+  </td>
+</tr>
+</table>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td class="header-menu"><a href="../get_started.html">Get started</a></td>
+  <td class="header-menu">
+    <div class="dropdown">
+      <button class="dropbtn">Features &rarr;</button>
+      <div class="dropdown-content">
+        <a href="../features.html">Open source</a>
+        <a href="../featuresext.html">Commercial</a>
+      </div>
+    </div>
+  </td>
+  <td class="header-menu"><a href="http://analysissitus.org/forum/index.php">Forum</a></td>
+  <td class="header-menu"><a href="../contact_us.html">Contact us</a></td>
+</tr>
+</table>
+</td></tr></table>
+
+<div class="content-body">
+<!-- [BEGIN] contents -->
+
+<h1>Sew command (face stitching)</h1>
+
+<h2>Introduction</h2>
+
+<p>
+  The <span class="code-inline">sew</span> command performs face stitching on the active part, joining adjacent faces whose edges are within a specified tolerance distance. This operation is essential for healing imported geometry that may have small gaps between faces, converting a collection of disconnected faces into a proper topological shell or solid.
+</p>
+
+<p>
+  Face stitching is commonly needed when:
+</p>
+
+<ul>
+  <li>Importing geometry from external CAD systems where tolerances differ.</li>
+  <li>Working with tessellated or approximated surfaces that have small gaps.</li>
+  <li>Repairing models with open edges (naked edges) that should be connected.</li>
+  <li>Preparing geometry for Boolean operations that require watertight solids.</li>
+</ul>
+
+<h2>Synopsis</h2>
+
+<div class="code">
+sew [-toler &lt;toler&gt;] [-nonmanifold]
+</div>
+
+<h2>Arguments</h2>
+
+<table align="center" style="border: 1px solid rgb(220, 220, 220);" cellpadding="5" cellspacing="0" width="100%">
+  <tr>
+    <td align="center" class="table-content-header" width="180px">
+      <span class="code-inline">-toler &lt;toler&gt;</span>
+    </td>
+    <td class="table-content-block">
+      Specifies the maximum allowed gap between edges to be stitched together. Edges within this tolerance distance will be merged. If not specified, the default value of <span class="code-inline">1.e-7</span> (Precision::Confusion) is used.
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="180px">
+      <span class="code-inline">-nonmanifold</span>
+    </td>
+    <td class="table-content-block">
+      Enables non-manifold mode, allowing edges to belong to more than two faces. This is useful for stitching T-junctions or branching surface configurations where three or more faces meet at a single edge.
+    </td>
+  </tr>
+</table>
+
+<h2>How it works</h2>
+
+<p>
+  The sewing algorithm uses OpenCascade's <span class="code-inline">BRepBuilderAPI_Sewing</span> class internally. The process involves:
+</p>
+
+<ol>
+  <li><b>Edge matching:</b> The algorithm identifies pairs of edges from different faces that lie within the specified tolerance.</li>
+  <li><b>Edge merging:</b> Matching edges are merged into shared edges, creating proper topological connectivity.</li>
+  <li><b>Solid recovery:</b> If the input contained solids, the algorithm attempts to reconstruct them from the sewn shells.</li>
+  <li><b>History tracking:</b> A modification history is maintained, allowing the naming service to track the evolution of sub-shapes.</li>
+</ol>
+
+<h2>Choosing the tolerance</h2>
+
+<p>
+  Selecting an appropriate sewing tolerance is critical:
+</p>
+
+<ul>
+  <li><b>Too small:</b> Gaps larger than the tolerance will not be closed, leaving open edges.</li>
+  <li><b>Too large:</b> Distant edges may be incorrectly merged, distorting the geometry.</li>
+</ul>
+
+<p class="note">
+  A good starting point is to use the maximum tolerance already present in the model. You can inspect this using <span class="code-inline">check-toler</span> command, or use the GUI dialog which automatically suggests the model's maximum tolerance as the default value.
+</p>
+
+<h2>GUI access</h2>
+
+<p>
+  The sewing operation is also available through the GUI via a dedicated dialog that provides:
+</p>
+
+<ul>
+  <li>A tolerance input field pre-populated with the model's maximum tolerance.</li>
+  <li>A checkbox to enable non-manifold mode.</li>
+</ul>
+
+<h2>Examples</h2>
+
+<h3>Basic sewing with default tolerance</h3>
+
+<pre class="code">
+# Load a model with gaps between faces
+load-step model_with_gaps.stp
+
+# Check for open edges before sewing
+check-open-edges
+
+# Perform sewing with default tolerance
+sew
+
+# Verify that open edges are closed
+check-open-edges
+</pre>
+
+<h3>Sewing with custom tolerance</h3>
+
+<pre class="code">
+# Sew with a larger tolerance to close bigger gaps
+sew -toler 0.01
+</pre>
+
+<h3>Non-manifold sewing</h3>
+
+<pre class="code">
+# Sew a T-junction configuration where three faces meet
+sew -toler 0.001 -nonmanifold
+</pre>
+
+<h3>Sewing followed by face maximization</h3>
+
+<pre class="code">
+# Use the combined command for sewing and maximizing faces
+sew-maximize -toler 0.001
+</pre>
+
+<h2>Related commands</h2>
+
+<ul>
+  <li><span class="code-inline">sew-maximize</span> &mdash; performs face stitching followed by face maximization in a single operation.</li>
+  <li><span class="code-inline">maximize-faces</span> &mdash; maximizes canonical faces by merging adjacent coplanar/coaxial faces.</li>
+  <li><span class="code-inline">check-open-edges</span> &mdash; checks the part for open (naked) edges that may need stitching.</li>
+  <li><span class="code-inline">check-toler</span> &mdash; inspects tolerances of the active part.</li>
+  <li><span class="code-inline">check-shape</span> &mdash; performs comprehensive validity checking on the part.</li>
+</ul>
+
+<h2>Troubleshooting</h2>
+
+<h3>Sewing does not close all gaps</h3>
+
+<p>
+  If some edges remain open after sewing, try increasing the tolerance value. Use <span class="code-inline">check-open-edges</span> to visualize the remaining gaps and estimate the required tolerance.
+</p>
+
+<h3>Geometry is distorted after sewing</h3>
+
+<p>
+  The tolerance may be too large, causing edges that should remain separate to be merged. Reduce the tolerance and try again.
+</p>
+
+<!-- [END] contents -->
+</div>
+<br/>
+<table class="footer" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td>
+    <small>&copy; Quaoar&nbsp;Studio&nbsp;LLC 2015-present &nbsp; (Yerevan, Armenia)</small> | &nbsp; <a class="footer-href" href="#top">^^^</a>  &nbsp; | &nbsp; <a href="../contact_us.html" class="footer-href">contact us</a> &nbsp; | &nbsp; <a href="https://www.youtube.com/channel/UCc0exKIoqbeOSqKoc1RnfBQ" class="icon brands fa-youtube"></a> &nbsp; | &nbsp; <a href="https://quaoar.su" class="icon brands fa-medium"></a> &nbsp; | &nbsp; <a href="https://www.linkedin.com/in/sergey-slyadnev-277496b1" class="icon brands fa-linkedin"></a>
+  </td>
+</tr>
+</table>
+
+<script>
+hljs.highlightAll();
+pseudocode.renderClass("pseudocode");
+</script>
+
+</body>
+</html>
