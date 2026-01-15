@@ -215,9 +215,63 @@ bool RTCD::AABB::IsOut(const gp_Pln& P,
 
 //-----------------------------------------------------------------------------
 
+RTCD::Plane RTCD::ComputePlane(Point a, Point b, Point c)
+{
+  Plane p;
+  p.n = Normalize( Cross(b - a, c - a) );
+  p.d = Dot( p.n, Vector(a) );
+  return p;
+}
+
+//-----------------------------------------------------------------------------
+
+Handle(Geom_Plane) RTCD::Plane::ConvertToOpenCascade() const
+{
+  return new Geom_Plane(n.x, n.y, n.z, -d);
+}
+
+//-----------------------------------------------------------------------------
+
 double RTCD::Dot(const Vector& V1, const Vector& V2)
 {
   return V1.x*V2.x + V1.y*V2.y + V1.z*V2.z;
+}
+
+//-----------------------------------------------------------------------------
+
+RTCD::Vector RTCD::Cross(const Vector& V1, const Vector& V2)
+{
+  const double x = V1.y*V2.z - V1.z*V2.y;
+  const double y = V1.z*V2.x - V1.x*V2.z;
+  const double z = V1.x*V2.y - V1.y*V2.x;
+
+  return Vector(x, y, z);
+}
+
+//-----------------------------------------------------------------------------
+
+double RTCD::SquareModulus(const Vector& V)
+{
+  return V.x*V.x + V.y*V.y + V.z*V.z;
+}
+
+//-----------------------------------------------------------------------------
+
+double RTCD::Modulus(const Vector& V)
+{
+  return sqrt( SquareModulus(V) );
+}
+
+//-----------------------------------------------------------------------------
+
+RTCD::Vector RTCD::Normalize(const Vector& V)
+{
+  const double modulus = Modulus(V);
+  const double x = (V.x / modulus);
+  const double y = (V.y / modulus);
+  const double z = (V.z / modulus);
+
+  return Vector(x, y, z);
 }
 
 //-----------------------------------------------------------------------------
@@ -349,5 +403,58 @@ int RTCD::IntersectRayAABB(Point p, Vector d, AABB a, double &tmin, double &tmax
   }
 
   // Ray intersects all 3 slabs. Return `tmin` and `tmax`.
+  return 1;
+}
+
+//-----------------------------------------------------------------------------
+
+int RTCD::IntersectRayPolyhedron(Point                     p,
+                                 Vector                    d,
+                                 const std::vector<Plane>& planes,
+                                 double&                   tfirst,
+                                 double&                   tlast)
+{
+  // Set initial interval to being the whole segment. For a ray, tlast should be
+  // set to +DBL_MAX. For a line, additionally tfirst should be set to –DBL_MAX
+  tfirst = 0.01f;
+  tlast  = DBL_MAX;
+
+  // Intersect segment against each plane
+  for ( const auto& plane : planes )
+  {
+    double denom = Dot(plane.n, d);
+    double dist  = plane.d - Dot( plane.n, Vector(p) );
+
+    // Test if segment runs parallel to the plane
+    if ( denom == 0.0f )
+    {
+      // If so, return "no intersection" if segment lies outside plane
+      if ( dist < 0.0f )
+        return 0;
+    }
+    else
+    {
+      // Compute parameterized t value for intersection with current plane
+      double t = dist / denom;
+      if ( denom < 0.0f )
+      {
+        // When entering halfspace, update tfirst if t is larger
+        if ( t > tfirst )
+          tfirst = t;
+      }
+      else
+      {
+        // When exiting halfspace, update tlast if t is smaller
+        if ( t < tlast )
+          tlast = t;
+      }
+
+      // Exit with "no intersection" if intersection becomes empty
+      if ( tfirst > tlast )
+        return 0;
+    }
+  }
+
+  // A nonzero logical intersection, so the segment intersects the polyhedron
   return 1;
 }

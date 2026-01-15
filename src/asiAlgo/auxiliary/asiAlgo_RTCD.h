@@ -36,7 +36,13 @@
 
 // OpenCascade includes
 #include <Bnd_Box.hxx>
+#include <Bnd_Box2d.hxx>
+#include <Geom_Plane.hxx>
 #include <gp_Pln.hxx>
+
+// Standard includes
+#include <optional>
+#include <vector>
 
 //! Algorithms from "Real-Time Collision Detection" by Christer Ericson.
 namespace RTCD
@@ -48,11 +54,16 @@ namespace RTCD
 
     Vector() : x(0.), y(0.), z(0.) {}
     Vector(const double _x, const double _y, const double _z) : x(_x), y(_y), z(_z) {}
-    explicit Vector(const Point& P);
+    asiAlgo_EXPORT explicit Vector(const Point& P);
 
     double operator[](const int i) const
     {
       return ((i == 0) ? x : ((i == 1) ? y : z));
+    }
+
+    Vector operator+(const Vector& other)
+    {
+      return Vector(x + other.x, y + other.y, z + other.z);
     }
 
     Vector operator-(const Vector& other)
@@ -89,6 +100,12 @@ namespace RTCD
     Point(const double _x,
           const double _y,
           const double _z) : x(_x), y(_y), z(_z) {}
+    Point(const gp_Pnt& P)
+    {
+      x = P.X();
+      y = P.Y();
+      z = P.Z();
+    }
 
     asiAlgo_EXPORT Point(const Vector& V);
 
@@ -174,9 +191,43 @@ namespace RTCD
     Vector e;    //!< Positive halfwidth extents of OBB along each axis.
   };
 
+  //! A plane in 3D space can be thought of as a flat surface extending indefinitely
+  //! in all directions. This structure defines plane in the "constant-normal" form
+  //! according to the sec. 3.6 of RTCD book.
+  struct Plane
+  {
+    Vector               n;      //!< Plane normal. Points `x` on the plane satisfy `Dot(n,x) = d`.
+    double               d;      //!< `d = dot(n,p)` for a given point `p` on the plane.
+    std::optional<Point> anchor; //!< Optional anchor point.
+
+    //! Converts this plane to the OpenCascade-ish rep.
+    asiAlgo_EXPORT Handle(Geom_Plane)
+      ConvertToOpenCascade() const;
+  };
+
+  //! Given three noncollinear points (ordered ccw), computes plane equation.
+  asiAlgo_EXPORT Plane
+    ComputePlane(Point a, Point b, Point c);
+
   //! Computes dot product of two vectors.
   asiAlgo_EXPORT double
     Dot(const Vector& V1, const Vector& V2);
+
+  //! Computes cross product of two vectors.
+  asiAlgo_EXPORT Vector
+    Cross(const Vector& V1, const Vector& V2);
+
+  //! Computes square modulus of the passed vector.
+  asiAlgo_EXPORT double
+    SquareModulus(const Vector& V);
+
+  //! Computes modulus of the passed vector.
+  asiAlgo_EXPORT double
+    Modulus(const Vector& V);
+
+  //! Normalizes the passed vector.
+  asiAlgo_EXPORT Vector
+    Normalize(const Vector& V);
 
   //! Given point `p`, returns point `q` on (or in) OBB `b`,
   //! closest to `p`.
@@ -206,6 +257,18 @@ namespace RTCD
   //! \sa sec. 5.3.3 in RTCD.
   asiAlgo_EXPORT int
     IntersectRayAABB(Point p, Vector d, AABB a, double &tmin, double &tmax);
+
+  //! Intersects ray `R(t) = p + t*d, 0 <= t <= 1` against convex
+  //! polyhedron specified by the halfspaces defined by the planes `planes`. On exit,
+  //! `tfirst` and `tlast` define the intersection, if any.
+  //!
+  //! \sa sec. 5.3.8 in RTCD.
+  asiAlgo_EXPORT int
+    IntersectRayPolyhedron(Point                     p,
+                           Vector                    d,
+                           const std::vector<Plane>& planes,
+                           double&                   tfirst,
+                           double&                   tlast);
 }
 
 #endif

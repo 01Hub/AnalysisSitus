@@ -5494,6 +5494,34 @@ bool asiAlgo_Utils::GetLocalFrame(const TopoDS_Face& face,
 
 //-----------------------------------------------------------------------------
 
+bool asiAlgo_Utils::GetFaceNorm(const TopoDS_Face& face,
+                                const double       u,
+                                const double       v,
+                                gp_Pnt&            P,
+                                gp_Vec&            N)
+{
+  // Evaluate surface.
+  gp_Vec S_Du, S_Dv;
+  BRepAdaptor_Surface bas(face, false);
+  bas.D1(u, v, P, S_Du, S_Dv);
+
+  if ( S_Du.Magnitude() < gp::Resolution() ||
+       S_Dv.Magnitude() < gp::Resolution() ||
+       S_Dv.IsParallel( S_Du, Precision::Angular() ) )
+  {
+    N = gp_Vec(0., 0., 0.);
+    return false;
+  }
+
+  // Compute oriented norm.
+  N = (face.Orientation() == TopAbs_REVERSED ? S_Dv^S_Du : S_Du^S_Dv);
+  N.Normalize();
+  //
+  return true;
+}
+
+//-----------------------------------------------------------------------------
+
 bool asiAlgo_Utils::ComputeBorderTrihedron(const TopoDS_Face&       face,
                                            const TopoDS_Edge&       edge,
                                            const double             t,

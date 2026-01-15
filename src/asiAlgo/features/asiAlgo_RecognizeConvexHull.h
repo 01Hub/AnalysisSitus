@@ -32,17 +32,19 @@
 
 // asiAlgo includes
 #include <asiAlgo_BaseCloud.h>
+#include <asiAlgo_ConvexHull.h>
 #include <asiAlgo_Recognizer.h>
+#include <asiAlgo_RTCD.h>
 
 class TopoDS_Face;
 
 //-----------------------------------------------------------------------------
 
+//! \ingroup ASI_AFR
+//!
 //! Recognizes all faces lying on a convex hull of the CAD part.
 class asiAlgo_RecognizeConvexHull : public asiAlgo_Recognizer
 {
-public:
-
   // OCCT RTTI
   DEFINE_STANDARD_RTTI_INLINE(asiAlgo_RecognizeConvexHull, asiAlgo_Recognizer)
 
@@ -107,6 +109,14 @@ public:
   asiAlgo_EXPORT bool
     GetCacheSampling() const;
 
+  //! \return the constructed hull.
+  asiAlgo_EXPORT const Handle(Poly_Triangulation)&
+    GetHullMesh() const;
+
+  //! \return convex hull data structure.
+  asiAlgo_EXPORT asiAlgo_ConvexHull
+    GetHull() const;
+
 public:
 
   //! Performs recognition.
@@ -132,5 +142,7 @@ protected:
 
   //! Flag whether to keep the result of sampling.
   bool m_bCacheSampl;
-};
 
+  //! Constructed hull as a mesh.
+  Handle(Poly_Triangulation) m_hullMesh;
+};

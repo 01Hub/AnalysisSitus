@@ -94,12 +94,12 @@ if (USE_NETGEN)
 
   include (${CMAKE_SOURCE_DIR}/cmake/asitus_zlib.cmake)
 else()
-  # Enable C++11
-  set(CMAKE_CXX_STANDARD 11)
+  # Enable C++17
+  set(CMAKE_CXX_STANDARD 17)
   set(CMAKE_CXX_STANDARD_REQUIRED ON)
   set(CMAKE_CXX_EXTENSIONS OFF)
 
-  message (STATUS "... C++11 standard is enforced.")
+  message (STATUS "... C++17 standard is enforced.")
 
   ASITUS_UNSET_3RDPARTY("zlib")
 endif()

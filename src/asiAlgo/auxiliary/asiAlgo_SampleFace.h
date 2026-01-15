@@ -35,8 +35,8 @@
 #include <asiAlgo_BaseCloud.h>
 #include <asiAlgo_DiscrClassifier2d.h>
 #include <asiAlgo_DiscrModel.h>
+#include <asiAlgo_FaceGrid.h>
 #include <asiAlgo_Membership.h>
-#include <asiAlgo_UniformGrid.h>
 
 // Active Data includes
 #include <ActAPI_IAlgorithm.h>
@@ -48,6 +48,8 @@
 
 //-----------------------------------------------------------------------------
 
+//! \ingroup ASI_MODELING
+//!
 //! Samples the UV domain of a face by overlaying a uniform grid.
 class asiAlgo_SampleFace : public ActAPI_IAlgorithm
 {
@@ -68,6 +70,16 @@ public:
     Wire2Polygon(const TopoDS_Wire&  wire,
                  const TopoDS_Face&  face,
                  std::vector<gp_XY>& polygon);
+
+  //! \param[in] grid the face grid to turn into a point cloud.
+  //! \return the sampled points in the modeling space.
+  asiAlgo_EXPORT static Handle(asiAlgo_BaseCloud<double>)
+    GetPoints3d(const Handle(asiAlgo_FaceGrid)& grid);
+
+  //! \param[in] grid the face grid to turn into a normal field.
+  //! \return the sampled normals in the modeling space.
+  asiAlgo_EXPORT static Handle(asiAlgo_BaseCloud<double>)
+    GetNormals3d(const Handle(asiAlgo_FaceGrid)& grid);
 
 public:
 
@@ -94,18 +106,28 @@ public:
     SetPmcAlgo(const PmcAlgo algo);
 
   //! Performs face sampling.
-  //! \param[in] numBins the number of discretization steps.
+  //! \param[in] numBinsU   the number of discretization steps in U.
+  //! \param[in] numBinsV   the number of discretization steps in V.
+  //! \param[in] withPoints the Boolean flag indicating whether to evaluate 3D points.
+  //! \param[in] withNorms  the Boolean flag indicating whether to evaluate face norms.
   //! \return true in case of success, false -- otherwise.
   asiAlgo_EXPORT bool
-    Perform(const int numBins);
+    Perform(const int  numBinsU,
+            const int  numBinsV,
+            const bool withPoints,
+            const bool withNorms);
 
   //! \return resulting grid.
-  asiAlgo_EXPORT const Handle(asiAlgo_UniformGrid<float>)&
+  asiAlgo_EXPORT const Handle(asiAlgo_FaceGrid)&
     GetResult() const;
 
   //! \return the sampled points in the modeling space.
   asiAlgo_EXPORT Handle(asiAlgo_BaseCloud<double>)
-    GetResult3d() const;
+    GetPoints3d() const;
+
+  //! \return the sampled normals in the modeling space.
+  asiAlgo_EXPORT Handle(asiAlgo_BaseCloud<double>)
+    GetNormals3d() const;
 
   //! \return discrete model.
   asiAlgo_EXPORT const Handle(asiAlgo::discr::Model)&
@@ -140,7 +162,7 @@ protected:
   Handle(asiAlgo::discr::Classifier2d) m_discrClass;
 
   //! Uniform grid which is the result of the uniform sampling.
-  Handle(asiAlgo_UniformGrid<float>) m_grid;
+  Handle(asiAlgo_FaceGrid) m_grid;
 
   //! Discretized polygon.
   std::vector<gp_XY> m_polygon;

@@ -55,6 +55,8 @@ set (aux_H_FILES
   auxiliary/asiAlgo_CSG.h
   auxiliary/asiAlgo_DesignLaw.h
   auxiliary/asiAlgo_DivideByContinuity.h
+  auxiliary/asiAlgo_FaceGrid.h
+  auxiliary/asiAlgo_FaceProbe.h
   auxiliary/asiAlgo_FindVisibleFaces.h
   auxiliary/asiAlgo_FuncUnivariate.h
   auxiliary/asiAlgo_GeomSummary.h
@@ -106,6 +108,7 @@ set (aux_CPP_FILES
   auxiliary/asiAlgo_ConvertCurve.cpp
   auxiliary/asiAlgo_DesignLaw.cpp
   auxiliary/asiAlgo_DivideByContinuity.cpp
+  auxiliary/asiAlgo_FaceProbe.cpp
   auxiliary/asiAlgo_FindVisibleFaces.cpp
   auxiliary/asiAlgo_FuncUnivariate.cpp
   auxiliary/asiAlgo_HitFacet.cpp
@@ -309,6 +312,7 @@ set (features_H_FILES
   features/asiAlgo_CheckDihedralAngle.h
   features/asiAlgo_CheckInsertion.h
   features/asiAlgo_CheckVertexVexity.h
+  features/asiAlgo_ConvexHull.h
   features/asiAlgo_ExtractFeatures.h
   features/asiAlgo_ExtractFeaturesResult.h
   features/asiAlgo_FeatureAngleType.h

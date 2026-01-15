@@ -364,13 +364,13 @@ bool asiAlgo_RepatchFaces::repatchGroup(const TColStd_PackedMapOfInteger& faceId
       sampleFace.SetSquare  ( false );
       sampleFace.SetPmcAlgo ( asiAlgo_SampleFace::PmcAlgo_Precise );
       //
-      if ( !sampleFace.Perform(10) )
+      if ( !sampleFace.Perform(10, 10, true, false) )
       {
         m_progress.SendLogMessage(LogWarn(Normal) << "Failed to sample face %1." << fid);
         continue;
       }
 
-      Handle(asiAlgo_BaseCloud<double>) facePts = sampleFace.GetResult3d();
+      Handle(asiAlgo_BaseCloud<double>) facePts = sampleFace.GetPoints3d();
       //
       for ( int i = 0; i < facePts->GetNumberOfElements(); ++i )
       {

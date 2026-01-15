@@ -35,6 +35,7 @@
 #include <asiData.h>
 
 // asiAlgo includes
+#include <asiAlgo_FaceProbe.h>
 #include <asiAlgo_UniformGrid.h>
 
 // OCCT includes
@@ -84,15 +85,15 @@ public:
 public:
 
   asiData_EXPORT void
-    SetGrid(const Handle(asiAlgo_UniformGrid<float>)& grid);
+    SetGrid(const opencascade::handle< asiAlgo_UniformGrid<float, asiAlgo_FaceProbe> >& grid);
 
-  asiData_EXPORT const Handle(asiAlgo_UniformGrid<float>)&
+  asiData_EXPORT const opencascade::handle< asiAlgo_UniformGrid<float, asiAlgo_FaceProbe> >&
     GetGrid() const;
 
 // Members:
 private:
 
-  Handle(asiAlgo_UniformGrid<float>) m_grid; //!< Uniform grid.
+  opencascade::handle< asiAlgo_UniformGrid<float, asiAlgo_FaceProbe> > m_grid; //!< Uniform grid.
 
 };
 

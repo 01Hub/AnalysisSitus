@@ -49,6 +49,7 @@
 #include <Geom2dAdaptor_Curve.hxx>
 
 #define TOT_VERTS 10000
+#define MAGIC 42
 
 static double pgon[TOT_VERTS][2];
 
@@ -175,6 +176,44 @@ bool asiAlgo_SampleFace::Wire2Polygon(const TopoDS_Wire&  wire,
 
 //-----------------------------------------------------------------------------
 
+Handle(asiAlgo_BaseCloud<double>)
+  asiAlgo_SampleFace::GetPoints3d(const Handle(asiAlgo_FaceGrid)& grid)
+{
+  Handle(asiAlgo_BaseCloud<double>) sampledPts = new asiAlgo_BaseCloud<double>;
+  //
+  for ( int i = 0; i <= grid->Nx; ++i )
+  {
+    for ( int j = 0; j <= grid->Ny; ++j )
+    {
+      if ( grid->pArray[i][j][0].s ) // If non-zero...
+        sampledPts->AddElement( grid->pArray[i][j][0].P );
+    }
+  }
+
+  return sampledPts;
+}
+
+//-----------------------------------------------------------------------------
+
+Handle(asiAlgo_BaseCloud<double>)
+  asiAlgo_SampleFace::GetNormals3d(const Handle(asiAlgo_FaceGrid)& grid)
+{
+  Handle(asiAlgo_BaseCloud<double>) sampledNorms = new asiAlgo_BaseCloud<double>;
+  //
+  for ( int i = 0; i <= grid->Nx; ++i )
+  {
+    for ( int j = 0; j <= grid->Ny; ++j )
+    {
+      if ( grid->pArray[i][j][0].s ) // If non-zero...
+        sampledNorms->AddElement( grid->pArray[i][j][0].N.XYZ() );
+    }
+  }
+
+  return sampledNorms;
+}
+
+//-----------------------------------------------------------------------------
+
 asiAlgo_SampleFace::asiAlgo_SampleFace(const TopoDS_Face&   face,
                                        ActAPI_ProgressEntry progress,
                                        ActAPI_PlotterEntry  plotter)
@@ -209,18 +248,21 @@ void asiAlgo_SampleFace::SetPmcAlgo(const PmcAlgo algo)
 
 //-----------------------------------------------------------------------------
 
-bool asiAlgo_SampleFace::Perform(const int numBins)
+bool asiAlgo_SampleFace::Perform(const int  numBinsU,
+                                 const int  numBinsV,
+                                 const bool withPoints,
+                                 const bool withNorms)
 {
   if ( m_face.IsNull() )
     return false;
 
-  if ( numBins < 2 )
+  if ( numBinsU < 2 || numBinsV < 2 )
     return false;
 
   // Prepare for Haines.
   if ( (m_algo == PmcAlgo_Haines) && m_polygon.empty() )
   {
-    TopoDS_Wire wire = asiAlgo_Utils::OuterWire(m_face);
+    TopoDS_Wire wire = asiAlgo_Utils::ComputeOuterWire(m_face);
 
     m_polygon.clear();
     Wire2Polygon(wire, m_face, m_polygon);
@@ -229,7 +271,7 @@ bool asiAlgo_SampleFace::Perform(const int numBins)
   // Prepare for a discrete classifier.
   if ( (m_algo == PmcAlgo_Discrete) && m_discrClass.IsNull() )
   {
-    const double discr   = 42;
+    const double discr   = MAGIC;
     const double uGrain  = (m_fUmax - m_fUmin)/discr;
     const double vGrain  = (m_fVmax - m_fVmin)/discr;
     const double uvGrain = Min(uGrain, vGrain);
@@ -248,7 +290,7 @@ bool asiAlgo_SampleFace::Perform(const int numBins)
     // Access the discrete model.
     m_discrModel = discretizer.GetModel();
     //
-    if (m_discrModel.IsNull() )
+    if ( m_discrModel.IsNull() )
       return false;
 
     // Get the discretized face.
@@ -281,8 +323,8 @@ bool asiAlgo_SampleFace::Perform(const int numBins)
   //
   if ( m_bSquare )
   {
-    xStep = (xMax - xMin) / numBins;
-    yStep = (yMax - yMin) / numBins;
+    xStep = (xMax - xMin) / numBinsU;
+    yStep = (yMax - yMin) / numBinsV;
     step  = Max(xStep, yStep);
 
     const int _nx = int( (xMax - xMin) / step );
@@ -293,20 +335,23 @@ bool asiAlgo_SampleFace::Perform(const int numBins)
   }
   else
   {
-    xStep = (numBins + 1) * (xMax - xMin) / (numBins*numBins);
-    yStep = (numBins + 1) * (yMax - yMin) / (numBins*numBins);
+    xStep = (numBinsU + 1) * (xMax - xMin) / (numBinsU*numBinsU);
+    yStep = (numBinsV + 1) * (yMax - yMin) / (numBinsV*numBinsV);
     step  = Min(xStep, yStep);
 
     nx = int( (xMax - xMin) / step ) + 1;
     ny = int( (yMax - yMin) / step ) + 1;
   }
 
+  if ( nx < 0 || ny < 0)
+    return false;
+
   // Prepare the output grid.
-  m_grid = new asiAlgo_UniformGrid<float>( (float) xMin,
-                                           (float) yMin,
-                                            0.f,
-                                            nx, ny, 0,
-                                           (float) step );
+  m_grid = new asiAlgo_FaceGrid( (float) xMin,
+                                 (float) yMin,
+                                  0.f,
+                                  nx, ny, 0,
+                                 (float) step );
 
   // Process the block of data.
   double x, y;
@@ -325,7 +370,27 @@ bool asiAlgo_SampleFace::Perform(const int numBins)
 #endif
 
       // Put scalar into the grid.
-      m_grid->pArray[i][j][0] = (float) ( (s & Membership_In) ? 1. : 0. );
+      m_grid->pArray[i][j][0].s = (float) ( (s & Membership_In) ? 1. : 0. );
+
+      // Add optional 3D properties.
+      if ( withNorms )
+      {
+        gp_Pnt FP;
+        gp_Vec FN;
+        //
+        asiAlgo_Utils::GetFaceNorm(m_face, x, y, FP, FN);
+
+        if ( withPoints )
+          m_grid->pArray[i][j][0].P = FP;
+        //
+        m_grid->pArray[i][j][0].N = FN;
+      }
+      else if ( withPoints )
+      {
+        BRepAdaptor_Surface bas(m_face, false);
+        //
+        m_grid->pArray[i][j][0].P = bas.Value(x, y);
+      }
     }
   }
 
@@ -334,33 +399,23 @@ bool asiAlgo_SampleFace::Perform(const int numBins)
 
 //-----------------------------------------------------------------------------
 
-const Handle(asiAlgo_UniformGrid<float>)& asiAlgo_SampleFace::GetResult() const
+const Handle(asiAlgo_FaceGrid)& asiAlgo_SampleFace::GetResult() const
 {
   return m_grid;
 }
 
 //-----------------------------------------------------------------------------
 
-Handle(asiAlgo_BaseCloud<double>) asiAlgo_SampleFace::GetResult3d() const
+Handle(asiAlgo_BaseCloud<double>) asiAlgo_SampleFace::GetPoints3d() const
 {
-  BRepAdaptor_Surface bas(m_face);
+  return GetPoints3d(m_grid);
+}
 
-  Handle(asiAlgo_BaseCloud<double>) sampledPts = new asiAlgo_BaseCloud<double>;
-  //
-  for ( int i = 0; i <= m_grid->Nx; ++i )
-  {
-    const double x = m_grid->XMin + m_grid->CellSize*i;
-    //
-    for ( int j = 0; j <= m_grid->Ny; ++j )
-    {
-      const double y = m_grid->YMin + m_grid->CellSize*j;
+//-----------------------------------------------------------------------------
 
-      if ( m_grid->pArray[i][j][0] )
-        sampledPts->AddElement( bas.Value(x, y) );
-    }
-  }
-
-  return sampledPts;
+Handle(asiAlgo_BaseCloud<double>) asiAlgo_SampleFace::GetNormals3d() const
+{
+  return GetNormals3d(m_grid);
 }
 
 //-----------------------------------------------------------------------------
@@ -422,7 +477,7 @@ asiAlgo_Membership
 
 //-----------------------------------------------------------------------------
 
-const Handle(asiAlgo::discr::Model)& asiAlgo_SampleFace::GetDiscrModel() const
+const Handle(discr::Model)& asiAlgo_SampleFace::GetDiscrModel() const
 {
   return m_discrModel;
 }

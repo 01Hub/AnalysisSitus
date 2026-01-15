@@ -37,11 +37,13 @@
 #include <asiAlgo_BuildConvexHull.h>
 #include <asiAlgo_BVHFacets.h>
 #include <asiAlgo_FeatureAttrConvexHull.h>
+#include <asiAlgo_MeshGen.h>
 #include <asiAlgo_ProjectPointOnMesh.h>
 #include <asiAlgo_SampleFace.h>
 
 // OpenCascade includes
 #include <BRepAdaptor_Surface.hxx>
+#include <BRepBuilderAPI_Copy.hxx>
 #include <BRepTools.hxx>
 #include <TopExp_Explorer.hxx>
 
@@ -134,6 +136,23 @@ bool asiAlgo_RecognizeConvexHull::GetCacheSampling() const
 
 //-----------------------------------------------------------------------------
 
+const Handle(Poly_Triangulation)& asiAlgo_RecognizeConvexHull::GetHullMesh() const
+{
+  return m_hullMesh;
+}
+
+//-----------------------------------------------------------------------------
+
+asiAlgo_ConvexHull asiAlgo_RecognizeConvexHull::GetHull() const
+{
+  asiAlgo_ConvexHull res;
+  res.Mesh = m_hullMesh;
+
+  return res;
+}
+
+//-----------------------------------------------------------------------------
+
 bool asiAlgo_RecognizeConvexHull::Perform()
 {
   // Clean up the result.
@@ -162,11 +181,11 @@ bool asiAlgo_RecognizeConvexHull::Perform()
 #endif
   }
 
+  const TopoDS_Shape& shape = m_aag->GetMasterShape();
+
   /* ===================
    *  Build convex hull.
    * =================== */
-
-  const TopoDS_Shape& shape = m_aag->GetMasterShape();
 
 #if defined COUT_DEBUG
   TIMER_NEW
@@ -182,6 +201,8 @@ bool asiAlgo_RecognizeConvexHull::Perform()
     m_progress.SendLogMessage(LogErr(Normal) << "Failed to build convex hull.");
     return false;
   }
+  //
+  m_hullMesh = hull;
 
 #if defined COUT_DEBUG
   TIMER_FINISH
@@ -226,10 +247,10 @@ bool asiAlgo_RecognizeConvexHull::Perform()
                                      : asiAlgo_SampleFace::PmcAlgo_Precise);
     sampleFace.SetSquare  (true);
     //
-    if ( !sampleFace.Perform(m_iGridPts) )
+    if ( !sampleFace.Perform(m_iGridPts, m_iGridPts, true, false) )
       continue;
 
-    Handle(asiAlgo_BaseCloud<double>) pts3d = sampleFace.GetResult3d();
+    Handle(asiAlgo_BaseCloud<double>) pts3d = sampleFace.GetPoints3d();
 
     // Add feature points complementary to the overlay grid.
     this->addFeaturePts(face, pts3d);
@@ -267,10 +288,10 @@ bool asiAlgo_RecognizeConvexHull::Perform()
     if ( numOk == numProbes )
       convexHullFaces.Add(f);
 
-    if (m_bCacheSampl)
+    if ( m_bCacheSampl )
     {
-      Handle(asiAlgo_AttrFaceUniformGrid) 
-        ug = new asiAlgo_AttrFaceUniformGrid(sampleFace.GetResult());
+      Handle(asiAlgo_AttrFaceUniformGrid)
+        ug = new asiAlgo_AttrFaceUniformGrid( sampleFace.GetResult() );
       //
       m_aag->SetNodeAttribute(f, ug);
     }
@@ -284,7 +305,6 @@ bool asiAlgo_RecognizeConvexHull::Perform()
   if ( toDraw )
   {
     m_plotter.REDRAW_POINTS("proj", projPts3d->GetCoordsArray(), Color_Violet);
-    m_plotter.REDRAW_TRIANGULATION("hull", hull, Color_Default, 1.0);
   }
 
   m_progress.SendLogMessage(LogInfo(Normal) << "Total number of points processed: %1."
