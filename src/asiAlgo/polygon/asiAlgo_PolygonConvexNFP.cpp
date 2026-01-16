@@ -38,7 +38,6 @@
 #include "asiAlgo_Timer.h"
 
 // Mobius includes
-#include <mobius/core_BBox2d.h>
 #include <mobius/cascade.h>
 
 // Standard includes
@@ -51,95 +50,6 @@
 
 using namespace asiAlgo::polygon;
 using namespace mobius;
-
-namespace
-{
-  //! Returns the UV coordinates in the XOY plane with `Z=0`.
-  gp_XYZ P3D(const t_uv& uv)
-  {
-    return gp_XYZ( uv.U(), uv.V(), 0. );
-  }
-
-  //! Computes the bounding box for two polygons.
-  t_bbox2d ComputeBbox(const t_ptr<geom_Polygon>& A,
-                       const t_ptr<geom_Polygon>& B)
-  {
-    t_bbox2d resBbox;
-
-    double A_uMin, A_uMax, A_vMin, A_vMax;
-    double B_uMin, B_uMax, B_vMin, B_vMax;
-    //
-    A->GetBounds(A_uMin, A_uMax, A_vMin, A_vMax);
-    B->GetBounds(B_uMin, B_uMax, B_vMin, B_vMax);
-
-    resBbox.Add(A_uMin, A_vMin);
-    resBbox.Add(A_uMax, A_vMax);
-    resBbox.Add(B_uMin, B_vMin);
-    resBbox.Add(B_uMax, B_vMax);
-
-    return resBbox;
-  }
-
-  //! Builds a convex hull around the two passed polygons.
-  bool ComputeConvexHull(const t_ptr<geom_Polygon>& A,
-                         const t_ptr<geom_Polygon>& B,
-                         t_ptr<geom_Polygon>&       res)
-  {
-    const std::vector<t_uv>& A_poles = A->GetPoles();
-    const std::vector<t_uv>& B_poles = B->GetPoles();
-
-    std::vector<gp_XY> pcloud, hull;
-    pcloud.reserve( A_poles.size() + B_poles.size() );
-    //
-    for ( const auto& pole : A_poles )
-      pcloud.push_back( gp_XY( pole.U(), pole.V() ) );
-    //
-    for ( const auto& pole : B_poles )
-      pcloud.push_back( gp_XY( pole.U(), pole.V() ) );
-
-    asiAlgo_QuickHull2d qHull;
-    //
-    if ( !qHull(pcloud, hull) )
-    {
-      return false;
-    }
-
-    // Make polygon.
-    std::vector<t_uv> chPoints;
-    chPoints.reserve( hull.size() );
-    //
-    for ( const auto& hullPt : hull )
-    {
-      chPoints.push_back( { hullPt.X(), hullPt.Y() } );
-    }
-
-    res = new geom_Polygon(chPoints);
-    return true;
-  }
-
-  //! Returns the area of the bounding box for two polygons.
-  double ComputeBboxArea(const t_ptr<geom_Polygon>& A,
-                         const t_ptr<geom_Polygon>& B)
-  {
-    t_bbox2d bbox = ComputeBbox(A, B);
-
-    return bbox.ComputeArea();
-  }
-
-  //! Returns the area of the convex hull for two polygons.
-  std::optional<double>
-    ComputeHullArea(const t_ptr<geom_Polygon>& A,
-                    const t_ptr<geom_Polygon>& B)
-  {
-    t_ptr<geom_Polygon> hull;
-    const bool isOk = ComputeConvexHull(A, B, hull);
-    //
-    if ( !isOk )
-      return std::nullopt;
-
-    return hull->ComputeArea(true);
-  }
-}
 
 //-----------------------------------------------------------------------------
 
@@ -202,7 +112,7 @@ bool ConvexNFP::OptimizePair(const t_ptr<geom_Polygon>& A,
 
       B->Move(B_transform, true);
 
-      const double area = *( ::ComputeHullArea(A, B) );
+      const double area = *( computeHullArea(A, B) );
       //
       if ( area < bestArea )
       {
@@ -250,7 +160,7 @@ bool ConvexNFP::OptimizePair(const t_ptr<geom_Polygon>& A,
 ConvexNFP::ConvexNFP(ActAPI_ProgressEntry progress,
                      ActAPI_PlotterEntry  plotter)
 //
-: ActAPI_IAlgorithm(progress, plotter)
+: BaseNFP(progress, plotter)
 {}
 
 //-----------------------------------------------------------------------------
@@ -390,34 +300,15 @@ bool ConvexNFP::computeEdgeOrdering(const t_ptr<geom_Polygon>& a,
     const t_uv& lastPole = NFP_poles[NFP_poles.size() - 1];
     t_uv        P        = lastPole + E_with_angles[k].uv;
 
-    /*if ( m_refShiftB.has_value() )
-    {
-      t_uv shift = B->GetPoles()[B_refIdx] + *m_refShiftB;
-      P += shift;
-    }*/
-
-    m_plotter.DRAW_VECTOR_AT( ::P3D(lastPole),
-                              ::P3D(E_with_angles[k].uv),
+    m_plotter.DRAW_VECTOR_AT( p3d(lastPole),
+                              p3d(E_with_angles[k].uv),
                               E_with_angles[k].isA ? Color_Red : Color_Green,
                               t_asciiString("E") + E_with_angles[k].angleDeg );
 
     NFP_poles.push_back(P);
   }
 
-  ///
-  //t_uv shift = B->GetRefPoint() - B->GetPoles()[B_refIdx];
-  ////
-  //for ( auto& nfpPole : NFP_poles )
-  //  nfpPole += shift;
-  ///
-
   nfp = new geom_Polygon(NFP_poles);
-
-  // Make sure to align `NFP` with `A`.
-  const size_t NFP_refIdx = nfp->GetMaxUPoleIdx();
-  //
-  t_uv T = A->GetPoles()[A_refIdx] - nfp->GetPoles()[NFP_refIdx];
-  //
 
   return true;
 }

@@ -34,13 +34,8 @@
 
 // OpenCascade includes
 #include <BRep_Builder.hxx>
-#include <BRepBuilderAPI_MakeEdge.hxx>
 #include <BRepBuilderAPI_MakeFace.hxx>
 #include <BRepBuilderAPI_MakePolygon.hxx>
-#include <BRepBuilderAPI_MakeVertex.hxx>
-#include <BRepBuilderAPI_MakeWire.hxx>
-#include <BRepTools.hxx>
-#include <TopoDS_Edge.hxx>
 
 using namespace asiAlgo::polygon;
 using namespace mobius;
@@ -65,32 +60,6 @@ namespace
       NFP->Move(uv);
     }
   };
-
-  //! Evaluates the passed two-dimensional point in the XOY plane.
-  gp_XYZ p3d(const std::optional<t_uv>& uv)
-  {
-    return gp_XYZ( uv->U(), uv->V(), 0. );
-  }
-
-  //! Evaluates the passed two-dimensional point in the XOY plane.
-  gp_XYZ p3d(const t_uv& uv)
-  {
-    return gp_XYZ( uv.U(), uv.V(), 0. );
-  }
-
-  //! Returns the area of the convex hull for two polygons.
-  std::optional<double>
-    ComputeHullArea(const t_ptr<geom_Polygon>& A,
-                    const t_ptr<geom_Polygon>& B)
-  {
-    t_ptr<geom_Polygon> hull;
-    const bool isOk = ComputeConvexHull(A, B, hull);
-    //
-    if ( !isOk )
-      return std::nullopt;
-
-    return hull->ComputeArea(true);
-  }
 }
 
 //-----------------------------------------------------------------------------
@@ -147,48 +116,32 @@ bool DecompNFP::OptimizePair(const t_ptr<geom_Polygon>& A,
 
     B->Move(B_transform, true);
 
-    const double area = *( ::ComputeHullArea(A, B) );
+    const double area = *( computeHullArea(A, B) );
     //
     if ( area < bestArea )
-      {
-        bestArea = area;
-        bestA    = A->Copy();
-        bestB    = B->Copy();
-      }
-
-      /*if ( !plotter.Access().IsNull() )
-      {
-        t_asciiString B_name = "B_moved_";
-        B_name += "pairArea";
-        B_name += area;
-
-        plotter.DRAW_SHAPE(cascade::GetOpenCascadeFace(B),
-                           Color_Blue, 1, true, B_name);
-      }*/
-
-      //
-      //m_plotter.REDRAW_POINT("B_moved_anchor",
-      //                      ::P3D( B->GetPoles()[B_refIdx] ),
-      //                        Color_Green);
-
-      B->Move( B_transform.Inverted(), true );
-    }
-
-    nextAngleDeg += stepAngleDeg;
-    //
-    if ( nextAngleDeg > 360. )
     {
-      stop = true;
-      continue;
+      bestArea = area;
+      bestA    = A->Copy();
+      bestB    = B->Copy();
     }
+
+    /*if ( !plotter.Access().IsNull() )
+    {
+      t_asciiString B_name = "B_moved_";
+      B_name += "pairArea";
+      B_name += area;
+
+      plotter.DRAW_SHAPE(cascade::GetOpenCascadeFace(B),
+                          Color_Blue, 1, true, B_name);
+    }*/
+
+    B->Move( B_transform.Inverted(), true );
   }
-  while ( !stop );
 
   resA = bestA;
   resB = bestB;
 
   return true;
-  return false;
 }
 
 //-----------------------------------------------------------------------------

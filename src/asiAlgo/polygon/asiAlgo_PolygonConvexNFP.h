@@ -31,7 +31,7 @@
 #pragma once
 
 // asiAlgo includes
-#include "asiAlgo.h"
+#include "asiAlgo_PolygonBaseNFP.h"
 
 // Active Data includes
 #include <ActAPI_IAlgorithm.h>
@@ -55,7 +55,7 @@ namespace polygon
 //! \ingroup ASI_MODELING
 //!
 //! No-fit polygon algorithm for convex shapes.
-class ConvexNFP : public ActAPI_IAlgorithm
+class ConvexNFP : public BaseNFP
 {
 public:
 
@@ -114,23 +114,6 @@ protected:
     computeMinkowski(const mobius::t_ptr<mobius::geom_Polygon>& a,
                      const mobius::t_ptr<mobius::geom_Polygon>& b,
                      mobius::t_ptr<mobius::geom_Polygon>&       nfp) const;
-
-//public:
-//
-//  void SetReferenceVectorA(const std::optional<mobius::t_uv>& shift)
-//  {
-//    m_refShiftA = shift;
-//  }
-//
-//  void SetReferenceVectorB(const std::optional<mobius::t_uv>& shift)
-//  {
-//    m_refShiftB = shift;
-//  }
-
-//protected:
-//
-//  std::optional<mobius::t_uv> m_refShiftA;
-//  std::optional<mobius::t_uv> m_refShiftB;
 
 };
 

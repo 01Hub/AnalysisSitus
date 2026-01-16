@@ -32,6 +32,7 @@
 
 // asiAlgo includes
 #include "asiAlgo_JsonDict.h"
+#include "asiAlgo_PolygonBaseNFP.h"
 
 // Active Data includes
 #include <ActAPI_IAlgorithm.h>
@@ -58,7 +59,7 @@ namespace polygon
 //! are not necessarily convex.
 //!
 //! The implementation is based on convex decomposition of polygons.
-class DecompNFP : public ActAPI_IAlgorithm
+class DecompNFP : public BaseNFP
 {
   // OCCT RTTI
   DEFINE_STANDARD_RTTI_INLINE(DecompNFP, ActAPI_IAlgorithm)
@@ -121,8 +122,8 @@ public:
   DecompNFP(ActAPI_ProgressEntry progress = nullptr,
             ActAPI_PlotterEntry  plotter  = nullptr)
   //
-  : ActAPI_IAlgorithm (progress, plotter),
-    m_fuseAlgo        (FuseAlgo_Boolean)
+  : BaseNFP    (progress, plotter),
+    m_fuseAlgo (FuseAlgo_Boolean)
   {}
 
 public:

@@ -1,7 +1,7 @@
 //-----------------------------------------------------------------------------
-// Created on: 19 December 2025
+// Created on: 16 January 2026
 //-----------------------------------------------------------------------------
-// Copyright (c) 2025-present, Quaoar Studio LLC
+// Copyright (c) 2026-present, Quaoar Studio LLC
 // All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
@@ -37,6 +37,7 @@
 #include <ActAPI_IAlgorithm.h>
 
 // Mobius includes
+#include <mobius/core_BBox2d.h>
 #include <mobius/geom_Polygon.h>
 
 // Standard includes
@@ -54,83 +55,46 @@ namespace polygon
 
 //! \ingroup ASI_MODELING
 //!
-//! No-fit polygon algorithm for convex shapes.
-class ConvexNFP : public ActAPI_IAlgorithm
+//! Base class for no-fit polygon algorithms.
+class BaseNFP : public ActAPI_IAlgorithm
 {
-public:
-
-  //! Finds an optimal complementary part for the given one.
-  //! \param[in]  A            the part in question.
-  //! \param[in]  stepAngleDeg the angular increment for the complementary part.
-  //! \param[out] resA         the optimization outcome (A).
-  //! \param[out] resB         the optimization outcome (B).
-  //! \param[in]  progress     the progress notifier.
-  //! \param[in]  plotter      the imperative plotter.
-  //! \return true in the case of success, false -- otherwise.
-  asiAlgo_EXPORT static bool
-    OptimizePair(const mobius::t_ptr<mobius::geom_Polygon>& A,
-                 const double                               stepAngleDeg,
-                 mobius::t_ptr<mobius::geom_Polygon>&       resA,
-                 mobius::t_ptr<mobius::geom_Polygon>&       resB,
-                 ActAPI_ProgressEntry                       progress = nullptr,
-                 ActAPI_PlotterEntry                        plotter  = nullptr);
-
 public:
 
   //! Ctor.
   asiAlgo_EXPORT
-    ConvexNFP(ActAPI_ProgressEntry progress = nullptr,
-              ActAPI_PlotterEntry  plotter  = nullptr);
-
-public:
-
-  //! Computes the no-fit polygon for the fixed polygon `a` and
-  //! the movable polygon `b`.
-  //! \param[in]  a         the first (fixed) polygon.
-  //! \param[in]  b         the second (sliding) polygon.
-  //! \param[out] nfp       the constructed no-fit polygon.
-  //! \param[in]  minkowski the Boolean flag that enables Minkowski summation
-  //!                       instead of edge ordering algorithm.
-  //! \param[in]  animate   the Boolean flag that indicates whether to
-  //!                       animate the resulting orbiting process.
-  //! \param[in]  sleep     the millisecond pause between animation frames.
-  //! \return true in the case of success, false -- otherwise.
-  asiAlgo_EXPORT bool
-    operator()(const mobius::t_ptr<mobius::geom_Polygon>& a,
-               const mobius::t_ptr<mobius::geom_Polygon>& b,
-               mobius::t_ptr<mobius::geom_Polygon>&       nfp,
-               const bool                                 minkowski,
-               const bool                                 animate,
-               const int                                  sleep = 0) const;
+    BaseNFP(ActAPI_ProgressEntry progress = nullptr,
+            ActAPI_PlotterEntry  plotter  = nullptr);
 
 protected:
 
-  asiAlgo_EXPORT bool
-    computeEdgeOrdering(const mobius::t_ptr<mobius::geom_Polygon>& a,
-                        const mobius::t_ptr<mobius::geom_Polygon>& b,
-                        mobius::t_ptr<mobius::geom_Polygon>&       nfp) const;
+  //! Returns the UV coordinates in the XOY plane with `Z=0`.
+  asiAlgo_EXPORT static gp_XYZ
+    p3d(const mobius::t_uv& uv);
 
-  asiAlgo_EXPORT bool
-    computeMinkowski(const mobius::t_ptr<mobius::geom_Polygon>& a,
-                     const mobius::t_ptr<mobius::geom_Polygon>& b,
-                     mobius::t_ptr<mobius::geom_Polygon>&       nfp) const;
+  //! Evaluates the passed two-dimensional point in the XOY plane.
+  asiAlgo_EXPORT static gp_XYZ
+    p3d(const std::optional<mobius::t_uv>& uv);
 
-//public:
-//
-//  void SetReferenceVectorA(const std::optional<mobius::t_uv>& shift)
-//  {
-//    m_refShiftA = shift;
-//  }
-//
-//  void SetReferenceVectorB(const std::optional<mobius::t_uv>& shift)
-//  {
-//    m_refShiftB = shift;
-//  }
+  //! Builds a convex hull around the two passed polygons.
+  asiAlgo_EXPORT static bool
+    computeConvexHull(const mobius::t_ptr<mobius::geom_Polygon>& A,
+                      const mobius::t_ptr<mobius::geom_Polygon>& B,
+                      mobius::t_ptr<mobius::geom_Polygon>&       res);
 
-//protected:
-//
-//  std::optional<mobius::t_uv> m_refShiftA;
-//  std::optional<mobius::t_uv> m_refShiftB;
+  //! Returns the area of the bounding box for two polygons.
+  asiAlgo_EXPORT static double
+    computeBboxArea(const mobius::t_ptr<mobius::geom_Polygon>& A,
+                    const mobius::t_ptr<mobius::geom_Polygon>& B);
+
+  //! Returns the area of the convex hull for two polygons.
+  asiAlgo_EXPORT static std::optional<double>
+    computeHullArea(const mobius::t_ptr<mobius::geom_Polygon>& A,
+                    const mobius::t_ptr<mobius::geom_Polygon>& B);
+
+  //! Computes the bounding box for two polygons.
+  asiAlgo_EXPORT static mobius::t_bbox2d
+    computeBbox(const mobius::t_ptr<mobius::geom_Polygon>& A,
+                const mobius::t_ptr<mobius::geom_Polygon>& B);
 
 };
 
