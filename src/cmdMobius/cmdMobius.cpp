@@ -81,6 +81,8 @@
 #include <Intf_Polygon2d.hxx>
 #include <TopExp_Explorer.hxx>
 
+#define SimplificationDist 1.
+
 using namespace asiAlgo;
 
 typedef std::unordered_set<int> t_domain;
@@ -3282,6 +3284,79 @@ int MOBIUS_POLY_DecompNFP(const Handle(asiTcl_Interp)& interp,
 #endif
 }
 
+//-----------------------------------------------------------------------------
+
+int MOBIUS_POLY_DecompNFPOpt(const Handle(asiTcl_Interp)& interp,
+                             int                          argc,
+                             const char**                 argv)
+{
+#if defined USE_MOBIUS
+  TopoDS_Face faceA = ::GetSelectedFace(interp, "fid", argc, argv);
+
+  // Initial angle of A.
+  double initAngDeg = 0.;
+  //
+  interp->GetKeyValue(argc, argv, "initAng", initAngDeg);
+
+  // Diagnostic draw.
+  const bool doDraw = interp->HasKeyword(argc, argv, "draw");
+
+  // Get polygon A.
+  t_ptr<geom_Polygon>
+    A = ::ConvertFaceToPolygon( TopoDS::Face( faceA.Oriented(TopAbs_FORWARD) ),
+                                interp->GetProgress() );
+  //
+  A = A->CopyRotated(initAngDeg);
+  ////
+  //t_uv T = A->GetPoles()[ A->GetMinUPoleIdx() ];
+  //T = T.Inverted();
+  ////
+  //A->Move(T);
+
+  // Simplify the input polygon to avoid NFP running forever.
+  A = A->Simplify(SimplificationDist);
+
+  interp->GetPlotter().REDRAW_SHAPE("A",
+                                     cascade::GetOpenCascadeFace(A),
+                                     Color_DarkGray, 1, true);
+
+  TIMER_NEW
+  TIMER_GO
+
+  t_ptr<geom_Polygon> optA, optB;
+
+  // Compute complementary polygon.
+  if ( !polygon::DecompNFP::OptimizePair( A,
+                                          optA,
+                                          optB,
+                                          interp->GetProgress(),
+                                          doDraw ? interp->GetPlotter() : nullptr ) )
+  {
+    PRINT_ERROR("Failed to compute a complementary polygon via NFP.");
+    return TCL_ERROR;
+  }
+
+  TIMER_FINISH
+  TIMER_COUT_RESULT_NOTIFIER(interp->GetProgress(), "Build complementary polygon")
+
+  interp->GetPlotter().REDRAW_SHAPE("optA",
+                                     cascade::GetOpenCascadeFace(optA),
+                                     Color_White, 1, true);
+
+  interp->GetPlotter().REDRAW_SHAPE("optB",
+                                     cascade::GetOpenCascadeFace(optB),
+                                     Color_Green, 1, true);
+
+  return TCL_OK;
+#else
+  (void) argc;
+  (void) argv;
+
+  interp->GetProgress().SendLogMessage(LogErr(Normal) << "Mobius is not available.");
+
+  return TCL_ERROR;
+#endif
+}
 
 //-----------------------------------------------------------------------------
 
@@ -3642,6 +3717,14 @@ void cmdMobius::Factory(const Handle(asiTcl_Interp)&      interp,
     "\t Builds decomposition-based NFP for the active polygon with (rotated) itself or another polygon.",
     //
     __FILE__, group, MOBIUS_POLY_DecompNFP);
+
+  //-------------------------------------------------------------------------//
+  interp->AddCommand("poly-decomp-nfp-opt",
+    //
+    "poly-decomp-nfp-opt -fid <fid> [-draw] [-initAng <angDeg>]\n"
+    "\t Builds an optimal complement for the passed polygon assuming it's a concave one.",
+    //
+    __FILE__, group, MOBIUS_POLY_DecompNFPOpt);
 
   //-------------------------------------------------------------------------//
   interp->AddCommand("poly-animate-nfp",

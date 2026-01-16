@@ -74,7 +74,7 @@ bool DecompNFP::OptimizePair(const t_ptr<geom_Polygon>& A,
   t_ptr<geom_Polygon> bestA, bestB;
 
   // NFP algorithm.
-  DecompNFP computeNFP(progress, plotter);
+  DecompNFP computeNFP(progress, nullptr);
 
   // Let B be a flipped copy of A.
   t_ptr<geom_Polygon> B = A->CopyRotated(180);
@@ -85,7 +85,7 @@ bool DecompNFP::OptimizePair(const t_ptr<geom_Polygon>& A,
   // Build NFP for A and B.
   t_ptr<geom_Polygon> NFP_AB;
   //
-  if ( !computeNFP(A, B, NFP_AB, true, false) )
+  if ( !computeNFP(A, B, NFP_AB, false) )
   {
     progress.SendLogMessage(LogErr(Normal) << "Failed to compute NFP for the "
                                               "polygon A and its flipped copy B.");
@@ -291,23 +291,6 @@ bool DecompNFP::operator()(const t_ptr<geom_Polygon>& a,
     bbuilder.Add(comp, cell.NFPF);
   }
 
-  // Generate meshes.
-  {
-    asiAlgo_MeshInfo meshInfo;
-
-    const double linDefl = asiAlgo_MeshGen::AutoSelectLinearDeflection(comp);
-    const double angDefl = asiAlgo_MeshGen::AutoSelectAngularDeflection(comp);
-
-    if ( !asiAlgo_MeshGen::DoNative(comp,
-                                    linDefl,
-                                    angDefl,
-                                    meshInfo) )
-    {
-      m_progress.SendLogMessage(LogErr(Normal) << "Failed to mesh NFP cells.");
-      return false;
-    }
-  }
-
   ///
   //m_plotter.DRAW_SHAPE(comp, "comp");
   //return true;
@@ -337,6 +320,23 @@ bool DecompNFP::operator()(const t_ptr<geom_Polygon>& a,
 
   if ( m_fuseAlgo == FuseAlgo_Outliner )
   {
+    // Generate meshes for DHLR.
+    {
+      asiAlgo_MeshInfo meshInfo;
+
+      const double linDefl = asiAlgo_MeshGen::AutoSelectLinearDeflection(comp);
+      const double angDefl = asiAlgo_MeshGen::AutoSelectAngularDeflection(comp);
+
+      if ( !asiAlgo_MeshGen::DoNative(comp,
+                                      linDefl,
+                                      angDefl,
+                                      meshInfo) )
+      {
+        m_progress.SendLogMessage(LogErr(Normal) << "Failed to mesh NFP cells.");
+        return false;
+      }
+    }
+
     TIMER_NEW
     TIMER_GO
 

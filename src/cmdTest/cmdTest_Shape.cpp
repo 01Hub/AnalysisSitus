@@ -241,10 +241,12 @@ int TEST_CheckAABBOfShape(const Handle(asiTcl_Interp)& interp,
        abs(yDim - dim[1]) >= tolerance ||
        abs(zDim - dim[2]) >= tolerance )
   {
-    interp->GetProgress().SendLogMessage(LogErr(Normal) << "Real xDim = '%1'. Real yDim = '%2'. Real zDim = '%3'"
-                                                        << dim[0]
-                                                        << dim[1]
-                                                        << dim[2]);
+    PRINT_ERROR("\n"
+                "set xDim     %1\n"
+                "set yDim     %2\n"
+                "set zDim     %3"
+               << dim[0] << dim[1] << dim[2]);
+    //
     return TCL_OK;
   }
 

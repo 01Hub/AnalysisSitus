@@ -123,7 +123,7 @@ public:
             ActAPI_PlotterEntry  plotter  = nullptr)
   //
   : BaseNFP    (progress, plotter),
-    m_fuseAlgo (FuseAlgo_Boolean)
+    m_fuseAlgo (FuseAlgo_Clipper)
   {}
 
 public:

@@ -152,7 +152,7 @@
 <h2 id="toc-cnc-free-flat">Free flat milling</h2>
 
 <p>
-  A free-flat face (FFF) is a planar feature face having all convex connections to other CAD faces. We call it "free" to emphasize that such faces do not pose any local restrictions on how they are approached. Such faces can be machined either by side milling or by (flat) face milling. Free flat faces are rendered in light-green color in the viewer of Analysis Situs, so you can quickly see them.
+  A free-flat face (FFF) is a planar feature face having all convex connections to other CAD faces. We call it "free" to emphasize that such faces do not pose any local restrictions on how they are approached. Such faces can be machined either by side milling or by (flat) face milling. Free flat faces are rendered in light-green color in the viewer of Analysis Situs, so you can quickly see them. See <a href="features_cnc-free-flat.html">detailed documentation</a>.
 </p>
 
 <div align="center"><a href="../imgs/ext/cnc-milling_10.png"><img src="../imgs/ext/cnc-milling_10.png" width="50%"/></a></div>
@@ -160,7 +160,7 @@
 <h2 id="toc-cnc-side-milling">Side milling</h2>
 
 <p>
-  Side milled features correspond to the round faces represented with cylinders or generalized cylinders (surfaces of linear extrusion). Such faces are supposed to be finished by side of a mill.
+  Side milled features correspond to the round faces represented with cylinders or generalized cylinders (surfaces of linear extrusion). Such faces are supposed to be finished by the side of a mill. See <a href="features_cnc-side-milling.html">detailed documentation</a>.
 </p>
 
 <div align="center"><a href="../imgs/ext/cnc-milling_07.png"><img src="../imgs/ext/cnc-milling_07.png" width="50%"/></a></div>
@@ -168,13 +168,13 @@
 <h2 id="toc-cnc-end-milling">End milling</h2>
 
 <p>
-  TODO
+  End-milled faces are surfaces machined by the flat end of a milling tool. This category includes free flat faces when they are chosen to be face-milled, as well as bottom faces of prismatic contours. Each end-milled face has properties such as filled area, maximum length and width, outer contour length (for toolpath estimation), and normal axis direction.
 </p>
 
 <h2 id="toc-cnc-contour-milling">Prismatic contour milling</h2>
 
 <p>
-  A prismatic contour is a generalization of a pocket feature. This feature is composed of an optional bottom face and a series of walls perpendicular to that (possibly virtual) bottom. It is assumed that the wall faces are side milled. This feature also consumes fillets and rounds if they can be side milled.
+  A prismatic contour is a generalization of a pocket feature. This feature is composed of an optional bottom face and a series of walls perpendicular to that (possibly virtual) bottom. It is assumed that the wall faces are side milled. This feature also consumes fillets and rounds if they can be side milled. See <a href="features_cnc-prismatic.html">detailed documentation</a>.
 </p>
 
 <div align="center"><a href="../imgs/ext/cnc-milling_05.png"><img src="../imgs/ext/cnc-milling_05.png" width="50%"/></a></div>
@@ -182,7 +182,7 @@
 <h2 id="toc-cnc-shoulder-milling">Shoulder milling</h2>
 
 <p>
-  A shoulder is a specific kind of contour milling feature. This feature consists of two mutually perpendicular sides and does not provide any fixed milling direction. Another distinctive property of a shoulder is its openness, which should put less constraint on the required tooling.
+  A shoulder is a specific kind of contour milling feature. This feature consists of two mutually perpendicular sides and does not provide any fixed milling direction. Another distinctive property of a shoulder is its openness, which should put less constraint on the required tooling. See <a href="features_cnc-shoulders.html">detailed documentation</a>.
 </p>
 
 <div align="center"><a href="../imgs/ext/cnc-milling_04.png"><img src="../imgs/ext/cnc-milling_04.png" width="50%"/></a></div>
@@ -190,7 +190,7 @@
 <h2 id="toc-cnc-fillet-chains">Fillet chains</h2>
 
 <p>
-  Fillet chains that are not accommodated into other features are reported separately. Fillet chains that can be manufactured together with milled contours are reported as subfeatures of contours.
+  Fillet chains (blend chains) are sequences of connected cylindrical or toroidal fillet faces grouped by radius and convexity. Chains not accommodated into other features are reported separately; those that can be manufactured together with milled contours are reported as subfeatures. See <a href="features_cnc-fillet-chains.html">detailed documentation</a>.
 </p>
 
 <div align="center"><a href="../imgs/ext/cnc-milling_06.png"><img src="../imgs/ext/cnc-milling_06.png" width="50%"/></a></div>
@@ -198,25 +198,25 @@
 <h2 id="toc-cnc-chamfer-chains">Chamfer chains</h2>
 
 <p>
-  TODO
+  Chamfer chains are sequences of connected planar inclined faces that remove material at a specific angle. Unlike fillets, chamfers are flat surfaces characterized by angle and width rather than radius. Chains are grouped by convexity and approach direction. See <a href="features_cnc-chamfer-chains.html">detailed documentation</a>.
 </p>
 
 <h2 id="toc-cnc-modeled-threads">Modeled threads</h2>
 
 <p>
-  TODO
+  Modeled threads are helical features explicitly represented in CAD geometry (as opposed to cosmetic threads). The algorithm identifies minor and major cylindrical surfaces connected by helical B-spline flank faces, extracting pitch, diameters, and length. Threads can be internal (tapped holes) or external (bolts). See <a href="features_cnc-modeled-threads.html">detailed documentation</a>.
 </p>
 
 <h2 id="toc-cnc-engravings">Engravings</h2>
 
 <p>
-  TODO
+  Engravings are shallow recessed features typically used for text, logos, or markings. Each engraving consists of a bottom face, an owner face (the surface it is cut into), wall faces contouring the bottom, and a measured depth. These features are recognized separately from deeper pockets due to their distinct manufacturing requirements.
 </p>
 
 <h2 id="toc-cnc-shafts">Shafts</h2>
 
 <p>
-  TODO
+  Shafts are external cylindrical protrusions characterized by diameter, length, and axis direction. These features represent turned or milled cylindrical sections that may require specific tooling or fixturing considerations during manufacturing.
 </p>
 
 <!-- [END] contents -->
