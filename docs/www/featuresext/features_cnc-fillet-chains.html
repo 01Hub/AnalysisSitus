@@ -1,0 +1,390 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+ <head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <title>Analysis Situs: Fillet Chains Recognition</title>
+  <link rel="shortcut icon" type="image/png" href="../imgs/favicon.png"/>
+  <link rel="stylesheet" type="text/css" href="../css/situ-main-style.css">
+
+  <!-- [begin] Global site tag (gtag.js) - Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-112292727-2"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'UA-112292727-2');
+  </script>
+  <!-- [end] Google Analytics -->
+
+  <!--
+    Quick navigation script. Use a div with "toc-panel" class having a
+    nested div with "toc" id to place the navigation panel.
+  -->
+  <script src="../js/jquery-3.5.1.min.js"></script>
+  <script src="../js/toc.js"></script>
+
+  <!-- [begin] Code highlight -->
+  <link rel="stylesheet" href="../css/highlight.min.css">
+  <script src="../js/highlight.min.js"></script>
+  <!-- [end] Code highlight -->
+
+  <!-- [begin] Pseudocode -->
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
+          integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
+          crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+        tex2jax: {
+            inlineMath: [['$','$'], ['\\(','\\)']],
+            displayMath: [['$$','$$'], ['\\[','\\]']],
+            processEscapes: true,
+            processEnvironments: true,
+        }
+    });
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pseudocode@latest/build/pseudocode.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/pseudocode@latest/build/pseudocode.min.js"></script>
+  <!-- [end] Pseudocode -->
+
+</head>
+<body>
+
+<a name="top"></a> <!-- anchor for 'back to top' link -->
+<table width="100%"><tr><td>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td align="left" class="header">
+    <span class="header-logo"><a href="../index.html" class="header-href">Analysis&nbsp;Situs</a></span>
+    &nbsp;
+    ./<a class="header-href" href="../featuresext.html">extensions</a>/Fillet Chains Recognition
+  </td>
+</tr>
+</table>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td class="header-menu"><a href="../get_started.html">Get started</a></td>
+  <td class="header-menu">
+    <div class="dropdown">
+      <button class="dropbtn">Features &rarr;</button>
+      <div class="dropdown-content">
+        <a href="../features.html">Open source</a>
+        <a href="../featuresext.html">Commercial</a>
+      </div>
+    </div>
+  </td>
+  <td class="header-menu"><a href="http://analysissitus.org/forum/index.php">Forum</a></td>
+  <td class="header-menu"><a href="../contact_us.html">Contact us</a></td>
+</tr>
+</table>
+</td></tr></table>
+
+<div class="content-body">
+<!-- [BEGIN] contents -->
+
+<h1 id="toc-fillets">Fillet Chains Recognition</h1>
+
+<div class="toc-panel"><div id="toc"></div></div>
+
+<h2 id="toc-fillets-overview">Overview</h2>
+
+<p>
+  Fillet chains (also called blend chains) are sequences of connected fillet faces that can be machined in a single pass. The Analysis Situs SDK recognizes fillet chains and groups them by radius and convexity, extracting properties relevant for toolpath planning and tool selection.
+</p>
+
+<p>
+  Unlike generic blend recognition that simply identifies fillet surfaces, the CNC-oriented fillet chain recognition produces groups of faces suitable for manufacturing. Each chain corresponds to a single machining operation with consistent radius and convexity throughout.
+</p>
+
+<div align="center"><a href="../imgs/ext/cnc-milling_06.png"><img src="../imgs/ext/cnc-milling_06.png" width="50%"/></a></div>
+
+<h2 id="toc-fillets-concepts">Key concepts</h2>
+
+<p>
+  A fillet chain has the following characteristics:
+</p>
+
+<ul>
+  <li class="fancy_ul_item"><strong>Constant radius:</strong> All faces in a chain have the same blend radius (within tolerance).</li>
+  <li class="fancy_ul_item"><strong>Uniform convexity:</strong> All faces are either convex (external rounds) or concave (internal fillets).</li>
+  <li class="fancy_ul_item"><strong>Connectivity:</strong> Faces in a chain are topologically connected through shared edges.</li>
+  <li class="fancy_ul_item"><strong>Planarity (optional):</strong> Chains can be further grouped by coplanarity for specific machining strategies.</li>
+</ul>
+
+<h2 id="toc-fillets-convexity">Convexity</h2>
+
+<p>
+  The convexity of a fillet chain determines its machining characteristics:
+</p>
+
+<ul>
+  <li class="fancy_ul_item"><strong>Convex (rounds):</strong> External blend surfaces that round off sharp edges. These are typically machined with a ball-end mill or corner-rounding tool.</li>
+  <li class="fancy_ul_item"><strong>Concave (fillets):</strong> Internal blend surfaces at inside corners. These require a tool with radius less than or equal to the fillet radius.</li>
+</ul>
+
+<p>
+  Concave fillet chains are particularly important for tool selection, as the fillet radius determines the minimum corner radius achievable with standard tooling.
+</p>
+
+<h2 id="toc-fillets-algorithm">Algorithm</h2>
+
+<p>
+  The fillet chain recognition proceeds in multiple stages:
+</p>
+
+<ul>
+  <li class="fancy_ul_item"><strong>Blend detection:</strong> Identify all blend faces using the open-source <span class="code-inline"><a href="../commands.html#recognize-blends">recognize-blends</a></span> algorithm.</li>
+  <li class="fancy_ul_item"><strong>Radius grouping:</strong> Group connected blend faces by their radius values (within a configurable tolerance).</li>
+  <li class="fancy_ul_item"><strong>Vexity splitting:</strong> Split chains at points where convexity changes from convex to concave or vice versa.</li>
+  <li class="fancy_ul_item"><strong>Planar grouping (optional):</strong> Further split chains at points where the blend axis direction changes significantly.</li>
+  <li class="fancy_ul_item"><strong>Property extraction:</strong> Compute total length, cross-edge length, and machining approaches for each chain.</li>
+</ul>
+
+<h2 id="toc-fillets-approaches">Machining approaches</h2>
+
+<p>
+  Each fillet chain can have multiple valid machining approaches. An approach defines how a tool can access and machine the fillet surface:
+</p>
+
+<ul>
+  <li class="fancy_ul_item"><strong>Axis direction:</strong> The tool approach direction (milling axis) for this machining strategy.</li>
+  <li class="fancy_ul_item"><strong>Angle (for chamfers):</strong> If the chain is actually a chamfer rather than a fillet, the chamfer angle is recorded.</li>
+</ul>
+
+<p>
+  Multiple approaches allow downstream CAM systems to select the most efficient strategy based on machine configuration and existing setups.
+</p>
+
+<h2 id="toc-fillets-json">JSON output</h2>
+
+<p>
+  Fillet chains appear in two locations in the JSON output:
+</p>
+
+<ul>
+  <li class="fancy_ul_item">As standalone features in the <span class="code-inline">blendChains</span> array (for fillets not part of other features).</li>
+  <li class="fancy_ul_item">As sub-features in the <span class="code-inline">filletChains</span> array within <a href="features_cnc-prismatic.html">prismatic contour</a> configurations (for transition fillets).</li>
+</ul>
+
+<p>
+  Each fillet chain object contains the following properties:
+</p>
+
+<table class="fancy">
+  <tr class="fancy">
+    <th class="fancy">Property</th>
+    <th class="fancy">Type</th>
+    <th class="fancy">Description</th>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">faceIds</span></td>
+    <td class="fancy">array</td>
+    <td class="fancy">IDs of all faces belonging to this fillet chain.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">totalLength</span></td>
+    <td class="fancy">double</td>
+    <td class="fancy">Total length of the fillet chain along its path. May be <span class="code-inline">null</span> if not computed.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">radius</span></td>
+    <td class="fancy">double</td>
+    <td class="fancy">The blend radius of all faces in the chain. May be <span class="code-inline">null</span> for variable-radius blends.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">convex</span></td>
+    <td class="fancy">boolean</td>
+    <td class="fancy">Indicates whether this chain is convex (<span class="code-inline">true</span>) or concave (<span class="code-inline">false</span>). May be <span class="code-inline">null</span> if uncertain.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">contourLength</span></td>
+    <td class="fancy">double</td>
+    <td class="fancy">Cross-edge length (the extent of the fillet perpendicular to the chain direction). May be <span class="code-inline">null</span>.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">approaches</span></td>
+    <td class="fancy">array</td>
+    <td class="fancy">Array of valid machining approaches for this chain.</td>
+  </tr>
+</table>
+
+<h2 id="toc-fillets-approaches-json">Approach properties</h2>
+
+<p>
+  Each approach in the <span class="code-inline">approaches</span> array contains:
+</p>
+
+<table class="fancy">
+  <tr class="fancy">
+    <th class="fancy">Property</th>
+    <th class="fancy">Type</th>
+    <th class="fancy">Description</th>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">axis</span></td>
+    <td class="fancy">array[3]</td>
+    <td class="fancy">The tool approach direction (milling axis) for this strategy.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">angle</span></td>
+    <td class="fancy">double</td>
+    <td class="fancy">For chamfer chains, the chamfer angle in degrees. <span class="code-inline">null</span> for true fillets.</td>
+  </tr>
+</table>
+
+<p>
+  The following JSON snippet shows a recognized fillet chain:
+</p>
+
+<pre class="code">
+"blendChains": [
+  {
+    "faceIds": [21, 22, 23],
+    "totalLength": 75.4,
+    "radius": 3.0,
+    "convex": false,
+    "contourLength": 4.71,
+    "approaches": [
+      {
+        "axis": [0, 0, -1],
+        "angle": null
+      }
+    ]
+  }
+]
+</pre>
+
+<h2 id="toc-fillets-transition">Transition fillets</h2>
+
+<p>
+  Fillets that connect pocket walls to bottom faces are called transition fillets. These are reported within <a href="features_cnc-prismatic.html">prismatic contour</a> features rather than as standalone blend chains:
+</p>
+
+<pre class="code">
+"configurations": [
+  {
+    "walls": [...],
+    "bottomFaces": [...],
+    "filletChains": [
+      {
+        "faceIds": [15, 16],
+        "totalLength": 31.4,
+        "radius": 2.0,
+        "convex": false,
+        "contourLength": 3.14
+      }
+    ]
+  }
+]
+</pre>
+
+<p>
+  Transition fillets are important for determining the minimum tool corner radius required to machine a pocket.
+</p>
+
+<h2 id="toc-fillets-vs-chamfers">Fillets vs. chamfers</h2>
+
+<p>
+  The recognition distinguishes between fillets and chamfers:
+</p>
+
+<table class="fancy">
+  <tr class="fancy">
+    <th class="fancy">Characteristic</th>
+    <th class="fancy">Fillet</th>
+    <th class="fancy">Chamfer</th>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy">Surface type</td>
+    <td class="fancy">Cylindrical or toroidal</td>
+    <td class="fancy">Planar (inclined)</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy">Key property</td>
+    <td class="fancy">Radius</td>
+    <td class="fancy">Angle and width</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy">JSON array</td>
+    <td class="fancy"><span class="code-inline">blendChains</span></td>
+    <td class="fancy"><span class="code-inline">chamferChains</span></td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy">Typical tooling</td>
+    <td class="fancy">Ball-end mill, corner-rounding cutter</td>
+    <td class="fancy">Chamfer mill, spot drill</td>
+  </tr>
+</table>
+
+<p>
+  Chamfer chains are reported in a separate <span class="code-inline">chamferChains</span> array with similar structure but include the chamfer angle in the approach data.
+</p>
+
+<h2 id="toc-fillets-tooling">Tooling implications</h2>
+
+<p>
+  The fillet chain properties directly inform tool selection:
+</p>
+
+<ul>
+  <li class="fancy_ul_item"><strong>Concave radius:</strong> Determines the maximum tool corner radius (tool must be smaller than or equal to the fillet radius).</li>
+  <li class="fancy_ul_item"><strong>Total length:</strong> Affects machining time and tool wear estimation.</li>
+  <li class="fancy_ul_item"><strong>Cross-edge length:</strong> Indicates the radial extent of the fillet, relevant for tool reach and step-over calculations.</li>
+  <li class="fancy_ul_item"><strong>Approach axes:</strong> Determine valid tool orientations for 3-axis or 5-axis machining.</li>
+</ul>
+
+<h2 id="toc-fillets-regrouping">Regrouping options</h2>
+
+<p>
+  The fillet chain recognition can be configured through several regrouping strategies:
+</p>
+
+<table class="fancy">
+  <tr class="fancy">
+    <th class="fancy">Strategy</th>
+    <th class="fancy">Description</th>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy">By radius</td>
+    <td class="fancy">Groups connected blend faces with matching radii (within a percentage tolerance).</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy">By vexity</td>
+    <td class="fancy">Splits chains at transitions between convex and concave regions.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy">By planarity</td>
+    <td class="fancy">Splits chains where the blend axis direction changes, producing coplanar sub-chains.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy">By filter</td>
+    <td class="fancy">Includes/excludes faces based on a universum and exclusion set.</td>
+  </tr>
+</table>
+
+<!-- Optional references to community resources -->
+<div class="mg">
+  <div class="mg-headline">Community reading:</div>
+  <ul>
+    <li class="community_ul_item">MG // <a href="https://quaoar.su/blog/page/to-the-automatic-milling-feature-recognition">Open challenges in automatic feature recognition</a>.</li>
+  </ul>
+</div>
+
+<!-- [END] contents -->
+</div>
+<br/>
+<table class="footer" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td>
+    <small>&copy; Quaoar&nbsp;Studio&nbsp;LLC 2015-present &nbsp; (Yerevan, Armenia)</small> | &nbsp; <a class="footer-href" href="#top">^^^</a>  &nbsp; | &nbsp; <a href="../contact_us.html" class="footer-href">contact us</a> &nbsp; | &nbsp; <a href="https://www.youtube.com/channel/UCc0exKIoqbeOSqKoc1RnfBQ" class="icon brands fa-youtube"></a> &nbsp; | &nbsp; <a href="https://quaoar.su" class="icon brands fa-medium"></a> &nbsp; | &nbsp; <a href="https://www.linkedin.com/in/sergey-slyadnev-277496b1" class="icon brands fa-linkedin"></a>
+  </td>
+</tr>
+</table>
+
+<script>
+hljs.highlightAll();
+pseudocode.renderClass("pseudocode");
+</script>
+
+</body>
+</html>

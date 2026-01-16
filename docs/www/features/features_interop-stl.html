@@ -1,0 +1,313 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+ <head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <title>Analysis Situs: STL import & export</title>
+  <link rel="shortcut icon" type="image/png" href="../imgs/favicon.png"/>
+  <link rel="stylesheet" type="text/css" href="../css/situ-main-style.css">
+
+  <!-- [begin] Global site tag (gtag.js) - Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-112292727-2"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'UA-112292727-2');
+  </script>
+  <!-- [end] Google Analytics -->
+
+  <!-- [begin] Code highlight -->
+  <link rel="stylesheet" href="../css/highlight.min.css">
+  <script src="../js/highlight.min.js"></script>
+  <!-- [end] Code highlight -->
+
+  <!-- [begin] Pseudocode -->
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
+          integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
+          crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+        tex2jax: {
+            inlineMath: [['$','$'], ['\\(','\\)']],
+            displayMath: [['$$','$$'], ['\\[','\\]']],
+            processEscapes: true,
+            processEnvironments: true,
+        }
+    });
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pseudocode@latest/build/pseudocode.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/pseudocode@latest/build/pseudocode.min.js"></script>
+  <!-- [end] Pseudocode -->
+
+</head>
+<body>
+
+<a name="top"></a> <!-- anchor for 'back to top' link -->
+<table width="100%"><tr><td>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td align="left" class="header">
+    <span class="header-logo"><a href="../index.html" class="header-href">Analysis&nbsp;Situs</a></span>
+    &nbsp;
+    ./<a class="header-href" href="../features.html">features</a>/STL import & export
+  </td>
+</tr>
+</table>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td class="header-menu"><a href="../get_started.html">Get started</a></td>
+  <td class="header-menu">
+    <div class="dropdown">
+      <button class="dropbtn">Features &rarr;</button>
+      <div class="dropdown-content">
+        <a href="../features.html">Open source</a>
+        <a href="../featuresext.html">Commercial</a>
+      </div>
+    </div>
+  </td>
+  <td class="header-menu"><a href="http://analysissitus.org/forum/index.php">Forum</a></td>
+  <td class="header-menu"><a href="../contact_us.html">Contact us</a></td>
+</tr>
+</table>
+</td></tr></table>
+
+<div class="content-body">
+<!-- [BEGIN] contents -->
+
+<h1>STL import & export</h1>
+
+<h2>Introduction</h2>
+
+<p>
+  STL (Stereolithography) is a widely used file format for representing triangulated surface geometry. Originally developed for 3D printing and rapid prototyping, STL files store mesh data as a collection of triangular facets with their normal vectors.
+</p>
+
+<p>
+  STL format is commonly used for:
+</p>
+
+<ul>
+  <li>3D printing and additive manufacturing.</li>
+  <li>Mesh-based visualization and rendering.</li>
+  <li>Exchanging tessellated geometry between applications.</li>
+  <li>Finite element analysis preprocessing.</li>
+</ul>
+
+<h2>File formats</h2>
+
+<p>
+  STL files come in two variants:
+</p>
+
+<table align="center" style="border: 1px solid rgb(220, 220, 220);" cellpadding="5" cellspacing="0" width="100%">
+  <tr>
+    <td align="center" class="table-content-header" width="120px">
+      ASCII
+    </td>
+    <td class="table-content-block">
+      Human-readable text format. Each triangle is defined by its normal vector and three vertices. Larger file size but can be inspected with a text editor.
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="120px">
+      Binary
+    </td>
+    <td class="table-content-block">
+      Compact binary format. Significantly smaller file size (typically 5-10x smaller than ASCII) and faster to read/write. Recommended for large meshes.
+    </td>
+  </tr>
+</table>
+
+<p class="note">
+  Analysis Situs automatically detects the format when reading STL files. When writing, ASCII format is used by default unless the <span class="code-inline">-binary</span> flag is specified.
+</p>
+
+<h1>load-stl</h1>
+
+<h2>Synopsis</h2>
+
+<div class="code">
+load-stl &lt;filename&gt; [-var &lt;varname&gt;]
+</div>
+
+<h2>Description</h2>
+
+<p>
+  Loads an STL file into the active triangulation node or into a named variable. The command automatically detects whether the file is in ASCII or binary format.
+</p>
+
+<h2>Arguments</h2>
+
+<table align="center" style="border: 1px solid rgb(220, 220, 220);" cellpadding="5" cellspacing="0" width="100%">
+  <tr>
+    <td align="center" class="table-content-header" width="180px">
+      <span class="code-inline">&lt;filename&gt;</span>
+    </td>
+    <td class="table-content-block">
+      Path to the STL file to load.
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="180px">
+      <span class="code-inline">-var &lt;varname&gt;</span>
+    </td>
+    <td class="table-content-block">
+      Optional. Name of a variable to store the loaded mesh. If not specified, the mesh is loaded into the active triangulation node.
+    </td>
+  </tr>
+</table>
+
+<h2>Examples</h2>
+
+<pre class="code">
+# Load an STL file into the active triangulation
+load-stl model.stl
+
+# Load an STL file into a named variable
+load-stl part1.stl -var myMesh
+</pre>
+
+<h1>save-stl</h1>
+
+<h2>Synopsis</h2>
+
+<div class="code">
+save-stl -filename &lt;filename&gt; [-binary]
+</div>
+
+<h2>Description</h2>
+
+<p>
+  Exports the active triangulation to an STL file. By default, the file is written in ASCII format. Use the <span class="code-inline">-binary</span> flag for smaller file sizes.
+</p>
+
+<p class="note">
+  This command requires the Mobius library to be enabled in the build configuration (<span class="code-inline">USE_MOBIUS=ON</span>).
+</p>
+
+<h2>Arguments</h2>
+
+<table align="center" style="border: 1px solid rgb(220, 220, 220);" cellpadding="5" cellspacing="0" width="100%">
+  <tr>
+    <td align="center" class="table-content-header" width="180px">
+      <span class="code-inline">-filename &lt;filename&gt;</span>
+    </td>
+    <td class="table-content-block">
+      Path to the output STL file.
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="180px">
+      <span class="code-inline">-binary</span>
+    </td>
+    <td class="table-content-block">
+      Optional. Write the file in binary format instead of ASCII. Recommended for large meshes to reduce file size.
+    </td>
+  </tr>
+</table>
+
+<h2>Examples</h2>
+
+<h3>Save in ASCII format</h3>
+
+<pre class="code">
+# Load a mesh and save it in ASCII STL format
+load-stl input.stl
+save-stl -filename output.stl
+</pre>
+
+<h3>Save in binary format</h3>
+
+<pre class="code">
+# Save the triangulation in binary format for smaller file size
+save-stl -filename output.stl -binary
+</pre>
+
+<h2>Typical workflows</h2>
+
+<h3>Convert between mesh formats</h3>
+
+<pre class="code">
+# Load a PLY file and convert to STL
+load-ply input.ply
+save-stl -filename output.stl
+</pre>
+
+<h2>STL file structure</h2>
+
+<h3>ASCII format</h3>
+
+<p>
+  An ASCII STL file has the following structure:
+</p>
+
+<pre class="code">
+solid name
+  facet normal ni nj nk
+    outer loop
+      vertex v1x v1y v1z
+      vertex v2x v2y v2z
+      vertex v3x v3y v3z
+    endloop
+  endfacet
+  ...
+endsolid name
+</pre>
+
+<h3>Binary format</h3>
+
+<p>
+  A binary STL file consists of:
+</p>
+
+<ol>
+  <li><b>Header:</b> 80 bytes (typically ignored, can contain metadata).</li>
+  <li><b>Triangle count:</b> 4-byte unsigned integer.</li>
+  <li><b>Triangle data:</b> For each triangle:
+    <ul>
+      <li>Normal vector: 3 x 4-byte floats (12 bytes)</li>
+      <li>Vertex 1: 3 x 4-byte floats (12 bytes)</li>
+      <li>Vertex 2: 3 x 4-byte floats (12 bytes)</li>
+      <li>Vertex 3: 3 x 4-byte floats (12 bytes)</li>
+      <li>Attribute byte count: 2-byte unsigned integer (usually 0)</li>
+    </ul>
+  </li>
+</ol>
+
+<h2>Limitations</h2>
+
+<ul>
+  <li>STL files do not store topology information &mdash; only raw triangles.</li>
+  <li>No support for colors, materials, or textures.</li>
+  <li>No vertex connectivity &mdash; shared vertices are duplicated for each triangle.</li>
+  <li>Single-precision floating point limits geometric precision.</li>
+</ul>
+
+<h2>Related commands</h2>
+
+<ul>
+  <li><span class="code-inline">load-ply</span> &mdash; loads PLY mesh files.</li>
+  <li><span class="code-inline">save-ply</span> &mdash; saves to PLY format.</li>
+  <li><span class="code-inline">load-obj</span> &mdash; loads OBJ mesh files.</li>
+  <li><span class="code-inline">print-tris-summary</span> &mdash; prints triangulation statistics.</li>
+</ul>
+
+<!-- [END] contents -->
+</div>
+<br/>
+<table class="footer" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td>
+    <small>&copy; Quaoar&nbsp;Studio&nbsp;LLC 2015-present &nbsp; (Yerevan, Armenia)</small> | &nbsp; <a class="footer-href" href="#top">^^^</a>  &nbsp; | &nbsp; <a href="../contact_us.html" class="footer-href">contact us</a> &nbsp; | &nbsp; <a href="https://www.youtube.com/channel/UCc0exKIoqbeOSqKoc1RnfBQ" class="icon brands fa-youtube"></a> &nbsp; | &nbsp; <a href="https://quaoar.su" class="icon brands fa-medium"></a> &nbsp; | &nbsp; <a href="https://www.linkedin.com/in/sergey-slyadnev-277496b1" class="icon brands fa-linkedin"></a>
+  </td>
+</tr>
+</table>
+
+<script>
+hljs.highlightAll();
+pseudocode.renderClass("pseudocode");
+</script>
+
+</body>
+</html>

@@ -1,0 +1,324 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+ <head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <title>Analysis Situs: glTF export</title>
+  <link rel="shortcut icon" type="image/png" href="../imgs/favicon.png"/>
+  <link rel="stylesheet" type="text/css" href="../css/situ-main-style.css">
+
+  <!-- [begin] Global site tag (gtag.js) - Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-112292727-2"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'UA-112292727-2');
+  </script>
+  <!-- [end] Google Analytics -->
+
+  <!-- [begin] Code highlight -->
+  <link rel="stylesheet" href="../css/highlight.min.css">
+  <script src="../js/highlight.min.js"></script>
+  <!-- [end] Code highlight -->
+
+  <!-- [begin] Pseudocode -->
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
+          integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
+          crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+        tex2jax: {
+            inlineMath: [['$','$'], ['\\(','\\)']],
+            displayMath: [['$$','$$'], ['\\[','\\]']],
+            processEscapes: true,
+            processEnvironments: true,
+        }
+    });
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pseudocode@latest/build/pseudocode.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/pseudocode@latest/build/pseudocode.min.js"></script>
+  <!-- [end] Pseudocode -->
+
+</head>
+<body>
+
+<a name="top"></a> <!-- anchor for 'back to top' link -->
+<table width="100%"><tr><td>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td align="left" class="header">
+    <span class="header-logo"><a href="../index.html" class="header-href">Analysis&nbsp;Situs</a></span>
+    &nbsp;
+    ./<a class="header-href" href="../features.html">features</a>/glTF export
+  </td>
+</tr>
+</table>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td class="header-menu"><a href="../get_started.html">Get started</a></td>
+  <td class="header-menu">
+    <div class="dropdown">
+      <button class="dropbtn">Features &rarr;</button>
+      <div class="dropdown-content">
+        <a href="../features.html">Open source</a>
+        <a href="../featuresext.html">Commercial</a>
+      </div>
+    </div>
+  </td>
+  <td class="header-menu"><a href="http://analysissitus.org/forum/index.php">Forum</a></td>
+  <td class="header-menu"><a href="../contact_us.html">Contact us</a></td>
+</tr>
+</table>
+</td></tr></table>
+
+<div class="content-body">
+<!-- [BEGIN] contents -->
+
+<h1>glTF export</h1>
+
+<h2>Introduction</h2>
+
+<p>
+  glTF (GL Transmission Format) is an open standard file format for 3D scenes and models. Developed by the Khronos Group, glTF is designed for efficient transmission and loading of 3D content, making it ideal for web-based visualization, game engines, and AR/VR applications.
+</p>
+
+<p>
+  Analysis Situs supports glTF export for:
+</p>
+
+<ul>
+  <li>Web-based 3D visualization (three.js, Babylon.js, etc.).</li>
+  <li>Game engine integration (Unity, Unreal Engine).</li>
+  <li>AR/VR applications.</li>
+  <li>Sharing CAD models with non-CAD users.</li>
+</ul>
+
+<p class="note">
+  glTF export requires the RapidJSON library to be enabled in the build configuration (<span class="code-inline">USE_RAPIDJSON=ON</span>).
+</p>
+
+<h2>File formats</h2>
+
+<p>
+  glTF files come in two variants, both supported by Analysis Situs:
+</p>
+
+<table align="center" style="border: 1px solid rgb(220, 220, 220);" cellpadding="5" cellspacing="0" width="100%">
+  <tr>
+    <td align="center" class="table-content-header" width="120px">
+      .gltf
+    </td>
+    <td class="table-content-block">
+      JSON-based format with separate binary files for geometry data. Human-readable structure but requires multiple files.
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="120px">
+      .glb
+    </td>
+    <td class="table-content-block">
+      Binary container format that packages all data into a single file. Recommended for distribution as it simplifies file management.
+    </td>
+  </tr>
+</table>
+
+<p>
+  The format is automatically determined by the file extension.
+</p>
+
+<h1>save-gltf</h1>
+
+<h2>Synopsis</h2>
+
+<div class="code">
+save-gltf -filename &lt;filename&gt;
+</div>
+
+<h2>Description</h2>
+
+<p>
+  Exports the active part shape to glTF format with all assigned colors. The part must contain at least one solid for export.
+</p>
+
+<h2>Arguments</h2>
+
+<table align="center" style="border: 1px solid rgb(220, 220, 220);" cellpadding="5" cellspacing="0" width="100%">
+  <tr>
+    <td align="center" class="table-content-header" width="200px">
+      <span class="code-inline">-filename &lt;filename&gt;</span>
+    </td>
+    <td class="table-content-block">
+      Path to the output file. Use <span class="code-inline">.gltf</span> extension for JSON format or <span class="code-inline">.glb</span> for binary format.
+    </td>
+  </tr>
+</table>
+
+<h2>Features</h2>
+
+<ul>
+  <li>Preserves face colors assigned to the model.</li>
+  <li>Automatically tessellates B-Rep geometry for mesh export.</li>
+  <li>Uses Z-up coordinate system convention.</li>
+  <li>Exports transformation data in TRS (Translation-Rotation-Scale) format.</li>
+</ul>
+
+<h2>Examples</h2>
+
+<pre class="code">
+# Export the active part to glTF JSON format
+load-step model.stp
+save-gltf -filename model.gltf
+
+# Export to binary glTF format
+save-gltf -filename model.glb
+</pre>
+
+<h1>asm-xde-save-gltf</h1>
+
+<h2>Synopsis</h2>
+
+<div class="code">
+asm-xde-save-gltf -model &lt;M&gt; -filename &lt;filename&gt; [-part &lt;partId&gt;] [-scale &lt;coeff&gt;]
+</div>
+
+<h2>Description</h2>
+
+<p>
+  Exports an XDE (Extended Data Exchange) assembly model to glTF format. This command is designed for exporting complete assemblies with their hierarchical structure, colors, and materials.
+</p>
+
+<h2>Arguments</h2>
+
+<table align="center" style="border: 1px solid rgb(220, 220, 220);" cellpadding="5" cellspacing="0" width="100%">
+  <tr>
+    <td align="center" class="table-content-header" width="200px">
+      <span class="code-inline">-model &lt;M&gt;</span>
+    </td>
+    <td class="table-content-block">
+      Name of the XDE model variable to export.
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="200px">
+      <span class="code-inline">-filename &lt;filename&gt;</span>
+    </td>
+    <td class="table-content-block">
+      Path to the output file. Use <span class="code-inline">.gltf</span> or <span class="code-inline">.glb</span> extension.
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="200px">
+      <span class="code-inline">-part &lt;partId&gt;</span>
+    </td>
+    <td class="table-content-block">
+      Optional. Export only the specified part instead of the entire assembly.
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="200px">
+      <span class="code-inline">-scale &lt;coeff&gt;</span>
+    </td>
+    <td class="table-content-block">
+      Optional. Scaling coefficient for unit conversion. Default is 1.0.
+    </td>
+  </tr>
+</table>
+
+<h2>Examples</h2>
+
+<h3>Export entire assembly</h3>
+
+<pre class="code">
+# Load an assembly and export to glTF
+asm-xde-load-step -model myAsm -filename assembly.stp
+asm-xde-save-gltf -model myAsm -filename assembly.glb
+</pre>
+
+<h3>Export a specific part</h3>
+
+<pre class="code">
+# Export only a specific part from the assembly
+asm-xde-save-gltf -model myAsm -filename part.glb -part 0:1:1:1
+</pre>
+
+<h3>Export with scaling</h3>
+
+<pre class="code">
+# Export with millimeter to meter conversion (scale by 0.001)
+asm-xde-save-gltf -model myAsm -filename assembly.glb -scale 0.001
+</pre>
+
+<h2>Typical workflows</h2>
+
+<h3>CAD to web visualization</h3>
+
+<pre class="code">
+# Convert STEP file to web-ready glTF
+load-step product.stp
+save-gltf -filename product.glb
+</pre>
+
+<h3>Assembly export with colors</h3>
+
+<pre class="code">
+# Load assembly with colors and export
+asm-xde-load-step -model asm -filename colored_assembly.stp
+asm-xde-save-gltf -model asm -filename colored_assembly.glb
+</pre>
+
+<h2>Technical details</h2>
+
+<h3>Coordinate system</h3>
+
+<p>
+  Analysis Situs uses a Z-up coordinate system internally, which is converted to the glTF Y-up convention during export. The coordinate system transformation is handled automatically.
+</p>
+
+<h3>Materials and colors</h3>
+
+<p>
+  Each unique color creates a separate material in the output file.
+</p>
+
+<h3>Tessellation</h3>
+
+<p>
+  B-Rep geometry is automatically tessellated during export. The tessellation quality depends on the current deflection settings of the part.
+</p>
+
+<h2>Limitations</h2>
+
+<ul>
+  <li>Only solid shapes can be exported (shells, faces, and wires are not supported).</li>
+  <li>Textures and UV mapping are not exported by default.</li>
+  <li>Import of glTF files is not currently supported.</li>
+</ul>
+
+<h2>Related commands</h2>
+
+<ul>
+  <li><span class="code-inline">save-step</span> &mdash; exports to STEP format (preserves B-Rep geometry).</li>
+  <li><span class="code-inline">save-stl</span> &mdash; exports triangulated mesh to STL format.</li>
+  <li><span class="code-inline">asm-xde-save-fbx</span> &mdash; exports assembly to Autodesk FBX format.</li>
+  <li><span class="code-inline">asm-xde-load-step</span> &mdash; loads STEP assembly into XDE model.</li>
+</ul>
+
+<!-- [END] contents -->
+</div>
+<br/>
+<table class="footer" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td>
+    <small>&copy; Quaoar&nbsp;Studio&nbsp;LLC 2015-present &nbsp; (Yerevan, Armenia)</small> | &nbsp; <a class="footer-href" href="#top">^^^</a>  &nbsp; | &nbsp; <a href="../contact_us.html" class="footer-href">contact us</a> &nbsp; | &nbsp; <a href="https://www.youtube.com/channel/UCc0exKIoqbeOSqKoc1RnfBQ" class="icon brands fa-youtube"></a> &nbsp; | &nbsp; <a href="https://quaoar.su" class="icon brands fa-medium"></a> &nbsp; | &nbsp; <a href="https://www.linkedin.com/in/sergey-slyadnev-277496b1" class="icon brands fa-linkedin"></a>
+  </td>
+</tr>
+</table>
+
+<script>
+hljs.highlightAll();
+pseudocode.renderClass("pseudocode");
+</script>
+
+</body>
+</html>

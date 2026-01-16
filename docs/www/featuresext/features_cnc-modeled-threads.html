@@ -1,0 +1,311 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+ <head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <title>Analysis Situs: Modeled Threads Recognition</title>
+  <link rel="shortcut icon" type="image/png" href="../imgs/favicon.png"/>
+  <link rel="stylesheet" type="text/css" href="../css/situ-main-style.css">
+
+  <!-- [begin] Global site tag (gtag.js) - Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-112292727-2"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'UA-112292727-2');
+  </script>
+  <!-- [end] Google Analytics -->
+
+  <!--
+    Quick navigation script. Use a div with "toc-panel" class having a
+    nested div with "toc" id to place the navigation panel.
+  -->
+  <script src="../js/jquery-3.5.1.min.js"></script>
+  <script src="../js/toc.js"></script>
+
+  <!-- [begin] Code highlight -->
+  <link rel="stylesheet" href="../css/highlight.min.css">
+  <script src="../js/highlight.min.js"></script>
+  <!-- [end] Code highlight -->
+
+  <!-- [begin] Pseudocode -->
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
+          integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
+          crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+        tex2jax: {
+            inlineMath: [['$','$'], ['\\(','\\)']],
+            displayMath: [['$$','$$'], ['\\[','\\]']],
+            processEscapes: true,
+            processEnvironments: true,
+        }
+    });
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pseudocode@latest/build/pseudocode.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/pseudocode@latest/build/pseudocode.min.js"></script>
+  <!-- [end] Pseudocode -->
+
+</head>
+<body>
+
+<a name="top"></a> <!-- anchor for 'back to top' link -->
+<table width="100%"><tr><td>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td align="left" class="header">
+    <span class="header-logo"><a href="../index.html" class="header-href">Analysis&nbsp;Situs</a></span>
+    &nbsp;
+    ./<a class="header-href" href="../featuresext.html">extensions</a>/Modeled Threads Recognition
+  </td>
+</tr>
+</table>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td class="header-menu"><a href="../get_started.html">Get started</a></td>
+  <td class="header-menu">
+    <div class="dropdown">
+      <button class="dropbtn">Features &rarr;</button>
+      <div class="dropdown-content">
+        <a href="../features.html">Open source</a>
+        <a href="../featuresext.html">Commercial</a>
+      </div>
+    </div>
+  </td>
+  <td class="header-menu"><a href="http://analysissitus.org/forum/index.php">Forum</a></td>
+  <td class="header-menu"><a href="../contact_us.html">Contact us</a></td>
+</tr>
+</table>
+</td></tr></table>
+
+<div class="content-body">
+<!-- [BEGIN] contents -->
+
+<h1 id="toc-threads">Modeled Threads Recognition</h1>
+
+<div class="toc-panel"><div id="toc"></div></div>
+
+<h2 id="toc-threads-overview">Overview</h2>
+
+<p>
+  Modeled threads are helical features explicitly represented in CAD geometry, as opposed to cosmetic threads which are only annotations. The Analysis Situs SDK provides recognition of modeled threads in both milled and turned parts, extracting manufacturing properties such as pitch, minor and major diameters, and thread length.
+</p>
+
+<p>
+  Threads can be applied to any internal or external cylindrical surface. The recognition algorithm identifies the characteristic pattern of helical flank faces bounded by minor and major cylindrical surfaces.
+</p>
+
+<div align="center"><a href="../imgs/ext/cnc-milling_09.png"><img src="../imgs/ext/cnc-milling_09.png" width="50%"/></a></div>
+
+<h2 id="toc-threads-geometry">Thread geometry</h2>
+
+<p>
+  A modeled thread consists of three types of faces:
+</p>
+
+<ul>
+  <li class="fancy_ul_item"><strong>Minor cylinder:</strong> The cylindrical surface at the thread root (smallest diameter for external threads, largest for internal threads).</li>
+  <li class="fancy_ul_item"><strong>Major cylinder:</strong> The cylindrical surface at the thread crest (largest diameter for external threads, smallest for internal threads).</li>
+  <li class="fancy_ul_item"><strong>Flank faces:</strong> The helical B-spline surfaces connecting the minor and major cylinders, forming the thread profile.</li>
+</ul>
+
+<p>
+  The algorithm looks for pairs of coaxial cylinders (minor and major) separated by spline flank faces. The flank surfaces are typically trimmed B-spline patches that follow a helical path around the thread axis.
+</p>
+
+<h2 id="toc-threads-algorithm">Algorithm</h2>
+
+<p>
+  The thread recognition algorithm proceeds as follows:
+</p>
+
+<ul>
+  <li class="fancy_ul_item"><strong>Seed detection:</strong> Identify candidate B-spline surfaces that exhibit helical characteristics (suitable shape, bounded by cylindrical edges).</li>
+  <li class="fancy_ul_item"><strong>Cylinder grouping:</strong> Find adjacent cylindrical faces and group them by axis alignment and radius values.</li>
+  <li class="fancy_ul_item"><strong>Radius classification:</strong> Separate cylinders into minor and major groups based on their radii.</li>
+  <li class="fancy_ul_item"><strong>Helix verification:</strong> Analyze the isoparametric curves ("springs") on flank faces to verify helical configuration.</li>
+  <li class="fancy_ul_item"><strong>Pitch extraction:</strong> Compute the thread pitch by incremental traversal along the helix curve.</li>
+  <li class="fancy_ul_item"><strong>Thread completion:</strong> Include any connected components cut off from the model by thread faces.</li>
+</ul>
+
+<p>
+  The algorithm supports both internal threads (e.g., in tapped holes) and external threads (e.g., on bolts or shafts).
+</p>
+
+<h2 id="toc-threads-types">Thread types</h2>
+
+<p>
+  The recognition distinguishes between two thread configurations:
+</p>
+
+<ul>
+  <li class="fancy_ul_item"><strong>External threads:</strong> Located on the outside of a cylindrical feature (bolts, screws, studs). The major diameter is larger than the minor diameter.</li>
+  <li class="fancy_ul_item"><strong>Internal threads:</strong> Located inside a hole (nuts, tapped holes). The major diameter faces inward while the minor diameter faces outward.</li>
+</ul>
+
+<p>
+  For turned parts, the algorithm also determines whether a thread is coaxial with the main turning axis, which affects the manufacturing process (single-point threading vs. thread milling).
+</p>
+
+<h2 id="toc-threads-json">JSON output</h2>
+
+<p>
+  Recognized threads appear in two locations in the JSON output:
+</p>
+
+<ul>
+  <li class="fancy_ul_item">As standalone features in the <span class="code-inline">threads</span> array (for threads not associated with holes).</li>
+  <li class="fancy_ul_item">As sub-features within the <span class="code-inline">threads</span> array of a <a href="features_cnc-drilled-holes.html">drilled hole</a> object.</li>
+</ul>
+
+<p>
+  Each thread object contains the following properties:
+</p>
+
+<table class="fancy">
+  <tr class="fancy">
+    <th class="fancy">Property</th>
+    <th class="fancy">Type</th>
+    <th class="fancy">Description</th>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">faceIds</span></td>
+    <td class="fancy">array</td>
+    <td class="fancy">IDs of all faces belonging to this thread feature (minor cylinder, major cylinder, and flanks).</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">minorDiameter</span></td>
+    <td class="fancy">double</td>
+    <td class="fancy">The minor (root) diameter of the thread. May be <span class="code-inline">null</span> if not determinable.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">majorDiameter</span></td>
+    <td class="fancy">double</td>
+    <td class="fancy">The major (crest) diameter of the thread. May be <span class="code-inline">null</span> if not determinable.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">pitch</span></td>
+    <td class="fancy">double</td>
+    <td class="fancy">The thread pitch (axial distance between adjacent thread crests).</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">length</span></td>
+    <td class="fancy">double</td>
+    <td class="fancy">The axial length (depth) of the threaded section.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">external</span></td>
+    <td class="fancy">boolean</td>
+    <td class="fancy">Indicates whether this is an external thread (<span class="code-inline">true</span>) or internal thread (<span class="code-inline">false</span>).</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">latheCoaxial</span></td>
+    <td class="fancy">boolean</td>
+    <td class="fancy">For turned parts, indicates if the thread axis is coaxial with the main turning axis. <span class="code-inline">null</span> for milled parts.</td>
+  </tr>
+</table>
+
+<p>
+  The following JSON snippet shows a recognized thread:
+</p>
+
+<pre class="code">
+"threads": [
+  {
+    "faceIds": [12, 13, 14, 15, 16],
+    "minorDiameter": 8.376,
+    "majorDiameter": 10.0,
+    "pitch": 1.5,
+    "length": 20.0,
+    "external": false,
+    "latheCoaxial": null
+  }
+]
+</pre>
+
+<h2 id="toc-threads-accommodated">Accommodated threads</h2>
+
+<p>
+  When a thread is recognized as part of a drilled hole, it is "accommodated" into that hole feature. This means:
+</p>
+
+<ul>
+  <li class="fancy_ul_item">The thread appears in the hole's <span class="code-inline">threads</span> sub-array rather than as a standalone feature.</li>
+  <li class="fancy_ul_item">The thread face IDs are removed from the hole's primary <span class="code-inline">faceIds</span> array to avoid duplication.</li>
+  <li class="fancy_ul_item">The hole's total depth and other properties account for the threaded section.</li>
+</ul>
+
+<p>
+  This accommodation reflects the manufacturing reality where a tapped hole is produced by first drilling, then threading.
+</p>
+
+<h2 id="toc-threads-lathe">Threads in turned parts</h2>
+
+<p>
+  For turned parts, the <span class="code-inline">latheCoaxial</span> property indicates whether the thread can be produced by single-point threading on a lathe:
+</p>
+
+<ul>
+  <li class="fancy_ul_item"><strong><span class="code-inline">latheCoaxial: true</span></strong> &mdash; The thread axis aligns with the main turning axis. Can be machined using single-point threading with a lathe.</li>
+  <li class="fancy_ul_item"><strong><span class="code-inline">latheCoaxial: false</span></strong> &mdash; The thread axis is not aligned with the turning axis. Requires thread milling or a secondary setup.</li>
+  <li class="fancy_ul_item"><strong><span class="code-inline">latheCoaxial: null</span></strong> &mdash; The part is not a turned part (pure milling), so this property is not applicable.</li>
+</ul>
+
+<h2 id="toc-threads-configuration">Configuration options</h2>
+
+<p>
+  The thread recognition algorithm accepts the following configuration parameter:
+</p>
+
+<table class="fancy">
+  <tr class="fancy">
+    <th class="fancy">Parameter</th>
+    <th class="fancy">Description</th>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">canRecPrecision</span></td>
+    <td class="fancy">Precision for canonical surface recognition. Controls the tolerance for identifying cylindrical surfaces and grouping them by radius. Lower values require more precise geometry matching.</td>
+  </tr>
+</table>
+
+<h2 id="toc-threads-limitations">Limitations</h2>
+
+<p>
+  The current thread recognition has the following limitations:
+</p>
+
+<ul>
+  <li class="fancy_ul_item">Only modeled threads with explicit helical geometry are recognized. Cosmetic threads (PMI annotations) are not detected.</li>
+  <li class="fancy_ul_item">Thread form (metric, UNC, UNF, etc.) is not classified. Only geometric properties are extracted.</li>
+  <li class="fancy_ul_item">Very short threads (less than one full turn) may not be reliably detected.</li>
+  <li class="fancy_ul_item">Threads with non-standard profiles or damaged geometry may fail recognition.</li>
+</ul>
+
+<!-- Optional references to community resources -->
+<div class="mg">
+  <div class="mg-headline">Community reading:</div>
+  <ul>
+    <li class="community_ul_item">MG // <a href="https://quaoar.su/blog/page/to-the-automatic-milling-feature-recognition">Open challenges in automatic feature recognition</a>.</li>
+    <li class="community_ul_item">MG // <a href="https://quaoar.su/blog/page/on-recognition-of-threads-in-cad-models">On the recognition of threads in CAD models</a>.</li>
+  </ul>
+</div>
+
+<!-- [END] contents -->
+</div>
+<br/>
+<table class="footer" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td>
+    <small>&copy; Quaoar&nbsp;Studio&nbsp;LLC 2015-present &nbsp; (Yerevan, Armenia)</small> | &nbsp; <a class="footer-href" href="#top">^^^</a>  &nbsp; | &nbsp; <a href="../contact_us.html" class="footer-href">contact us</a> &nbsp; | &nbsp; <a href="https://www.youtube.com/channel/UCc0exKIoqbeOSqKoc1RnfBQ" class="icon brands fa-youtube"></a> &nbsp; | &nbsp; <a href="https://quaoar.su" class="icon brands fa-medium"></a> &nbsp; | &nbsp; <a href="https://www.linkedin.com/in/sergey-slyadnev-277496b1" class="icon brands fa-linkedin"></a>
+  </td>
+</tr>
+</table>
+
+<script>
+hljs.highlightAll();
+pseudocode.renderClass("pseudocode");
+</script>
+
+</body>
+</html>

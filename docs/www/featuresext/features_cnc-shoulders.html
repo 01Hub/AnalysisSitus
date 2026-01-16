@@ -1,0 +1,361 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+ <head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <title>Analysis Situs: Shoulder Features Recognition</title>
+  <link rel="shortcut icon" type="image/png" href="../imgs/favicon.png"/>
+  <link rel="stylesheet" type="text/css" href="../css/situ-main-style.css">
+
+  <!-- [begin] Global site tag (gtag.js) - Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-112292727-2"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'UA-112292727-2');
+  </script>
+  <!-- [end] Google Analytics -->
+
+  <!--
+    Quick navigation script. Use a div with "toc-panel" class having a
+    nested div with "toc" id to place the navigation panel.
+  -->
+  <script src="../js/jquery-3.5.1.min.js"></script>
+  <script src="../js/toc.js"></script>
+
+  <!-- [begin] Code highlight -->
+  <link rel="stylesheet" href="../css/highlight.min.css">
+  <script src="../js/highlight.min.js"></script>
+  <!-- [end] Code highlight -->
+
+  <!-- [begin] Pseudocode -->
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
+          integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
+          crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+        tex2jax: {
+            inlineMath: [['$','$'], ['\\(','\\)']],
+            displayMath: [['$$','$$'], ['\\[','\\]']],
+            processEscapes: true,
+            processEnvironments: true,
+        }
+    });
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pseudocode@latest/build/pseudocode.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/pseudocode@latest/build/pseudocode.min.js"></script>
+  <!-- [end] Pseudocode -->
+
+</head>
+<body>
+
+<a name="top"></a> <!-- anchor for 'back to top' link -->
+<table width="100%"><tr><td>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td align="left" class="header">
+    <span class="header-logo"><a href="../index.html" class="header-href">Analysis&nbsp;Situs</a></span>
+    &nbsp;
+    ./<a class="header-href" href="../featuresext.html">extensions</a>/Shoulder Features Recognition
+  </td>
+</tr>
+</table>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td class="header-menu"><a href="../get_started.html">Get started</a></td>
+  <td class="header-menu">
+    <div class="dropdown">
+      <button class="dropbtn">Features &rarr;</button>
+      <div class="dropdown-content">
+        <a href="../features.html">Open source</a>
+        <a href="../featuresext.html">Commercial</a>
+      </div>
+    </div>
+  </td>
+  <td class="header-menu"><a href="http://analysissitus.org/forum/index.php">Forum</a></td>
+  <td class="header-menu"><a href="../contact_us.html">Contact us</a></td>
+</tr>
+</table>
+</td></tr></table>
+
+<div class="content-body">
+<!-- [BEGIN] contents -->
+
+<h1 id="toc-shoulders">Shoulder Features Recognition</h1>
+
+<div class="toc-panel"><div id="toc"></div></div>
+
+<h2 id="toc-shoulders-overview">Overview</h2>
+
+<p>
+  A shoulder is a specific type of milling feature consisting of two mutually perpendicular walls meeting at a step edge. Unlike enclosed pocket features, shoulders are open on at least one side, which provides greater flexibility in tool selection and machining approach. The Analysis Situs SDK recognizes shoulder features and extracts their geometric properties for manufacturing analysis.
+</p>
+
+<div align="center"><a href="../imgs/ext/cnc-milling_04.png"><img src="../imgs/ext/cnc-milling_04.png" width="50%"/></a></div>
+
+<h2 id="toc-shoulders-geometry">Geometry</h2>
+
+<p>
+  A shoulder feature is characterized by:
+</p>
+
+<ul>
+  <li class="fancy_ul_item"><strong>Two perpendicular walls:</strong> The primary wall (typically larger) and secondary wall meet at approximately 90 degrees.</li>
+  <li class="fancy_ul_item"><strong>Open structure:</strong> Unlike pockets, shoulders do not have enclosing walls on all sides, making them accessible from multiple directions.</li>
+  <li class="fancy_ul_item"><strong>No fixed milling axis:</strong> The open structure means the feature can potentially be machined from different orientations.</li>
+  <li class="fancy_ul_item"><strong>Optional transition blends:</strong> Fillets may exist at the intersection of the two walls.</li>
+</ul>
+
+<p>
+  The walls are classified as primary and secondary based on their surface area, with the primary wall being the larger of the two.
+</p>
+
+<h2 id="toc-shoulders-algorithm">Algorithm</h2>
+
+<p>
+  The shoulder recognition algorithm identifies pairs of perpendicular planar faces:
+</p>
+
+<ul>
+  <li class="fancy_ul_item"><strong>Wall candidate identification:</strong> Find planar faces that share an edge and meet at approximately 90 degrees.</li>
+  <li class="fancy_ul_item"><strong>Perpendicularity check:</strong> Verify that the normal vectors of the two walls are perpendicular within tolerance.</li>
+  <li class="fancy_ul_item"><strong>Transition blend detection:</strong> Identify any fillet faces at the wall intersection.</li>
+  <li class="fancy_ul_item"><strong>Wall classification:</strong> Assign primary/secondary roles based on surface area.</li>
+  <li class="fancy_ul_item"><strong>Property extraction:</strong> Compute geometric properties for each wall face.</li>
+</ul>
+
+<h2 id="toc-shoulders-properties">Dimensional properties</h2>
+
+<p>
+  Each shoulder wall has the following dimensional properties:
+</p>
+
+<ul>
+  <li class="fancy_ul_item"><strong>Max length:</strong> The extent of the wall along the axis perpendicular to both wall normal directions (i.e., along the edge where the walls meet).</li>
+  <li class="fancy_ul_item"><strong>Max width:</strong> The maximum distance on the face measured from the intersection edge of the two walls.</li>
+  <li class="fancy_ul_item"><strong>Filled area:</strong> The surface area of the wall face.</li>
+</ul>
+
+<p>
+  These dimensions help determine tooling requirements and machining strategies.
+</p>
+
+<h2 id="toc-shoulders-json">JSON output</h2>
+
+<p>
+  Shoulder features are output in the <span class="code-inline">shoulders</span> array. Each shoulder contains two walls:
+</p>
+
+<table class="fancy">
+  <tr class="fancy">
+    <th class="fancy">Property</th>
+    <th class="fancy">Type</th>
+    <th class="fancy">Description</th>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">primary</span></td>
+    <td class="fancy">object</td>
+    <td class="fancy">The primary wall of the shoulder (larger surface area).</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">secondary</span></td>
+    <td class="fancy">object</td>
+    <td class="fancy">The secondary wall perpendicular to the primary.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">group</span></td>
+    <td class="fancy">string</td>
+    <td class="fancy">Optional grouping identifier for related shoulders.</td>
+  </tr>
+</table>
+
+<h2 id="toc-shoulders-walls">Wall properties</h2>
+
+<p>
+  Each wall object (<span class="code-inline">primary</span> and <span class="code-inline">secondary</span>) contains:
+</p>
+
+<table class="fancy">
+  <tr class="fancy">
+    <th class="fancy">Property</th>
+    <th class="fancy">Type</th>
+    <th class="fancy">Description</th>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">normalAxis</span></td>
+    <td class="fancy">array[3]</td>
+    <td class="fancy">The normal vector of the wall surface.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">faces</span></td>
+    <td class="fancy">array</td>
+    <td class="fancy">Array of face objects comprising this wall (typically one face, but may be multiple).</td>
+  </tr>
+</table>
+
+<h2 id="toc-shoulders-faces">Face properties</h2>
+
+<p>
+  Each face in the <span class="code-inline">faces</span> array contains:
+</p>
+
+<table class="fancy">
+  <tr class="fancy">
+    <th class="fancy">Property</th>
+    <th class="fancy">Type</th>
+    <th class="fancy">Description</th>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">faceId</span></td>
+    <td class="fancy">integer</td>
+    <td class="fancy">The 1-based face ID.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">area</span></td>
+    <td class="fancy">double</td>
+    <td class="fancy">Surface area of the face.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">maxLength</span></td>
+    <td class="fancy">double</td>
+    <td class="fancy">Maximum extent along the shoulder edge direction.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">maxWidth</span></td>
+    <td class="fancy">double</td>
+    <td class="fancy">Maximum distance from the wall intersection edge.</td>
+  </tr>
+</table>
+
+<p>
+  The following JSON snippet shows a recognized shoulder:
+</p>
+
+<pre class="code">
+"shoulders": [
+  {
+    "primary": {
+      "normalAxis": [0, 0, 1],
+      "faces": [
+        {
+          "faceId": 12,
+          "area": 500.0,
+          "maxLength": 50.0,
+          "maxWidth": 10.0
+        }
+      ]
+    },
+    "secondary": {
+      "normalAxis": [1, 0, 0],
+      "faces": [
+        {
+          "faceId": 13,
+          "area": 250.0,
+          "maxLength": 50.0,
+          "maxWidth": 5.0
+        }
+      ]
+    }
+  }
+]
+</pre>
+
+<h2 id="toc-shoulders-vs-contours">Shoulders vs. prismatic contours</h2>
+
+<p>
+  Shoulders and <a href="features_cnc-prismatic.html">prismatic contours</a> are related but distinct feature types:
+</p>
+
+<table class="fancy">
+  <tr class="fancy">
+    <th class="fancy">Characteristic</th>
+    <th class="fancy">Shoulder</th>
+    <th class="fancy">Prismatic Contour</th>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy">Structure</td>
+    <td class="fancy">Two perpendicular walls, open</td>
+    <td class="fancy">Multiple walls, may be enclosed</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy">Bottom face</td>
+    <td class="fancy">One wall serves as the "bottom"</td>
+    <td class="fancy">Explicit bottom face(s)</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy">Milling axis</td>
+    <td class="fancy">No fixed axis (open feature)</td>
+    <td class="fancy">Has defined axis (from bottom normal)</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy">Tooling constraints</td>
+    <td class="fancy">Fewer constraints (open access)</td>
+    <td class="fancy">More constraints (enclosed walls)</td>
+  </tr>
+</table>
+
+<p>
+  The recognition algorithm identifies shoulders separately from prismatic contours because their open structure offers different machining possibilities.
+</p>
+
+<h2 id="toc-shoulders-configuration">Configuration options</h2>
+
+<p>
+  The shoulder recognition can be configured through the contour recognition module:
+</p>
+
+<table class="fancy">
+  <tr class="fancy">
+    <th class="fancy">Parameter</th>
+    <th class="fancy">Description</th>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">blendedShoulders</span></td>
+    <td class="fancy">When enabled, recognizes shoulders with fillet blends at the wall intersection. When disabled, only sharp-cornered shoulders are recognized.</td>
+  </tr>
+</table>
+
+<h2 id="toc-shoulders-applications">Manufacturing applications</h2>
+
+<p>
+  Shoulder features are commonly found in:
+</p>
+
+<ul>
+  <li class="fancy_ul_item"><strong>Step features:</strong> Creating different levels or platforms on a workpiece.</li>
+  <li class="fancy_ul_item"><strong>Mounting surfaces:</strong> Preparing surfaces for assembly with other components.</li>
+  <li class="fancy_ul_item"><strong>Clearance areas:</strong> Removing material to allow access or motion of other parts.</li>
+  <li class="fancy_ul_item"><strong>Edge features:</strong> Creating stepped edges along the perimeter of a part.</li>
+</ul>
+
+<p>
+  The open nature of shoulders makes them suitable for machining with larger tools and in fewer passes compared to enclosed pockets of similar volume.
+</p>
+
+<!-- Optional references to community resources -->
+<div class="mg">
+  <div class="mg-headline">Community reading:</div>
+  <ul>
+    <li class="community_ul_item">MG // <a href="https://quaoar.su/blog/page/to-the-automatic-milling-feature-recognition">Open challenges in automatic feature recognition</a>.</li>
+  </ul>
+</div>
+
+<!-- [END] contents -->
+</div>
+<br/>
+<table class="footer" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td>
+    <small>&copy; Quaoar&nbsp;Studio&nbsp;LLC 2015-present &nbsp; (Yerevan, Armenia)</small> | &nbsp; <a class="footer-href" href="#top">^^^</a>  &nbsp; | &nbsp; <a href="../contact_us.html" class="footer-href">contact us</a> &nbsp; | &nbsp; <a href="https://www.youtube.com/channel/UCc0exKIoqbeOSqKoc1RnfBQ" class="icon brands fa-youtube"></a> &nbsp; | &nbsp; <a href="https://quaoar.su" class="icon brands fa-medium"></a> &nbsp; | &nbsp; <a href="https://www.linkedin.com/in/sergey-slyadnev-277496b1" class="icon brands fa-linkedin"></a>
+  </td>
+</tr>
+</table>
+
+<script>
+hljs.highlightAll();
+pseudocode.renderClass("pseudocode");
+</script>
+
+</body>
+</html>

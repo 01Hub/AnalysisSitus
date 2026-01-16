@@ -1,0 +1,425 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+ <head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <title>Analysis Situs: Prismatic Features Recognition</title>
+  <link rel="shortcut icon" type="image/png" href="../imgs/favicon.png"/>
+  <link rel="stylesheet" type="text/css" href="../css/situ-main-style.css">
+
+  <!-- [begin] Global site tag (gtag.js) - Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-112292727-2"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'UA-112292727-2');
+  </script>
+  <!-- [end] Google Analytics -->
+
+  <!--
+    Quick navigation script. Use a div with "toc-panel" class having a
+    nested div with "toc" id to place the navigation panel.
+  -->
+  <script src="../js/jquery-3.5.1.min.js"></script>
+  <script src="../js/toc.js"></script>
+
+  <!-- [begin] Code highlight -->
+  <link rel="stylesheet" href="../css/highlight.min.css">
+  <script src="../js/highlight.min.js"></script>
+  <!-- [end] Code highlight -->
+
+  <!-- [begin] Pseudocode -->
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
+          integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
+          crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+        tex2jax: {
+            inlineMath: [['$','$'], ['\\(','\\)']],
+            displayMath: [['$$','$$'], ['\\[','\\]']],
+            processEscapes: true,
+            processEnvironments: true,
+        }
+    });
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pseudocode@latest/build/pseudocode.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/pseudocode@latest/build/pseudocode.min.js"></script>
+  <!-- [end] Pseudocode -->
+
+</head>
+<body>
+
+<a name="top"></a> <!-- anchor for 'back to top' link -->
+<table width="100%"><tr><td>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td align="left" class="header">
+    <span class="header-logo"><a href="../index.html" class="header-href">Analysis&nbsp;Situs</a></span>
+    &nbsp;
+    ./<a class="header-href" href="../featuresext.html">extensions</a>/Prismatic Features Recognition
+  </td>
+</tr>
+</table>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td class="header-menu"><a href="../get_started.html">Get started</a></td>
+  <td class="header-menu">
+    <div class="dropdown">
+      <button class="dropbtn">Features &rarr;</button>
+      <div class="dropdown-content">
+        <a href="../features.html">Open source</a>
+        <a href="../featuresext.html">Commercial</a>
+      </div>
+    </div>
+  </td>
+  <td class="header-menu"><a href="http://analysissitus.org/forum/index.php">Forum</a></td>
+  <td class="header-menu"><a href="../contact_us.html">Contact us</a></td>
+</tr>
+</table>
+</td></tr></table>
+
+<div class="content-body">
+<!-- [BEGIN] contents -->
+
+<h1 id="toc-prismatic">Prismatic Features Recognition</h1>
+
+<div class="toc-panel"><div id="toc"></div></div>
+
+<h2 id="toc-prismatic-overview">Overview</h2>
+
+<p>
+  Prismatic features are a generalization of pocket and slot features commonly found in milled parts. They consist of side-milled walls (contour faces) optionally connected to end-milled bottom faces, possibly with fillet transitions between them. The Analysis Situs SDK recognizes prismatic features by analyzing milling axis candidates and deducing contours from them.
+</p>
+
+<p>
+  The recognition produces multiple <em>configurations</em> for each feature, representing different valid interpretations of how the feature could be machined.
+</p>
+
+<div align="center"><a href="../imgs/ext/cnc-milling_05.png"><img src="../imgs/ext/cnc-milling_05.png" width="50%"/></a></div>
+
+<h2 id="toc-prismatic-types">Feature types</h2>
+
+<p>
+  The prismatic recognition module identifies several related feature types:
+</p>
+
+<ul>
+  <li class="fancy_ul_item"><strong>Prismatic contours:</strong> The main feature type consisting of walls and optional bottoms. A single set of faces may have multiple configurations with different milling axes.</li>
+  <li class="fancy_ul_item"><strong>Shoulders:</strong> A specific type of contour with two mutually perpendicular walls and no fixed milling direction. Shoulders are open features with fewer tooling constraints.</li>
+  <li class="fancy_ul_item"><strong>Free flat faces:</strong> Planar faces with all convex connections to neighbors. Can be machined by side milling or face milling without local restrictions.</li>
+  <li class="fancy_ul_item"><strong>Free radial faces:</strong> Cylindrical or generalized cylindrical faces intended for side milling.</li>
+  <li class="fancy_ul_item"><strong>End-milled faces:</strong> Faces machined by the end (flat) portion of a milling tool.</li>
+</ul>
+
+<h2 id="toc-prismatic-components">Feature components</h2>
+
+<p>
+  A prismatic contour consists of the following components:
+</p>
+
+<ul>
+  <li class="fancy_ul_item"><strong>Contour faces (walls):</strong> Side-milled faces that form the vertical walls of the feature. Each wall has properties like area, contour length, height, and curvature.</li>
+  <li class="fancy_ul_item"><strong>Bottom faces:</strong> End-milled faces at the base of the feature. May be connected to walls via transition blends.</li>
+  <li class="fancy_ul_item"><strong>Fillet chains:</strong> Blend faces that transition between walls and bottoms, or between adjacent walls.</li>
+  <li class="fancy_ul_item"><strong>Outline contours:</strong> HLR (Hidden Line Removal) outlines computed for toolpath planning.</li>
+</ul>
+
+<h2 id="toc-prismatic-json">JSON output</h2>
+
+<p>
+  Prismatic features are output in the <span class="code-inline">prismaticMilling</span> array. Each feature contains multiple configurations:
+</p>
+
+<table class="fancy">
+  <tr class="fancy">
+    <th class="fancy">Property</th>
+    <th class="fancy">Type</th>
+    <th class="fancy">Description</th>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">faceIds</span></td>
+    <td class="fancy">array</td>
+    <td class="fancy">IDs of all faces belonging to this prismatic feature (union of all configurations).</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">configurations</span></td>
+    <td class="fancy">array</td>
+    <td class="fancy">Array of prismatic contour configurations (see below).</td>
+  </tr>
+</table>
+
+<p>
+  Each configuration in the <span class="code-inline">configurations</span> array contains:
+</p>
+
+<table class="fancy">
+  <tr class="fancy">
+    <th class="fancy">Property</th>
+    <th class="fancy">Type</th>
+    <th class="fancy">Description</th>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">faceIds</span></td>
+    <td class="fancy">array</td>
+    <td class="fancy">IDs of faces in this specific configuration.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">axis</span></td>
+    <td class="fancy">array[3]</td>
+    <td class="fancy">The side-milling axis direction for this configuration. May be <span class="code-inline">null</span> for bottomless features.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">depth</span></td>
+    <td class="fancy">double</td>
+    <td class="fancy">Contour depth along the side-milling axis.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">clearance</span></td>
+    <td class="fancy">double</td>
+    <td class="fancy">Minimum distance to an opposite face (tool clearance).</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">walls</span></td>
+    <td class="fancy">array</td>
+    <td class="fancy">Array of contour wall face objects.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">bottomFaces</span></td>
+    <td class="fancy">array</td>
+    <td class="fancy">Array of bottom face objects.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">contours</span></td>
+    <td class="fancy">array</td>
+    <td class="fancy">HLR outline contours.</td>
+  </tr>
+</table>
+
+<h2 id="toc-prismatic-walls">Wall properties</h2>
+
+<p>
+  Each wall in the <span class="code-inline">walls</span> array contains:
+</p>
+
+<table class="fancy">
+  <tr class="fancy">
+    <th class="fancy">Property</th>
+    <th class="fancy">Type</th>
+    <th class="fancy">Description</th>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">faceId</span></td>
+    <td class="fancy">integer</td>
+    <td class="fancy">The 1-based face ID of this wall.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">isFlat</span></td>
+    <td class="fancy">boolean</td>
+    <td class="fancy">Indicates if this wall is a planar surface.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">filledArea</span></td>
+    <td class="fancy">double</td>
+    <td class="fancy">Surface area of the wall face.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">contourLength</span></td>
+    <td class="fancy">double</td>
+    <td class="fancy">Length of the face along the contour direction.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">maxHeight</span></td>
+    <td class="fancy">double</td>
+    <td class="fancy">Maximum extent of the face along the feature axis.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">maxConcaveCurvature</span></td>
+    <td class="fancy">double</td>
+    <td class="fancy">Maximum curvature if the wall is a concave cylinder. Used to determine minimum tool radius.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">oppositeFaceDistance</span></td>
+    <td class="fancy">double</td>
+    <td class="fancy">Minimum distance to an opposite face (for clearance calculation).</td>
+  </tr>
+</table>
+
+<h2 id="toc-prismatic-bottoms">Bottom properties</h2>
+
+<p>
+  Each bottom face in the <span class="code-inline">bottomFaces</span> array contains:
+</p>
+
+<table class="fancy">
+  <tr class="fancy">
+    <th class="fancy">Property</th>
+    <th class="fancy">Type</th>
+    <th class="fancy">Description</th>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">faceId</span></td>
+    <td class="fancy">integer</td>
+    <td class="fancy">The 1-based face ID of this bottom.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">normalAxis</span></td>
+    <td class="fancy">array[3]</td>
+    <td class="fancy">Normal vector of the bottom face (end-milling direction).</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">walls</span></td>
+    <td class="fancy">array</td>
+    <td class="fancy">Face IDs of the wall faces surrounding this bottom.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">transitionBlends</span></td>
+    <td class="fancy">array</td>
+    <td class="fancy">Face IDs of fillet faces transitioning between this bottom and its walls.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">maxConcaveCurvature</span></td>
+    <td class="fancy">double</td>
+    <td class="fancy">Maximum curvature of adjacent concave walls.</td>
+  </tr>
+</table>
+
+<h2 id="toc-prismatic-shoulders">Shoulder features</h2>
+
+<p>
+  Shoulders are reported separately in the <span class="code-inline">shoulders</span> array. Each shoulder has two perpendicular walls:
+</p>
+
+<div align="center"><a href="../imgs/ext/cnc-milling_04.png"><img src="../imgs/ext/cnc-milling_04.png" width="50%"/></a></div>
+
+<table class="fancy">
+  <tr class="fancy">
+    <th class="fancy">Property</th>
+    <th class="fancy">Type</th>
+    <th class="fancy">Description</th>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">primary</span></td>
+    <td class="fancy">object</td>
+    <td class="fancy">The primary wall of the shoulder (typically the larger face).</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">secondary</span></td>
+    <td class="fancy">object</td>
+    <td class="fancy">The secondary wall perpendicular to the primary.</td>
+  </tr>
+</table>
+
+<p>
+  Each wall object in a shoulder contains face IDs, normal direction, and transition blend information.
+</p>
+
+<h2 id="toc-prismatic-configurations">Multiple configurations</h2>
+
+<p>
+  A single prismatic feature may have multiple valid configurations representing different machining interpretations:
+</p>
+
+<ul>
+  <li class="fancy_ul_item">Different milling axis directions (e.g., machining from top vs. side).</li>
+  <li class="fancy_ul_item">Different groupings of walls and bottoms.</li>
+  <li class="fancy_ul_item">Features that can be machined as either pockets or through-slots.</li>
+</ul>
+
+<p>
+  The recognition algorithm returns all valid configurations, allowing downstream applications to select the most appropriate one based on tooling, setup, or cost considerations.
+</p>
+
+<h2 id="toc-prismatic-configuration">Configuration options</h2>
+
+<p>
+  The prismatic recognition algorithm accepts the following configuration parameters:
+</p>
+
+<table class="fancy">
+  <tr class="fancy">
+    <th class="fancy">Parameter</th>
+    <th class="fancy">Description</th>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">blendedShoulders</span></td>
+    <td class="fancy">Enable/disable recognition of shoulders with blends between walls.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">sharpCornerContours</span></td>
+    <td class="fancy">Enable/disable recognition of contours with sharp corners between walls (no fillet transitions).</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">computeOutline</span></td>
+    <td class="fancy">Enable/disable HLR outline computation for prismatic contours.</td>
+  </tr>
+</table>
+
+<p>
+  The following JSON snippet shows a prismatic feature with one configuration:
+</p>
+
+<pre class="code">
+"prismaticMilling": [
+  {
+    "faceIds": [5, 6, 7, 8, 9],
+    "configurations": [
+      {
+        "faceIds": [5, 6, 7, 8, 9],
+        "axis": [0, 0, -1],
+        "depth": 15.0,
+        "clearance": 25.0,
+        "walls": [
+          {
+            "faceId": 5,
+            "isFlat": false,
+            "filledArea": 235.6,
+            "contourLength": 31.4,
+            "maxHeight": 15.0,
+            "maxConcaveCurvature": 0.1,
+            "oppositeFaceDistance": 25.0
+          },
+          ...
+        ],
+        "bottomFaces": [
+          {
+            "faceId": 9,
+            "normalAxis": [0, 0, 1],
+            "walls": [5, 6, 7, 8],
+            "transitionBlends": []
+          }
+        ],
+        "contours": []
+      }
+    ]
+  }
+]
+</pre>
+
+<!-- Optional references to community resources -->
+<div class="mg">
+  <div class="mg-headline">Community reading:</div>
+  <ul>
+    <li class="community_ul_item">MG // <a href="https://quaoar.su/blog/page/to-the-automatic-milling-feature-recognition">Open challenges in automatic feature recognition</a>.</li>
+    <li class="community_ul_item">MG // <a href="https://quaoar.su/blog/page/interfacing-with-machine-learning-feature-recognition">Interfacing rule-based feature recognition with machine learning (AI) methods</a>.</li>
+  </ul>
+</div>
+
+<!-- [END] contents -->
+</div>
+<br/>
+<table class="footer" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td>
+    <small>&copy; Quaoar&nbsp;Studio&nbsp;LLC 2015-present &nbsp; (Yerevan, Armenia)</small> | &nbsp; <a class="footer-href" href="#top">^^^</a>  &nbsp; | &nbsp; <a href="../contact_us.html" class="footer-href">contact us</a> &nbsp; | &nbsp; <a href="https://www.youtube.com/channel/UCc0exKIoqbeOSqKoc1RnfBQ" class="icon brands fa-youtube"></a> &nbsp; | &nbsp; <a href="https://quaoar.su" class="icon brands fa-medium"></a> &nbsp; | &nbsp; <a href="https://www.linkedin.com/in/sergey-slyadnev-277496b1" class="icon brands fa-linkedin"></a>
+  </td>
+</tr>
+</table>
+
+<script>
+hljs.highlightAll();
+pseudocode.renderClass("pseudocode");
+</script>
+
+</body>
+</html>

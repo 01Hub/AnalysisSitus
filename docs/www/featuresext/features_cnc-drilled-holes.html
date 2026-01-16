@@ -1,0 +1,476 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+ <head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <title>Analysis Situs: Drilled Holes Recognition</title>
+  <link rel="shortcut icon" type="image/png" href="../imgs/favicon.png"/>
+  <link rel="stylesheet" type="text/css" href="../css/situ-main-style.css">
+
+  <!-- [begin] Global site tag (gtag.js) - Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-112292727-2"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'UA-112292727-2');
+  </script>
+  <!-- [end] Google Analytics -->
+
+  <!--
+    Quick navigation script. Use a div with "toc-panel" class having a
+    nested div with "toc" id to place the navigation panel.
+  -->
+  <script src="../js/jquery-3.5.1.min.js"></script>
+  <script src="../js/toc.js"></script>
+
+  <!-- [begin] Code highlight -->
+  <link rel="stylesheet" href="../css/highlight.min.css">
+  <script src="../js/highlight.min.js"></script>
+  <!-- [end] Code highlight -->
+
+  <!-- [begin] Pseudocode -->
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
+          integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
+          crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+        tex2jax: {
+            inlineMath: [['$','$'], ['\\(','\\)']],
+            displayMath: [['$$','$$'], ['\\[','\\]']],
+            processEscapes: true,
+            processEnvironments: true,
+        }
+    });
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pseudocode@latest/build/pseudocode.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/pseudocode@latest/build/pseudocode.min.js"></script>
+  <!-- [end] Pseudocode -->
+
+</head>
+<body>
+
+<a name="top"></a> <!-- anchor for 'back to top' link -->
+<table width="100%"><tr><td>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td align="left" class="header">
+    <span class="header-logo"><a href="../index.html" class="header-href">Analysis&nbsp;Situs</a></span>
+    &nbsp;
+    ./<a class="header-href" href="../featuresext.html">extensions</a>/Drilled Holes Recognition
+  </td>
+</tr>
+</table>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td class="header-menu"><a href="../get_started.html">Get started</a></td>
+  <td class="header-menu">
+    <div class="dropdown">
+      <button class="dropbtn">Features &rarr;</button>
+      <div class="dropdown-content">
+        <a href="../features.html">Open source</a>
+        <a href="../featuresext.html">Commercial</a>
+      </div>
+    </div>
+  </td>
+  <td class="header-menu"><a href="http://analysissitus.org/forum/index.php">Forum</a></td>
+  <td class="header-menu"><a href="../contact_us.html">Contact us</a></td>
+</tr>
+</table>
+</td></tr></table>
+
+<div class="content-body">
+<!-- [BEGIN] contents -->
+
+<h1 id="toc-holes">Drilled Holes Recognition</h1>
+
+<div class="toc-panel"><div id="toc"></div></div>
+
+<h2 id="toc-holes-overview">Overview</h2>
+
+<p>
+  Drilled holes are among the most common machining features in CNC parts. The Analysis Situs SDK provides comprehensive recognition of drilled holes, including compound drills, intersecting holes, and holes with complex sub-features such as countersinks, counterbores, and modeled threads.
+</p>
+
+<p>
+  The recognition algorithm employs a two-stage approach:
+</p>
+
+<ul>
+  <li class="fancy_ul_item"><strong>Stage 1:</strong> Feature faces that constitute a hole are collected using the open-source <span class="code-inline"><a href="../commands.html#recognize-holes">recognize-holes</a></span> algorithm from the Analysis Situs framework.</li>
+  <li class="fancy_ul_item"><strong>Stage 2:</strong> All machining properties are extracted, including depth, countersinks, counterbores, bottom faces, axes, and angles.</li>
+</ul>
+
+<div align="center"><a href="../imgs/svg/situ_plate-with-holes_v2.svg"><img src="../imgs/svg/situ_plate-with-holes_v2.png" width="40%"/></a></div>
+
+<p>
+  The algorithm supports a "hard feature mode" for recognizing non-isolated holes that interact with other features.
+</p>
+
+<h2 id="toc-holes-subfeatures">Sub-features</h2>
+
+<p>
+  A drilled hole can contain multiple sub-features, each with its own axis direction and machining properties:
+</p>
+
+<ul>
+  <li class="fancy_ul_item"><strong>Bores (main bores):</strong> The primary cylindrical sections of the hole. A hole may have multiple bores of the same diameter but separated topologically.</li>
+  <li class="fancy_ul_item"><strong>Bottom:</strong> The terminating surface for blind holes. Can be flat (face mill) or conical (drill point).</li>
+  <li class="fancy_ul_item"><strong>Countersinks:</strong> Conical recesses at the hole entrance, typically for flathead screws.</li>
+  <li class="fancy_ul_item"><strong>Counterbores:</strong> Cylindrical recesses at the hole entrance, typically for socket head cap screws.</li>
+  <li class="fancy_ul_item"><strong>Modeled threads:</strong> Helical surfaces representing physical thread geometry.</li>
+</ul>
+
+<p>
+  Each sub-feature has an axis direction vector. Bores of through holes have free directions (either end may be drilled), while other sub-features have a fixed machining direction facing away from the part toward the tool.
+</p>
+
+<h2 id="toc-holes-json">JSON output</h2>
+
+<p>
+  The recognized holes are output in the <span class="code-inline">holes</span> array. Each hole object contains the following properties:
+</p>
+
+<table class="fancy">
+  <tr class="fancy">
+    <th class="fancy">Property</th>
+    <th class="fancy">Type</th>
+    <th class="fancy">Description</th>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">faceIds</span></td>
+    <td class="fancy">array</td>
+    <td class="fancy">IDs of all faces belonging to this hole feature.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">fullyRecognized</span></td>
+    <td class="fancy">boolean</td>
+    <td class="fancy">Indicates whether all sub-features of the hole were successfully classified.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">totalDepth</span></td>
+    <td class="fancy">double</td>
+    <td class="fancy">The total depth of the hole from entry to bottom (or through).</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">bores</span></td>
+    <td class="fancy">array</td>
+    <td class="fancy">Array of bore sub-features (see below).</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">bottom</span></td>
+    <td class="fancy">object</td>
+    <td class="fancy">Bottom sub-feature for blind holes, or <span class="code-inline">null</span> for through holes.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">countersinks</span></td>
+    <td class="fancy">array</td>
+    <td class="fancy">Array of countersink sub-features.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">counterbores</span></td>
+    <td class="fancy">array</td>
+    <td class="fancy">Array of counterbore sub-features.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">threads</span></td>
+    <td class="fancy">array</td>
+    <td class="fancy">Array of modeled thread sub-features.</td>
+  </tr>
+</table>
+
+<p>
+  The following JSON snippet shows a simple drilled hole:
+</p>
+
+<pre class="code">
+"holes": [
+  {
+    "faceIds": [14],
+    "fullyRecognized": true,
+    "totalDepth": 58.9,
+    "bores": [
+      {
+        "faceIds": [14],
+        "axis": [0, 0, 1],
+        "diameter": 26.2,
+        "depth": 58.9
+      }
+    ],
+    "bottom": null,
+    "countersinks": [],
+    "counterbores": [],
+    "threads": []
+  }
+]
+</pre>
+
+<h2 id="toc-holes-bores">Bore properties</h2>
+
+<p>
+  Each bore in the <span class="code-inline">bores</span> array contains:
+</p>
+
+<table class="fancy">
+  <tr class="fancy">
+    <th class="fancy">Property</th>
+    <th class="fancy">Type</th>
+    <th class="fancy">Description</th>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">faceIds</span></td>
+    <td class="fancy">array</td>
+    <td class="fancy">IDs of faces belonging to this bore section.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">axis</span></td>
+    <td class="fancy">array[3]</td>
+    <td class="fancy">Direction vector of the bore axis.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">diameter</span></td>
+    <td class="fancy">double</td>
+    <td class="fancy">Diameter of the cylindrical bore section.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">depth</span></td>
+    <td class="fancy">double</td>
+    <td class="fancy">Depth of this bore section.</td>
+  </tr>
+</table>
+
+<h2 id="toc-holes-bottom">Bottom properties</h2>
+
+<p>
+  For blind holes, the <span class="code-inline">bottom</span> object contains:
+</p>
+
+<table class="fancy">
+  <tr class="fancy">
+    <th class="fancy">Property</th>
+    <th class="fancy">Type</th>
+    <th class="fancy">Description</th>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">faceIds</span></td>
+    <td class="fancy">array</td>
+    <td class="fancy">IDs of faces forming the bottom.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">axis</span></td>
+    <td class="fancy">array[3]</td>
+    <td class="fancy">Machining direction (facing toward the tool).</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">angle</span></td>
+    <td class="fancy">double</td>
+    <td class="fancy">Drill point angle in degrees (0 for flat bottom).</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">depth</span></td>
+    <td class="fancy">double</td>
+    <td class="fancy">Depth of the conical bottom section.</td>
+  </tr>
+</table>
+
+<h2 id="toc-holes-countersink">Countersink properties</h2>
+
+<p>
+  Countersinks are conical recesses. Each countersink in the <span class="code-inline">countersinks</span> array contains:
+</p>
+
+<table class="fancy">
+  <tr class="fancy">
+    <th class="fancy">Property</th>
+    <th class="fancy">Type</th>
+    <th class="fancy">Description</th>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">faceIds</span></td>
+    <td class="fancy">array</td>
+    <td class="fancy">IDs of faces forming the countersink.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">axis</span></td>
+    <td class="fancy">array[3]</td>
+    <td class="fancy">Machining direction (facing toward the tool).</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">diameter</span></td>
+    <td class="fancy">double</td>
+    <td class="fancy">Major diameter of the countersink at the surface.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">depth</span></td>
+    <td class="fancy">double</td>
+    <td class="fancy">Depth of the countersink.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">angle</span></td>
+    <td class="fancy">double</td>
+    <td class="fancy">Included angle of the countersink in degrees.</td>
+  </tr>
+</table>
+
+<h2 id="toc-holes-counterbore">Counterbore properties</h2>
+
+<p>
+  Counterbores are cylindrical recesses. Each counterbore in the <span class="code-inline">counterbores</span> array contains:
+</p>
+
+<table class="fancy">
+  <tr class="fancy">
+    <th class="fancy">Property</th>
+    <th class="fancy">Type</th>
+    <th class="fancy">Description</th>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">faceIds</span></td>
+    <td class="fancy">array</td>
+    <td class="fancy">IDs of all faces forming the counterbore (cylindrical wall + flat bottom).</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">bores</span></td>
+    <td class="fancy">array</td>
+    <td class="fancy">Face IDs of just the cylindrical wall within the counterbore.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">axis</span></td>
+    <td class="fancy">array[3]</td>
+    <td class="fancy">Machining direction (facing toward the tool).</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">diameter</span></td>
+    <td class="fancy">double</td>
+    <td class="fancy">Diameter of the counterbore.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">depth</span></td>
+    <td class="fancy">double</td>
+    <td class="fancy">Depth of the counterbore.</td>
+  </tr>
+</table>
+
+<h2 id="toc-holes-threads">Thread properties</h2>
+
+<p>
+  Modeled threads are helical surfaces explicitly represented in the CAD model. Each thread in the <span class="code-inline">threads</span> array contains:
+</p>
+
+<table class="fancy">
+  <tr class="fancy">
+    <th class="fancy">Property</th>
+    <th class="fancy">Type</th>
+    <th class="fancy">Description</th>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">faceIds</span></td>
+    <td class="fancy">array</td>
+    <td class="fancy">IDs of faces forming the thread surface.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">minorDiameter</span></td>
+    <td class="fancy">double</td>
+    <td class="fancy">Minor (root) diameter of the thread.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">majorDiameter</span></td>
+    <td class="fancy">double</td>
+    <td class="fancy">Major (crest) diameter of the thread.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">pitch</span></td>
+    <td class="fancy">double</td>
+    <td class="fancy">Thread pitch (distance between adjacent thread crests).</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">length</span></td>
+    <td class="fancy">double</td>
+    <td class="fancy">Axial length of the threaded section.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">latheCoaxial</span></td>
+    <td class="fancy">boolean</td>
+    <td class="fancy">For turned parts, indicates if the thread is coaxial with the main turning axis.</td>
+  </tr>
+</table>
+
+<p>
+  The following JSON snippet shows a hole with a modeled thread:
+</p>
+
+<pre class="code">
+"threads": [
+  {
+    "faceIds": [1, 2, 3],
+    "minorDiameter": 108.9,
+    "majorDiameter": 115.6,
+    "pitch": 6.0,
+    "length": 50,
+    "latheCoaxial": null
+  }
+]
+</pre>
+
+<div align="center"><a href="../imgs/ext/cnc-milling_09.png"><img src="../imgs/ext/cnc-milling_09.png" width="50%"/></a></div>
+
+<h2 id="toc-holes-configuration">Configuration options</h2>
+
+<p>
+  The hole recognition algorithm accepts several configuration parameters:
+</p>
+
+<table class="fancy">
+  <tr class="fancy">
+    <th class="fancy">Parameter</th>
+    <th class="fancy">Description</th>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">maxHoleRadius</span></td>
+    <td class="fancy">Maximum radius threshold for hole detection. Larger cylindrical features are not considered holes.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">linearTolerance</span></td>
+    <td class="fancy">Tolerance for geometric comparisons. If not set, derived from the model.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">canRecPrecision</span></td>
+    <td class="fancy">Precision for canonical surface recognition (cylinder, cone detection).</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">hardFeatureMode</span></td>
+    <td class="fancy">When enabled, recognizes non-isolated holes that interact with other features.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">pureConicalAllowed</span></td>
+    <td class="fancy">When enabled, pure conical holes (without cylindrical sections) are detected.</td>
+  </tr>
+</table>
+
+<!-- Optional references to community resources -->
+<div class="mg">
+  <div class="mg-headline">Community reading:</div>
+  <ul>
+    <li class="community_ul_item">MG // <a href="https://quaoar.su/blog/page/to-the-automatic-milling-feature-recognition">Open challenges in automatic feature recognition</a>.</li>
+    <li class="community_ul_item">MG // <a href="https://quaoar.su/blog/page/interfacing-with-machine-learning-feature-recognition">Interfacing rule-based feature recognition with machine learning (AI) methods</a>.</li>
+  </ul>
+</div>
+
+<!-- [END] contents -->
+</div>
+<br/>
+<table class="footer" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td>
+    <small>&copy; Quaoar&nbsp;Studio&nbsp;LLC 2015-present &nbsp; (Yerevan, Armenia)</small> | &nbsp; <a class="footer-href" href="#top">^^^</a>  &nbsp; | &nbsp; <a href="../contact_us.html" class="footer-href">contact us</a> &nbsp; | &nbsp; <a href="https://www.youtube.com/channel/UCc0exKIoqbeOSqKoc1RnfBQ" class="icon brands fa-youtube"></a> &nbsp; | &nbsp; <a href="https://quaoar.su" class="icon brands fa-medium"></a> &nbsp; | &nbsp; <a href="https://www.linkedin.com/in/sergey-slyadnev-277496b1" class="icon brands fa-linkedin"></a>
+  </td>
+</tr>
+</table>
+
+<script>
+hljs.highlightAll();
+pseudocode.renderClass("pseudocode");
+</script>
+
+</body>
+</html>
