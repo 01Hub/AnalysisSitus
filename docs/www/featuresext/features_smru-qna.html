@@ -78,252 +78,309 @@
 
 <h1>SMRU FAQ</h1>
 
-<div class="faq" id="q1">
-  <b>Question:</b> After analysis, a seemingly valid sheet metal part remains unrecognized. What is the problem?
-  <hr>
-  <b>Answer:</b>
-  <p>
-    It might help to check the face IDs reported in the <span class="code-inline">smruCode_PartBody_Err_UnrecognizedFaces (3103)</span> semantic code in the JSON outcome. This array contains all faces that could not be properly recognized by the SMRU algorithms.
-  </p>
-  <div align="center"><a href="../imgs/ext/smru-qna_01.png"><img src="../imgs/ext/smru-qna_01.png" width="60%"/></a></div>
-  <p>
-    Such issues often indicate design problems with the part being analyzed. Copy the face IDs from the JSON output and search them up in the part using the &lt;Ctrl&gt;+&lt;F&gt; key combination (with the active focus on the Part Viewer). To locate the found faces in the viewer easily, use the context menu's "Set as variable" action.
-  </p>
-  <div align="center"><a href="../imgs/ext/smru-qna_02.png"><img src="../imgs/ext/smru-qna_02.png" width="60%"/></a></div>
-  <p>
-    You will be able to isolate the problematic faces in the viewer by hiding the part. In the example above, the problematic thickness faces have unexpected machining features over their edges. For correct processing, these fillets or chamfers should be defeatured.
-  </p>
-  <div align="center"><a href="../imgs/ext/smru-qna_03.png"><img src="../imgs/ext/smru-qna_03.png" width="60%"/></a></div>
-</div>
+<div class="faq-section">
 
-<br/>
+  <details class="faq-item" id="q1">
+    <summary>
+      <span class="faq-question-marker">1</span>
+      <span class="faq-question-text">After analysis, a seemingly valid sheet metal part remains unrecognized. What is the problem?</span>
+      <span class="faq-question-toggle"></span>
+      <a href="#q1" class="faq-question-anchor" title="Link to this question">#</a>
+    </summary>
+    <div class="faq-answer">
+      <p>
+        It might help to check the face IDs reported in the <span class="code-inline">smruCode_PartBody_Err_UnrecognizedFaces (3103)</span> semantic code in the JSON outcome. This array contains all faces that could not be properly recognized by the SMRU algorithms.
+      </p>
+      <div align="center"><a href="../imgs/ext/smru-qna_01.png"><img src="../imgs/ext/smru-qna_01.png" width="60%"/></a></div>
+      <p>
+        Such issues often indicate design problems with the part being analyzed. Copy the face IDs from the JSON output and search them up in the part using the &lt;Ctrl&gt;+&lt;F&gt; key combination (with the active focus on the Part Viewer). To locate the found faces in the viewer easily, use the context menu's "Set as variable" action.
+      </p>
+      <div align="center"><a href="../imgs/ext/smru-qna_02.png"><img src="../imgs/ext/smru-qna_02.png" width="60%"/></a></div>
+      <p>
+        You will be able to isolate the problematic faces in the viewer by hiding the part. In the example above, the problematic thickness faces have unexpected machining features over their edges. For correct processing, these fillets or chamfers should be defeatured.
+      </p>
+      <div align="center"><a href="../imgs/ext/smru-qna_03.png"><img src="../imgs/ext/smru-qna_03.png" width="60%"/></a></div>
+    </div>
+  </details>
 
-<div class="faq" id="q2">
-  <b>Question:</b> Is there a way to adjust the hole sizes in the flat pattern?
-  <hr>
-  <b>Answer:</b>
-  <p>
-    That is doable through the underlying OpenCascade API. We use such functionality to report correctly sized circles for machined holes with countersinks and counterbores. Read more about this feature on our blog: "<a href="https://quaoar.su/blog/page/on-sheet-metal-unfolding-part-7-drilled-holes">On sheet metal unfolding. Part 7: drilled holes</a>".
-  </p>
-</div>
+  <details class="faq-item" id="q2">
+    <summary>
+      <span class="faq-question-marker">2</span>
+      <span class="faq-question-text">Is there a way to adjust the hole sizes in the flat pattern?</span>
+      <span class="faq-question-toggle"></span>
+      <a href="#q2" class="faq-question-anchor" title="Link to this question">#</a>
+    </summary>
+    <div class="faq-answer">
+      <p>
+        That is doable through the underlying OpenCascade API. We use such functionality to report correctly sized circles for machined holes with countersinks and counterbores. Read more about this feature on our blog: "<a href="https://quaoar.su/blog/page/on-sheet-metal-unfolding-part-7-drilled-holes">On sheet metal unfolding. Part 7: drilled holes</a>".
+      </p>
+    </div>
+  </details>
 
-<br/>
+  <details class="faq-item" id="q3">
+    <summary>
+      <span class="faq-question-marker">3</span>
+      <span class="faq-question-text">Is there a way to save each body as its own STEP file?</span>
+      <span class="faq-question-toggle"></span>
+      <a href="#q3" class="faq-question-anchor" title="Link to this question">#</a>
+    </summary>
+    <div class="faq-answer">
+      <p>
+        Yes, there is a dedicated flag "-step" that activates dumping each body to a STEP file. E.g.:
+      </p>
+      <pre><code> > sm-perform -filename test.stp -json outcome.json -step</code></pre>
+    </div>
+  </details>
 
-<div class="faq" id="q3">
-  <b>Question:</b> Is there a way to save each body as its own STEP file?
-  <hr>
-  <b>Answer:</b>
-  <p>
-    Yes, there is a dedicated flag "-step" that activates dumping each body to a STEP file. E.g.:
-  </p>
-  <pre><code> > sm-perform -filename test.stp -json outcome.json -step</code></pre>
-</div>
+  <details class="faq-item" id="q4">
+    <summary>
+      <span class="faq-question-marker">4</span>
+      <span class="faq-question-text">I find it strange that flat parts aligned on the Y, bent parts on the X and tubes on the Z. Do you not think it would make sense to align these different types of models along the same axis?</span>
+      <span class="faq-question-toggle"></span>
+      <a href="#q4" class="faq-question-anchor" title="Link to this question">#</a>
+    </summary>
+    <div class="faq-answer">
+      <p>
+        The <a href="./features_smru-orientation.html">alignment procedure</a> first checks if a part is aligned with one of the primary projection planes or axes. As a result, if a tube is initially aligned with X, Y or Z, it will remain in that position. The same holds true for flat and folded metals, therefore a part can be kept with its original orientation to minimize unnecessary relocation. This initial "as designed" diversity, combined with our desire to prevent unneeded transformations (which some people may find "strange" from their perspective), makes it difficult to establish a "one and for all" orientation convention.
+      </p>
+    </div>
+  </details>
 
-<br/>
+  <details class="faq-item" id="q5">
+    <summary>
+      <span class="faq-question-marker">5</span>
+      <span class="faq-question-text">When using the SDK, a DXF of the unfolded STEP file is generated. Is there a feature to also output a DXF of the original state before unfolding?</span>
+      <span class="faq-question-toggle"></span>
+      <a href="#q5" class="faq-question-anchor" title="Link to this question">#</a>
+    </summary>
+    <div class="faq-answer">
+      <p>
+        Nope, the folded state is not dumped to DXF or SVG. To preview solid models, we normally recommend dumping a PNG image with adjustable colors and hidden lines organically eliminated (due to shaded view).
+      </p>
+      <p>
+        In fact, we do have plans to make a drawing generator based on the outputs of SMRU. The idea is to prepare SVG views that could then be integrated into a Python-based code for rendering PDF documents. Because people are often familiar with Python, it will be easier for them to configure their drawings, setup fonts, tune styles, add frames and what not. Feel free to <a href="https://quaoar.su/blog/contact">contact us</a> for further discussion on that matter.
+      </p>
+    </div>
+  </details>
 
-<div class="faq" id="q4">
-  <b>Question:</b> I find it strange that flat parts aligned on the Y, bent parts on the X and tubes on the Z. Do you not think it would make sense to align these different types of models along the same axis?
-  <hr>
-  <b>Answer:</b>
-  <p>
-    The <a href="./features_smru-orientation.html">alignment procedure</a> first checks if a part is aligned with one of the primary projection planes or axes. As a result, if a tube is initially aligned with X, Y or Z, it will remain in that position. The same holds true for flat and folded metals, therefore a part can be kept with its original orientation to minimize unnecessary relocation. This initial "as designed" diversity, combined with our desire to prevent unneeded transformations (which some people may find "strange" from their perspective), makes it difficult to establish a "one and for all" orientation convention.
-  </p>
-</div>
+  <details class="faq-item" id="q6">
+    <summary>
+      <span class="faq-question-marker">6</span>
+      <span class="faq-question-text">If more than two parts touch each other in an assembly, how would the <a href="./features_smru-welding-paths.html">welding identification</a> report those multiple contact zones?</span>
+      <span class="faq-question-toggle"></span>
+      <a href="#q6" class="faq-question-anchor" title="Link to this question">#</a>
+    </summary>
+    <div class="faq-answer">
+      <p>
+        No matter how many components touch each other, the contact spots are reported pairwise, see the illustration below. In this case, there are 3 pairs, each one getting a spot for possible welding.
+      </p>
+      <div align="center"><a href="../imgs/ext/smru-qna_04.png"><img src="../imgs/ext/smru-qna_04.png" width="60%"/></a></div>
+    </div>
+  </details>
 
-<br/>
+  <details class="faq-item" id="q7">
+    <summary>
+      <span class="faq-question-marker">7</span>
+      <span class="faq-question-text">A visually correct part is labeled with the "abnormal bend" <a href="./features_smru-diagnostic-messages.html">error code</a>. Is there anything particularly wrong with the geometry?</span>
+      <span class="faq-question-toggle"></span>
+      <a href="#q7" class="faq-question-anchor" title="Link to this question">#</a>
+    </summary>
+    <div class="faq-answer">
+      <p>
+        "Abnormal" bends typically occur when SMRU is unable to match pairs of cylindrical surfaces. It could be a situation of missing bends or uneven thickness at a bend feature caused by misaligned axes or mismatched radii. One criteria that can be easily checked on a part is that the difference between bend radii should be equal to the part's thickness, i.e., $r_o - r_i = t$, where $r_i$ is the inner bend radius, $r_o$ is the outer bend radius, and $t$ is the material thickness.
+      </p>
+      <div align="center"><a href="../imgs/ext/smru-qna_05.png"><img src="../imgs/ext/smru-qna_05.png" width="40%"/></a></div>
+      <p>
+        In the above example, the radii differ by 2 millimeters, but the sheet thickness is 3 millimeters. Therefore, a warning is reported.
+      </p>
+    </div>
+  </details>
 
-<div class="faq" id="q5">
-  <b>Question:</b> When using the SDK, a DXF of the unfolded STEP file is generated. Is there a feature to also output a DXF of the original state before unfolding?
-  <hr>
-  <b>Answer:</b>
-  <p>
-    Nope, the folded state is not dumped to DXF or SVG. To preview solid models, we normally recommend dumping a PNG image with adjustable colors and hidden lines organically eliminated (due to shaded view).
-  </p>
-  <p>
-    In fact, we do have plans to make a drawing generator based on the outputs of SMRU. The idea is to prepare SVG views that could then be integrated into a Python-based code for rendering PDF documents. Because people are often familiar with Python, it will be easier for them to configure their drawings, setup fonts, tune styles, add frames and what not. Feel free to <a href="https://quaoar.su/blog/contact">contact us</a> for further discussion on that matter.
-  </p>
-</div>
+  <details class="faq-item" id="q8">
+    <summary>
+      <span class="faq-question-marker">8</span>
+      <span class="faq-question-text">The JSON output of SMRU reports both <span class="code-inline">drilledHoles</span> and <span class="code-inline">cutouts</span> sections with the same face IDs. Why is that?</span>
+      <span class="faq-question-toggle"></span>
+      <a href="#q8" class="faq-question-anchor" title="Link to this question">#</a>
+    </summary>
+    <div class="faq-answer">
+      <p>
+        Sheet metal manufacturing includes a combination of primary and secondary machining operations. The primary operations are cutting and bending (or rolling). Secondary processes include deburring, drilling, and edge machining. Because SMRU cannot (and should not) predict the cutting method (which may be laser, plasma, or waterjet technology), the algorithm is unable to determine which features should be drilled and which should be cut. For example, a circular hole can be made on a laser machine alongside contour cutting, however drilling may be required for thicker materials if waterjet cutting is utilized and the hole diameter is small.
+      </p>
+      <div align="center"><a href="../imgs/ext/smru-production-method-vs-thickness.png"><img src="../imgs/ext/smru-production-method-vs-thickness.png" width="60%"/></a></div>
+      <p>
+        As a result, a feature that allows for cutting OR drilling is reported twice. The client application decides which process should be used for a feature, and the corresponding properties can be taken from either the <span class="code-inline">drilledHoles</span> or the <span class="code-inline">cutouts</span> arrays.
+      </p>
+      <div align="center"><a href="../imgs/ext/smru-cutting-drilling.png"><img src="../imgs/ext/smru-cutting-drilling.png" width="60%"/></a></div>
+      <p>
+        Take a counterbored hole as an example. As a drilled hole, it will get its reported type and properties as a typical machined drill. As a cutout, it will get the "arbitrary" type because it cannot be matched over any of the predefined cutout types in the dictionary. Therefore, you should normally consult the <span class="code-inline">cutouts</span> and the <span class="code-inline">drilledHoles</span> arrays together to grab all the reported cutting/drilling features out of the JSON outcome.
+      </p>
+    </div>
+  </details>
 
-<br/>
+  <details class="faq-item" id="q9">
+    <summary>
+      <span class="faq-question-marker">9</span>
+      <span class="faq-question-text">We identified an issue with face indexing in one of our test files. A hole with a face ID of 17 was reported by the SDK as having a face ID of 16. This appears strange. Can you assist us in clarifying the origin of this discrepancy?</span>
+      <span class="faq-question-toggle"></span>
+      <a href="#q9" class="faq-question-anchor" title="Link to this question">#</a>
+    </summary>
+    <div class="faq-answer">
+      <p>
+        Face IDs may change after feature recognition due to the input model being preconditioned in two ways:
+      </p>
+      <ul>
+        <li class="fancy_ul_item">Faces are maximized, e.g., coplanar faces are merged together, half cylinders are united into full cylinders, the same happens to cones and spheres.</li>
+        <li class="fancy_ul_item">Splines that are convertible to canonical geometries are transformed accordingly (more information is available <a href="../features/features_convert-canonical.html">here</a>).</li>
+      </ul>
+      <p>
+        These stages are not strictly obligatory; however, we prefer to keep them unconditionally because the input CAD parts often require such preprocessing. This conclusion is based on our regression testing and the integrations performed for our clients, all of which have it enabled. The only issue with this, as you noted, is the discrepancy in the indexation. The effects of face maximization may be observed at the "thickness" faces here, for example:
+      </p>
+      <div align="center"><a href="../imgs/ext/smru-qna_06.png"><img src="../imgs/ext/smru-qna_06.png" width="60%"/></a></div>
+      <p>
+        SMRU writes the normalized STEP file as one of the outcome artifacts. You should use this normalized STEP instead of the original one to interpret the indices from the JSON result file. That should solve the problem.
+      </p>
+    </div>
+  </details>
 
-<div class="faq" id="q6">
-  <b>Question:</b> If more than two parts touch each other in an assembly, how would the <a href="./features_smru-welding-paths.html">welding identification</a> report those multiple contact zones?
-  <hr>
-  <b>Answer:</b>
-  <p>
-    No matter how many components touch each other, the contact spots are reported pairwise, see the illustration below. In this case, there are 3 pairs, each one getting a spot for possible welding.
-  </p>
-  <div align="center"><a href="../imgs/ext/smru-qna_04.png"><img src="../imgs/ext/smru-qna_04.png" width="60%"/></a></div>
-</div>
+  <details class="faq-item" id="q10">
+    <summary>
+      <span class="faq-question-marker">10</span>
+      <span class="faq-question-text">When importing a multibody STEP file, transformations are applied to each body individually. Is there a way to "undo" these transformations so that I can construct a 3D mesh of the original assembly file?</span>
+      <span class="faq-question-toggle"></span>
+      <a href="#q10" class="faq-question-anchor" title="Link to this question">#</a>
+    </summary>
+    <div class="faq-answer">
+      <p>
+        When you run recognition, you can pass the argument named <span class="code-inline">-asm</span> to the executable, which would dump a scene tree of the multibody file. When followed by the <span class="code-inline">-gltf</span> flag, this mode tells the recognizer to not apply the optimal orientation algorithm and rather dump meshes of parts in their own referentials. You should then parse the dumped scene tree and recover the transformations bottom-up to get the as-designed locations of parts in the assembly. Here is some more information about the structure of the scene tree: <a href="../features/features_asm-json-hierarchy.html#toc-asm-dump-json">assembly JSON hierarchy</a>.
+      </p>
+      <p>
+        Here is how we collect transformations over the scene tree in C++: <a href="https://gitlab.com/ssv/AnalysisSitus/-/blob/master/src/asiAsm/entity/asiAsm_SceneTree.cpp?ref_type=heads#L1106">asiAsm_SceneTree::Display()</a>.
+      </p>
+    </div>
+  </details>
 
-<br/>
+  <details class="faq-item" id="q11">
+    <summary>
+      <span class="faq-question-marker">11</span>
+      <span class="faq-question-text">Can the angle to next segment be more than 180 in the <span class="code-inline">-segments</span> mode?</span>
+      <span class="faq-question-toggle"></span>
+      <a href="#q11" class="faq-question-anchor" title="Link to this question">#</a>
+    </summary>
+    <div class="faq-answer">
+      <p>
+        Yes, since the angle is measured within the enclosed material, angles more than 180 degrees are perfectly allowed. They would correspond to vertices like here:
+      </p>
+      <div align="center"><a href="../imgs/ext/smru-qna_07.png"><img src="../imgs/ext/smru-qna_07.png" width="60%"/></a></div>
+    </div>
+  </details>
 
-<div class="faq" id="q7">
-  <b>Question:</b> A visually correct part is labeled with the "abnormal bend" <a href="./features_smru-diagnostic-messages.html">error code</a>. Is there anything particularly wrong with the geometry?
-  <hr>
-  <b>Answer:</b>
-  <p>
-    "Abnormal" bends typically occur when SMRU is unable to match pairs of cylindrical surfaces. It could be a situation of missing bends or uneven thickness at a bend feature caused by misaligned axes or mismatched radii. One criteria that can be easily checked on a part is that the difference between bend radii should be equal to the part's thickness, i.e., $r_o - r_i = t$, where $r_i$ is the inner bend radius, $r_o$ is the outer bend radius, and $t$ is the material thickness.
-  </p>
-  <div align="center"><a href="../imgs/ext/smru-qna_05.png"><img src="../imgs/ext/smru-qna_05.png" width="40%"/></a></div>
-  <p>
-    In the above example, the radii differ by 2 millimeters, but the sheet thickness is 3 millimeters. Therefore, a warning is reported.
-  </p>
-</div>
+  <details class="faq-item" id="q12">
+    <summary>
+      <span class="faq-question-marker">12</span>
+      <span class="faq-question-text">Is it correct that the value of <span class="code-inline">flatObbWidth</span> is always less than the value of <span class="code-inline">flatObbLength</span> property reported for the flat pattern regardless of the shape orientation?</span>
+      <span class="faq-question-toggle"></span>
+      <a href="#q12" class="faq-question-anchor" title="Link to this question">#</a>
+    </summary>
+    <div class="faq-answer">
+      <p>
+        Yes, that is correct. To compute these values, the recognition algorithm first optimally orients the flat pattern and then computes a tight bounding rectangle for it. The dimensions of the computed rectangle are sorted with the stable sort algorithm (that works identically for different operating systems). The minimal computed dimension is taken as the <span class="code-inline">flatObbWidth</span> value and the maximal one becomes the <span class="code-inline">flatObbLength</span>.
+      </p>
+      <p>
+        The following picture illustrates the originally tilted sheet metal part and its two flat patterns. The green one is used to compute the properties you are asking about:
+      </p>
+      <div align="center"><a href="../imgs/ext/smru-qna_08.png"><img src="../imgs/ext/smru-qna_08.png" width="60%"/></a></div>
+    </div>
+  </details>
 
-<br/>
+  <details class="faq-item" id="q13">
+    <summary>
+      <span class="faq-question-marker">13</span>
+      <span class="faq-question-text">What is the difference between <span class="code-inline">codes</span> and <span class="code-inline">semanticCodes</span> properties reported by SMRU? If no codes are reported, would that mean that everything is fine with the design?</span>
+      <span class="faq-question-toggle"></span>
+      <a href="#q13" class="faq-question-anchor" title="Link to this question">#</a>
+    </summary>
+    <div class="faq-answer">
+      <p>
+        The properties <span class="code-inline">codes</span> and <span class="code-inline">semanticCodes</span> can appear at both the assembly level (i.e., before the <span class="code-inline">parts</span> array) and the level of a single body within a part. The distinction between a "code" and a "semantic code" is that the latter is linked to a specific geometric primitive (typically a face index or an array of face indices), whereas the former is a generic error with no geometric semantics attached. You should take care of both to avoid missing any significant diagnostics presented by the recognition algorithm. If these arrays are not present, the algorithm did not discover any mistakes with the geometry of a part. Still, there could be manufacturing concerns that should be decided upon based on the reported numerical values in the rest of the JSON outcome.
+      </p>
+    </div>
+  </details>
 
-<div class="faq" id="q8">
-  <b>Question:</b> The JSON output of SMRU reports both <span class="code-inline">drilledHoles</span> and <span class="code-inline">cutouts</span> sections with the same face IDs. Why is that?
-  <hr>
-  <b>Answer:</b>
-  <p>
-    Sheet metal manufacturing includes a combination of primary and secondary machining operations. The primary operations are cutting and bending (or rolling). Secondary processes include deburring, drilling, and edge machining. Because SMRU cannot (and should not) predict the cutting method (which may be laser, plasma, or waterjet technology), the algorithm is unable to determine which features should be drilled and which should be cut. For example, a circular hole can be made on a laser machine alongside contour cutting, however drilling may be required for thicker materials if waterjet cutting is utilized and the hole diameter is small.
-  </p>
-  <div align="center"><a href="../imgs/ext/smru-production-method-vs-thickness.png"><img src="../imgs/ext/smru-production-method-vs-thickness.png" width="60%"/></a></div>
-  <p>
-    As a result, a feature that allows for cutting OR drilling is reported twice. The client application decides which process should be used for a feature, and the corresponding properties can be taken from either the <span class="code-inline">drilledHoles</span> or the <span class="code-inline">cutouts</span> arrays.
-  </p>
-  <div align="center"><a href="../imgs/ext/smru-cutting-drilling.png"><img src="../imgs/ext/smru-cutting-drilling.png" width="60%"/></a></div>
-  <p>
-    Take a counterbored hole as an example. As a drilled hole, it will get its reported type and properties as a typical machined drill. As a cutout, it will get the "arbitrary" type because it cannot be matched over any of the predefined cutout types in the dictionary. Therefore, you should normally consult the <span class="code-inline">cutouts</span> and the <span class="code-inline">drilledHoles</span> arrays together to grab all the reported cutting/drilling features out of the JSON outcome.
-  </p>
-</div>
+  <details class="faq-item" id="q14">
+    <summary>
+      <span class="faq-question-marker">14</span>
+      <span class="faq-question-text">Can SMRU measure the minimal flange length? From the JSON output we see only the <span class="code-inline">maximumFlangeLength</span> property reported.</span>
+      <span class="faq-question-toggle"></span>
+      <a href="#q14" class="faq-question-anchor" title="Link to this question">#</a>
+    </summary>
+    <div class="faq-answer">
+      <p>
+        For each flange with respect to a bend edge, we take the measurement to the closest point, which is reported as <span class="code-inline">closestPoint</span> property that has the following interpretation geometrically:
+      </p>
+      <div align="center"><a href="../imgs/ext/smru-qna_09.png"><img src="../imgs/ext/smru-qna_09.png" width="80%"/></a></div>
+      <p>
+        You can read more about the taken measurements in the "<a href="./features_smru-clearances.html">SMRU flange checks</a>" chapter of our documentation.
+      </p>
+    </div>
+  </details>
 
-<br/>
+  <details class="faq-item" id="q15">
+    <summary>
+      <span class="faq-question-marker">15</span>
+      <span class="faq-question-text">What is the convention used for reporting bend angles? In one of my parts, I see SMRU reporting 45 degrees, while I would assume it to be 135 degrees, i.e., 180 - 45.</span>
+      <span class="faq-question-toggle"></span>
+      <a href="#q15" class="faq-question-anchor" title="Link to this question">#</a>
+    </summary>
+    <div class="faq-answer">
+      <p>
+        Let's take a simple folded part as an illustration:
+      </p>
+      <div align="center"><a href="../imgs/ext/smru-qna_10.png"><img src="../imgs/ext/smru-qna_10.png" width="60%"/></a></div>
+      <p>
+        The recognition algorithm reports 45 degrees DOWN for the bend feature here. This is because in order to fold the part, you must form a 45-degree angle with respect to the bottom face chosen as the reference one.
+      </p>
+      <div align="center"><a href="../imgs/ext/smru-qna_11.png"><img src="../imgs/ext/smru-qna_11.png" width="60%"/></a></div>
+      <p>
+        The situation at 135 degrees will look like this, as we need to fold the part more:
+      </p>
+      <div align="center"><a href="../imgs/ext/smru-qna_12.png"><img src="../imgs/ext/smru-qna_12.png" width="60%"/></a></div>
+      <p>
+        So these angles are evaluated in relation to the bend's locally flattened state and reveal how much folding is required to achieve the final shape of a flange. If a flange deviates little from its flat state, the resulting angle is also small. Highly folded flanges generate large angles.
+      </p>
+    </div>
+  </details>
 
-<div class="faq" id="q9">
-  <b>Question:</b> We identified an issue with face indexing in one of our test files. A hole with a face ID of 17 was reported by the SDK as having a face ID of 16. This appears strange. Can you assist us in clarifying the origin of this discrepancy?
-  <hr>
-  <b>Answer:</b>
-  <p>
-    Face IDs may change after feature recognition due to the input model being preconditioned in two ways:
-  </p>
-  <ul>
-    <li class="fancy_ul_item">Faces are maximized, e.g., coplanar faces are merged together, half cylinders are united into full cylinders, the same happens to cones and spheres.</li>
-    <li class="fancy_ul_item">Splines that are convertible to canonical geometries are transformed accordingly (more information is available <a href="../features/features_convert-canonical.html">here</a>).</li>
-  </ul>
-  <p>
-    These stages are not strictly obligatory; however, we prefer to keep them unconditionally because the input CAD parts often require such preprocessing. This conclusion is based on our regression testing and the integrations performed for our clients, all of which have it enabled. The only issue with this, as you noted, is the discrepancy in the indexation. The effects of face maximization may be observed at the "thickness" faces here, for example:
-  </p>
-  <div align="center"><a href="../imgs/ext/smru-qna_06.png"><img src="../imgs/ext/smru-qna_06.png" width="60%"/></a></div>
-  <p>
-    SMRU writes the normalized STEP file as one of the outcome artifacts. You should use this normalized STEP instead of the original one to interpret the indices from the JSON result file. That should solve the problem.
-  </p>
-</div>
+  <details class="faq-item" id="q16">
+    <summary>
+      <span class="faq-question-marker">16</span>
+      <span class="faq-question-text">What is the difference between the reported <span class="code-inline">closestParallel</span> and <span class="code-inline">distancesToParallelBends</span> properties?</span>
+      <span class="faq-question-toggle"></span>
+      <a href="#q16" class="faq-question-anchor" title="Link to this question">#</a>
+    </summary>
+    <div class="faq-answer">
+      <p>
+        The <span class="code-inline">closestParallel</span> distance is measured from the bend EDGE to any straight segment on a flange, be it a cutout or the opposite side of the flange (i.e., another bend edge). In contrast, the <span class="code-inline">distancesToParallelBends</span> is measured between the bend lines over a flat pattern and therefore depends on the applied k-factor. The following picture illustrates both:
+      </p>
+      <div align="center"><a href="../imgs/ext/smru-qna_13.png"><img src="../imgs/ext/smru-qna_13.png" width="60%"/></a></div>
+    </div>
+  </details>
 
-<br/>
+  <details class="faq-item" id="q17">
+    <summary>
+      <span class="faq-question-marker">17</span>
+      <span class="faq-question-text">For some cutouts, we get properties named <span class="code-inline">sideA</span> and <span class="code-inline">sideB</span>. What are the meanings of those?</span>
+      <span class="faq-question-toggle"></span>
+      <a href="#q17" class="faq-question-anchor" title="Link to this question">#</a>
+    </summary>
+    <div class="faq-answer">
+      <p>
+        The <span class="code-inline">sideA</span> and <span class="code-inline">sideB</span> properties are reported for rectangular and slot cutouts. The "A" side is the longest one. The "B" side is the shortest one.
+      </p>
+      <div align="center"><a href="../imgs/ext/smru-qna_14.png"><img src="../imgs/ext/smru-qna_14.png" width="60%"/></a></div>
+    </div>
+  </details>
 
-<div class="faq" id="q10">
-  <b>Question:</b> When importing a multibody STEP file, transformations are applied to each body individually. Is there a way to "undo" these transformations so that I can construct a 3D mesh of the original assembly file? This would include all locations of the instances of the body in case it was in multiple locations.
-  <hr>
-  <b>Answer:</b>
-  <p>
-    When you run recognition, you can pass the argument named <span class="code-inline">-asm</span> to the executable, which would dump a scene tree of the multibody file. When followed by the <span class="code-inline">-gltf</span> flag, this mode tells the recognizer to not apply the optimal orientation algorithm and rather dump meshes of parts in their own referentials. You should then parse the dumped scene tree and recover the transformations bottom-up to get the as-designed locations of parts in the assembly. Here is some more information about the structure of the scene tree: <a href="../features/features_asm-json-hierarchy.html#toc-asm-dump-json">assembly JSON hierarchy</a>.
-  </p>
-  <p>
-    Here is how we collect transformations over the scene tree in C++: <a href="https://gitlab.com/ssv/AnalysisSitus/-/blob/master/src/asiAsm/entity/asiAsm_SceneTree.cpp?ref_type=heads#L1106">asiAsm_SceneTree::Display()</a>.
-  </p>
-</div>
-
-<br/>
-
-<div class="faq" id="q11">
-  <b>Question:</b> Can the angle to next segment be more than 180 in the <span class='code-inline'>-segments</span> mode?
-  <hr>
-  <b>Answer:</b>
-  <p>
-    Yes, since the angle is measured within the enclosed material, angles more than 180 degrees are perfectly allowed. They would correspond to vertices like here:
-  </p>
-  <div align="center"><a href="../imgs/ext/smru-qna_07.png"><img src="../imgs/ext/smru-qna_07.png" width="60%"/></a></div>
-</div>
-
-<br/>
-
-<div class="faq" id="q12">
-  <b>Question:</b> Is it correct that the value of <span class="code-inline">flatObbWidth</span> is always less than the value of <span class="code-inline">flatObbLength</span> property reported for the flat pattern regardless of the shape orientation?
-  <hr>
-  <b>Answer:</b>
-  <p>
-    Yes, that is correct. To compute these values, the recognition algorithm first optimally orients the flat pattern and then computes a tight bounding rectangle for it. The dimensions of the computed rectangle are sorted with the stable sort algorithm (that works identically for different operating systems). The minimal computed dimension is taken as the <span class="code-inline">flatObbWidth</span> value and the maximal one becomes the <span class="code-inline">flatObbLength</span>.
-  </p>
-  <p>
-    The following picture illustrates the originally tilted sheet metal part and its two flat patterns. The green one is used to compute the properties you are asking about:
-  </p>
-  <div align="center"><a href="../imgs/ext/smru-qna_08.png"><img src="../imgs/ext/smru-qna_08.png" width="60%"/></a></div>
-</div>
-
-<br/>
-
-<div class="faq" id="q13">
-  <b>Question:</b> What is the difference between <span class="code-inline">codes</span> and <span class="code-inline">semanticCodes</span> properties reported by SMRU? If no codes are reported, would that mean that everything is fine with the design?
-  <hr>
-  <b>Answer:</b>
-  <p>
-    The properties <span class="code-inline">codes</span> and <span class="code-inline">semanticCodes</span> can appear at both the assembly level (i.e., before the <span class="code-inline">parts</span> array) and the level of a single body within a part. The distinction between a "code" and a "semantic code" is that the latter is linked to a specific geometric primitive (typically a face index or an array of face indices), whereas the former is a generic error with no geometric semantics attached. You should take care of both to avoid missing any significant diagnostics presented by the recognition algorithm. If these arrays are not present, the algorithm did not discover any mistakes with the geometry of a part. Still, there could be manufacturing concerns that should be decided upon based on the reported numerical values in the rest of the JSON outcome.
-  </p>
-</div>
-
-<br/>
-
-<div class="faq" id="q14">
-  <b>Question:</b> Can SMRU measure the minimal flange length? From the JSON output we see only the <span class="code-inline">maximumFlangeLength</span> property reported.
-  <hr>
-  <b>Answer:</b>
-  <p>
-    For each flange with respect to a bend edge, we take the measurement to the closest point, which is reported as <span class="code-inline">closestPoint</span> property that has the following interpretation geometrically:
-  </p>
-  <div align="center"><a href="../imgs/ext/smru-qna_09.png"><img src="../imgs/ext/smru-qna_09.png" width="80%"/></a></div>
-  <p>
-    You can read more about the taken measurements in the "<a href="./features_smru-clearances.html">SMRU flange checks</a>" chapter of our documentation.
-  </p>
-</div>
-
-<br/>
-
-<div class="faq" id="q15">
-  <b>Question:</b> What is the convention used for reporting bend angles? In one of my parts, I see SMRU reporting 45 degrees, while I would assume it to be 135 degrees, i.e., 180 - 45.
-  <hr>
-  <b>Answer:</b>
-  <p>
-    Let's take a simple folded part as an illustration:
-  </p>
-  <div align="center"><a href="../imgs/ext/smru-qna_10.png"><img src="../imgs/ext/smru-qna_10.png" width="60%"/></a></div>
-  <p>
-    The recognition algorithm reports 45 degrees DOWN for the bend feature here. This is because in order to fold the part, you must form a 45-degree angle with respect to the bottom face chosen as the reference one.
-  </p>
-  <div align="center"><a href="../imgs/ext/smru-qna_11.png"><img src="../imgs/ext/smru-qna_11.png" width="60%"/></a></div>
-  <p>
-    The situation at 135 degrees will look like this, as we need to fold the part more:
-  </p>
-  <div align="center"><a href="../imgs/ext/smru-qna_12.png"><img src="../imgs/ext/smru-qna_12.png" width="60%"/></a></div>
-  <p>
-    So these angles are evaluated in relation to the bend's locally flattened state and reveal how much folding is required to achieve the final shape of a flange. If a flange deviates little from its flat state, the resulting angle is also small. Highly folded flanges generate large angles.
-  </p>
-</div>
-
-<br/>
-
-<div class="faq" id="q16">
-  <b>Question:</b> What is the difference between the reported <span class="code-inline">closestParallel</span> and <span class="code-inline">distancesToParallelBends</span> properties?
-  <hr>
-  <b>Answer:</b>
-  <p>
-    The <span class="code-inline">closestParallel</span> distance is measured from the bend EDGE to any straight segment on a flange, be it a cutout or the opposite side of the flange (i.e., another bend edge). In contrast, the <span class="code-inline">distancesToParallelBends</span> is measured between the bend lines over a flat pattern and therefore depends on the applied k-factor. The following picture illustrates both: 
-  </p>
-  <div align="center"><a href="../imgs/ext/smru-qna_13.png"><img src="../imgs/ext/smru-qna_13.png" width="60%"/></a></div>
-</div>
-
-<br/>
-
-<div class="faq" id="q17">
-  <b>Question:</b> For some cutouts, we get properties named <span class="code-inline">sideA</span> and <span class="code-inline">sideB</span>. What are the meanings of those?
-  <hr>
-  <b>Answer:</b>
-  <p>
-    The <span class="code-inline">sideA</span> and <span class="code-inline">sideB</span> properties are reported for rectangular and slot cutouts. The "A" side is the longest one. The "B" side is the shortest one.
-  </p>
-  <div align="center"><a href="../imgs/ext/smru-qna_14.png"><img src="../imgs/ext/smru-qna_14.png" width="60%"/></a></div>
 </div>
 
 <!-- [END] contents -->

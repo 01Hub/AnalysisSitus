@@ -78,112 +78,145 @@
 
 <h1>CNC recognition FAQ</h1>
 
-<div class="faq">
-  <b>Question:</b> What is the purpose of <span class="code-inline">milledFaces3Axes</span> array in JSON and why the faces reported there are repeated in feature objects of the same JSON?
-  <hr>
-  <b>Answer:</b> In <span class="code-inline">milledFaces3Axes</span>, we present an entire universum of faces and their basic attributes. The faces from the universum are then organized in the feature objects according to their machining axes. Please keep in mind that just because a face is reported in the <span class="code-inline">milledFaces3Axes</span> array doesn't mean it shouldn't be mentioned in its respective feature. The <span class="code-inline">milledFaces3Axes</span> array is not a feature array; rather, it provides supplemental information for faces to report their self properties. If you are only interested in the features, you can ignore this array.
-</div>
+<div class="faq-section">
 
-<br/>
+  <details class="faq-item" id="q1">
+    <summary>
+      <span class="faq-question-marker">1</span>
+      <span class="faq-question-text">What is the purpose of <span class="code-inline">milledFaces3Axes</span> array in JSON and why the faces reported there are repeated in feature objects of the same JSON?</span>
+      <span class="faq-question-toggle"></span>
+      <a href="#q1" class="faq-question-anchor" title="Link to this question">#</a>
+    </summary>
+    <div class="faq-answer">
+      <p>
+        In <span class="code-inline">milledFaces3Axes</span>, we present an entire universum of faces and their basic attributes. The faces from the universum are then organized in the feature objects according to their machining axes. Please keep in mind that just because a face is reported in the <span class="code-inline">milledFaces3Axes</span> array doesn't mean it shouldn't be mentioned in its respective feature. The <span class="code-inline">milledFaces3Axes</span> array is not a feature array; rather, it provides supplemental information for faces to report their self properties. If you are only interested in the features, you can ignore this array.
+      </p>
+    </div>
+  </details>
 
-<div class="faq">
-  <b>Question:</b> What is the purpose of <span class="code-inline">isMachinable</span> and <span class="code-inline">isAccessible</span> flags reported for faces?
-  <hr>
-  <b>Answer:</b>
-  <p>
-    The Boolean flags <span class="code-inline">isMachinable</span> and <span class="code-inline">isAccessible</span> are reported per each machining axis. These axes are used to group faces into features and have no direct use in the client applications. You can verify those flags by running <span class="code-inline">cnc-recognize-axes</span> command in Analysis Situs UI.
-  </p>
-  <div align="center"><a href="../imgs/ext/cnc-faq_milling axes.png"><img src="../imgs/ext/cnc-faq_milling axes.png" width="60%"/></a></div>
-  <p>
-    Green color means the axis is machinable, red &mdash; not.
-  </p>
-</div>
+  <details class="faq-item" id="q2">
+    <summary>
+      <span class="faq-question-marker">2</span>
+      <span class="faq-question-text">What is the purpose of <span class="code-inline">isMachinable</span> and <span class="code-inline">isAccessible</span> flags reported for faces?</span>
+      <span class="faq-question-toggle"></span>
+      <a href="#q2" class="faq-question-anchor" title="Link to this question">#</a>
+    </summary>
+    <div class="faq-answer">
+      <p>
+        The Boolean flags <span class="code-inline">isMachinable</span> and <span class="code-inline">isAccessible</span> are reported per each machining axis. These axes are used to group faces into features and have no direct use in the client applications. You can verify those flags by running <span class="code-inline">cnc-recognize-axes</span> command in Analysis Situs UI.
+      </p>
+      <div align="center"><a href="../imgs/ext/cnc-faq_milling axes.png"><img src="../imgs/ext/cnc-faq_milling axes.png" width="60%"/></a></div>
+      <p>
+        Green color means the axis is machinable, red &mdash; not.
+      </p>
+    </div>
+  </details>
 
-<br/>
+  <details class="faq-item" id="q3">
+    <summary>
+      <span class="faq-question-marker">3</span>
+      <span class="faq-question-text">For turned parts, what does <span class="code-inline">maximumTurnedState</span> property indicate?</span>
+      <span class="faq-question-toggle"></span>
+      <a href="#q3" class="faq-question-anchor" title="Link to this question">#</a>
+    </summary>
+    <div class="faq-answer">
+      <p>
+        Let's take the following simple part as an example:
+      </p>
+      <div align="center"><a href="../imgs/ext/cnc-faq_turned-part-with-bore.png"><img src="../imgs/ext/cnc-faq_turned-part-with-bore.png" width="60%"/></a></div>
+      <p>
+        For this part, two max turned states (MTS) are approximated: for the turned faces and for the bore faces separately:
+      </p>
+      <div align="center"><a href="../imgs/ext/cnc-faq_turned-mts.png"><img src="../imgs/ext/cnc-faq_turned-mts.png" width="60%"/></a></div>
+      <div align="center"><a href="../imgs/ext/cnc-faq_bored-mts.png"><img src="../imgs/ext/cnc-faq_bored-mts.png" width="60%"/></a></div>
+      <p>
+        Each MTS is reported in JSON with its volume. To obtain the approximative total turned volume it is therefore necessary to subtract all bore MTS volumes from the turned volume.
+      </p>
+    </div>
+  </details>
 
-<div class="faq">
-  <b>Question:</b> For turned parts, what does <span class="code-inline">maximumTurnedState</span> property indicate?
-  <hr>
-  <b>Answer:</b>
-  <p>
-    Let's take the following simple part as an example:
-  </p>
-  <div align="center"><a href="../imgs/ext/cnc-faq_turned-part-with-bore.png"><img src="../imgs/ext/cnc-faq_turned-part-with-bore.png" width="60%"/></a></div>
-  <p>
-    For this part, two max turned states (MTS) are approximated: for the turned faces and for the bore faces separately:
-  </p>
-  <div align="center"><a href="../imgs/ext/cnc-faq_turned-mts.png"><img src="../imgs/ext/cnc-faq_turned-mts.png" width="60%"/></a></div>
-  <div align="center"><a href="../imgs/ext/cnc-faq_bored-mts.png"><img src="../imgs/ext/cnc-faq_bored-mts.png" width="60%"/></a></div>
-  <p>
-    Each MTS is reported in JSON with its volume. To obtain the approximative total turned volume it is therefore necessary to subtract all bore MTS volumes from the turned volume.
-  </p>
-</div>
+  <details class="faq-item" id="q4">
+    <summary>
+      <span class="faq-question-marker">4</span>
+      <span class="faq-question-text">For turned parts, internal grooves are harder to fabricate. Do you have accessibility analysis for internal grooves?</span>
+      <span class="faq-question-toggle"></span>
+      <a href="#q4" class="faq-question-anchor" title="Link to this question">#</a>
+    </summary>
+    <div class="faq-answer">
+      <p>
+        Accessibility tests are only performed on milling features since they work under the assumption that a cylindrical mill is approaching a face along one of the identified axes. Such "visibility" checks are not performed for turning because they would clearly result in false-positive errors. Instead, each detected negative cell is classified with respect to the stock and MTS geometries.
+      </p>
+      <div align="center"><a href="../imgs/ext/cnc-faq_internal-grooves.png"><img src="../imgs/ext/cnc-faq_internal-grooves.png" width="60%"/></a></div>
+      <p>
+        We are not aware of any machining issues for such grooves: our customers are satisfied with the properties that are currently reported. However, we are open to adding more DFM checks for lathed parts if they are formalized.
+      </p>
+    </div>
+  </details>
 
-<br/>
+  <details class="faq-item" id="q5">
+    <summary>
+      <span class="faq-question-marker">5</span>
+      <span class="faq-question-text">To highlight the glTF meshes of turned cells, which ID do I have to use from the JSON?</span>
+      <span class="faq-question-toggle"></span>
+      <a href="#q5" class="faq-question-anchor" title="Link to this question">#</a>
+    </summary>
+    <div class="faq-answer">
+      <p>
+        The mesh IDs exported to glTF file match with the <em>serial indices</em> of the corresponding types in JSON. The indexation for "steps", "grooves", and "holes" is reset to 1 within each group.
+      </p>
+      <div align="center"><a href="../imgs/ext/cnc-gltf-serial-ids.png"><img src="../imgs/ext/cnc-gltf-serial-ids.png" width="80%"/></a></div>
+    </div>
+  </details>
 
-<div class="faq">
-  <b>Question:</b> For turned parts, internal grooves are harder to fabricate. Do you have accessibility analysis for internal grooves?
-  <hr>
-  <b>Answer:</b>
-  <p>
-    Accessibility tests are only performed on milling features since they work under the assumption that a cylindrical mill is approaching a face along one of the identified axes. Such "visibility" checks are not performed for turning because they would clearly result in false-positive errors. Instead, each detected negative cell is classified with respect to the stock and MTS geometries.
-  </p>
-  <div align="center"><a href="../imgs/ext/cnc-faq_internal-grooves.png"><img src="../imgs/ext/cnc-faq_internal-grooves.png" width="60%"/></a></div>
-  <p>
-    We are not aware of any machining issues for such grooves: our customers are satisfied with the properties that are currently reported. However, we are open to adding more DFM checks for lathed parts if they are formalized.
-  </p>
-</div>
+  <details class="faq-item" id="q6">
+    <summary>
+      <span class="faq-question-marker">6</span>
+      <span class="faq-question-text">In the JSON output, is there a value that indicates the number of faces that need to be machined?</span>
+      <span class="faq-question-toggle"></span>
+      <a href="#q6" class="faq-question-anchor" title="Link to this question">#</a>
+    </summary>
+    <div class="faq-answer">
+      <p>
+        We assume that all faces are machined because the CNC recognizer makes no predictions about the stock shape. Even if some faces overlap with a bounding box of a "virtual" stock, they are still recognized to expose all of the properties needed for finishing. If you want to skip some faces (e.g., <a href="https://quaoar.su/blog/page/why-convex-hull-attribute">belonging to the convex hull</a>), you can do so programmatically (with the SDK's C++ functions) filtering out the corresponding AAG attributes. However, the presence of the CH attributes does not impact the JSON output if the recognition is performed through the executable.
+      </p>
+    </div>
+  </details>
 
-<br/>
+  <details class="faq-item" id="q7">
+    <summary>
+      <span class="faq-question-marker">7</span>
+      <span class="faq-question-text">What is the difference between clearance properties reported for milled faces?</span>
+      <span class="faq-question-toggle"></span>
+      <a href="#q7" class="faq-question-anchor" title="Link to this question">#</a>
+    </summary>
+    <div class="faq-answer">
+      <p>
+        The question concerns the following properties:
+      </p>
+      <ul>
+        <li class="fancy_ul_item"><span class="code-inline">milledFaces3Axes.clearance</span></li>
+        <li class="fancy_ul_item"><span class="code-inline">prismaticMilled.oppositeFaceDistance</span></li>
+        <li class="fancy_ul_item"><span class="code-inline">prismaticMilled.clearance</span></li>
+      </ul>
+      <p>
+        The <span class="code-inline">milledFaces3Axes.clearance</span> property is computed independently of features. For example, for each face that is meant to be finished, the algorithm attempts to calculate the shortest distance to other faces directly reachable from the current one using straight lines. The probe directions are selected based on the available milling axes. For side-milled faces, we use a perpendicular route with a pair of extra probes under 45 degrees to the normal.
+      </p>
+      <div align="center"><a href="../imgs/ext/cnc-clr-probes.png"><img src="../imgs/ext/cnc-clr-probes.png" width="60%"/></a></div>
+      <p>
+        The <span class="code-inline">prismaticMilled.oppositeFaceDistance</span> property is computed for the walls of primatic features. Normally, walls are side milled, thus the probe ray is chosen as a local perpendicular at a probe location. To save computation, the algorithm employs only one probe point, which is located in the same point where local milling axes are attached. This measurement is conceptually equivalent to <span class="code-inline">milledFaces3Axes.clearance</span>, although it is slightly faster to compute due to the reduced number of probes utilized (one point per face). The <span class="code-inline">milledFaces3Axes.clearance</span> property was formerly employed in computationally "heavier" DFM checks that were not originally included in feature recognition. You can disable these checks in the code without losing feature recognition. <i>We keep the "opposite face distance" property reported because we want to be able to assess the pockets' minimum widths even when all DFM tests are deactivated.</i>
+      </p>
+      <p>
+        The <span class="code-inline">prismaticMilled.clearance</span> property is a minimum value chosen among all precomputed <span class="code-inline">prismaticMilled.oppositeFaceDistance</span> values in the scope of a single feature. So it's simply the $\min()$ of all opposite distances by walls.
+      </p>
+      <p>
+        The <span class="code-inline">prismaticMilled.oppositeFaceDistance</span> is similar to <span class="code-inline">milledFaces3Axes.clearance</span>. Consider this "opposite" distance a punctual distance probe rather than a heavier clearance study, which would require hundreds of probes to get a higher precision. It is possible that the computed "opposite" distance is not exactly minimal due to geometry curvature. Nonetheless, we presume that the computed distance and derived clearance of a pocket are a good enough approximation for tooling.
+      </p>
+      <p>
+        What might make sense for us to try in the CNC recognition code is making the <span class="code-inline">prismaticMilled.oppositeFaceDistance</span> behave more like <span class="code-inline">milledFaces3Axes.clearance</span>, i.e., give it more probes instead of using just one reference point where milling axes are computed. Having said this, we are still not sure if it is worth the computation as the result will anyways be not 100% precise as long as we use punctual tests (1 or 10 or 100). The motivation behind the "opposite" distance and "clearance" per pocket is just this: assess the minimal pocket width. The motivation behind <span class="code-inline">milledFaces3Axes.clearance</span> is to verify the approachability of a single face, regardless of whether it is a pocket feature or something else.
+      </p>
+    </div>
+  </details>
 
-<div class="faq">
-  <b>Question:</b> To highlight the glTF meshes of turned cells, which ID do I have to use from the JSON?
-  <hr>
-  <b>Answer:</b>
-  <p>
-    The mesh IDs exported to glTF file match with the <em>serial indices</em> of the corresponding types in JSON. The indexation for "steps", "grooves", and "holes" is reset to 1 within each group.
-  </p>
-  <div align="center"><a href="../imgs/ext/cnc-gltf-serial-ids.png"><img src="../imgs/ext/cnc-gltf-serial-ids.png" width="80%"/></a></div>
-</div>
-
-<br/>
-
-<div class="faq">
-  <b>Question:</b> In the JSON output, is there a value that indicates the number of faces that need to be machined? For example, some shapes might require machining on only two faces, while others might require machining on all four faces. Since machining costs increase with the number of faces to process, I'd like to understand if this information is available.
-  <hr>
-  <b>Answer:</b>
-  <p>
-    We assume that all faces are machined because the CNC recognizer makes no predictions about the stock shape. Even if some faces overlap with a bounding box of a "virtual" stock, they are still recognized to expose all of the properties needed for finishing. If you want to skip some faces (e.g., <a href="https://quaoar.su/blog/page/why-convex-hull-attribute">belonging to the convex hull</a>), you can do so programmatically (with the SDK's C++ functions) filtering out the corresponding AAG attributes. However, the presence of the CH attributes does not impact the JSON output if the recognition is performed through the executable.
-  </p>
-</div>
-
-<br/>
-
-<div class="faq">
-  <b>Question:</b> What is the difference between the following properties reported for milled faces?
-  <ul>
-    <li class="fancy_ul_item"><span class="code-inline">milledFaces3Axes.clearance</span></li>
-    <li class="fancy_ul_item"><span class="code-inline">prismaticMilled.oppositeFaceDistance</span>: should it behave like the previous one if it always returned the minimum opposite distance? If so, there doesn't seem to be much use for this property.</li>
-    <li class="fancy_ul_item"><span class="code-inline">prismaticMilled.clearance</span></li>
-  </ul>
-  <hr>
-  <b>Answer:</b>
-  <p>
-    The <span class="code-inline">milledFaces3Axes.clearance</span> property is computed independently of features. For example, for each face that is meant to be finished, the algorithm attempts to calculate the shortest distance to other faces directly reachable from the current one using straight lines. The probe directions are selected based on the available milling axes. For side-milled faces, we use a perpendicular route with a pair of extra probes under 45 degrees to the normal.
-  </p>
-  <div align="center"><a href="../imgs/ext/cnc-clr-probes.png"><img src="../imgs/ext/cnc-clr-probes.png" width="60%"/></a></div>
-  <p>
-    The <span class="code-inline">prismaticMilled.oppositeFaceDistance</span> property is computed for the walls of primatic features. Normally, walls are side milled, thus the probe ray is chosen as a local perpendicular at a probe location. To save computation, the algorithm employs only one probe point, which is located in the same point where local milling axes are attached. This measurement is conceptually equivalent to <span class="code-inline">milledFaces3Axes.clearance</span>, although it is slightly faster to compute due to the reduced number of probes utilized (one point per face). The <span class="code-inline">milledFaces3Axes.clearance</span> property was formerly employed in computationally "heavier" DFM checks that were not originally included in feature recognition. You can disable these checks in the code without losing feature recognition. <i>We keep the "opposite face distance" property reported because we want to be able to assess the pockets' minimum widths even when all DFM tests are deactivated.</i>
-  </p>
-  <p>
-    The <span class="code-inline">prismaticMilled.clearance</span> property is a minimum value chosen among all precomputed <span class="code-inline">prismaticMilled.oppositeFaceDistance</span> values in the scope of a single feature. So it's simply the $\min()$ of all opposite distances by walls.
-  </p>
-  <p>
-    The <span class="code-inline">prismaticMilled.oppositeFaceDistance</span> is similar to <span class="code-inline">milledFaces3Axes.clearance</span>. Consider this "opposite" distance a punctual distance probe rather than a heavier clearance study, which would require hundreds of probes to get a higher precision. It is possible that the computed "opposite" distance is not exactly minimal due to geometry curvature. Nonetheless, we presume that the computed distance and derived clearance of a pocket are a good enough approximation for tooling.
-  </p>
-  <p>
-    What might make sense for us to try in the CNC recognition code is making the <span class="code-inline">prismaticMilled.oppositeFaceDistance</span> behave more like <span class="code-inline">milledFaces3Axes.clearance</span>, i.e., give it more probes instead of using just one reference point where milling axes are computed. Having said this, we are still not sure if it is worth the computation as the result will anyways be not 100% precise as long as we use punctual tests (1 or 10 or 100). The motivation behind the "opposite" distance and "clearance" per pocket is just this: assess the minimal pocket width. The motivation behind <span class="code-inline">milledFaces3Axes.clearance</span> is to verify the approachability of a single face, regardless of whether it is a pocket feature or something else.
-  </p>
 </div>
 
 <!-- [END] contents -->
