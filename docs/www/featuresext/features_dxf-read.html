@@ -2,7 +2,7 @@
 <html>
  <head>
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-  <title>Analysis Situs: read DXF file</title>
+  <title>Analysis Situs: DXF Reader</title>
   <link rel="shortcut icon" type="image/png" href="../imgs/favicon.png"/>
   <link rel="stylesheet" type="text/css" href="../css/situ-main-style.css">
 
@@ -17,6 +17,12 @@
   </script>
   <!-- [end] Google Analytics -->
 
+  <!--
+    Quick navigation script. Use a div with "toc-panel" class having a
+    nested div with "toc" id to place the navigation panel.
+  -->
+  <script src="../js/jquery-3.5.1.min.js"></script>
+  <script src="../js/toc.js"></script>
 
   <!-- [begin] Code highlight -->
   <link rel="stylesheet" href="../css/highlight.min.css">
@@ -51,7 +57,7 @@
   <td align="left" class="header">
     <span class="header-logo"><a href="../index.html" class="header-href">Analysis&nbsp;Situs</a></span>
     &nbsp;
-    ./<a class="header-href" href="../featuresext.html">extensions</a>/read DXF file
+    ./<a class="header-href" href="../featuresext.html">extensions</a>/DXF Reader
   </td>
 </tr>
 </table>
@@ -76,11 +82,144 @@
 <div class="content-body">
 <!-- [BEGIN] contents -->
 
-<h1>Read DXF file</h1>
+<h1 id="toc-dxfread">DXF Reader</h1>
+
+<div class="toc-panel"><div id="toc"></div></div>
+
+<h2 id="toc-dxfread-overview">Overview</h2>
 
 <p>
-  TODO
+  The DXF reader provides comprehensive capabilities for importing DXF (Drawing eXchange Format) files and converting their entities to OpenCascade geometry. The reader is built on two layers: a low-level <span class="code-inline">asiDxfRw</span> library that handles DXF parsing and entity translation, and a higher-level <span class="code-inline">asiDxf</span> package that provides feature recognition on top of the imported geometry.
 </p>
+
+<p>
+  The reader supports a wide range of DXF entity types, handles multiple unit systems, and provides filtering options for selective entity import. All geometric entities are converted to precise OpenCascade B-Rep representations suitable for downstream CAD/CAM processing.
+</p>
+
+<h2 id="toc-dxfread-units">Units</h2>
+
+<p>
+  The reader supports a comprehensive set of unit systems as defined in the DXF specification:
+</p>
+
+<table class="fancy">
+  <tr class="fancy">
+    <th class="fancy">ID</th>
+    <th class="fancy">Unit</th>
+    <th class="fancy">ID</th>
+    <th class="fancy">Unit</th>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy">0</td>
+    <td class="fancy">Unitless</td>
+    <td class="fancy">10</td>
+    <td class="fancy">Yards</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy">1</td>
+    <td class="fancy">Inches</td>
+    <td class="fancy">11</td>
+    <td class="fancy">Angstroms</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy">2</td>
+    <td class="fancy">Feet</td>
+    <td class="fancy">12</td>
+    <td class="fancy">Nanometers</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy">3</td>
+    <td class="fancy">Miles</td>
+    <td class="fancy">13</td>
+    <td class="fancy">Microns</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy">4</td>
+    <td class="fancy">Millimeters (default)</td>
+    <td class="fancy">14</td>
+    <td class="fancy">Decimeters</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy">5</td>
+    <td class="fancy">Centimeters</td>
+    <td class="fancy">15</td>
+    <td class="fancy">Decameters</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy">6</td>
+    <td class="fancy">Meters</td>
+    <td class="fancy">16</td>
+    <td class="fancy">Hectometers</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy">7</td>
+    <td class="fancy">Kilometers</td>
+    <td class="fancy">17</td>
+    <td class="fancy">Gigameters</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy">8</td>
+    <td class="fancy">Microinches</td>
+    <td class="fancy">18</td>
+    <td class="fancy">Astronomical units</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy">9</td>
+    <td class="fancy">Mils</td>
+    <td class="fancy">19</td>
+    <td class="fancy">Light years</td>
+  </tr>
+</table>
+
+<p>
+  Unit information is read from the DXF file's <span class="code-inline">$INSUNITS</span> header variable. If not specified, millimeters are assumed by default. A custom default can be set using the <span class="code-inline">-units</span> parameter.
+</p>
+
+<h2 id="toc-dxfread-text">Text rendering</h2>
+
+<p>
+  Text entities are converted to B-Rep geometry by rendering character glyphs as shapes. Text entities can be optionally skipped using the <span class="code-inline">-skipText</span> parameter when only geometric entities are needed.
+</p>
+
+<h2 id="toc-dxfread-complexity">Complexity limits</h2>
+
+<p>
+  To prevent excessive processing times on very complex drawings, the reader supports complexity limits:
+</p>
+
+<ul>
+  <li class="fancy_ul_item"><strong>Maximum edges:</strong> The <span class="code-inline">-maxEdges</span> parameter limits the number of edges that will be processed. If exceeded, an error is reported and processing stops.</li>
+  <li class="fancy_ul_item"><strong>Complexity evaluation:</strong> The reader can evaluate drawing complexity before full processing to identify potential issues.</li>
+</ul>
+
+<h2 id="toc-dxfread-versions">DXF version support</h2>
+
+<p>
+  The reader supports multiple DXF versions as indicated by the <span class="code-inline">$ACADVER</span> header variable:
+</p>
+
+<ul>
+  <li class="fancy_ul_item"><span class="code-inline">AC1009</span>: AutoCAD R12</li>
+  <li class="fancy_ul_item"><span class="code-inline">AC1015</span>: AutoCAD 2000</li>
+  <li class="fancy_ul_item"><span class="code-inline">AC1018</span>: AutoCAD 2004</li>
+  <li class="fancy_ul_item"><span class="code-inline">AC1021</span>: AutoCAD 2007</li>
+  <li class="fancy_ul_item"><span class="code-inline">AC1024</span>: AutoCAD 2010</li>
+  <li class="fancy_ul_item"><span class="code-inline">AC1027</span>: AutoCAD 2013</li>
+  <li class="fancy_ul_item"><span class="code-inline">AC1032</span>: AutoCAD 2018 and later</li>
+</ul>
+
+<p>
+  The version information is used to correctly interpret entity-specific data formats that may vary between versions.
+</p>
+
+<!-- Optional references to community resources -->
+<div class="mg">
+  <div class="mg-headline">Community reading:</div>
+  <ul>
+    <li class="community_ul_item">MG // <a href="https://quaoar.su/blog/page/how-to-assess-the-complexity-of-dxf-drawings">How to assess the complexity of DXF drawings</a>.</li>
+    <li class="community_ul_item">MG // <a href="https://quaoar.su/blog/page/opencascades-xde-in-nutshell">OpenCascade's XDE in nutshell</a>.</li>
+  </ul>
+</div>
 
 <!-- [END] contents -->
 </div>

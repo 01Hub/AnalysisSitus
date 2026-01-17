@@ -89,8 +89,10 @@
 <h2 id="toc-pwdepth-overview">Overview</h2>
 
 <p>
-  Pointwise depth measurement is a CNC analysis capability that evaluates the depth of material removal at discrete sample points across milled faces. For each face, the algorithm casts probe rays from multiple locations on the surface toward a virtual stock geometry to determine how much material needs to be removed at each point.
+  CNC SDK evaluates the depth of material removal at discrete sample points across milled faces. For each face, the algorithm casts probe rays from multiple locations on the surface toward a virtual stock geometry to determine how much material needs to be removed at each point.
 </p>
+
+<div align="center"><a href="../imgs/ext/cnc-pointwise-depths_01.png"><img src="../imgs/ext/cnc-pointwise-depths_01.png" width="70%"/></a></div>
 
 <p>
   This fine-grained depth analysis provides valuable information for toolpath planning, machining time estimation, and tool selection. Unlike a single aggregate depth value, pointwise measurements reveal the depth distribution across a face, helping to identify areas that require deeper cuts or multiple passes.
@@ -106,7 +108,7 @@
   <li class="fancy_ul_item"><strong>Probe point generation:</strong> Sample points are distributed across the face using a sparse tolerance (depending on surface triangulation). Each probe point includes its position and the local surface normal.</li>
   <li class="fancy_ul_item"><strong>Multi-directional testing:</strong> For each probe point, rays are cast along all accessible milling axis directions toward the virtual stock geometry.</li>
   <li class="fancy_ul_item"><strong>Intersection calculation:</strong> The algorithm computes the intersection between each ray and the virtual stock boundary, measuring the distance from the probe point to the intersection point.</li>
-  <li class="fancy_ul_item"><strong>Optimal direction selection:</strong> Among all valid milling directions, the algorithm selects the one that minimizes the maximum depth across all probe points. This ensures the most efficient machining strategy.</li>
+  <li class="fancy_ul_item"><strong>Optimal direction selection:</strong> Among all valid milling directions, the algorithm selects the one that minimizes the maximum depth across all probe points.</li>
   <li class="fancy_ul_item"><strong>Result extraction:</strong> The depth values for the optimal direction are stored for each probe point.</li>
 </ol>
 
@@ -150,7 +152,7 @@
 </ul>
 
 <p>
-  This strategy minimizes the worst-case material removal, which typically corresponds to minimizing machining time and tool wear. The selected direction represents the most efficient approach for finishing the face.
+  This strategy minimizes the worst-case tool length required to finish a face.
 </p>
 
 <h2 id="toc-pwdepth-json">JSON output</h2>
@@ -258,10 +260,11 @@
 
 <!-- Optional references to community resources -->
 <div class="mg">
-  <div class="mg-headline">See also:</div>
+  <div class="mg-headline">Community reading:</div>
   <ul>
-    <li class="community_ul_item"><a href="features_cnc-milling-features.html">Milling features overview</a></li>
-    <li class="community_ul_item"><a href="features_cnc-qna.html">CNC recognition FAQ</a></li>
+    <li class="community_ul_item">MG // <a href="https://quaoar.su/blog/page/point-to-convex-hull-directional-distance">Point to convex hull directional distance</a>.</li>
+    <li class="community_ul_item">MG // <a href="https://quaoar.su/blog/page/why-convex-hull-attribute">Why convex hull attribute?</a></li>
+    <li class="community_ul_item">MG // <a href="https://quaoar.su/blog/page/interfacing-with-machine-learning-feature-recognition">Interfacing rule-based feature recognition with machine learning (AI) methods</a>.</li>
   </ul>
 </div>
 

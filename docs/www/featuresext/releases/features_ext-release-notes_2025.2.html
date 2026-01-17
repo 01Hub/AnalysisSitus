@@ -82,9 +82,9 @@
 <div class="content-body">
 <!-- [BEGIN] contents -->
 
-<h1 id="toc-changelog">Analysis Situs Extensions ver. 2025.2</h1>
-
 <div class="toc-panel"><div id="toc"></div></div>
+
+<h1 id="toc-changelog">Analysis Situs Extensions ver. 2025.2</h1>
 
 <p>
   This page describes the functional changes made to the Analysis Situs Commercial SDK in version 2025.2. Each section starts with a changelog with the list of all important commits as well as pointers to the associated private tickets. If you inquired about improvements or bug fixes in the commercial SDK and were given a ticket number for reference, you may want look up the ticket number in the changelog.
@@ -111,7 +111,7 @@
   Feel free to <a href="../../contact_us.html">contact us</a> for feature requests and commercial offers.
 </p>
 
-<h2 id="toc-changelog-smru-dxf">SMRU, DXF</h2>
+<h1 id="toc-changelog-smru-dxf">SMRU, DXF</h1>
 
 <ul>
   <li class="no_bullet commit-msg">[SMRU] #1069: Holes that have full-depth countersinks not having a correct hole location.
@@ -142,7 +142,7 @@
   <li class="no_bullet commit-msg">[SMRU] #1278: The order of distances to parallel bends is inconsistent with the reported order of bend IDs.
 </ul>
 
-<h3 id="toc-details-1217">Report geometry hashes</h3>
+<h2 id="toc-details-1217">Report geometry hashes</h2>
 
 <table>
 <tr>
@@ -156,7 +156,7 @@
 
 <div align="center"><a href="../../imgs/ext/v2025.2/geometry-hash.png"><img src="../../imgs/ext/v2025.2/geometry-hash.png" width="60%"/></a></div>
 
-<h3 id="toc-details-1234">Better reporting of abnormal bends</h3>
+<h2 id="toc-details-1234">Better reporting of abnormal bends</h2>
 
 <table>
 <tr>
@@ -170,7 +170,7 @@
 
 <div align="center"><a href="../../imgs/ext/v2025.2/abnormal-bends.png"><img src="../../imgs/ext/v2025.2/abnormal-bends.png" width="60%"/></a></div>
 
-<h3 id="toc-details-1209">Automatic canonical conversion</h3>
+<h2 id="toc-details-1209">Automatic canonical conversion</h2>
 
 <table>
 <tr>
@@ -193,7 +193,7 @@
   All in all, the introduction of canonical conversion is an important improvement for the entire workflow.
 </p>
 
-<h3 id="toc-details-1194">Hole mapping between 3D and 2D</h3>
+<h2 id="toc-details-1194">Hole mapping between 3D and 2D</h2>
 
 <table>
 <tr>
@@ -227,7 +227,7 @@
   The identified indices are not only included in the JSON output, but they are also used to group the corresponding primitives in SVG images for flat patterns. All wires on a maximum face are reported as distinct groups, while everything else is ungrouped.
 </p>
 
-<h3 id="toc-details-1138">Optimal orientation axes</h3>
+<h2 id="toc-details-1138">Optimal orientation axes</h2>
 
 <table>
 <tr>
@@ -282,7 +282,7 @@
   The body-level JSON properties <span class="code-inline">bboxDx/bboxDy/bboxDz</span> now refer to the computed local reference frame. The X direction is the longest, the Y direction is medium, and the Z direction corresponds to the shortest dimension of the oriented bounding box.
 </p>
 
-<h3 id="toc-details-1248">Forced orientation mode</h3>
+<h2 id="toc-details-1248">Forced orientation mode</h2>
 
 <table>
 <tr>
@@ -327,7 +327,7 @@
   </tr>
 </table>
 
-<h3 id="toc-details-1170">Sheet metal side faces</h3>
+<h2 id="toc-details-1170">Sheet metal side faces</h2>
 
 <table>
 <tr>
@@ -351,7 +351,7 @@
   Such a format allows reporting the side faces not only for the two-sided metal parts but also for multisided pieces, such as H-profiles.
 </p>
 
-<h3 id="toc-details-1171">Cutting contour properties</h3>
+<h2 id="toc-details-1171">Cutting contour properties</h2>
 
 <table>
 <tr>
@@ -398,7 +398,7 @@ $$
   <li class="fancy_ul_item"><span class="code-inline">-noorient</span> to turn off the "smart" orientation algorithm.</li>
 </ul>
 
-<h3 id="toc-details-1069">Missing hole locations</h3>
+<h2 id="toc-details-1069">Missing hole locations</h2>
 
 <table>
 <tr>
@@ -416,7 +416,7 @@ $$
   In particular, all drilled holes with collapsed bores due to large countersinks now have the correct axes and locations reported.
 </p>
 
-<h3 id="toc-details-1031">Optimize processing of perforated sheets</h3>
+<h2 id="toc-details-1031">Optimize processing of perforated sheets</h2>
 
 <table>
 <tr>
@@ -438,7 +438,7 @@ $$
   All three problemstic spots have been carefully reviewed and optimized. Read more on our blog: "<a href="https://quaoar.su/blog/page/perforated-sheet-metals">Perforated sheet metals and performance of the OpenCascade STEP translator</a>."
 </p>
 
-<h3 id="toc-details-1214">Misrecognition of CNC parts as profiles</h3>
+<h2 id="toc-details-1214">Misrecognition of CNC parts as profiles</h2>
 
 <table>
 <tr>
@@ -461,7 +461,7 @@ $$
   <li class="fancy_ul_item">It is usual for profiles to have secondary features, such as blends or chamfers all the way along the extrusion axis. Still, we would like to be sure that the chord lengths of such rounded corners do not massively exceed the max thickness of the material. This check is now conducted at the end of the PROFILE recognition to verify its results.</li>
 </ul>
 
-<h3 id="toc-details-1210">Report internal bendings</h3>
+<h2 id="toc-details-1210">Report internal bendings</h2>
 
 <table>
 <tr>
@@ -475,7 +475,7 @@ $$
 
 <div align="center"><a href="../../imgs/ext/v2025.2/internal-bends.png"><img src="../../imgs/ext/v2025.2/internal-bends.png" width="80%"/></a></div>
 
-<h3 id="toc-details-1140">Improve recognition of thick sheet metals</h3>
+<h2 id="toc-details-1140">Improve recognition of thick sheet metals</h2>
 
 <table>
 <tr>
@@ -499,7 +499,7 @@ $$
   This enhancement is accompanied by a number of minor improvements to the recognition algorithm's logic. Aside from the additional tests required to "verdict" on an edge situation, we also modified the logic of seed face selection. In the new release, each subsequent attempt to recognize a part as sheet metal (SMRU conducts several such attempts in a specific order) now excludes the previously used seed candidates. As a result, each subsequent attempt always leads to a unique recognition route and never repeats what has already been tested.
 </p>
 
-<h3 id="toc-details-1231">Rolled part misrecognized as flat</h3>
+<h2 id="toc-details-1231">Rolled part misrecognized as flat</h2>
 
 <table>
 <tr>
@@ -513,7 +513,7 @@ $$
   Some parts can be regarded as rolled and flat at the same time, because they formally satisfy the rule sets for both types. SMRU does several attempts to recognize a part and selects the cleanest result for reporting. After internal recalibrarion of decision rules, we ended up with more reliable recognition outcomes for such edge cases as prismatic rolled parts.
 </p>
 
-<h3 id="toc-details-1230">Recognize UPN profiles (C-beams)</h3>
+<h2 id="toc-details-1230">Recognize UPN profiles (C-beams)</h2>
 
 <table>
 <tr>
@@ -531,7 +531,7 @@ $$
   One of the algorithmic difficulties regarding such parts is their uneven thickness that complicates pairing of "parallel" faces. SMRU now comes with a dedicated algorithm to process such geometry types and extract their properties.
 </p>
 
-<h3 id="toc-details-1177">Bending segments</h3>
+<h2 id="toc-details-1177">Bending segments</h2>
 
 <table>
 <tr>
@@ -555,7 +555,7 @@ $$
   Each reported segment is guaranteed to be feasible, which means that the part will not break down geometrically if it is laid out segment after segment rather than by a complete bend group. You may want to read more in the corresponding blog article: "<a href="https://quaoar.su/blog/page/segmentation-of-bending-groups-for-dfm-checks-in-sheet-metal">Segmentation of bending groups for DFM checks in sheet metal</a>."
 </p>
 
-<h2 id="toc-changelog-cnc">CNC</h2>
+<h1 id="toc-changelog-cnc">CNC</h1>
 
 <ul>
   <li class="no_bullet commit-msg-i">[CNC] #1144: Introduce concentric pocket (c-pocket) recognizer for turned+milled parts.
@@ -569,7 +569,7 @@ $$
   <li class="no_bullet commit-msg">[CNC] #1271: Drilled holes remain partially unrecognized when canonical conversion is applied without converting curves.
 </ul>
 
-<h3 id="toc-details-1232">Improve recognition of gear-like parts</h3>
+<h2 id="toc-details-1232">Improve recognition of gear-like parts</h2>
 
 <table>
 <tr>
@@ -583,7 +583,7 @@ $$
   The CNC recognition SDK has been improved to cover more geometric situations with turned+milled parts. In gear-like models, there are pairs of turned faces that span the same axial range but have different diameters. We assume that the smaller-diameter faces should be canceled unless they span a large-enough angle around the main turning axis. The canceled faces are normally small depressions at gear teeth.
 </p>
 
-<h3 id="toc-details-1159">More precise bounding boxes</h3>
+<h2 id="toc-details-1159">More precise bounding boxes</h2>
 
 <table>
 <tr>
@@ -597,7 +597,7 @@ $$
   The computation of bounding boxes is made more precise to avoid accumulating geometric imprecisions optionally associated with parts.
 </p>
 
-<h3 id="toc-details-1144">Recognize concentric pockets (c-pockets)</h3>
+<h2 id="toc-details-1144">Recognize concentric pockets (c-pockets)</h2>
 
 <table>
 <tr>
@@ -622,8 +622,7 @@ $$
 </tr>
 </table>
 
-
-<h3 id="toc-details-vbf">Better max concave curvature computation</h3>
+<h2 id="toc-details-vbf">Better max concave curvature computation</h2>
 
 <p>
   CNC recognition now comes with a refined processing of toroidal and freeform surfaces that model vertex blends and 3D-milled fillets. A blend is considered to be concave if it has local concavity at the arbitrarily chosen probe points.
@@ -635,7 +634,7 @@ $$
   Accurate probing of surface curvatures is required for proper tooling. However, it is necessary to make probing strategy stable, so that it behaves identically on different platforms (Linux, Windows). In the new version of the CNC recognition engine, we now have a deterministic strategy of choosing curvature probe points.
 </p>
 
-<h3 id="toc-details-1208">Dump AAG</h3>
+<h2 id="toc-details-1208">Dump AAG</h2>
 
 <table>
 <tr>
@@ -680,7 +679,7 @@ $$
   </tr>
 </table>
 
-<h2 id="toc-changelog-common">Common</h2>
+<h1 id="toc-changelog-common">Common</h1>
 
 <ul>
   <li class="no_bullet commit-msg">[Common] #1207: Add possibility to set custom background color for thumbnail images.

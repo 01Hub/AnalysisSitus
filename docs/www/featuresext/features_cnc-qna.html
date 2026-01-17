@@ -217,6 +217,23 @@
     </div>
   </details>
 
+  <details class="faq-item" id="q8">
+    <summary>
+      <span class="faq-question-marker">8</span>
+      <span class="faq-question-text">The <a href="./features_cnc-pointwise-depth.html">documentation</a> explains that <span class="code-inline">pointDepths</span> are calculated along a known milling axis. But how can I know which depth is along which axis if there are multiple feasible milling axes? How can we tell which depth is in which axis?</span>
+      <span class="faq-question-toggle"></span>
+      <a href="#q8" class="faq-question-anchor" title="Link to this question">#</a>
+    </summary>
+    <div class="faq-answer">
+      <p>
+        For each probe point (whose distribution is the same as for clearance analysis), rays are cast along all accessible milling axis directions toward the virtual stock geometry. Therefore, programmatically, we do, indeed, measure depths for all allowed axes. However, then we try to reduce the verbosity of the output assuming that having probed distances for all axes is a bit too much. Among all valid milling directions, the algorithm selects the one that minimizes the maximum depth across all probe points.
+      </p>
+      <p>
+        The motivation behind this computation was to assess the tool length. If you think that more detailed output is necessary, this should be easily achievable through modification of the JSON format as the directional depths are available programmatically anyways.​
+      </p>
+    </div>
+  </details>
+
 </div>
 
 <!-- [END] contents -->

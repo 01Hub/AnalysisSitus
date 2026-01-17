@@ -2,7 +2,7 @@
 <html>
  <head>
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-  <title>Analysis Situs: DXF conversion workflow</title>
+  <title>Analysis Situs: DXF Feature Recognition Workflow</title>
   <link rel="shortcut icon" type="image/png" href="../imgs/favicon.png"/>
   <link rel="stylesheet" type="text/css" href="../css/situ-main-style.css">
 
@@ -57,7 +57,7 @@
   <td align="left" class="header">
     <span class="header-logo"><a href="../index.html" class="header-href">Analysis&nbsp;Situs</a></span>
     &nbsp;
-    ./<a class="header-href" href="../featuresext.html">extensions</a>/DXF conversion workflow
+    ./<a class="header-href" href="../featuresext.html">extensions</a>/DXF Feature Recognition Workflow
   </td>
 </tr>
 </table>
@@ -82,48 +82,212 @@
 <div class="content-body">
 <!-- [BEGIN] contents -->
 
-<h1 id="toc-dxf-processing">DXF conversion workflow</h1>
+<h1 id="toc-dxf-processing">DXF Feature Recognition Workflow</h1>
 
 <div class="toc-panel"><div id="toc"></div></div>
 
 <h2 id="toc-dxf-processing-overview">Overview</h2>
 
 <p>
-  DXF inspection aims at recovering features from a two-dimensional technical drawing represented as a DXF document.
+  DXF feature recognition transforms a two-dimensional technical drawing into structured geometric data suitable for manufacturing analysis. The workflow consists of several stages: reading and parsing entities, constructing closed contours, healing gaps, detecting hierarchy, and generating output in various formats.
 </p>
+
+<p>
+  The complete pipeline can be summarized as:
+</p>
+
+<pre class="code">
+DXF → Read & Parse → Recognize Contours → Detect Hierarchy → Outputs
+</pre>
+
+<h2 id="toc-dxf-processing-pipeline">Processing pipeline</h2>
+
+<h3 id="toc-dxf-processing-pipeline-read">Step 1: File reading and parsing</h3>
+
+<p>
+  The DXF file is parsed and each entity is converted to OpenCascade B-Rep edges. During this stage:
+</p>
+
+<ul>
+  <li class="fancy_ul_item">Entity types are identified (lines, arcs, circles, polylines, splines, etc.).</li>
+  <li class="fancy_ul_item">Entities are filtered based on visibility, layer status, and type.</li>
+  <li class="fancy_ul_item">Colors and linetypes are inherited from layers when applicable.</li>
+  <li class="fancy_ul_item">Units are detected from the <span class="code-inline">$INSUNITS</span> header variable.</li>
+</ul>
+
+<h3 id="toc-dxf-processing-pipeline-contours">Step 2: Contour construction</h3>
+
+<p>
+  Individual edges are grouped into closed contours (wires). The algorithm:
+</p>
+
+<ul>
+  <li class="fancy_ul_item">Collects all converted edges from DXF entities.</li>
+  <li class="fancy_ul_item">Groups edges into connected wire loops.</li>
+  <li class="fancy_ul_item">Detects dangling edges and attempts to merge them with other contours.</li>
+  <li class="fancy_ul_item">Creates faces from closed wires for area calculation.</li>
+  <li class="fancy_ul_item">Removes redundant or overlapping edges.</li>
+</ul>
+
+<p>
+  Each contour is represented by an <span class="code-inline">asiDxf_InfoContour</span> object containing the wire geometry, face (for area), and computed properties such as area, perimeter, and bounding boxes.
+</p>
+
+<p>
+  Real-world DXF files often contain small gaps between edges. A two-tolerance gap healing strategy is applied:
+</p>
+
+<table class="fancy">
+  <tr class="fancy">
+    <th class="fancy">Tolerance</th>
+    <th class="fancy">Action</th>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">maxGapToReconstruct</span></td>
+    <td class="fancy">Adjusts existing entity endpoints by moving vertices to the midpoint between open endpoints.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy"><span class="code-inline">maxGapToConnectByLine</span></td>
+    <td class="fancy">Creates new line segments to bridge larger gaps that cannot be closed by vertex adjustment.</td>
+  </tr>
+</table>
+
+<p>
+  Gaps larger than both tolerances are left unfilled and reported in the output warnings.
+</p>
+
+<h3 id="toc-dxf-processing-pipeline-hierarchy">Step 3: Hierarchy detection</h3>
+
+<p>
+  Contours can be nested inside each other, forming a parent-child hierarchy. The algorithm uses point-in-polygon testing to:
+</p>
+
+<ul>
+  <li class="fancy_ul_item">Detect which contours are contained within other contours.</li>
+  <li class="fancy_ul_item">Build a tree structure of parent-child relationships.</li>
+  <li class="fancy_ul_item">Classify contours as parts (outer boundaries) or holes (inner cutouts).</li>
+  <li class="fancy_ul_item">Identify nested contours within holes (contours inside holes become separate parts).</li>
+</ul>
+
+<div align="center"><a href="../imgs/ext/dxf-qna_01.png"><img src="../imgs/ext/dxf-qna_01.png" width="50%"/></a></div>
+
+<h3 id="toc-dxf-processing-pipeline-output">Step 4: Output generation</h3>
+
+<p>
+  The recognized features are exported in multiple formats:
+</p>
+
+<table class="fancy">
+  <tr class="fancy">
+    <th class="fancy">Format</th>
+    <th class="fancy">Description</th>
+    <th class="fancy">Use Case</th>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy">JSON</td>
+    <td class="fancy">Structured metadata with contour properties, hierarchy, and warnings.</td>
+    <td class="fancy">Integration with external systems, automated processing.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy">BREP</td>
+    <td class="fancy">OpenCascade B-Rep files for each contour.</td>
+    <td class="fancy">CAD integration, further geometric processing.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy">glTF/GLB</td>
+    <td class="fancy">3D visualization format with scene hierarchy.</td>
+    <td class="fancy">Web-based viewers, 3D preview.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy">SVG</td>
+    <td class="fancy">2D vector graphics.</td>
+    <td class="fancy">Laser cutting preview, documentation.</td>
+  </tr>
+  <tr class="fancy">
+    <td class="fancy">STEP</td>
+    <td class="fancy">Extruded 3D solids with thickness.</td>
+    <td class="fancy">CAD/CAM integration, manufacturing.</td>
+  </tr>
+</table>
 
 <h2 id="toc-dxf-processing-design-rules">Design rules</h2>
 
 <p>
-  In order for the inspection to be successful, an input drawing should be clean and concise.
+  For successful feature recognition, input drawings should follow these guidelines:
 </p>
 
-<h2 id="toc-dxf-processing-options">Options</h2>
+<ul>
+  <li class="fancy_ul_item"><strong>Clean geometry:</strong> Edges should connect precisely at endpoints with minimal gaps.</li>
+  <li class="fancy_ul_item"><strong>Closed contours:</strong> Part boundaries should form closed loops.</li>
+  <li class="fancy_ul_item"><strong>2D content:</strong> The algorithm assumes planar drawings; 3D geometry is skipped.</li>
+  <li class="fancy_ul_item"><strong>Appropriate layers:</strong> Use separate layers for cutting lines, bend lines, and annotations.</li>
+  <li class="fancy_ul_item"><strong>No overlapping edges:</strong> Duplicate or overlapping edges can cause recognition failures.</li>
+</ul>
 
-<h3 id="toc-dxf-processing-options-layers">Layers</h3>
+<h2 id="toc-dxf-processing-options">Processing options</h2>
+
+<h3 id="toc-dxf-processing-options-layers">Layer filtering</h3>
 
 <p>
-  TODO
+  Specific layers can be selected for processing using the <span class="code-inline">-layers</span> parameter. Only entities on the specified layers will be imported; all other layers are ignored. Layer names are matched case-insensitively.
 </p>
+
+<pre class="code">
+inspectDxfExe input.dxf output.json -layers CUTTING OUTLINE
+</pre>
+
+<p>
+  This is useful when drawings contain multiple types of information (cutting lines, bend lines, dimensions, notes) on separate layers and only certain layers are relevant for manufacturing.
+</p>
+
+<div align="center"><a href="../imgs/ext/dxf_fold-lines-layer.png"><img src="../imgs/ext/dxf_fold-lines-layer.png" width="60%"/></a></div>
 
 <h3 id="toc-dxf-processing-options-explode-layers">Explode by layers</h3>
 
 <p>
-  TODO
+  The <span class="code-inline">DumpByLayer()</span> function groups contours by their source layer and generates separate output files for each layer. This mode is useful when:
+</p>
+
+<ul>
+  <li class="fancy_ul_item">Different layers represent different manufacturing operations.</li>
+  <li class="fancy_ul_item">Layer-specific processing is required downstream.</li>
+  <li class="fancy_ul_item">Drawings contain multiple part types organized by layer.</li>
+</ul>
+
+<p>
+  Output formats supported for layer-based export include DXF, SVG, and glTF.
 </p>
 
 <h3 id="toc-dxf-processing-options-explode-parts">Explode by parts</h3>
 
 <p>
-  TODO
+  The <span class="code-inline">DumpByPart()</span> function separates contours by their classification (parts vs. holes) and generates individual output files for each recognized part. This mode:
 </p>
+
+<ul>
+  <li class="fancy_ul_item">Creates one file per outer contour (part boundary).</li>
+  <li class="fancy_ul_item">Includes associated holes with each part.</li>
+  <li class="fancy_ul_item">Enables per-part processing in downstream workflows.</li>
+</ul>
+
+<h3 id="toc-dxf-processing-options-text">Text handling</h3>
+
+<p>
+  Text entities can be processed or skipped:
+</p>
+
+<ul>
+  <li class="fancy_ul_item"><span class="code-inline">-skipText</span>: Ignores all text entities during processing.</li>
+  <li class="fancy_ul_item">When processed, text is converted to B-Rep geometry (glyph outlines).</li>
+  <li class="fancy_ul_item">Text contours are marked with the <span class="code-inline">isText</span> flag in JSON output.</li>
+</ul>
 
 <!-- Optional references to community resources -->
 <div class="mg">
   <div class="mg-headline">Community reading:</div>
   <ul>
-    <li class="community_ul_item">MG // <a href="https://quaoar.su/blog/page/opencascades-xde-in-nutshell">OpenCascade's XDE for DXF drawing generator</a>.</li>
     <li class="community_ul_item">MG // <a href="https://quaoar.su/blog/page/how-to-assess-the-complexity-of-dxf-drawings">How to assess the complexity of DXF drawings</a>.</li>
+    <li class="community_ul_item">MG // <a href="https://quaoar.su/blog/page/opencascades-xde-in-nutshell">OpenCascade's XDE in nutshell</a>.</li>
   </ul>
 </div>
 
