@@ -2,7 +2,7 @@
 <html>
  <head>
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-  <title>Analysis Situs: about DXF toolbox</title>
+  <title>Analysis Situs: about DXF inspection toolbox</title>
   <link rel="shortcut icon" type="image/png" href="../imgs/favicon.png"/>
   <link rel="stylesheet" type="text/css" href="../css/situ-main-style.css">
 
@@ -57,7 +57,7 @@
   <td align="left" class="header">
     <span class="header-logo"><a href="../index.html" class="header-href">Analysis&nbsp;Situs</a></span>
     &nbsp;
-    ./<a class="header-href" href="../featuresext.html">extensions</a>/about DXF toolbox
+    ./<a class="header-href" href="../featuresext.html">extensions</a>/about DXF inspection toolbox
   </td>
 </tr>
 </table>
@@ -82,24 +82,24 @@
 <div class="content-body">
 <!-- [BEGIN] contents -->
 
-<h1 id="dxf-about-toc">DXF Toolbox</h1>
+<h1 id="dxf-about-toc">DXF inspection toolbox</h1>
 
 <div class="toc-panel"><div id="toc"></div></div>
 
 <h2 id="dxf-about-overview">Overview</h2>
 
 <p>
-  The DXF toolbox provides a set of algorithms for recognizing and processing two-dimensional technical drawings stored in the DXF (Drawing eXchange Format) file format. DXF is a widely used format for exchanging CAD data between different software applications, particularly for 2D drawings that represent flat sheet metal parts, laser cutting profiles, and other planar geometries.
+  The DXF inspection toolbox provides a set of algorithms for recognizing and processing two-dimensional technical drawings stored in the DXF (Drawing eXchange Format) file format. DXF is a widely used format for exchanging CAD data between different software applications, particularly for 2D drawings that represent flat sheet metal parts, laser cutting profiles, and other planar geometries.
 </p>
 
 <p>
-  The toolbox implements intelligent contour recognition that can extract closed profiles from a collection of edges, detect hierarchical relationships between nested contours, and classify parts based on their geometric properties. These capabilities are essential for automated quotation systems, 2D nesting software, and CAD/CAM integration pipelines.
+  The DXF inspection toolbox implements intelligent contour recognition that can extract closed profiles from a collection of edges, detect hierarchical relationships between nested contours, and classify parts based on their geometric properties. These capabilities are essential for automated quotation systems, 2D nesting software, and CAD/CAM integration pipelines.
 </p>
 
 <h2 id="dxf-about-features">Key features</h2>
 
 <p>
-  The DXF toolbox offers the following capabilities:
+  The DXF inspection toolbox offers the following capabilities:
 </p>
 
 <table align="center" style="border: 1px solid rgb(220, 220, 220);" cellpadding="5" cellspacing="0" width="100%">
@@ -119,7 +119,7 @@
     </td>
     <td class="table-content-block">
       <p>
-        Real-world DXF files often contain small gaps between edges due to precision issues or design errors. The toolbox implements a dual-tolerance gap filling algorithm that can close small discontinuities to form valid closed contours. A configurable gap tolerance controls the maximum distance that can be bridged.
+        Real-world DXF files often contain small gaps between edges due to precision issues or design errors. The DXF inspection toolbox implements a dual-tolerance gap filling algorithm that can close small discontinuities to form valid closed contours. A configurable gap tolerance controls the maximum distance that can be bridged.
       </p>
     </td>
   </tr>
@@ -135,21 +135,11 @@
   </tr>
   <tr>
     <td align="center" class="table-content-header" width="200px">
-      <b>Frame detection</b>
-    </td>
-    <td class="table-content-block">
-      <p>
-        Technical drawings often include a rectangular frame around the actual part geometry. The toolbox can automatically detect and optionally remove such frames to isolate the relevant manufacturing content.
-      </p>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" class="table-content-header" width="200px">
       <b>Layer processing</b>
     </td>
     <td class="table-content-block">
       <p>
-        DXF files organize entities into named layers. The toolbox can process specific layers only, enabling selective extraction of geometry. Layer names can also be reported in the output for traceability.
+        DXF files organize entities into named layers. The DXF inspection toolbox can process specific layers only, enabling selective extraction of geometry. Layer names can also be reported in the output for traceability.
       </p>
       <div align="center"><a href="../imgs/ext/dxf_fold-lines-layer.png"><img src="../imgs/ext/dxf_fold-lines-layer.png" width="60%"/></a></div>
     </td>
@@ -170,7 +160,7 @@
     </td>
     <td class="table-content-block">
       <p>
-        The toolbox can assess the complexity of DXF drawings by counting edges and analyzing contour structures. This information is useful for estimating processing time and detecting overly complex inputs that may require special handling.
+        The DXF inspection toolbox can assess the complexity of DXF drawings by counting edges and analyzing contour structures. This information is useful for estimating processing time and detecting overly complex inputs that may require special handling.
       </p>
     </td>
   </tr>
@@ -189,7 +179,7 @@
 <h2 id="dxf-about-units">Units support</h2>
 
 <p>
-  DXF files can specify drawing units in the file header. The toolbox recognizes the following unit systems and automatically applies appropriate scaling factors:
+  DXF files can specify drawing units in the file header. The DXF inspection toolbox recognizes the following unit systems and automatically applies appropriate scaling factors:
 </p>
 
 <table align="center" style="border: 1px solid rgb(220, 220, 220);" cellpadding="5" cellspacing="0" width="80%">
@@ -222,10 +212,6 @@
     <td class="table-content-block">Meters</td>
   </tr>
 </table>
-
-<p>
-  If the DXF file does not specify units, a default unit system (millimeters by default) can be configured via command-line parameters.
-</p>
 
 <h2 id="dxf-about-parameters">Parameters</h2>
 
@@ -332,10 +318,8 @@
       "name": "Contour_1",
       "area": 1500.0,
       "perimeter": 200.0,
-      "aabb": {
-        "minX": 0.0, "minY": 0.0,
-        "maxX": 50.0, "maxY": 30.0
-      },
+      "aabbWidth": 45.0,
+      "aabbHeight": 2.0,
       "holes": [
         {
           "name": "Contour_2",
