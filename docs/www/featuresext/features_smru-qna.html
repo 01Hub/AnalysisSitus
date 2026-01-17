@@ -240,6 +240,17 @@
       <p>
         SMRU writes the normalized STEP file as one of the outcome artifacts. You should use this normalized STEP instead of the original one to interpret the indices from the JSON result file. That should solve the problem.
       </p>
+      <p>
+        Another approach consists in using the <a href="./features_smru-persistent-naming.html">persistent naming service</a>. Consider a STEP file with non-maximized faces in the input:
+      </p>
+      <div align="center"><a href="../imgs/ext/smru-qna-naming_01.png"><img src="../imgs/ext/smru-qna-naming_01.png" width="60%"/></a></div>
+      <p>
+        If the <span class="code-inline">-naming</span> key is passed to the algorithm, then each face gets a persistent name that survives throughtout the geometry normalization process.
+      </p>
+      <div align="center"><a href="../imgs/ext/smru-qna-naming_02.png"><img src="../imgs/ext/smru-qna-naming_02.png" width="60%"/></a></div>
+      <p>
+        The face names are reported in the outcome JSON in the corresponding <span class="code-inline">naming</span> section. This is how you can map the reported face IDs back to the original faces.
+      </p>
     </div>
   </details>
 
