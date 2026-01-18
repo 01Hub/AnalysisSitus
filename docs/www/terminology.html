@@ -76,37 +76,83 @@
 <div class="content-body">
 <!-- [BEGIN] contents -->
 
+<h1>Terminology</h1>
+
 <p>
 The following terms are used in the software itself and in its supplementing paperwork.
 </p>
 
-<p>
-<b>Feature:</b> an unordered set of B-rep faces. This set does not have any intrinsic meaning. The meaning of a feature is entirely defined by its application. The faces addressed by a feature are referenced with 1-based IDs that match the order of traversal in the <a href="./features/features_topology-graph.html">topology graph</a>.
-</p>
+<!-- Alphabetical index -->
+<div class="glossary-index">
+  <a href="#letter-A">A</a>
+  <a href="#letter-F">F</a>
+  <a href="#letter-I">I</a>
+  <a href="#letter-M">M</a>
+  <a href="#letter-R">R</a>
+</div>
 
-<p>
-<b>Find vs Recognize.</b> Finder algorithms only return the boundary elements which
-satisfy some searching criteria. In contrast, the recognizers enrich the corresponding
-persistent data structures (e.g., AAG) with the corresponding attributes.
-</p>
+<!-- A -->
+<div class="glossary-letter" id="letter-A">A</div>
 
-<p>
-<b>Imperative plotter</b> is an abstract canvas used to draw <i>immediately</i> the geometric
-primitives operated by an algorithm. The concept is pretty much the same as using "cout" stream
-in C++ to dump text. Here, graphical primitives are used instead of text characters.
-</p>
+<div class="glossary-item" id="term-aag">
+  <span class="glossary-term">AAG</span>
+  <a href="#term-aag" class="glossary-term-anchor" title="Link to this term">#</a>
+  <p class="glossary-definition">
+    The <a href="./features/features_aag.html">attributed adjacency graph</a> of a CAD model.
+  </p>
+</div>
 
-<p>
-<b>RR-architecture.</b> The <a href="./features/features_recognition-principles.html#toc-feat-rec-rule-based">Recognizer/Rule architecture</a> of feature recognition.
-</p>
+<!-- F -->
+<div class="glossary-letter" id="letter-F">F</div>
 
-<p>
-<b>Metaface:</b> a set of connected faces, usually surrounding a specific feature.
-</p>
+<div class="glossary-item" id="term-feature">
+  <span class="glossary-term">Feature</span>
+  <a href="#term-feature" class="glossary-term-anchor" title="Link to this term">#</a>
+  <p class="glossary-definition">
+    An unordered set of B-rep faces. This set does not have any intrinsic meaning. The meaning of a feature is entirely defined by its application. The faces addressed by a feature are referenced with 1-based IDs that match the order of traversal in the <a href="./features/features_topology-graph.html">topology graph</a>.
+  </p>
+</div>
 
-<p>
-<b>AAG:</b> the <a href="./features/features_aag.html">attributed adjacency graph</a> of a CAD model.
-</p>
+<div class="glossary-item" id="term-find-vs-recognize">
+  <span class="glossary-term">Find vs Recognize</span>
+  <a href="#term-find-vs-recognize" class="glossary-term-anchor" title="Link to this term">#</a>
+  <p class="glossary-definition">
+    Finder algorithms only return the boundary elements which satisfy some searching criteria. In contrast, the recognizers enrich the corresponding persistent data structures (e.g., AAG) with the corresponding attributes.
+  </p>
+</div>
+
+<!-- I -->
+<div class="glossary-letter" id="letter-I">I</div>
+
+<div class="glossary-item" id="term-imperative-plotter">
+  <span class="glossary-term">Imperative plotter</span>
+  <a href="#term-imperative-plotter" class="glossary-term-anchor" title="Link to this term">#</a>
+  <p class="glossary-definition">
+    An abstract canvas used to draw <i>immediately</i> the geometric primitives operated by an algorithm. The concept is pretty much the same as using "cout" stream in C++ to dump text. Here, graphical primitives are used instead of text characters.
+  </p>
+</div>
+
+<!-- M -->
+<div class="glossary-letter" id="letter-M">M</div>
+
+<div class="glossary-item" id="term-metaface">
+  <span class="glossary-term">Metaface</span>
+  <a href="#term-metaface" class="glossary-term-anchor" title="Link to this term">#</a>
+  <p class="glossary-definition">
+    A set of connected faces, usually surrounding a specific feature.
+  </p>
+</div>
+
+<!-- R -->
+<div class="glossary-letter" id="letter-R">R</div>
+
+<div class="glossary-item" id="term-rr-architecture">
+  <span class="glossary-term">RR-architecture</span>
+  <a href="#term-rr-architecture" class="glossary-term-anchor" title="Link to this term">#</a>
+  <p class="glossary-definition">
+    The <a href="./features/features_recognition-principles.html#toc-feat-rec-rule-based">Recognizer/Rule architecture</a> of feature recognition.
+  </p>
+</div>
 
 <!-- [END] contents -->
 </div>
