@@ -293,21 +293,33 @@ a.footer-href {
 
 .table-story-header {
   color: rgb(250, 250, 250);
-  border-left: 4px solid rgb(100, 100, 100);
-  border-top: 4px solid rgb(100, 100, 100);
-  background-color: rgb(30, 30, 30);
-  font-size: 22px;
-  font-weight: normal;
-  text-align: center;
+  border-left: none;
+  border-top: none;
+  background: linear-gradient(135deg, #3a5a6a 0%, #2d4a58 100%);
+  font-size: 20px;
+  font-weight: 500;
+  text-align: left;
+  padding: 0.8rem 1.2rem;
+  letter-spacing: 0.02em;
 }
 
 .table-story-block {
-  color: rgb(0, 0, 0);
-  border-bottom: 1px dotted rgb(200, 200, 200);
-  background-color: rgb(230, 230, 230);
-  font-size: 18px;
-  padding-left: 25px;
-  padding-right: 25px;
+  color: rgb(40, 40, 40);
+  border-bottom: none;
+  background-color: #fafbfc;
+  font-size: 17px;
+  padding: 1.2rem 1.5rem;
+  line-height: 1.6;
+}
+
+.table-story-block pre {
+  background: #f5f7f9;
+  padding: 1rem 1.2rem;
+  border-radius: 4px;
+  font-size: 0.95rem;
+  line-height: 1.8;
+  margin: 0;
+  white-space: pre-line;
 }
 
 .command-tr {
@@ -1027,13 +1039,10 @@ button.dropbtn:hover {
 /* ================ */
 
 .bibliography {
-  padding-left: 2.5rem;
+  padding-left: 0;
   margin: 1.5rem 0;
-}
-
-.bibliography > li::marker {
-  color: #6c757d;
-  font-size: 0.95rem;
+  list-style: none;
+  counter-reset: bib-counter;
 }
 
 .bib-item {
@@ -1042,8 +1051,18 @@ button.dropbtn:hover {
   flex-wrap: wrap;
   align-items: baseline;
   margin-bottom: 1.2rem;
-  padding: 0.8rem 1rem 0.8rem 1rem;
+  padding: 0.8rem 1rem 0.8rem 3rem;
   border-bottom: 1px solid #eef1f4;
+  counter-increment: bib-counter;
+}
+
+.bib-item::before {
+  content: counter(bib-counter) ".";
+  position: absolute;
+  left: 0.5rem;
+  color: #6c757d;
+  font-size: 0.95rem;
+  font-weight: 500;
 }
 
 .bib-item:last-child {

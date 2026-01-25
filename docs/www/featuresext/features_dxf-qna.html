@@ -51,7 +51,7 @@
   <td align="left" class="header">
     <span class="header-logo"><a href="../index.html" class="header-href">Analysis&nbsp;Situs</a></span>
     &nbsp;
-    ./<a class="header-href" href="../featuresext.html">extensions</a>/DXF FAQ
+    ./<a class="header-href" href="../featuresext.html">extensions</a>/DXF recognition FAQ
   </td>
 </tr>
 </table>
@@ -80,7 +80,7 @@
 
 <div class="faq-section">
 
-  <details class="faq-item" id="q1" open>
+  <details class="faq-item" id="q1">
     <summary>
       <span class="faq-question-marker">1</span>
       <span class="faq-question-text">In the JSON document returned from the <span class="code-inline">inspectDxfExe</span> executable, there is a <span class="code-inline">nestedContours</span> array inside the contours, but it always comes empty. Is there a scenario where it could come filled?</span>
@@ -123,6 +123,37 @@
       </pre>
       <p>
         It is easy to see that <span class="code-inline">Contour_1</span> and <span class="code-inline">Contour_3</span> both report holes in their <span class="code-inline">holes</span> array. However, <span class="code-inline">Contour_1</span> also has <span class="code-inline">Contour_3</span> as a nested contour, which is associated with the hole. This way, the JSON output reflects the hierarchy of contours.
+      </p>
+    </div>
+  </details>
+
+  <details class="faq-item" id="q2">
+    <summary>
+      <span class="faq-question-marker">2</span>
+      <span class="faq-question-text">Is it possible to re-scale a DXF file? We get a few drawing that are drawn in the wrong scale.</span>
+      <span class="faq-question-toggle"></span>
+      <a href="#q2" class="faq-question-anchor" title="Link to this question">#</a>
+    </summary>
+    <div class="faq-answer">
+      <p>
+       Usually scaling factor is not random and is specified via the dedicated <span class="code-inline">$INSUNITS</span> variable of the DXF file. This variable is taken into account at the import stage to properly convert the input geometry to the default units (millimeters).
+      </p>
+      <p>
+        Custom scaling is not supported.
+      </p>
+    </div>
+  </details>
+
+  <details class="faq-item" id="q3">
+    <summary>
+      <span class="faq-question-marker">3</span>
+      <span class="faq-question-text">Is there any way to re-create a DXF file from just one of the parts or contours?</span>
+      <span class="faq-question-toggle"></span>
+      <a href="#q3" class="faq-question-anchor" title="Link to this question">#</a>
+    </summary>
+    <div class="faq-answer">
+      <p>
+       There is the <span class="code-inline">-explodeParts</span> input argument for DXF processing executable. It forces the algorithm to break down the original drawing into separate parts that you will get as distinct files. Each file can then be picked up for processing.
       </p>
     </div>
   </details>
