@@ -283,7 +283,7 @@ bool glTFWriter::Perform(const TCollection_AsciiString&              filename,
     return false;
 
   m_dataProvider = dataProvider;
-  m_dataProvider->Process(m_progress);
+  m_dataProvider->Process(m_progress, m_plotter);
 
   if ( !this->writeBinData() )
     return false;

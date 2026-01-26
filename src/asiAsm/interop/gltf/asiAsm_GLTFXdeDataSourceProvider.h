@@ -91,7 +91,8 @@ public:
 public:
 
   //! Examines the document to prepare the needed data for glTF writer.
-  gltf_EXPORT void Process(ActAPI_ProgressEntry progress = nullptr);
+  gltf_EXPORT void Process(ActAPI_ProgressEntry progress = nullptr,
+                           ActAPI_PlotterEntry  plotter  = nullptr);
 
 public:
 

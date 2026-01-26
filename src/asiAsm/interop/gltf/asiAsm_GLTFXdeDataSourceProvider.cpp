@@ -76,7 +76,8 @@ glTFXdeDataSourceProvider::~glTFXdeDataSourceProvider()
 
 //-----------------------------------------------------------------------------
 
-void glTFXdeDataSourceProvider::Process(ActAPI_ProgressEntry progress)
+void glTFXdeDataSourceProvider::Process(ActAPI_ProgressEntry progress,
+                                        ActAPI_PlotterEntry  plotter)
 {
   m_sceneStructure.Clear();
   m_meshes.Clear();

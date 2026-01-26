@@ -56,7 +56,8 @@ public:
 public:
   //! This method is called to prepare the scene tree and meshes definition.
   virtual
-    void Process(ActAPI_ProgressEntry progress = nullptr) = 0;
+    void Process(ActAPI_ProgressEntry progress = nullptr,
+                 ActAPI_PlotterEntry  plotter  = nullptr) = 0;
 
   //! Gets the scene tree.
   virtual
