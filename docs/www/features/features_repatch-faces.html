@@ -79,7 +79,7 @@
 <h1>Repatch faces</h1>
 
 <p>
-    The face repatching operator allows getting rid of sliver or unwanted faces by merging a group of neighbor faces together. This operator reapproximates the area of interest with a new B-spline surface that is optionally <a href="./features_re-surface-smoothing.html">faired</a> at the end to minimize its bending energy. One important limitation of the repatching algorithm is that it can proceed with outer contours only, i.e., it would not work on faces with holes.
+    The face repatching operator allows getting rid of sliver or unwanted faces by merging a group of neighbor faces together. This operator reapproximates the area of interest with a new B-spline surface that is optionally <a href="./features_re-surface-smoothing.html">faired</a> at the end to minimize its bending energy. The tool is useful for eliminating narrow faces that result from Boolean operations, simplifying surface topology, defeaturing, or healing problematic face configurations from STEP/IGES imports.
 </p>
 
 <p>
@@ -95,10 +95,39 @@
 <div align="center"><img src="../imgs/repatch-after.png"/></div>
 
 <p>
-    To use this function, select the neighbor faces you'd like to merge and execute <span class="code-inline">repatch</span> command from the <a href="./features_active-script.html">scripting window</a>.
+    The algorithm works by first organizing the selected faces into connected groups based on their topological adjacency. For each group, it identifies the free (outer) edges that will form the boundary of the new patch. Then a B-spline surface is constructed using the <a href="./features_re-surface-fitting.html">plate surface</a> algorithm, which interpolates the boundary edges while optionally passing through interior point constraints. Finally, the original faces are removed and the new patch is sewn into the model.
+</p>
+
+<p>
+    To use this function, select the neighbor faces you'd like to merge and execute the <span class="code-inline">repatch</span> command from the <a href="./features_active-script.html">scripting window</a>:
+</p>
+
+<div class="command-syntax">repatch [-fids id1 id2 ...] [-lambda &lt;coeff&gt;]</div>
+
+<p>
+    Face indices are 1-based and optional &mdash; if not provided, the currently highlighted faces are used. The <span class="code-inline">-lambda</span> parameter controls fairing: 0 means pure interpolation, while higher values (up to 1) produce smoother surfaces with reduced bending energy.
 </p>
 
 <div align="center"><img src="../imgs/repatch-anim.gif"/></div>
+
+<p>
+    Here is a sample Tcl script from the test suite demonstrating the basic usage:
+</p>
+
+<div class="code"><pre><code class="language-tcl"># Read input geometry.
+load-brep [locate_data_file repatch_001.brep]
+fit
+
+# Repatch faces 7 and 8.
+repatch -fids 7 8</code></pre></div>
+
+<p>
+    This script corresponds to the <a href="https://analysissitus.org/results/modeling/repatch/A1.html">A1</a> test case. More test cases can be found in the <span class="code-inline">tests/modeling/repatch</span> folder of the source distribution.
+</p>
+
+<p>
+    One important limitation is that the algorithm can only process faces with outer contours &mdash; faces containing holes (inner wires) cannot be repatched. Additionally, if the resulting surface oscillates excessively (area increases by more than 5x compared to the original), the operation is rejected to prevent invalid geometry.
+</p>
 
 <!-- [END] contents -->
 </div>

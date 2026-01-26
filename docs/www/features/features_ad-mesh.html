@@ -1,0 +1,124 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+ <head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <title>Analysis Situs: Active Data - Mesh Support</title>
+  <link rel="shortcut icon" type="image/png" href="../imgs/favicon.png"/>
+  <link rel="stylesheet" type="text/css" href="../css/situ-main-style.css">
+
+  <!-- [begin] Global site tag (gtag.js) - Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-112292727-2"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'UA-112292727-2');
+  </script>
+  <!-- [end] Google Analytics -->
+
+  <!--
+     Quick navigation script. Use a div with "toc-panel" class having a
+     nested div with "toc" id to place the navigation panel.
+    -->
+  <script src="../js/jquery-3.5.1.min.js"></script>
+  <script src="../js/toc.js"></script>
+
+
+  <!-- [begin] Code highlight -->
+  <link rel="stylesheet" href="../css/highlight.min.css">
+  <script src="../js/highlight.min.js"></script>
+  <!-- [end] Code highlight -->
+
+  <!-- [begin] Pseudocode -->
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
+          integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
+          crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+        tex2jax: {
+            inlineMath: [['$','$'], ['\\(','\\)']],
+            displayMath: [['$$','$$'], ['\\[','\\]']],
+            processEscapes: true,
+            processEnvironments: true,
+        }
+    });
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pseudocode@latest/build/pseudocode.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/pseudocode@latest/build/pseudocode.min.js"></script>
+  <!-- [end] Pseudocode -->
+
+</head>
+<body>
+
+<a name="top"></a> <!-- anchor for 'back to top' link -->
+<table width="100%"><tr><td>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td align="left" class="header">
+    <span class="header-logo"><a href="../index.html" class="header-href">Analysis&nbsp;Situs</a></span>
+    &nbsp;
+    ./<a class="header-href" href="../features.html">features</a>/<a class="header-href" href="features_ad-overview.html">Active Data</a>/Mesh Support
+  </td>
+</tr>
+</table>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td class="header-menu"><a href="../get_started.html">Get started</a></td>
+  <td class="header-menu">
+    <div class="dropdown">
+      <button class="dropbtn">Features &rarr;</button>
+      <div class="dropdown-content">
+        <a href="../features.html">Open source</a>
+        <a href="../featuresext.html">Commercial</a>
+      </div>
+    </div>
+  </td>
+  <td class="header-menu"><a href="http://analysissitus.org/forum/index.php">Forum</a></td>
+  <td class="header-menu"><a href="../contact_us.html">Contact us</a></td>
+</tr>
+</table>
+</table></tr></td>
+
+<div class="content-body">
+<!-- [BEGIN] contents -->
+
+<h1 id="toc-mesh-support">Mesh Support</h1>
+
+<p>While OCAF supports triangulation attributes for visualization purposes, it lacks a general-purpose simulation mesh that can store different element types (triangles, quads) and volumetric elements (tetrahedra, hexahedra) needed for CAE applications. Active Data introduces <span class="code-inline">ActData_MeshParameter</span> &mdash; the only non-standard Parameter type in the framework &mdash; to fill this gap. This allows simulation grids to participate fully in the Active Data ecosystem: persistent storage, deep copying for copy/paste, and undo/redo tracking.</p>
+
+<p>The underlying data structure <span class="code-inline">ActData_Mesh</span> is a lightweight indexed mesh representation storing nodes (3D points), edges, and faces (triangles or quads). Each element has a unique integer ID for efficient lookup. The mesh can be constructed directly by adding elements programmatically, or converted to/from OpenCASCADE's <span class="code-inline">Poly_Triangulation</span> for interoperability with visualization.</p>
+
+<div class="code"><pre><code class="language-cpp">// Create a mesh and add elements
+Handle(ActData_Mesh) mesh = new ActData_Mesh();
+int n1 = mesh->AddNode(0.0, 0.0, 0.0);
+int n2 = mesh->AddNode(1.0, 0.0, 0.0);
+int n3 = mesh->AddNode(0.5, 1.0, 0.0);
+mesh->AddFace(n1, n2, n3);
+
+// Store in a Parameter
+myNode->SetMesh(mesh);
+
+// Convert to Poly_Triangulation for visualization
+Handle(Poly_Triangulation) poly = mesh->GetPolyTriangulation();</code></pre></div>
+
+<p><b>Previous</b>: <a href="features_ad-copy-paste.html">&larr; Copy &amp; Paste</a> | <b>Next</b>: <a href="features_ad-undo-redo.html">Undo &amp; Redo &rarr;</a></p>
+
+<!-- [END] contents -->
+</div>
+<br/>
+<table class="footer" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td>
+    <small>&copy; Quaoar&nbsp;Studio&nbsp;LLC 2015-present &nbsp; (Yerevan, Armenia)</small> | &nbsp; <a class="footer-href" href="#top">^^^</a>  &nbsp; | &nbsp; <a href="../contact_us.html" class="footer-href">contact us</a> &nbsp; | &nbsp; <a href="https://www.youtube.com/channel/UCc0exKIoqbeOSqKoc1RnfBQ" class="icon brands fa-youtube"></a> &nbsp; | &nbsp; <a href="https://quaoar.su" class="icon brands fa-medium"></a> &nbsp; | &nbsp; <a href="https://www.linkedin.com/in/sergey-slyadnev-277496b1" class="icon brands fa-linkedin"></a>
+  </td>
+</tr>
+</table>
+
+<script>
+hljs.highlightAll();
+pseudocode.renderClass("pseudocode");
+</script>
+
+</body>
+</html>

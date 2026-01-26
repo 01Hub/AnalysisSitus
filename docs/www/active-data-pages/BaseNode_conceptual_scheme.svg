@@ -1,0 +1,570 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="785.88733"
+   height="601.84216"
+   version="1.1"
+   id="svg71724"
+   sodipodi:docname="BaseNode_conceptual_scheme.svg"
+   inkscape:version="1.1 (c68e22c387, 2021-05-23)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs71728" />
+  <sodipodi:namedview
+     id="namedview71726"
+     pagecolor="#ffffff"
+     bordercolor="#999999"
+     borderopacity="1"
+     inkscape:pageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="0"
+     showgrid="false"
+     inkscape:zoom="0.80833333"
+     inkscape:cx="473.19588"
+     inkscape:cy="499.79381"
+     inkscape:window-width="2743"
+     inkscape:window-height="1464"
+     inkscape:window-x="-9"
+     inkscape:window-y="-9"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg71724" />
+  <!-- Created with SVG-edit - http://svg-edit.googlecode.com/ -->
+  <g
+     id="g71722"
+     transform="translate(-47.612671,-39.146362)">
+    <title
+       id="title71667">Layer 1</title>
+    <rect
+       opacity="0.65"
+       id="svg_36"
+       height="454"
+       width="725"
+       y="107"
+       x="107"
+       stroke-dasharray="5, 5"
+       stroke-width="3"
+       stroke="#000000"
+       fill="#ffffaa" />
+    <rect
+       id="svg_1"
+       height="53"
+       width="146"
+       y="75"
+       x="70"
+       stroke-width="4"
+       stroke="#000000"
+       fill="#ffb775" />
+    <text
+       font-weight="bold"
+       xml:space="preserve"
+       text-anchor="middle"
+       font-family="serif"
+       font-size="35px"
+       id="svg_2"
+       y="113"
+       x="140"
+       stroke-width="0"
+       stroke="#000000"
+       fill="#000000">Node</text>
+    <rect
+       opacity="0.5"
+       stroke-width="2"
+       id="svg_3"
+       height="85"
+       width="608"
+       y="156"
+       x="160"
+       stroke-dasharray="2, 2"
+       stroke="#000000"
+       fill="#aad4ff" />
+    <text
+       font-style="italic"
+       font-weight="bold"
+       xml:space="preserve"
+       text-anchor="middle"
+       font-family="serif"
+       font-size="35px"
+       id="svg_4"
+       y="151"
+       x="733"
+       opacity="0.5"
+       stroke-dasharray="2, 2"
+       stroke-width="0"
+       stroke="#000000"
+       fill="#000000">User</text>
+    <rect
+       id="svg_5"
+       opacity="0.5"
+       stroke-width="2"
+       height="85"
+       width="606"
+       y="299"
+       x="161"
+       stroke-dasharray="2, 2"
+       stroke="#000000"
+       fill="#aad4ff" />
+    <text
+       id="svg_6"
+       font-style="italic"
+       font-weight="bold"
+       xml:space="preserve"
+       text-anchor="middle"
+       font-family="serif"
+       font-size="35px"
+       y="293"
+       x="702"
+       opacity="0.5"
+       stroke-dasharray="2, 2"
+       stroke-width="0"
+       stroke="#000000"
+       fill="#000000">Internal</text>
+    <rect
+       ry="5"
+       rx="5"
+       id="svg_7"
+       height="94"
+       width="112"
+       y="186"
+       x="187"
+       opacity="0.5"
+       stroke-width="2"
+       stroke="#000000"
+       fill="#ffffff" />
+    <text
+       xml:space="preserve"
+       text-anchor="middle"
+       font-family="serif"
+       font-size="21px"
+       id="svg_8"
+       y="180"
+       x="246"
+       stroke-width="0"
+       stroke="#000000"
+       fill="#000000">Slot U1</text>
+    <rect
+       id="svg_9"
+       ry="5"
+       rx="5"
+       height="94"
+       width="112"
+       y="186"
+       x="314"
+       opacity="0.5"
+       stroke-width="2"
+       stroke="#000000"
+       fill="#ffffff" />
+    <text
+       id="svg_10"
+       xml:space="preserve"
+       text-anchor="middle"
+       font-family="serif"
+       font-size="21px"
+       y="180"
+       x="373"
+       stroke-width="0"
+       stroke="#000000"
+       fill="#000000">Slot U2</text>
+    <rect
+       id="svg_11"
+       ry="5"
+       rx="5"
+       height="94"
+       width="112"
+       y="186"
+       x="499"
+       opacity="0.5"
+       stroke-width="2"
+       stroke="#000000"
+       fill="#ffffff" />
+    <text
+       id="svg_12"
+       xml:space="preserve"
+       text-anchor="middle"
+       font-family="serif"
+       font-size="21px"
+       y="180"
+       x="558"
+       stroke-width="0"
+       stroke="#000000"
+       fill="#000000">Slot Un</text>
+    <text
+       xml:space="preserve"
+       text-anchor="middle"
+       font-family="serif"
+       font-size="35px"
+       id="svg_13"
+       y="226"
+       x="460"
+       stroke-dasharray="2, 2"
+       stroke-width="0"
+       stroke="#000000"
+       fill="#000000">...</text>
+    <rect
+       id="svg_14"
+       ry="5"
+       rx="5"
+       height="94"
+       width="112"
+       y="331"
+       x="188"
+       opacity="0.5"
+       stroke-width="2"
+       stroke="#000000"
+       fill="#ffffff" />
+    <text
+       id="svg_15"
+       xml:space="preserve"
+       text-anchor="middle"
+       font-family="serif"
+       font-size="21px"
+       y="325"
+       x="247"
+       stroke-width="0"
+       stroke="#000000"
+       fill="#000000">Slot I1</text>
+    <rect
+       id="svg_16"
+       ry="5"
+       rx="5"
+       height="94"
+       width="112"
+       y="331"
+       x="315"
+       opacity="0.5"
+       stroke-width="2"
+       stroke="#000000"
+       fill="#ffffff" />
+    <text
+       id="svg_17"
+       xml:space="preserve"
+       text-anchor="middle"
+       font-family="serif"
+       font-size="21px"
+       y="325"
+       x="374"
+       stroke-width="0"
+       stroke="#000000"
+       fill="#000000">Slot I2</text>
+    <rect
+       id="svg_18"
+       ry="5"
+       rx="5"
+       height="94"
+       width="112"
+       y="331"
+       x="500"
+       opacity="0.5"
+       stroke-width="2"
+       stroke="#000000"
+       fill="#ffffff" />
+    <text
+       id="svg_19"
+       xml:space="preserve"
+       text-anchor="middle"
+       font-family="serif"
+       font-size="21px"
+       y="325"
+       x="559"
+       stroke-width="0"
+       stroke="#000000"
+       fill="#000000">Slot Im</text>
+    <text
+       id="svg_20"
+       xml:space="preserve"
+       text-anchor="middle"
+       font-family="serif"
+       font-size="35px"
+       y="371"
+       x="461"
+       stroke-dasharray="2, 2"
+       stroke-width="0"
+       stroke="#000000"
+       fill="#000000">...</text>
+    <rect
+       id="svg_29"
+       ry="5"
+       rx="5"
+       height="12.589285"
+       width="15"
+       y="500.5"
+       x="186.25"
+       opacity="0.5"
+       stroke-width="2"
+       stroke="#000000"
+       fill="#ffffff" />
+    <text
+       id="svg_30"
+       transform="matrix(0.832847,0,0,0.832847,20.3933,66.8879)"
+       xml:space="preserve"
+       text-anchor="middle"
+       font-family="serif"
+       font-size="21px"
+       y="510.05005"
+       x="212.35194"
+       stroke-width="0"
+       stroke="#000000"
+       fill="#000000">Slot Ui</text>
+    <rect
+       id="svg_31"
+       ry="5"
+       rx="5"
+       height="12.589285"
+       width="15"
+       y="500"
+       x="297"
+       opacity="0.5"
+       stroke-width="2"
+       stroke="#000000"
+       fill="#ffffff" />
+    <text
+       id="svg_32"
+       transform="matrix(0.832847,0,0,0.832847,20.3933,66.8879)"
+       xml:space="preserve"
+       text-anchor="middle"
+       font-family="serif"
+       font-size="21px"
+       y="509.44968"
+       x="345.32953"
+       stroke-width="0"
+       stroke="#000000"
+       fill="#000000">Slot Ij</text>
+    <line
+       id="svg_33"
+       y2="506"
+       x2="285.02777"
+       y1="506"
+       x1="213"
+       stroke-width="2"
+       stroke="#000000"
+       fill="none" />
+    <path
+       id="svg_34"
+       d="M 212.25,506.25 V 510 l -3.75,-3.75 3.75,-3.75 z"
+       stroke-width="2"
+       stroke="#000000"
+       fill="#ffffff" />
+    <path
+       id="svg_35"
+       transform="rotate(180,287.125,505.75)"
+       d="m 289,505.75 v 3.75 L 285.25,505.75 289,502 Z"
+       stroke-width="2"
+       stroke="#000000"
+       fill="#ffffff" />
+    <text
+       id="svg_37"
+       font-style="italic"
+       font-weight="bold"
+       xml:space="preserve"
+       text-anchor="middle"
+       font-family="serif"
+       font-size="35px"
+       y="95"
+       x="427"
+       opacity="0.5"
+       stroke-dasharray="2, 2"
+       stroke-width="0"
+       stroke="#000000"
+       fill="#000000">Parameter Scope</text>
+    <circle
+       id="svg_38"
+       cy="614"
+       cx="129"
+       opacity="0.65"
+       stroke-dasharray="5, 5"
+       stroke-width="4"
+       stroke="#000000"
+       fill="#ffffaa"
+       r="25" />
+    <text
+       font-style="italic"
+       font-weight="bold"
+       xml:space="preserve"
+       text-anchor="middle"
+       font-family="serif"
+       font-size="35px"
+       id="svg_39"
+       y="625"
+       x="244"
+       opacity="0.65"
+       stroke-dasharray="5, 5"
+       stroke-width="0"
+       stroke="#000000"
+       fill="#000000">TDF Label</text>
+    <g
+       opacity="0.6"
+       transform="rotate(13.8954,242.166,234.166)"
+       id="svg_42">
+      <ellipse
+         ry="12.603207"
+         rx="8.7311821"
+         id="svg_40"
+         cy="234.42531"
+         cx="241.49573"
+         stroke-width="4"
+         stroke="#000000"
+         fill="#ffffff" />
+      <line
+         id="svg_41"
+         y2="214.29243"
+         x2="258.28622"
+         y1="254.04102"
+         x1="226.04802"
+         stroke-width="4"
+         stroke="#000000"
+         fill="none" />
+    </g>
+    <g
+       id="svg_43"
+       opacity="0.6"
+       transform="rotate(13.8954,369.916,234.166)">
+      <ellipse
+         id="svg_44"
+         ry="12.603207"
+         rx="8.7311821"
+         cy="234.42531"
+         cx="369.24573"
+         stroke-width="4"
+         stroke="#000000"
+         fill="#ffffff" />
+      <line
+         id="svg_45"
+         y2="214.29243"
+         x2="386.03622"
+         y1="254.04102"
+         x1="353.798"
+         stroke-width="4"
+         stroke="#000000"
+         fill="none" />
+    </g>
+    <g
+       id="svg_46"
+       opacity="0.6"
+       transform="rotate(13.8954,558.166,234.166)">
+      <ellipse
+         id="svg_47"
+         ry="12.603207"
+         rx="8.7311821"
+         cy="234.42531"
+         cx="557.49573"
+         stroke-width="4"
+         stroke="#000000"
+         fill="#ffffff" />
+      <line
+         id="svg_48"
+         y2="214.29243"
+         x2="574.28625"
+         y1="254.04102"
+         x1="542.04803"
+         stroke-width="4"
+         stroke="#000000"
+         fill="none" />
+    </g>
+    <g
+       id="svg_49"
+       opacity="0.6"
+       transform="rotate(13.8954,247.166,377.166)">
+      <ellipse
+         id="svg_50"
+         ry="12.603207"
+         rx="8.7311821"
+         cy="377.42529"
+         cx="246.49573"
+         stroke-width="4"
+         stroke="#000000"
+         fill="#ffffff" />
+      <line
+         id="svg_51"
+         y2="357.29245"
+         x2="263.28622"
+         y1="397.04102"
+         x1="231.04802"
+         stroke-width="4"
+         stroke="#000000"
+         fill="none" />
+    </g>
+    <g
+       id="svg_52"
+       opacity="0.6"
+       transform="rotate(13.8954,374.916,377.166)">
+      <ellipse
+         id="svg_53"
+         ry="12.603207"
+         rx="8.7311821"
+         cy="377.42529"
+         cx="374.24573"
+         stroke-width="4"
+         stroke="#000000"
+         fill="#ffffff" />
+      <line
+         id="svg_54"
+         y2="357.29245"
+         x2="391.03622"
+         y1="397.04102"
+         x1="358.798"
+         stroke-width="4"
+         stroke="#000000"
+         fill="none" />
+    </g>
+    <g
+       id="svg_55"
+       opacity="0.6"
+       transform="rotate(13.8954,559.166,376.666)">
+      <ellipse
+         id="svg_56"
+         ry="12.603207"
+         rx="8.7311821"
+         cy="376.92529"
+         cx="558.49573"
+         stroke-width="4"
+         stroke="#000000"
+         fill="#ffffff" />
+      <line
+         id="svg_57"
+         y2="356.79245"
+         x2="575.28625"
+         y1="396.54102"
+         x1="543.04803"
+         stroke-width="4"
+         stroke="#000000"
+         fill="none" />
+    </g>
+    <g
+       id="svg_58"
+       opacity="0.6"
+       transform="rotate(13.8954,129.86,613.904)">
+      <ellipse
+         id="svg_59"
+         ry="9.4812584"
+         rx="6.5683761"
+         cy="614.09869"
+         cx="129.35561"
+         stroke-width="4"
+         stroke="#000000"
+         fill="#ffffff" />
+      <line
+         id="svg_60"
+         y2="598.95294"
+         x2="141.98692"
+         y1="628.85535"
+         x1="117.73446"
+         stroke-width="4"
+         stroke="#000000"
+         fill="none" />
+    </g>
+    <text
+       opacity="0.75"
+       font-weight="bold"
+       xml:space="preserve"
+       text-anchor="middle"
+       font-family="serif"
+       font-size="35px"
+       id="svg_61"
+       y="62.849976"
+       x="145.03333"
+       stroke-width="0"
+       stroke="#000000"
+       fill="#ff7f00">DETACHED</text>
+  </g>
+</svg>

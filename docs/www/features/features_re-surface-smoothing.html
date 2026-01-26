@@ -79,17 +79,38 @@
 <h1>Surface smoothing</h1>
 
 <p>
-Surface smoothing (fairing) is available for B-spline surfaces. This modeling operator
-is implemented following the paper by <a href="../references.html#kallay-1993">[Kallay, 1993]</a>.
-The purpose of this operator is to move the control points of a B-surface
-attempting to minimize its approximate bending energy. The boundary control points are
-usually constrained to be in a fixed position so that any deformation of
-a surface does not violate its boundaries (hence the faired surface is not a trivial plane for any
-values of the fairing coefficient). The following picture illustrates the unfaired (top) and
-faired (bottom) surface for a certain value of fairing coefficient.
+Surface smoothing (fairing) is available for B-spline surfaces. This modeling operator is implemented following the paper by <a href="../references.html#kallay-1993">[Kallay, 1993]</a>. The purpose of this operator is to move the control points of a B-surface attempting to minimize its approximate bending energy. By default, the boundary control points are constrained to remain in fixed positions so that any deformation of a surface does not violate its boundaries &mdash; hence the faired surface is not a trivial plane for any values of the fairing coefficient.
 </p>
 
 <div align="center"><img src="../imgs/nurbs_surf-fairing.png"/></div>
+
+<p>
+The image above illustrates the unfaired (top) and faired (bottom) surface for a certain value of the fairing coefficient. The coefficient balances interpolation accuracy against smoothness: a value of 0 means pure interpolation with no fairing, while higher values (up to 1) produce increasingly smoother surfaces with lower bending energy.
+</p>
+
+<p>
+To use this operator, execute the <span class="code-inline">fair-surf</span> command from the <a href="./features_active-script.html">scripting window</a>:
+</p>
+
+<div class="command-syntax">fair-surf &lt;resName&gt; &lt;surfName&gt; &lt;fairingCoeff&gt; [-relax]</div>
+
+<p>
+The command takes an existing B-spline surface named <span class="code-inline">&lt;surfName&gt;</span> and produces a faired version stored under <span class="code-inline">&lt;resName&gt;</span>. The <span class="code-inline">&lt;fairingCoeff&gt;</span> controls how aggressively the surface is smoothed. If the <span class="code-inline">-relax</span> flag is passed, the natural boundaries of the surface remain unconstrained, allowing them to move during fairing.
+</p>
+
+<p>
+Here is an example demonstrating basic usage:
+</p>
+
+<div class="code"><pre><code class="language-tcl"># Load a B-spline surface.
+set surfName "mySurface"
+
+# Fair the surface with coefficient 0.5.
+fair-surf fairResult $surfName 0.5</code></pre></div>
+
+<p>
+The fairing operator reports the initial and resulting bending energy values in the log, allowing you to verify that the energy has decreased. This operator is also used internally by the <a href="./features_repatch-faces.html">repatch faces</a> tool when a nonzero lambda coefficient is specified.
+</p>
 
 <!-- [END] contents -->
 </div>

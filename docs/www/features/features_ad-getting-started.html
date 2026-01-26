@@ -1,0 +1,422 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+ <head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <title>Analysis Situs: Active Data - Getting Started</title>
+  <link rel="shortcut icon" type="image/png" href="../imgs/favicon.png"/>
+  <link rel="stylesheet" type="text/css" href="../css/situ-main-style.css">
+
+  <!-- [begin] Global site tag (gtag.js) - Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-112292727-2"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'UA-112292727-2');
+  </script>
+  <!-- [end] Google Analytics -->
+
+  <!--
+     Quick navigation script. Use a div with "toc-panel" class having a
+     nested div with "toc" id to place the navigation panel.
+    -->
+  <script src="../js/jquery-3.5.1.min.js"></script>
+  <script src="../js/toc.js"></script>
+
+
+  <!-- [begin] Code highlight -->
+  <link rel="stylesheet" href="../css/highlight.min.css">
+  <script src="../js/highlight.min.js"></script>
+  <!-- [end] Code highlight -->
+
+  <!-- [begin] Pseudocode -->
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
+          integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
+          crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+        tex2jax: {
+            inlineMath: [['$','$'], ['\\(','\\)']],
+            displayMath: [['$$','$$'], ['\\[','\\]']],
+            processEscapes: true,
+            processEnvironments: true,
+        }
+    });
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pseudocode@latest/build/pseudocode.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/pseudocode@latest/build/pseudocode.min.js"></script>
+  <!-- [end] Pseudocode -->
+
+</head>
+<body>
+
+<a name="top"></a> <!-- anchor for 'back to top' link -->
+<table width="100%"><tr><td>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td align="left" class="header">
+    <span class="header-logo"><a href="../index.html" class="header-href">Analysis&nbsp;Situs</a></span>
+    &nbsp;
+    ./<a class="header-href" href="../features.html">features</a>/<a class="header-href" href="features_ad-overview.html">Active Data</a>/Getting Started
+  </td>
+</tr>
+</table>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td class="header-menu"><a href="../get_started.html">Get started</a></td>
+  <td class="header-menu">
+    <div class="dropdown">
+      <button class="dropbtn">Features &rarr;</button>
+      <div class="dropdown-content">
+        <a href="../features.html">Open source</a>
+        <a href="../featuresext.html">Commercial</a>
+      </div>
+    </div>
+  </td>
+  <td class="header-menu"><a href="http://analysissitus.org/forum/index.php">Forum</a></td>
+  <td class="header-menu"><a href="../contact_us.html">Contact us</a></td>
+</tr>
+</table>
+</table></tr></td>
+
+<div class="content-body">
+<!-- [BEGIN] contents -->
+
+<h1 id="toc-getting-started">Getting Started</h1>
+
+<div class="toc-panel"><div id="toc"></div></div>
+
+<h2 id="toc-main-types">Main types</h2>
+
+<p>
+  Active Data uses the following main object types:
+</p>
+
+<dl>
+  <dt>Data Model</dt>
+  <dd>It is the root object, serving as an entry point to all data. A Model object can own several Partition instances based on the number of Node types in your application. Each partition comprises Nodes of a specific type. This structure defines an internal data tree that is normally not exposed to the user as-is.</dd>
+
+  <dt>Partition</dt>
+  <dd>It is a dedicated concept that groups Nodes of a specific type together. The distribution of Nodes by Partitions creates a well-structured internal OCAF tree that separates distinct types of Nodes. Physically, the data model structure is a single-level list of Partitions, each of which contains a collection of Nodes of a specific type.</dd>
+
+  <dt>Node</dt>
+  <dd>It is the primary abstraction that provides an interface to the domain-specific data object. Each Node is made up of properties and their relationships. Each property and relation is represented by a Parameter object.</dd>
+
+  <dt>Parameter</dt>
+  <dd>It is a basic piece of data or relational attribute associated with the Node. Active Data offers ready-to-use parameters for various primitive data types, including integers, reals, strings, Unicode strings, and OpenCascade shapes. Relationships are expressed by Tree Functions, Tree Nodes, and general-purpose References.</dd>
+
+  <dt>Tree Function</dt>
+  <dd>This abstraction represents a parametric dependency in the data model between arbitrary input and output parameters. A Tree Function updates output parameters based on inputs and application-specific algorithms. The framework automatically invokes all Tree Functions defined by the end-user application when updating the data model. Tree Functions are assigned global unique IDs.</dd>
+</dl>
+
+<h2 id="toc-data-model-structure">Data Model Structure</h2>
+
+<p>
+  From pure OCAF perspective, Active Data has the following storage structure:
+</p>
+
+<div class="code"><pre>
+Data Model
+├── Header with version
+├── Partitions
+│   ├── Partition (type A)
+│   ├── Partition (type B)
+│   └── Partition (type C)
+│       ├── Node (type C)
+│       └── Node (type C)
+├── Copy/Paste buffer
+└── LogBook for execution graph
+</pre></div>
+
+<h3 id="toc-node-structure">Node Structure</h3>
+
+<p>
+  OCAF-based data structures are typically highly sophisticated in terms of internal organization. Using persistent objects without a convenience framework, such as Active Data, might be challenging. Data Node is a notion that provides a greater level of abstraction than the low-level OCAF. As previously stated, a Data Node can be thought of as a sliding window that moves through a space of raw OCAF data before settling on the portions of the internal hierarchy (<span class="code-inline">TDF_Label</span> entities) that you want to interpret as data objects. A single Data Node represents a single object.
+</p>
+
+<p class="note">
+  In most cases, distinguishing between Data Nodes and the underlying data objects is not important. Although it is possible to charge a single Node with multiple items at once, this is not usually done. It is more convenient from a programming standpoint to simply recreate a Data Node for each working session with your data. Data Nodes die immediately when they are no longer in use since they are manipulated by smart pointers. Just keep in mind that destroying a Data Node does not result in the destruction of a data item (real OCAF chunks).
+</p>
+
+<p>
+  Given that a Data Node is a concrete implementation of the data access object pattern, it is not surprising that it has three possible states:
+</p>
+
+<ol>
+  <li><b>DETACHED</b>: Not bound to any raw data, cannot be used for manipulation</li>
+  <li><b>ATTACHED + WELL-FORMED</b>: Bound to valid raw data, ready for use</li>
+  <li><b>ATTACHED + BAD-FORMED</b>: Bound to invalid raw data (limited access, can populate to make WELL-FORMED)</li>
+</ol>
+
+<h3 id="toc-node-parameters">Node Parameters</h3>
+
+<p>
+  As previously stated, each Data Node is represented by a set of Parameters. Parameters, like Data Nodes, follow the Data Cursor ideology. They provide object-oriented access to data objects' primitive properties. Each Node has two groups of Parameters.
+</p>
+
+<p><b>Internal Parameters:</b></p>
+<ul>
+  <li>Technical framework aspects</li>
+  <li>Immutable kernel present in any Node</li>
+  <li>Store object type, parent-child relations, back-references</li>
+  <li>Managed implicitly by framework</li>
+</ul>
+
+<p><b>Custom Parameters:</b></p>
+<ul>
+  <li>Defined by application developer</li>
+  <li>Stored separately from internal Parameters</li>
+  <li>Represent actual domain-specific data</li>
+</ul>
+
+<div align="center"><a href="../imgs/ad-detached.png"><img src="../imgs/ad-detached.png" width="40%"/></a></div>
+
+<p>
+  Internal Parameters define the technical aspects of the framework. They exist for all types of data Nodes. Internal Parameters store information such as object type, parent-child relationships, and back-references. Normally, you never interact directly with these internal Parameters and only indirectly alter them (for example, when you make a reference, the back-reference appears automatically). Normally, you are focused on the custom (user-defined) Parameters, which are saved separately from the internal ones.
+</p>
+
+<p>
+  The complete data model design with Active Data can be reduced to the following activities:
+</p>
+
+<ul>
+  <li class="fancy_ul_item">Design your Data Node classes by stating whatever Parameters your objects include. One object type corresponds to a single Data Node class that can handle it.</li>
+  <li class="fancy_ul_item">Configure data object relationships using Node convenience methods. For example, you can add one Node as a child to another.</li>
+</ul>
+
+<p>
+  Active Data provides a set of pre-implemented Parameters that can be used to create bespoke data objects. Each Parameter is a natural wrapper for an OCAF type (<span class="code-inline">TDF_Attribute</span>). A Parameter simply contains the primitive setter and getter functionality for moving data to and from OCAF using the data access object paradigm. The following Parameters are included with the framework:
+</p>
+
+<table class="fancy">
+  <tr>
+    <th class="fancy">Category</th>
+    <th class="fancy">Class</th>
+    <th class="fancy">Description</th>
+  </tr>
+  <tr>
+    <td class="fancy" rowspan="5"><b>Scalar</b></td>
+    <td class="fancy"><span class="code-inline">ActData_BoolParameter</span></td>
+    <td class="fancy">Boolean value</td>
+  </tr>
+  <tr>
+    <td class="fancy"><span class="code-inline">ActData_IntParameter</span></td>
+    <td class="fancy">Integer value</td>
+  </tr>
+  <tr>
+    <td class="fancy"><span class="code-inline">ActData_RealParameter</span></td>
+    <td class="fancy">Double precision floating-point value</td>
+  </tr>
+  <tr>
+    <td class="fancy"><span class="code-inline">ActData_AsciiStringParameter</span></td>
+    <td class="fancy">ASCII string</td>
+  </tr>
+  <tr>
+    <td class="fancy"><span class="code-inline">ActData_NameParameter</span></td>
+    <td class="fancy">Unicode (extended) string for object names</td>
+  </tr>
+  <tr>
+    <td class="fancy" rowspan="5"><b>Array</b></td>
+    <td class="fancy"><span class="code-inline">ActData_BoolArrayParameter</span></td>
+    <td class="fancy">1D array of Boolean values</td>
+  </tr>
+  <tr>
+    <td class="fancy"><span class="code-inline">ActData_IntArrayParameter</span></td>
+    <td class="fancy">1D array of integers</td>
+  </tr>
+  <tr>
+    <td class="fancy"><span class="code-inline">ActData_RealArrayParameter</span></td>
+    <td class="fancy">1D array of reals</td>
+  </tr>
+  <tr>
+    <td class="fancy"><span class="code-inline">ActData_ComplexArrayParameter</span></td>
+    <td class="fancy">1D array of complex values</td>
+  </tr>
+  <tr>
+    <td class="fancy"><span class="code-inline">ActData_StringArrayParameter</span></td>
+    <td class="fancy">1D array of ASCII strings</td>
+  </tr>
+  <tr>
+    <td class="fancy" rowspan="3"><b>Geometry</b></td>
+    <td class="fancy"><span class="code-inline">ActData_ShapeParameter</span></td>
+    <td class="fancy">OpenCascade CAD shape (TopoDS_Shape)</td>
+  </tr>
+  <tr>
+    <td class="fancy"><span class="code-inline">ActData_TriangulationParameter</span></td>
+    <td class="fancy">CAD-agnostic surface triangulation</td>
+  </tr>
+  <tr>
+    <td class="fancy"><span class="code-inline">ActData_MeshParameter</span></td>
+    <td class="fancy">Mesh data structure for simulation needs</td>
+  </tr>
+  <tr>
+    <td class="fancy" rowspan="3"><b>Utility</b></td>
+    <td class="fancy"><span class="code-inline">ActData_SelectionParameter</span></td>
+    <td class="fancy">Packed map of integer IDs (selection mask)</td>
+  </tr>
+  <tr>
+    <td class="fancy"><span class="code-inline">ActData_GroupParameter</span></td>
+    <td class="fancy">Grouping entity for logical organization (no value stored)</td>
+  </tr>
+  <tr>
+    <td class="fancy"><span class="code-inline">ActData_TimeStampParameter</span></td>
+    <td class="fancy">Timestamp data</td>
+  </tr>
+  <tr>
+    <td class="fancy" rowspan="4"><b>Relational</b></td>
+    <td class="fancy"><span class="code-inline">ActData_TreeNodeParameter</span></td>
+    <td class="fancy">Parent-child hierarchy for user tree (GUI representation)</td>
+  </tr>
+  <tr>
+    <td class="fancy"><span class="code-inline">ActData_TreeFunctionParameter</span></td>
+    <td class="fancy">Dependency graph between Parameters</td>
+  </tr>
+  <tr>
+    <td class="fancy"><span class="code-inline">ActData_ReferenceParameter</span></td>
+    <td class="fancy">Reference to arbitrary data Node or another Parameter</td>
+  </tr>
+  <tr>
+    <td class="fancy"><span class="code-inline">ActData_ReferenceListParameter</span></td>
+    <td class="fancy">List of references to multiple objects</td>
+  </tr>
+</table>
+
+<p>
+  Practice has shown that the available Parameter types can form complex objects. However, there are certain crucial aspects to consider while creating your data model.
+</p>
+
+<ol>
+  <li>All collection Parameters (excluding the Reference List Parameter) have static sizes. The lack of dynamically increasing collections is a significant constraint, however it may be readily mitigated by the ability to dynamically link your data items to one another. When dealing with a non-static collection, consider employing auxiliary objects that are typically hidden from end users.
+  </li>
+
+  <li>Normally, users who employ OCAF are aware of the possibility of introducing custom attribute (<span class="code-inline">TDF_Attribute</span>) types. This option eliminates the need to breakdown complex objects into common OCAF primitives, making it more convenient. We keep this option of adding other Parameter types in the framework.</li>
+</ol>
+
+<p>
+  Parameters can store a "semantic ID" in addition to their name, type, and value. The latter notion is particularly helpful in engineering applications since it treats Parameters as physical variables. In such a case, the semantic ID could refer to measurement units, the range of validity, or something else. It is the responsibility of specific software to appropriately handle these semantic IDs.
+</p>
+
+<h2 id="toc-working-with-data">Working with Data</h2>
+
+<p>
+  Now let us design a simple data object having the following structure:
+</p>
+
+<div class="code"><pre>
+Cartesian Coord Node
+├── X (double)
+├── Y (double)
+└── Z (double)
+</pre></div>
+
+<p>
+  It is a single point in a three-dimensional space with Cartesian coordinates. In this simple scenario, we will look at how to construct the necessary data object with Active Data.
+</p>
+
+<div class="code"><pre><code class="language-cpp">class ABCData_XYZNode : public ActData_BaseNode
+{
+public:
+  // Parameter IDs
+  enum ParamId
+  {
+    PID_PointName = ActData_BaseNode::UserParam_Last,
+    PID_X,
+    PID_Y,
+    PID_Z,
+    PID_Last = ActData_BaseNode::UserParam_Last +
+               ActData_BaseNode::RESERVED_PARAM_RANGE
+  };
+
+public:
+  DEFINE_STANDARD_RTTI_INLINE(ABCData_XYZNode, ActData_BaseNode)
+  DEFINE_NODE_FACTORY(ABCData_XYZNode, Instance)
+
+  static Handle(ActAPI_INode) Instance();
+
+  virtual TCollection_ExtendedString GetName();
+  virtual void SetName(const TCollection_ExtendedString&amp; theName);
+
+  void Init();
+
+private:
+  ABCData_XYZNode();
+};</code></pre></div>
+
+<p>
+  In this header file, we define <span class="code-inline">ABCData_XYZNode</span> as a subclass of <span class="code-inline">ActData_BaseNode</span>. People who are familiar with OpenCascade will not be surprised to find the <span class="code-inline">DEFINE_STANDARD_HANDLE_INLINE</span> declaration, which injects runtime type information (RTTI) to our Data Node. In theory, using smart pointers for Data Cursors is optional. However, we do so since the fundamental <span class="code-inline">ActAPI_IDataCursor<span class="code-inline"> class inherits <span class="code-inline">Standard_Transient</span>, which is built for reference counting.
+</p>
+
+<p>
+  The <span class="code-inline">ParamId</span> enumeration declares the integer tags that will be used as the root labels for the relevant Parameters. If you don't care about internal OCAF details, think of these numbers as unique IDs for your atomic Parameters. However, this enumeration alone is insufficient to fully characterize your Data Node. To complete the Parameters definition, implement the <span class="code-inline">ABCData_XYZNode()</span> constructor using the following magic macro:
+</p>
+
+<div class="code"><pre><code class="language-cpp">ABCData_XYZNode::ABCData_XYZNode() : ActData_BaseNode()
+{
+  REGISTER_PARAMETER (Name, PID_PointName);
+  REGISTER_PARAMETER_EXPR(Real, PID_X);
+  REGISTER_PARAMETER_EXPR(Real, PID_Y);
+  REGISTER_PARAMETER_EXPR(Real, PID_Z);
+}</code></pre></div>
+
+<p>
+  Note that there are two macros available:
+</p>
+
+<ul>
+  <li class="fancy_ul_item"><span class="code-inline">REGISTER_PARAMETER</span>: associates your ID with the supplied Parameter type. You use this macro in 99% of cases.</li>
+  <li class="fancy_ul_item"><span class="code-inline">REGISTER_PARAMETER_EXPR</span>: does the same while also binding an expression evaluation mechanism to the appropriate Parameter. The latter technique uses an abstract expression evaluator to automatically calculate the Parameter's value (see for example, <span class="code-inline">ActData_RealEvalFunc</span>). If you don't need parametric dependencies in your data model, use the <span class="code-inline">REGISTER_PARAMETER</span> macro.</li>
+</ul>
+
+<p>
+  A Data Node is constructed using the factory method named <span class="code-inline">Instance()</span>. This naming rule must be followed in order for the framework to automatically create your Data Nodes (the <span class="code-inline">DEFINE_NODE_FACTORY</span> macro facilitates this process). 
+</p>
+
+<p>
+  Use factory method to create a Node:
+</p>
+
+<div class="code"><pre><code class="language-cpp">Handle(ABCData_XYZNode) point = ABCData_XYZNode::Instance();</code></pre></div>
+
+<p>
+  When created, this Node points to nothing, therefore it remains in the DETACHED state. In a typical AD-based application, you would rather access Nodes using the Data Model interface, which would automatically allocate these interfaces for you and place them on OCAF labels.
+</p>
+
+<p>
+  Once a Node is attached to the Data Model and populated with data, you can access its Parameters using the <span class="code-inline">Parameter()</span> method, which takes a Parameter ID as an argument. The returned handle must be downcast to the specific Parameter type to access its value. Each Parameter type provides getter and setter methods appropriate for its data type. For example, <span class="code-inline">ActData_RealParameter</span> offers <span class="code-inline">GetValue()</span> and <span class="code-inline">SetValue()</span> methods for reading and writing double-precision floating-point values.
+</p>
+
+<div class="code"><pre><code class="language-cpp">// Get a Parameter by its ID and downcast to the specific type
+Handle(ActData_RealParameter)
+  xParam = Handle(ActData_RealParameter)::DownCast( point-&gt;Parameter(PID_X) );
+
+// Read the current value
+double xValue = xParam-&gt;GetValue();
+
+// Modify the value
+xParam-&gt;SetValue(10.5);
+
+// Alternative: use ActParamTool for convenient access
+double yValue = ActParamTool::AsReal( point-&gt;Parameter(PID_Y) )-&gt;GetValue();
+ActParamTool::AsReal( point-&gt;Parameter(PID_Z) )-&gt;SetValue(20.0);</code></pre></div>
+
+<p><b>Next</b>: <a href="features_ad-tree-functions.html">Tree Functions &rarr;</a></p>
+
+<!-- [END] contents -->
+</div>
+<br/>
+<table class="footer" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td>
+    <small>&copy; Quaoar&nbsp;Studio&nbsp;LLC 2015-present &nbsp; (Yerevan, Armenia)</small> | &nbsp; <a class="footer-href" href="#top">^^^</a>  &nbsp; | &nbsp; <a href="../contact_us.html" class="footer-href">contact us</a> &nbsp; | &nbsp; <a href="https://www.youtube.com/channel/UCc0exKIoqbeOSqKoc1RnfBQ" class="icon brands fa-youtube"></a> &nbsp; | &nbsp; <a href="https://quaoar.su" class="icon brands fa-medium"></a> &nbsp; | &nbsp; <a href="https://www.linkedin.com/in/sergey-slyadnev-277496b1" class="icon brands fa-linkedin"></a>
+  </td>
+</tr>
+</table>
+
+<script>
+hljs.highlightAll();
+pseudocode.renderClass("pseudocode");
+</script>
+
+</body>
+</html>
