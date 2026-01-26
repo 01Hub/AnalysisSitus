@@ -122,6 +122,34 @@
 
 <div align="center"><a href="../imgs/cae/concat-pcurves_06.png"><img src="../imgs/cae/concat-pcurves_06.png" width="60%"/></a></div>
 
+<p>
+  The <span class="code-inline">concat-pcurves</span> command can also be used in scripts for batch processing:
+</p>
+
+<div class="code"><pre><code class="language-tcl"># Load a STEP file
+load-part "model.stp"
+
+# Concatenate edges 3 and 4 on face 6
+concat-pcurves -face 6 -edges 3 4
+
+# Continue merging edges on the same face
+concat-pcurves -face 6 -edges 2 3
+
+# Process another face
+concat-pcurves -face 4 -edges 4 5
+
+# Verify the result
+if { [check-validity] != 1 } {
+  error "Part is not valid after concatenation."
+}
+if { [check-contours] != 1 } {
+  error "Some faces have open contours."
+}</code></pre></div>
+
+<p>
+  See the regression test <a href="https://analysissitus.org/results/modeling/pconcat/A3.html">modeling/pconcat/A3</a> for a complete example.
+</p>
+
 <!-- Optional references to community resources -->
 <div class="mg">
   <div class="mg-headline">Community reading:</div>
