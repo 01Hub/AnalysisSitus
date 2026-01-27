@@ -79,7 +79,7 @@
 <h1>Isolate features</h1>
 
 <p>
-  In <a href="../references.html#slyadnev-graphs-2020">[Slyadnev et al, 2020]</a>, we describe an algorithm for detecting isolated features. The user selects a series of capping faces, and the algorithm automatically finds all faces separated from a CAD part by this selection.
+  In <a href="../references.html#slyadnev-graphs-2020">[Slyadnev et al, 2020]</a>, we describe an algorithm for detecting isolated features. The user selects one or more "capping" faces (also called seed or base faces), and the algorithm automatically finds all faces that form a feature separated from the rest of the CAD part by this selection.
 </p>
 
 <div align="center">
@@ -87,7 +87,57 @@
 </div>
 
 <p>
-  This algorithm gives a pretty powerful way of selecting faces for subsequent defeaturing. For example, one can easily separate the cavity feature residing between the selected inlet and outlet faces. Internally, the algorithm checks if the initial <a href="./features_aag.html">AAG</a> of the model is separated into a greater number of connected components once the capping faces are eliminated from the graph. You will find more details in our paper mentioned above.
+  This algorithm provides a powerful way of selecting faces for subsequent defeaturing. For example, one can easily separate a cavity feature residing between selected inlet and outlet faces, or identify a boss protruding from a planar base face. Typical use cases include:
+</p>
+<ul>
+  <li>Detecting cavities, pockets, and through-holes by selecting their capping faces</li>
+  <li>Identifying bosses and protrusions bounded by a base face</li>
+  <li>Selecting complex multi-face features for defeaturing or analysis</li>
+</ul>
+
+<p>
+  The algorithm works by analyzing the <a href="./features_aag.html">Attributed Adjacency Graph (AAG)</a> of the model. The key steps are:
+</p>
+<ol>
+  <li><b>Separability check</b>: The seed faces are temporarily removed from the AAG. If the remaining graph splits into more connected components than before, the feature is considered "separable."</li>
+  <li><b>Contour extraction</b>: For single-face seeds, the algorithm distinguishes between outer and inner wire contours of the face. For multi-face seeds, the boundary edges are analyzed to identify outer and inner contours of the combined face set.</li>
+  <li><b>Feature collection</b>: Connected components that are adjacent to inner contours (but not to outer contours) of the seed faces are collected as isolated feature faces.</li>
+</ol>
+
+<p>
+  To use this feature interactively, select one or more faces in the 3D viewer, right-click to open the context menu, and choose <span class="code-inline">Find isolated</span>. The algorithm will highlight all faces belonging to the isolated feature.
+</p>
+
+<p>
+  <b>C++ usage example:</b>
+</p>
+
+<pre><code class="cpp">// Build AAG from the part shape.
+Handle(asiAlgo_AAG) aag = new asiAlgo_AAG(partShape);
+
+// Define the seed (capping) faces by their 1-based IDs.
+asiAlgo_Feature seeds;
+seeds.Add(10); // Add face ID 10
+seeds.Add(15); // Add face ID 15
+
+// Create the recognizer and perform detection.
+asiAlgo_RecognizeIsolated recognizer(aag);
+if (recognizer.Perform(seeds))
+{
+  // Get the result: all faces belonging to isolated features.
+  asiAlgo_Feature isolatedFaces = recognizer.GetResultIndices();
+
+  // Iterate over found faces.
+  for (asiAlgo_Feature::Iterator it(isolatedFaces); it.More(); it.Next())
+  {
+    int faceId = it.Key();
+    // Process isolated face...
+  }
+}
+</code></pre>
+
+<p>
+  The algorithm supports both single-face and multi-face seed selections. When multiple faces are selected, they are treated as a combined shell, and the algorithm identifies features that start from the inner boundaries of this shell. This is particularly useful for features bounded by several faces, such as complex pockets with multiple inlet/outlet surfaces.
 </p>
 
 <!-- [END] contents -->

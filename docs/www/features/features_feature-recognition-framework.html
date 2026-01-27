@@ -120,7 +120,7 @@
 </ol>
 
 <p>
-  To our knowledge, Analysis Situs is the first, and the only open-sourced CAD software aimed to provide general feature recognition functionality. Surprisingly, traditional CAD kernels (such as Parasolid, ACIS or OpenCascade) do not provide rich feature recognition abilities (if any) because speaking the language of features is impossible without touching the manufacturing layer of reality (that is traditionally abstracted away from CAD kernels).
+  To our knowledge, Analysis Situs is the first, and the only open-sourced CAD software aimed to provide general feature recognition functionality. Surprisingly, traditional CAD kernels (such as Parasolid, ACIS or <a href="https://opengeom.org">OpenCascade</a>) do not provide rich feature recognition abilities (if any) because speaking the language of features is impossible without touching the manufacturing layer of reality (that is traditionally abstracted away from CAD kernels).
 </p>
 
 <h2 id="toc-featrec-naive">Why naive approach is not the best?</h2>
@@ -220,7 +220,7 @@
 </p>
 
 <p>
-  The goal of graph-based feature recognition is to locate features as subgraphs of AAG. Analysis Situs was originally developed to add feature recognition logic to the OpenCascade kernel. With an AAG, you can access the following graph theory tools:
+  The goal of graph-based feature recognition is to locate features as subgraphs of AAG. Analysis Situs was originally developed to add feature recognition logic to the <a href="https://opengeom.org">OpenCascade</a> kernel. With an AAG, you can access the following graph theory tools:
 </p>
 
 <ol>
@@ -270,7 +270,7 @@
 </div>
 
 <p>
-  AAG is constructed on a heap memory. As you can see, it is a handled class, i.e., it is manipulated by the OpenCascade handle. Once the AAG handle goes out of scope, it decrements the reference counter in the AAG object, and the graph is automatically destructed. This means that you're not supposed to call the destructor explicitly.
+  AAG is constructed on a heap memory. As you can see, it is a handled class, i.e., it is manipulated by the <a href="https://opengeom.org">OpenCascade</a> handle. Once the AAG handle goes out of scope, it decrements the reference counter in the AAG object, and the graph is automatically destructed. This means that you're not supposed to call the destructor explicitly.
 </p>
 
 <p class="note">

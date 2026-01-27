@@ -2,7 +2,7 @@
 <html>
  <head>
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-  <title>Analysis Situs: check geometric tolerances</title>
+  <title>Analysis Situs: check face normals</title>
   <link rel="shortcut icon" type="image/png" href="../imgs/favicon.png"/>
   <link rel="stylesheet" type="text/css" href="../css/situ-main-style.css">
 
@@ -17,11 +17,6 @@
   </script>
   <!-- [end] Google Analytics -->
 
-
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
 
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
@@ -79,31 +74,86 @@
 <h1>Check normal vectors</h1>
 
 <p>
-To draw a normal field for the selected face, use the corresponding "Show face normals" context menu action.
-This function samples the parametric domain of the selected face and renders the normal field using
-the following conventions:
-<ol>
-  <li>
-      A norm vector points in the direction of a cross product of the partial surface derivatives.
-      That is, the arrows of the vector field represent the <i>geometric orientation</i> of a host surface.
-  </li>
-  <li>
-      The red color of the field denotes the FORWARD orientation of the face. The blue color denotes the REVERSED
-      orientation of the face. I.e., it is a valid situation to have a blue vector field pointing inside a solid.
-  </li>
-</ol>
+To draw a normal field for the selected face, use the corresponding "Show face normals" context menu action. This function samples the parametric domain of the selected face and renders the normal field using the following conventions:
 </p>
+
+<ol>
+  <li>A norm vector points in the direction of a cross product of the partial surface derivatives. That is, the arrows of the vector field represent the <i>geometric orientation</i> of the host surface.</li>
+  <li>The red color of the field denotes the FORWARD orientation of the face. The blue color denotes the REVERSED orientation of the face. It is a valid situation to have a blue vector field pointing inside a solid.</li>
+</ol>
 
 <div align="center"><img src="../imgs/check_face_norms_anim.gif"/></div>
 
 <p>
-The color of the vector field (red or blue) is therefore used to represent the <i>topological orientation</i>
-of the face. The topological orientation is essentially a Boolean flag which allows to agree or not with the
-as-constructed geometric orientation of the host surface. The latter geometric orientation is the intristic
-property of the mathematical form which is defined by the underlying surface parameterization. In
-geometric modeling, the topological orientations are used to properly orient material without touching
-the geometric information.
+The color of the vector field (red or blue) represents the <i>topological orientation</i> of the face. The topological orientation is a Boolean flag that allows agreeing or not with the as-constructed geometric orientation of the host surface. The geometric orientation is an intrinsic property of the mathematical form defined by the underlying surface parameterization. In geometric modeling, topological orientations are used to properly orient material without modifying the geometric information.
 </p>
+
+<h2>Algorithm</h2>
+
+<p>
+The algorithm for computing face normals proceeds as follows:
+</p>
+
+<ol>
+  <li>The UV parametric domain of the face is sampled uniformly using a configurable sample rate.</li>
+  <li>For each sample point $(u, v)$, a point membership classification (PMC) is performed to determine if the point lies inside the face's trimmed boundary.</li>
+  <li>At each valid sample point, the partial derivatives $\frac{\partial S}{\partial u}$ and $\frac{\partial S}{\partial v}$ are computed using the <span class="code-inline">D1()</span> surface evaluator.</li>
+  <li>The geometric normal is computed as the cross product: $\mathbf{N} = \frac{\partial S}{\partial u} \times \frac{\partial S}{\partial v}$.</li>
+  <li>The resulting normal vectors are normalized and collected for visualization.</li>
+</ol>
+
+<p>
+Note that degenerate points where the cross product has near-zero magnitude are skipped. The algorithm also computes an average normal vector that can be used as a representative direction for the face.
+</p>
+
+<h2>Tcl usage</h2>
+
+<p>
+The <span class="code-inline">build-face-grid</span> command with the <span class="code-inline">-norms</span> option can be used to compute and visualize face normals:
+</p>
+
+<pre class="code"># Build face grid with normals for a selected face.
+build-face-grid -norms
+
+# Specify number of sampling bins.
+build-face-grid -num 20 -norms
+
+# Use discrete PMC algorithm (faster for complex boundaries).
+build-face-grid -norms -discr</pre>
+
+<h2>C++ usage</h2>
+
+<pre class="code">// Compute face normals with a sample rate of 0.1 (10% of domain size).
+Handle(asiAlgo_BaseCloud&lt;double&gt;) points, vectors;
+gp_Vec averageNorm;
+
+if ( asiAlgo_Utils::CalculateFaceNormals(face, 0.1, points, vectors, averageNorm) )
+{
+  // Iterate over sampled points and their normals.
+  for ( int i = 0; i &lt; points-&gt;GetNumberOfElements(); ++i )
+  {
+    double px, py, pz;
+    points-&gt;GetElement(i, px, py, pz);
+
+    double nx, ny, nz;
+    vectors-&gt;GetElement(i, nx, ny, nz);
+
+    // Process point (px, py, pz) with normal (nx, ny, nz)...
+  }
+}</pre>
+
+<p>
+The <span class="code-inline">asiAlgo_SampleFace</span> class provides more control over the sampling process, including the choice of PMC algorithm:
+</p>
+
+<pre class="code">asiAlgo_SampleFace sampleFace(face);
+sampleFace.SetPmcAlgo(asiAlgo_SampleFace::PmcAlgo_Precise);
+
+if ( sampleFace.Perform(numBinsU, numBinsV, true, true) )
+{
+  Handle(asiAlgo_BaseCloud&lt;double&gt;) pts   = sampleFace.GetPoints3d();
+  Handle(asiAlgo_BaseCloud&lt;double&gt;) norms = sampleFace.GetNormals3d();
+}</pre>
 
 <!-- [END] contents -->
 </div>
@@ -117,7 +167,6 @@ the geometric information.
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

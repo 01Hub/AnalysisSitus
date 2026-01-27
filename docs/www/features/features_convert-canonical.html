@@ -18,10 +18,6 @@
   <!-- [end] Google Analytics -->
 
 
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
 
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
@@ -79,18 +75,32 @@
 <h1>Convert to canonical form</h1>
 
 <p>
-Generalized surface representations in NURBS are sometimes employed to communicate CAD designs, even though simpler (canonical) forms of geometry could have been used.
+Generalized surface representations in NURBS are sometimes employed to communicate CAD designs, even though simpler (canonical) forms of geometry could have been used. This often happens when models are exported from one CAD system to another, or when surfaces are created through fitting operations that default to spline representations. To our knowledge, Analysis Situs is the only open-source project that implements canonical recognition and conversion for B-Rep models.
 </p>
 
 <div align="center"><a href="../imgs/canrec_01.png"><img src="../imgs/canrec_01.png" width="60%"/></a></div>
 
 <p>
-In many ways, the presence of freeform geometry representing canonical shapes is problematic. For instance, in feature recognition scenarios, it would be impossible to locate a cylindrical hole or shaft due to the absence of formal cylinders in the analyzed model. The same holds true for planes, cones, spheres, toroidal surfaces, surfaces of linear extrusions, and other geometries that possess their own distinctive characteristics.
+In many ways, the presence of freeform geometry representing canonical shapes is problematic. For instance, in feature recognition scenarios, it would be impossible to locate a cylindrical hole or shaft due to the absence of formal cylinders in the analyzed model. The same holds true for planes, cones, spheres, toroidal surfaces, surfaces of linear extrusions, and other geometries that possess their own distinctive characteristics. Downstream applications such as CAM, simulation, and quality inspection also benefit from canonical representations that are more compact and mathematically precise.
+</p>
+
+<p>
+The algorithm converts freeform surfaces to planes, cylinders, cones, spheres, tori, and surfaces of linear extrusion. Freeform curves are converted to lines, circles, ellipses, parabolas, and hyperbolas.
 </p>
 
 <p>
 Analysis Situs is capable of converting freeform geometries to analytical form with a prescribed tolerance. To perform conversion, use the <span class="code-inline"><a href="../commands.html#convert-to-canonical">convert-to-canonical</a></span> Tcl command for the active part.
 </p>
+
+<pre class="code"># Convert all freeform geometry with default tolerance.
+convert-to-canonical
+
+# Convert with a specific tolerance (e.g., 0.001 mm).
+convert-to-canonical -tol 0.001
+
+# Convert only planar surfaces (faster for specific use cases).
+convert-to-canonical -planeOnly
+</pre>
 
 <div align="center"><a href="../imgs/canrec_02.png"><img src="../imgs/canrec_02.png" width="60%"/></a></div>
 
@@ -105,7 +115,35 @@ Analysis Situs is capable of converting freeform geometries to analytical form w
 </p>
 
 <p>
-  The canonical conversion operator can substitute freetype surfaces with simple types of geometry (spheres, cylinders, cones, etc.) as well as with composite types, such as <a href="https://quaoar.su/blog/page/on-recognizing-canonical-surfaces-linear-extrusions">linear extrusion surfaces</a>.
+  <b>C++ usage example:</b>
+</p>
+
+<pre class="code">// Create the canonical converter.
+asiAlgo_ConvertCanonical converter;
+
+// Optionally enable plane-only mode for faster processing.
+// converter.SetPlaneOnly(true);
+
+// Perform conversion with tolerance of 0.01.
+TopoDS_Shape result = converter.Perform(inputShape, 0.01);
+
+// Get conversion summary showing before/after counts.
+const asiAlgo_ConvertCanonicalSummary&amp; summary = converter.GetSummary();
+
+// Access modification history if needed.
+const Handle(BRepTools_History)&amp; history = converter.GetHistory();
+</pre>
+
+<p>
+  The conversion process involves two main classes:
+</p>
+<ul>
+  <li><span class="code-inline">asiAlgo_RecognizeCanonical</span>: Static methods for checking if a surface or curve can be represented as a canonical type (e.g., <span class="code-inline">CheckIsPlanar</span>, <span class="code-inline">CheckIsCylindrical</span>, <span class="code-inline">CheckIsLinearExtrusion</span>).</li>
+  <li><span class="code-inline">asiAlgo_ConvertCanonical</span>: The main conversion operator that traverses all faces and edges, recognizes canonical forms, and substitutes the geometry while preserving topology.</li>
+</ul>
+
+<p>
+  The algorithm produces a detailed summary (<span class="code-inline">asiAlgo_ConvertCanonicalSummary</span>) reporting the number of each geometry type before and after conversion. This helps verify that the conversion achieved the expected simplification.
 </p>
 
 <!-- Optional references to community resources -->
@@ -113,6 +151,7 @@ Analysis Situs is capable of converting freeform geometries to analytical form w
   <div class="mg-headline">Community reading:</div>
   <ul>
     <li class="community_ul_item">MG // <a href="https://quaoar.su/blog/page/modification-and-modifier-tools-of-opencascade">Homeomorphisms in OpenCascade</a>.</li>
+    <li class="community_ul_item">MG // <a href="https://quaoar.su/blog/page/on-recognizing-canonical-surfaces-linear-extrusions">On recognizing canonical surfaces: linear extrusions</a>.</li>
   </ul>
 </div>
 
@@ -128,7 +167,6 @@ Analysis Situs is capable of converting freeform geometries to analytical form w
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

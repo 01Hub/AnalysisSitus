@@ -16,18 +16,6 @@
     gtag('config', 'UA-112292727-2');
   </script>
   <!-- [end] Google Analytics -->
-  
-  <!--
-    Quick navigation script. Use a div with "toc-panel" class having a
-    nested div with "toc" id to place the navigation panel.
-  -->
-  <script src="../js/jquery-3.5.1.min.js"></script>
-  <script src="../js/toc.js"></script>
-
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
 
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
@@ -82,15 +70,42 @@
 <div class="content-body">
 <!-- [BEGIN] contents -->
 
-<h1 id="toc-scene-tree">SMRU welding paths</h1>
-
-<div class="toc-panel"><div id="toc"></div></div>
+<h1>SMRU welding paths</h1>
 
 <p>
   SMRU is capable of automatically detecting potential welding zones between CAD components. This analysis is entirely geometric, which means that SMRU finds assembly components that are in contact with each other with little to no proximity. It is the caller application's responsibility to further analyze the identified contact zones. One common use case is to present the reported contact zones to the end user for an interactive selection of welding pathways.
 </p>
 
 <div align="center"><a href="../imgs/ext/smru-welding_01.png"><img src="../imgs/ext/smru-welding_01.png" width="60%"/></a></div>
+
+<h2>How it works</h2>
+
+<p>
+  The welding path detection algorithm operates on a pair of solids. It identifies contact zones where the faces of two solids are in close proximity (within a specified tolerance). The algorithm:
+</p>
+
+<ol>
+  <li>Iterates over faces of the first solid.</li>
+  <li>For each face, finds candidate faces from the second solid using bounding box filtering.</li>
+  <li>Computes the minimum distance between face pairs.</li>
+  <li>If the distance is below the tolerance, extracts the contact region as a set of edges or curves.</li>
+</ol>
+
+<p>
+  The result is a collection of curves representing potential weld seams. These curves can be exported for downstream processing, such as robot path planning or weld cost estimation.
+</p>
+
+<h2>Output</h2>
+
+<p>
+  The detected welding paths are returned as B-Rep edges (curves in 3D space). Each path corresponds to a contact zone between two assembly components. The output includes:
+</p>
+
+<ul>
+  <li class="fancy_ul_item">The geometric curve representing the weld seam.</li>
+  <li class="fancy_ul_item">References to the participating faces from both solids.</li>
+  <li class="fancy_ul_item">The computed proximity distance at the contact zone.</li>
+</ul>
 
 <!-- Optional references to community resources -->
 <div class="mg">
@@ -112,7 +127,6 @@
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

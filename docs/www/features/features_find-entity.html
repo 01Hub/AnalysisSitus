@@ -76,15 +76,65 @@
 <div class="content-body">
 <!-- [BEGIN] contents -->
 
-<h1>Find edge/face</h1>
+<h1>Find face/edge/vertex</h1>
 
 <p>
-To find a boundary element of interest (face or edge), you may use "Ctrl+F" (for face) and "Ctrl+E" (for edge)
-key combinations. In the opened dialog, you will be prompted to enter the 1-based index of the element. You may
-also use the transient addresses (helpful in debugging sessions when you're developing custom algorithms).
+To find a boundary element of interest (face, edge, or vertex), you may use the following keyboard shortcuts:
+</p>
+<ul>
+  <li><span class="code-inline">Ctrl+F</span> &mdash; Find face</li>
+  <li><span class="code-inline">Ctrl+E</span> &mdash; Find edge</li>
+  <li><span class="code-inline">Ctrl+V</span> &mdash; Find vertex</li>
+</ul>
+<p>
+In the opened dialog, you will be prompted to enter an identifier for the element you want to locate and highlight in the 3D viewer.
 </p>
 
 <div align="center"><img src="../imgs/find_face_edge.png"/></div>
+
+<p>
+The "Find Face" dialog supports three identification modes:
+</p>
+<ul>
+  <li><b>Serial indices</b>: The 1-based exploration index of faces in the B-Rep model. You can enter multiple indices separated by spaces or commas (e.g., <span class="code-inline">10 15 42</span> or <span class="code-inline">10, 15, 42</span>). This is the most common way to locate faces when working with the <a href="./features_aag.html">AAG</a> or examining feature recognition results.</li>
+  <li><b>Memory address</b>: The transient pointer address of the topological shape (e.g., <span class="code-inline">0x7fff5a2b3c40</span>). This is particularly useful during debugging sessions when developing custom algorithms, as you can copy addresses from debug output or log messages directly into the dialog.</li>
+  <li><b>Name</b>: The persistent name assigned through the <a href="./features_naming.html">naming service</a>. This requires initializing the naming service first using the <span class="code-inline">init-naming</span> command. Named entities survive model modifications and are useful for tracking specific features across editing operations.</li>
+</ul>
+
+<p>
+The "Find Edge" and "Find Vertex" dialogs support two identification modes: serial indices and memory addresses. Both dialogs allow entering multiple indices separated by spaces or commas. The checkbox "Use address" switches between index-based and address-based lookup.
+</p>
+
+<p>
+  <b>Tcl usage:</b>
+</p>
+
+<p>
+For programmatic access, use the <span class="code-inline">select-faces</span>, <span class="code-inline">select-edges</span>, and <span class="code-inline">select-vertices</span> commands:
+</p>
+
+<pre><code class="tcl"># Select specific faces by their 1-based IDs.
+select-faces 10 15 42
+
+# Select specific edges by their 1-based IDs.
+select-edges 5 12 23
+
+# Select specific vertices by their 1-based IDs.
+select-vertices 1 4 7
+
+# Select all faces (no arguments).
+select-faces
+
+# Select all edges (no arguments).
+select-edges
+
+# Select all vertices (no arguments).
+select-vertices
+</code></pre>
+
+<p>
+These commands highlight the specified sub-shapes in the 3D viewer and update the selection state, enabling subsequent operations on the selected elements (e.g., defeaturing, analysis, or export).
+</p>
 
 <!-- [END] contents -->
 </div>

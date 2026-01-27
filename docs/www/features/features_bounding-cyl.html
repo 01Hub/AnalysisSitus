@@ -25,11 +25,6 @@
   <script src="../js/toc.js"></script>
 
 
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
-
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
           integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
@@ -78,7 +73,7 @@
   <td class="header-menu"><a href="../contact_us.html">Contact us</a></td>
 </tr>
 </table>
-</table></tr></td>
+</td></tr></table>
 
 <div class="content-body">
 <!-- [BEGIN] contents -->
@@ -86,7 +81,7 @@
 <h1 id="toc-bounding-cyl">Bounding cylinder</h1>
 
 <p>
-  An optimally oriented bounding cylinder allows to guess a stock bar for a part before machining. The shape of input part is first examined to determine its geometric properties and key symmetries. For example, if a part contains cylindrical holes, their axes can be used as a hint for sensible part orientation with respect to a machine. We wish to define the local reference frame of a part using those machining-wise axes. The image below illustrates such a local reference frame "baked into" the part. This frame is not necessarily aligned with the global reference frame of the modeling space (small axes in the bottom-left corner).
+  An optimally oriented bounding cylinder allows guessing a stock bar for a part before machining. The shape of input part is first examined to determine its geometric properties and key symmetries. For example, if a part contains cylindrical holes, their axes can be used as a hint for sensible part orientation with respect to a machine. We wish to define the local reference frame of a part using those machining-wise axes. The image below illustrates such a local reference frame "baked into" the part. This frame is not necessarily aligned with the global reference frame of the modeling space (small axes in the bottom-left corner).
 </p>
 
 <p class="note">
@@ -101,9 +96,97 @@
 
 <div align="center"><img src="../imgs/opt-cyl_01.png"/></div>
 
+<h2>Algorithm</h2>
+
 <p>
-  Use the <span class="code-inline"><a href="../commands.html#build-opt-bnd-cyl">build-opt-bnd-cyl</a></span> Tcl command to build the optimal bounding cylinder for the active part.
+  The algorithm proceeds in two main phases: part orientation and cylinder computation.
 </p>
+
+<h3>Part orientation</h3>
+
+<p>
+  The <span class="code-inline">asiAlgo_OrientCnc</span> class detects a suitable machining axis for the part:
+</p>
+
+<ol>
+  <li>Collect all cylindrical face axes from the model.</li>
+  <li>Collect all planar faces with area greater than 10% of the AABB characteristic area, sorted by descending area.</li>
+  <li>Iterate through planar faces and select the largest one whose normal is parallel to a cylindrical axis. This becomes the machining base face.</li>
+  <li>If no suitable planar face is found, use the most common cylinder axis direction.</li>
+  <li>Compute a transformation that aligns the detected machining axis with the global Z axis.</li>
+</ol>
+
+<h3>Cylinder computation</h3>
+
+<p>
+  The <span class="code-inline">asiAlgo_BuildOptBoundingCyl</span> class computes the minimal bounding cylinder:
+</p>
+
+<ol>
+  <li>Tessellate the part if no triangulation exists.</li>
+  <li>Apply the orientation transformation to align the part with the machining axis.</li>
+  <li>Compute an axis-aligned bounding box (AABB) of the oriented shape.</li>
+  <li>For each principal axis (X, Y, Z):
+    <ul>
+      <li>Project all triangulation nodes onto a plane perpendicular to the axis.</li>
+      <li>Compute the radius as the maximum distance from the projected center to any projected node.</li>
+      <li>Compute the height as the AABB extent along the axis.</li>
+      <li>Compute the volume: $V = \pi r^2 h$.</li>
+    </ul>
+  </li>
+  <li>Select the cylinder with minimal volume.</li>
+  <li>Transform the cylinder back to the original part orientation.</li>
+</ol>
+
+<h2>Tcl usage</h2>
+
+<pre class="code"># Build optimal bounding cylinder and store as 'cyl'.
+build-opt-bnd-cyl cyl
+
+# First orient the part to detect machining axes (optional).
+orient-part
+
+# Apply orientation transformation to the part.
+orient-part -apply</pre>
+
+<h2>C++ usage</h2>
+
+<pre class="code">// Build optimal bounding cylinder from AAG.
+asiAlgo_BuildOptBoundingCyl mkBndCyl(progress, plotter);
+
+if ( mkBndCyl.Perform(aag) )
+{
+  const asiAlgo_BuildOptBoundingCyl::t_optBnd&amp; result = mkBndCyl.GetResult();
+
+  // Access cylinder properties.
+  TopoDS_Shape cylShape = result.shape;
+  double       volume   = result.volume;
+  double       radius   = result.radius;
+  double       height   = result.height;
+  gp_Ax3       axes     = result.placement; // Local part axes.
+  gp_Trsf      trsf     = result.trsf;      // Orientation transformation.
+}</pre>
+
+<p>
+  The part orientation can also be computed separately using <span class="code-inline">asiAlgo_OrientCnc</span>:
+</p>
+
+<pre class="code">// Detect machining axis orientation.
+asiAlgo_OrientCnc orient(aag, progress, plotter);
+
+if ( orient.Perform() )
+{
+  gp_Trsf trsf = orient.GetTrsf();
+
+  // Transform the shape to align with detected machining axis.
+  TopoDS_Shape orientedShape = shape.Moved(trsf);
+
+  // Get the detected local axes.
+  if ( orient.GetAxes().has_value() )
+  {
+    gp_Ax3 localAxes = orient.GetAxes().value();
+  }
+}</pre>
 
 <!-- [END] contents -->
 </div>
@@ -117,7 +200,6 @@
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

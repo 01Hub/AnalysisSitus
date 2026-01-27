@@ -18,10 +18,6 @@
   <!-- [end] Google Analytics -->
 
 
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
 
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
@@ -120,10 +116,66 @@ The rectangular structure of the curve network is beneficial when selecting the 
   You can read more about our approach to curve-based surface fitting in the paper <a href="..\references.html#slyadnev-re-2019">[Slyadnev and Turlapov, 2019]</a>. It describes a reverse engineering algorithm for a turbomachinery application.
 </p>
 
-<h2>Incremental least-squares with smoothing</h2>
+<h2>Available tools</h2>
 
 <p>
-  Incremental surface fitting is probably the most obvious approach to approximation of an unstructured point cloud with a B-spline surface.
+  Analysis Situs provides several tools for surface fitting, both in the open-source core and with optional Mobius integration.
+</p>
+
+<h3>Coons surface</h3>
+
+<p>
+  The <span class="code-inline">asiAlgo_BuildCoonsSurf</span> class constructs a 4-sided B-spline surface from four boundary curves. This is useful for filling rectangular cells in a curve network.
+</p>
+
+<pre class="code">asiAlgo_BuildCoonsSurf coons(c0, c1, b0, b1);
+if ( coons.Perform() )
+{
+  Handle(Geom_BSplineSurface) result = coons.GetResult();
+}
+</pre>
+
+<h3>Gordon surface</h3>
+
+<p>
+  The <span class="code-inline">asiAlgo_BuildGordonSurf</span> class builds a surface interpolating a network of curves (profiles and guides). The implementation uses algorithms from the TiGL library.
+</p>
+
+<pre class="code">asiAlgo_BuildGordonSurf gordon;
+Handle(Geom_BSplineSurface) support;
+TopoDS_Face face;
+
+if ( gordon.Build(uEdges, vEdges, support, face) )
+{
+  double maxError = gordon.GetMaxError();
+}
+</pre>
+
+<h3>Contour re-approximation</h3>
+
+<p>
+  The <span class="code-inline">asiAlgo_ReapproxContour</span> class heals polygonal contours by segmentation, re-approximation, and joining. It handles issues like too many edges and self-intersections.
+</p>
+
+<pre class="code"># Re-approximate a contour with 0.01 precision.
+re-approx-contour -prec 0.01 -apply
+</pre>
+
+<h3>Point cloud approximation (requires Mobius)</h3>
+
+<p>
+  With the optional <a href="https://gitlab.com/ssv/mobius">Mobius</a> library, Analysis Situs provides least-squares surface fitting with a smoothing term:
+</p>
+
+<pre class="code"># Approximate point cloud with prescribed degrees.
+re-approx-surf result pts 3 3 -lambda 0.1
+
+# Approximate with initial surface and pinned boundaries.
+re-approx-surf result pts -init baseSurf -lambda 0.1 -pinned
+</pre>
+
+<p>
+  The <span class="code-inline">-lambda</span> parameter controls the balance between fitting accuracy and surface smoothness.
 </p>
 
 <!-- [END] contents -->
@@ -138,7 +190,6 @@ The rectangular structure of the curve network is beneficial when selecting the 
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

@@ -18,10 +18,6 @@
   <!-- [end] Google Analytics -->
 
 
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
 
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
@@ -79,12 +75,36 @@
 <h1>Unit testing</h1>
 
 <p>
-Unit testing in Analysis Situs is based on a simple in-house engine implemented in
-<span class="code-inline">asiTestEngine</span> library. This library contains all
-mechanics for launching test codes and wrapping up the execution results. The specific
-unit tests on different functionality of Analysis Situs can be found in the
-<span class="code-inline">asiTest</span> executable. This executable is automatically
-launched upon completion of the compilation process.
+Analysis Situs supports two complementary testing approaches: C++ unit tests for low-level algorithmic validation and Tcl-based regression tests for high-level workflow verification.
+</p>
+
+<h2>C++ unit tests (asiTest)</h2>
+
+<p>
+The C++ unit testing is based on a simple in-house engine implemented in the <span class="code-inline">asiTestEngine</span> library. This library contains all mechanics for launching test codes and wrapping up the execution results. The specific unit tests can be found in the <span class="code-inline">asiTest</span> executable:
+</p>
+
+<pre class="code">cd cmake-install-dir/bin
+asiTest.exe</pre>
+
+<p>
+Test cases are organized by functionality in <span class="code-inline">src/asiTest/cases/</span>. Each test case is a C++ class that inherits from <span class="code-inline">asiTestEngine_TestCase</span> and implements a <span class="code-inline">Perform()</span> method.
+</p>
+
+<h2>Tcl regression tests (testgrid)</h2>
+
+<p>
+For regression testing, Analysis Situs provides a testgrid framework inherited from <a href="https://opengeom.org">OpenCascade</a> and adapted to use our Tcl interpreter. The testgrid runs Tcl scripts located in the <span class="code-inline">tests/</span> directory:
+</p>
+
+<pre class="code"># Run the entire test grid.
+testgrid -outdir ./results -overwrite -cleanup
+
+# Run a specific test.
+test feature-recognition find-isomorphisms A01</pre>
+
+<p>
+The testgrid supports parallel execution, HTML report generation, and automatic comparison with baseline results. See <a href="./features_testing-framework.html">regression testing</a> for detailed documentation.
 </p>
 
 <!-- [END] contents -->
@@ -99,7 +119,6 @@ launched upon completion of the compilation process.
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

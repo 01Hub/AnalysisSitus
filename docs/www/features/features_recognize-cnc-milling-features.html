@@ -25,11 +25,6 @@
   <script src="../js/toc.js"></script>
 
 
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
-
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
           integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
@@ -78,31 +73,92 @@
   <td class="header-menu"><a href="../contact_us.html">Contact us</a></td>
 </tr>
 </table>
-</table></tr></td>
+</td></tr></table>
 
 <div class="content-body">
 <!-- [BEGIN] contents -->
 
 <h1 id="toc-recognize-cnc-features">Recognize CNC milling features</h1>
 
-<h2 id="toc-recognize-cnc-features-preamble">Preamble</h2>
-
 <p>
- CNC feature recognition can help in such engineering workflows as automating quotation (MaaS = Manufacturing as a Service) and manufacturability analysis (DFM). Both use cases require to match the low-level geometric information encoded in B-rep with the corresponding machining operations.
+  CNC feature recognition helps automate quotation (<a href="https://quaoar.su/blog/page/maas-geometric-kernel">MaaS</a> = Manufacturing as a Service) and manufacturability analysis (DFM). Both use cases require matching the low-level geometric information encoded in B-Rep with the corresponding machining operations.
 </p>
 
 <p>
-  The problem can be formulated as follows. Given a 3D representation of an object to manufacture, automatically detect all machined features, including <i>rough milling</i> features, <i>finishing milling</i> features and possibly some post-processing operations, such as edge deburring. Some basic volume features, such as <a href="./features_recognize-drill-holes.html">drilled holes</a> are to be extracted explicitly, while other volume features, such as bosses and pockets are often application-dependent and are not always necessary to extract. It should be noted that feature recognition is quite dependent on the setup (from which direction a tool approaches a workpiece) and available tooling (e.g., holes with a too large diameter could not be drilled and should be milled).
+  Given a 3D representation of an object to manufacture, the goal is to automatically detect all machined features, including rough milling features, finishing milling features, and possibly some post-processing operations such as edge deburring. Some basic volume features, such as <a href="./features_recognize-drill-holes.html">drilled holes</a>, are extracted explicitly, while other volume features like bosses and pockets are often application-dependent. Feature recognition depends on the setup (from which direction a tool approaches a workpiece) and available tooling (e.g., holes with too large a diameter cannot be drilled and should be milled).
 </p>
 
 <p>
-  Generally speaking, feature recognition can be done in a fully automatic way (AFR = Automatic Feature Recognition) or manually. The automatic recognition algorithm scans your 3D model and attempts to identify all the features you might want to select for manufacturing. In contrast, manual or interactive feature recognition (IFR) gives the operator more control over the setup and feature identification process. The user starts from an interactively selected faces and lets a program extract feature type and its properties, such as dimensions, tooling, etc. Only geometric information can be used for the imported CAD model, so such information as threads is normally skipped.
+  Feature recognition can be done automatically (AFR = Automatic Feature Recognition) or interactively (IFR = Interactive Feature Recognition). AFR scans the 3D model and attempts to identify all features for manufacturing. IFR gives the operator more control: the user selects faces interactively and lets the program extract feature type and properties such as dimensions and tooling.
 </p>
 
-<div align="center"><img src="../imgs/situ_cnc-role-of-as.png"/></div>
+<pre class="code">
+                                         ...
+                                          |
+                                          +---->  Simplification
+                                          |
+  +-------------------+                   +---->  Cost Estimation
+  |      Setup        |                   |
+  |   Configuration   +-----+             +---->  Manufacturing Planning
+  +-------------------+     |             |
+                            v             |
+                      +-----+-------------+-----+
+                      |                         |
+                      |    Feature Recognizer   |
+                      |      (Analysis Situs)   |
+                      |                         |
+                      +-------------------------+
+</pre>
+
+<h2>Open-source foundation</h2>
 
 <p>
-  Analysis Situs does not offer a complete solution for CNC feature recognition, but it provides a generic framework for solving this and related problems, such as manufacturability analysis. If you need support or custom development services in this area, feel free <a href="../contact_us.html">to contact us</a>.
+  The open-source core of Analysis Situs provides the building blocks for CNC feature recognition:
+</p>
+
+<ul>
+  <li><a href="./features_aag.html">Attributed Adjacency Graph (AAG)</a>: The central data structure for face-based feature recognition. The AAG captures face adjacencies and edge attributes (convex, concave, smooth) that are essential for identifying machining features.</li>
+  <li><a href="./features_recognize-blends.html">Blend recognition</a>: Detects fillet chains (rolling ball blends) that correspond to edge finishing operations.</li>
+  <li><a href="./features_recognize-drill-holes.html">Drill hole recognition</a>: Identifies cylindrical holes based on face type and geometric constraints.</li>
+  <li><a href="./features_check-dih-angles.html">Dihedral angle analysis</a>: Determines convexity/concavity of edge transitions for feature boundary detection.</li>
+  <li><a href="./features_bounding-cyl.html">Bounding cylinder</a>: Computes optimal stock bar dimensions for turned parts.</li>
+  <li><a href="./features_check-thickness.html">Thickness analysis</a>: Checks wall thickness for manufacturability constraints.</li>
+</ul>
+
+<p>
+  These open-source components handle the geometric analysis, while the higher-level recognition logic is available in the commercial CNC SDK.
+</p>
+
+<h2>CNC Recognition SDK</h2>
+
+<p>
+  The commercial CNC Recognition SDK extends the open-source foundation with production-ready algorithms for:
+</p>
+
+<ul>
+  <li>Milling feature recognition (prismatic pockets, shoulders, side milling regions, free flat faces)</li>
+  <li>Turning feature recognition (shafts, grooves, undercuts)</li>
+  <li>Combined turning+milling operations</li>
+  <li>DFM checks (accessibility, clearance, depth analysis)</li>
+  <li>Modeled thread detection</li>
+  <li>glTF export with feature annotations</li>
+</ul>
+
+<p>
+  For comprehensive documentation of the CNC SDK, see the <a href="../featuresext/features_cnc-about.html">CNC SDK overview</a> page. The following pages document specific capabilities:
+</p>
+
+<ul>
+  <li><a href="../featuresext/features_cnc-milling-features.html">Milling features</a></li>
+  <li><a href="../featuresext/features_cnc-turning-features.html">Turning features</a></li>
+  <li><a href="../featuresext/features_cnc-drilled-holes.html">Drilled holes</a></li>
+  <li><a href="../featuresext/features_cnc-fillet-chains.html">Fillet chains</a></li>
+  <li><a href="../featuresext/features_cnc-chamfer-chains.html">Chamfer chains</a></li>
+  <li><a href="../featuresext/features_dfm-about.html">DFM checks</a></li>
+</ul>
+
+<p>
+  <a href="../contact_us.html">Contact us</a> for licensing information and technical support.
 </p>
 
 <!-- [END] contents -->
@@ -117,7 +173,6 @@
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

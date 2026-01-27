@@ -18,11 +18,6 @@
   <!-- [end] Google Analytics -->
 
 
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
-
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
           integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
@@ -79,13 +74,23 @@
 <h1>Use a ruler for quick distance check</h1>
 
 <p>
-  To quickly assess the dimensions of a part without any computations, press the <span class="code-inline">M</span> key button while the Part Viewer is in focus. The ruler reports the measured distance in mm, which is the workspace units of Analysis Situs. The ruler disappears once you rotate the camera. You can also manually reset the ruler by pressing the <span class="code-inline">M</span> button one more time.
+  To quickly assess the dimensions of a part without any computations, press the <span class="code-inline">M</span> key while the Part Viewer is in focus. The ruler reports the measured distance in mm, which is the workspace units of Analysis Situs. The ruler disappears once you rotate the camera. You can also manually reset the ruler by pressing the <span class="code-inline">M</span> key one more time.
 </p>
 
 <div align="center"><a href="../imgs/ruler.gif"><img src="../imgs/ruler.gif" width="70%"/></a></div>
 
 <p>
-  It should be noted that the ruler does not snap to the geometry of a part and therefore the measured distances are almost never exact. Still, this functionality allows you to quickly check the key dimensions of the working part without taking more laborious measurements.
+  The ruler does not snap to the geometry of a part, so the measured distances are approximate. This functionality is intended for quickly checking key dimensions of the working part without taking more laborious measurements.
+</p>
+
+<h2>Precise distance measurement</h2>
+
+<p>
+  For precise distance measurements between B-Rep elements, select two faces or two edges and use the context menu action "Min distance". This computes the exact minimum distance between the selected shapes.
+</p>
+
+<p>
+  The result is displayed as a white edge connecting the closest points on the two shapes, and the distance value is reported in the log window. If multiple solutions exist (e.g., for parallel planes), all minimum distance segments are shown.
 </p>
 
 <!-- [END] contents -->
@@ -100,7 +105,6 @@
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

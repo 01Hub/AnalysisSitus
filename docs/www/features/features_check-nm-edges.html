@@ -18,10 +18,6 @@
   <!-- [end] Google Analytics -->
 
 
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
 
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
@@ -79,19 +75,40 @@
 <h1>Check non-manifold edges</h1>
 
 <p>
-  The non-manifold edges are the edges that belong to three faces or more. In B-rep modeling kernels, it is advantageous to have a non-manifold topology to construct ad-hoc idealized simulation models. Analysis Situs shows non-manifold edges in yellow right after the model is loaded.
+  A manifold edge in B-Rep is shared by exactly two faces. Non-manifold edges belong to three or more faces, which makes local neighborhoods around such edges topologically non-trivial. In B-Rep modeling kernels, non-manifold topology is useful for constructing idealized simulation models where multiple domains share common boundaries. Analysis Situs highlights non-manifold edges in yellow when a model is loaded.
 </p>
 
 <div align="center"><img src="../imgs/nonmanifold_01.png"/></div>
 
 <p>
-  In the model above, the non-manifold topology serves to represent the compartments of a ship hull. The nice implication of having extra non-manifold sharing between the B-rep elements is that it brings conformal mesh subdomains when tessellated for FEA. To get non-manifold edges in Analysis Situs, use the corresponding GUI button in the "Analysis" panel.
+  In the model above, the non-manifold topology represents the compartments of a ship hull. The benefit of non-manifold sharing is that tessellation produces conformal mesh subdomains for FEA. To detect non-manifold edges in Analysis Situs, use the corresponding GUI button in the "Analysis" panel.
 </p>
 
 <div align="center"><img src="../imgs/nonmanifold_02.png"/></div>
 
 <p>
-  It is worth mentioning that non-manifoldness is the property of a geometric kernel. Therefore, to design and analyze non-manifold B-rep entities, one does not have to apply any non-trivial algorithms: all information is encoded right in the <a href="./features_topology-graph.html">topology graph</a>.
+  The detection algorithm builds an edge-to-face ancestry map using <span class="code-inline">TopExp::MapShapesAndAncestors</span> and checks the number of owning faces for each edge. Degenerated edges are skipped.
+</p>
+
+<pre class="code">// C++ usage.
+TopTools_IndexedMapOfShape nmEdges;
+asiAlgo_FindNonmanifold::FindEdges(shape, nmEdges, progress);
+
+for ( int i = 1; i <= nmEdges.Extent(); ++i )
+{
+  const TopoDS_Edge& E = TopoDS::Edge( nmEdges(i) );
+  // Process non-manifold edge...
+}</pre>
+
+<p>
+  Analysis Situs also provides detection of non-manifold faces (faces that appear more than once in the shape with the same or opposite orientations):
+</p>
+
+<pre class="code"># Tcl: find non-manifold faces in the active part.
+check-nonmanifold-faces</pre>
+
+<p>
+  Non-manifoldness is a property of the topological structure. All information is encoded in the <a href="./features_topology-graph.html">topology graph</a>, so detection requires no geometric computation.
 </p>
 
 <!-- [END] contents -->
@@ -106,7 +123,6 @@
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

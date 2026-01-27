@@ -88,24 +88,89 @@
 <div class="toc-panel"><div id="toc"></div></div>
 
 <p>
-  Analysis Situs provides a generic feature recognition framework that finds various applications. One of them is the recognition and unfolding of sheet metal parts. In this chapter, we cover different aspects of the sheet metal recognition algorithms. <a href="../contact_us.html">Contact us</a> for more details and support on that matter.
+  Analysis Situs provides a generic feature recognition framework that finds various applications. One of them is the recognition and unfolding of sheet metal parts. In this chapter, we cover different aspects of the sheet metal recognition algorithms and the underlying open-source infrastructure that powers them.
 </p>
 
-<h2 id="toc-sm-algorithm">Algorithm</h2>
+<h2 id="toc-sm-foundation">Open-source foundation</h2>
 
 <p>
-  Sheet Metal Recognition and Unfolding algorithm (SMRU) is a closed-sourced part of Analysis Situs SDK. The elements of this algorithm and some details of its implementation have been published in our Manifold Geometry blog in the "<a href="https://quaoar.su/blog/category/sheet-metal">sheet metal</a>" rubric.
+  The sheet metal recognition capabilities in Analysis Situs are built on top of its open-source algorithmic core. The following components from the <span class="code-inline">asiAlgo</span> library provide the foundation:
+</p>
+
+<ul>
+  <li><b><a href="./features_aag.html">Attributed Adjacency Graph (AAG)</a></b>: The central data structure for face-based feature recognition. The AAG captures face adjacencies and edge attributes (convex, concave, smooth), which are essential for identifying sheet faces, bends, and their relationships.</li>
+  <li><b><a href="./features_recognize-blends.html">Blend recognition</a></b>: Cylindrical bends in sheet metal parts are recognized using the same algorithms that detect fillet blends in general CAD models. The open-source blend recognizer identifies candidate faces based on surface type and adjacency patterns.</li>
+  <li><b><a href="./features_check-dih-angles.html">Dihedral angle analysis</a></b>: Determining whether transitions between faces are convex or concave helps distinguish between bends going "up" or "down" relative to a reference sheet face.</li>
+  <li><b>Part body type classification</b>: The open core provides an enumeration (<span class="code-inline">asiAlgo_PartBodyType</span>) that defines recognized part types including flat shapes, folded sheet metal, rectangular tubes, round tubes, profiles, bent tubes, and wires.</li>
+</ul>
+
+<p>
+  These building blocks enable the construction of sheet metal recognition pipelines. The open-source components handle the geometric analysis, while the higher-level recognition logic and unfolding algorithms are available in the commercial <a href="../featuresext/features_smru-about.html">SMRU SDK</a>.
+</p>
+
+<h2 id="toc-sm-types">Recognized part types</h2>
+
+<p>
+  The open-source core defines the following sheet metal and profile body types:
+</p>
+
+<table class="fancy" align="center" cellpadding="5" cellspacing="0" width="100%">
+  <tr>
+    <th width="30%">Type</th>
+    <th>Description</th>
+  </tr>
+  <tr>
+    <td><span class="code-inline">PartBodyType_FlatShape</span></td>
+    <td>Sheet metal parts without folds, suitable for laser or waterjet cutting.</td>
+  </tr>
+  <tr>
+    <td><span class="code-inline">PartBodyType_FoldedSheetMetal</span></td>
+    <td>Sheet metal parts with bending or rolling features that require unfolding.</td>
+  </tr>
+  <tr>
+    <td><span class="code-inline">PartBodyType_RectTube</span></td>
+    <td>Hollow rectangular tubes (closed sheet metal with four flanges).</td>
+  </tr>
+  <tr>
+    <td><span class="code-inline">PartBodyType_CylTube</span></td>
+    <td>Hollow cylindrical tubes with two cylindrical sides.</td>
+  </tr>
+  <tr>
+    <td><span class="code-inline">PartBodyType_Profile</span></td>
+    <td>Extruded profiles (generalized tubes, not necessarily two-sided).</td>
+  </tr>
+  <tr>
+    <td><span class="code-inline">PartBodyType_RoundBentTube</span></td>
+    <td>Bent round tubes swept along a spatial path.</td>
+  </tr>
+  <tr>
+    <td><span class="code-inline">PartBodyType_RectangularBentTube</span></td>
+    <td>Bent rectangular tubes with four-sided profile.</td>
+  </tr>
+  <tr>
+    <td><span class="code-inline">PartBodyType_Wire</span></td>
+    <td>Non-hollow straight cylindrical bodies.</td>
+  </tr>
+  <tr>
+    <td><span class="code-inline">PartBodyType_BentWire</span></td>
+    <td>Non-hollow bodies swept along a spatial path.</td>
+  </tr>
+</table>
+
+<p>
+  Utility functions in <span class="code-inline">asiAlgo_PartBodyTypeUtils</span> help classify parts by manufacturing process (laser cutting, CNC, pipe bending) and retrieve type names and colors for visualization.
 </p>
 
 <h2 id="toc-sm-ftg">Face Transition Graph</h2>
 
 <p>
-  Face Transition Graph (FTG) is a graph derived from the AAG by turning bend nodes into arcs. By definition, all nodes of the FTG represent sheet faces. This derived data structure is used for several purposes:
+  Face Transition Graph (FTG) is a graph derived from the AAG by turning bend nodes into arcs. By definition, all nodes of the FTG represent sheet faces (flanges), while arcs represent bend transitions between them. This derived data structure is used for several purposes:
 </p>
 
 <ol>
   <li>Merge aligned bends together, so that we know the minimal number of bending operations to fabricate the given sheet metal part.</li>
   <li>Find circuits to check unfoldability of sheet metals (as a consequence, such object types as rectangular tubes can be recognized thanks to the FTG).</li>
+  <li>Determine the bending sequence by analyzing graph connectivity and constraints.</li>
 </ol>
 
 <p>
@@ -122,6 +187,29 @@
 
 <p>
   Closed sheet metal parts, such as tubes, will necessarily leave circuits in the corresponding FTG (given that FTG is constructed for one side of a two-sided CAD model). To find such, Johnson's algorithm for detecting elementary loops <a href="../references.html#johnson-1975">[Johnson, 1975]</a> can be applied. Johnson's algorithm is initially designed for directed graphs (digraphs). Since FTG is an undirected graph, the dual representation with mutually directed arcs has to be used.
+</p>
+
+<h2 id="toc-sm-smru">SMRU commercial extension</h2>
+
+<p>
+  The <b>Sheet Metal Recognition and Unfolding (SMRU)</b> SDK is a commercial extension that builds upon the open-source foundation described above. SMRU provides production-ready algorithms for:
+</p>
+
+<ul>
+  <li>Automatic recognition of sheet metal part types</li>
+  <li>Flat pattern generation with configurable <a href="../featuresext/features_smru-k-factor.html">k-factor</a></li>
+  <li>Export to <a href="../featuresext/features_smru-dxf.html">DXF</a>, <a href="../featuresext/features_smru-svg.html">SVG</a>, and other 2D formats</li>
+  <li><a href="../featuresext/features_smru-simulation.html">Bending feasibility simulation</a></li>
+  <li><a href="../featuresext/features_smru-welding-paths.html">Welding path extraction</a> for assemblies</li>
+  <li>Bent tube medial axis extraction</li>
+</ul>
+
+<p>
+  For comprehensive documentation of the SMRU SDK, see the <a href="../featuresext/features_smru-about.html">SMRU overview</a> page. Implementation details and algorithmic insights are also published in our <a href="https://quaoar.su/blog/category/sheet-metal">Manifold Geometry blog</a> and in the journal paper <a href="../references.html#slyadnev-bending-simulation-2025">[Slyadnev, 2025]</a>.
+</p>
+
+<p>
+  <a href="../contact_us.html">Contact us</a> for licensing information and technical support.
 </p>
 
 <!-- [END] contents -->

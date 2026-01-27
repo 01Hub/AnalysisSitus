@@ -18,11 +18,6 @@
   <!-- [end] Google Analytics -->
 
 
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
-
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
           integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
@@ -71,7 +66,7 @@
   <td class="header-menu"><a href="../contact_us.html">Contact us</a></td>
 </tr>
 </table>
-</table></tr></td>
+</td></tr></table>
 
 <div class="content-body">
 <!-- [BEGIN] contents -->
@@ -127,6 +122,83 @@
 [62, 75] -> [49]
 </pre>
 
+<p>
+  The <span class="code-inline">-maxSize</span> option limits the recognition to cavities smaller than the specified bounding box diagonal:
+</p>
+
+<pre class="code">
+> recognize-cavities -maxSize 10.0
+</pre>
+
+<h2>Algorithm</h2>
+
+<p>
+  The cavity recognition algorithm operates in three stages:
+</p>
+
+<h3>Stage 1: Seed face detection</h3>
+
+<p>
+  The algorithm identifies seed faces that have inner loops with convex-only dihedral angles. A seed face is a potential "base" or "capping" face of a cavity. The inner loop condition ensures that only faces with holes (potential cavity openings) are considered.
+</p>
+
+<h3>Stage 2: Propagation</h3>
+
+<p>
+  Starting from each seed face, the algorithm propagates through adjacent faces by traversing the edges of inner loops. The propagation continues until:
+</p>
+
+<ul>
+  <li class="fancy_ul_item">Another inner loop with convex-only adjacency is reached (the cavity terminates).</li>
+  <li class="fancy_ul_item">The propagation would cover the entire shape (invalid cavity).</li>
+  <li class="fancy_ul_item">The feature size exceeds the maximum threshold.</li>
+</ul>
+
+<h3>Stage 3: Connected component analysis</h3>
+
+<p>
+  Recognized cavity faces are grouped into connected components using the <a href="./features_aag.html">AAG</a>. For each connected component, the algorithm identifies base faces (non-cavity neighbors that bound the feature).
+</p>
+
+<h2>Base faces</h2>
+
+<p>
+  Base faces are the faces that "cap" a cavity. They are identified as neighbors of cavity faces that are not themselves part of any cavity. Knowing the base faces is useful for:
+</p>
+
+<ul>
+  <li class="fancy_ul_item">Feature suppression (filling the cavity by extending base faces).</li>
+  <li class="fancy_ul_item">Understanding the machining sequence (base faces represent the stock material).</li>
+  <li class="fancy_ul_item">Cost estimation (base face area correlates with material removal).</li>
+</ul>
+
+<h2>C++ usage</h2>
+
+<div class="code"><pre>
+#include &lt;asiAlgo_RecognizeCavities.h&gt;
+
+TopoDS_Shape shape = ...;
+
+asiAlgo_RecognizeCavities recognizer(shape);
+recognizer.SetMaxSize(50.0); // Optional: limit cavity size.
+
+if ( recognizer.Perform() )
+{
+  // Get all recognized cavity face IDs.
+  const asiAlgo_Feature& cavityIds = recognizer.GetResultIds();
+
+  // Get cavities with their base faces.
+  const asiAlgo_RecognizeCavities::t_cavities& cavities = recognizer.GetCavities();
+
+  for ( const auto& cavity : cavities )
+  {
+    const asiAlgo_Feature& featureFaces = cavity.first;
+    const asiAlgo_Feature& baseFaces    = cavity.second;
+    // Process each cavity...
+  }
+}
+</pre></div>
+
 <!-- [END] contents -->
 </div>
 <br/>
@@ -139,7 +211,6 @@
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

@@ -180,6 +180,65 @@
     </div>
   </details>
 
+  <details class="faq-item" id="q7">
+    <summary>
+      <span class="faq-question-marker">2</span>
+      <span class="faq-question-text">Why is there a dihedral angle attribute on cylindrical faces in <a href="./features/features_aag.html">AAG</a>?</span>
+      <span class="faq-question-toggle"></span>
+      <a href="#q7" class="faq-question-anchor" title="Link to this question">#</a>
+    </summary>
+    <div class="faq-answer">
+      <p>
+        This attribute is induced by the "seam" edges of periodic faces, i.e., the edges corresponding to angles 0 and 2*PI on a cylinder (it also applies to spheres, cones, surfaces of revolution, periodic splines, etc).
+      </p>
+      <p><i>Concave angle:</i></p>
+      <img src="./imgs/situ_aag_qa_01.png"/>
+      <p><i>Convex angle:</i></p>
+      <img src="./imgs/situ_aag_qa_02.png"/>
+      <p>
+        The dihedral angles of seam edges are available as <i>nodal</i> AAG attributes of the corresponding faces.
+      </p>
+    </div>
+  </details>
+
+  <details class="faq-item" id="q8">
+    <summary>
+      <span class="faq-question-marker">3</span>
+      <span class="faq-question-text">How do I know if an edge is an inner one on a face?</span>
+      <span class="faq-question-toggle"></span>
+      <a href="#q8" class="faq-question-anchor" title="Link to this question">#</a>
+    </summary>
+    <div class="faq-answer">
+      <p>
+        This information is not encoded in <a href="./features/features_aag.html">AAG</a> directly. If you are looking for faces having some inner loops, you may want to try <span class="code-inline">recognize-base-faces</span> Tcl command. If you really need to enumerate the inner edges, consider doing that in C++.
+      </p>
+      <div class="code"><pre>
+void ComputeInnerEdges(const TopoDS_Face&          face,
+                       TopTools_IndexedMapOfShape& edges)
+{
+  TopoDS_Wire outerWire = BRepTools::OuterWire(face);
+
+  // Explore wires.
+  for ( TopExp_Explorer explW(face, TopAbs_WIRE); explW.More(); explW.Next() )
+  {
+    const TopoDS_Wire& candWire = TopoDS::Wire( explW.Current() );
+    //
+    if ( candWire.IsPartner(outerWire) )
+      continue;
+
+    // Explore edges.
+    for ( TopExp_Explorer explE(candWire, TopAbs_EDGE); explE.More(); explE.Next() )
+    {
+      const TopoDS_Edge& E = TopoDS::Edge( explE.Current() );
+
+      // Add to the result.
+      edges.Add(E);
+    }
+  }
+}</pre></div>
+    </div>
+  </details>
+
 </div>
 
 <!-- [END] contents -->

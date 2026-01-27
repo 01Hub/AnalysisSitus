@@ -120,7 +120,7 @@
   <li class="no_bullet commit-msg-wip">[SMRU] #1152: Animation file for bending sequence simulation.
   <li class="no_bullet commit-msg-wip">[SMRU] Instability of test cases on Linux.
   <li class="no_bullet commit-msg-wip">[SMRU] CI/CD for linux builds.
-  <li class="no_bullet commit-msg-wip">[SMRU] Advanced algorithm for laser-cut parts having machining features.
+  <li class="no_bullet commit-msg-i">[SMRU] Advanced algorithm for laser-cut parts having machining features.
   <li class="no_bullet commit-msg-wip">[SMRU] #1060: Face IDs of the closest cutout are demanded for better DFM reporting.
   <li class="no_bullet commit-msg-wip">[SMRU] #1063: The flat pattern appeared to be messed up after unfolding.
   <li class="no_bullet commit-msg-wip">[SMRU] #1034: Compute and report the convex hull of a flat pattern.
@@ -145,6 +145,57 @@
   <li class="no_bullet commit-msg-wip">[SMRU] #1213: Introduce warning code for the presence of nonmanifold edges.
 </ul>
 
+<h2 id="toc-details-smru-milling">Sheet metal parts with machined edges</h2>
+
+<p>
+  For the users of both CNC and SMRU development kits, there is a new feature available: recognition of machined edges (beveled cuts). The CNC recognition algorithms are employed to identify chamfers and fillets. The extracted information is injected into the baseline SMRU workflow as the following diagram explains:
+</p>
+
+<pre class="code">Input Shape
+    ↓
+1. Milling Feature Recognition (if enabled)
+    - Detect blends (fillets/rounds)
+    - Detect chamfers
+    - Tag with persistent attributes
+    ↓
+2. Primary Sheet Metal Recognition
+    - Sheet face detection (with improved heuristic for side propagation)
+    - Bend recognition
+    - Thickness determination (with improved heuristic for thickness faces detection)
+    ↓
+3. Unfolding & Export Artifacts</pre>
+
+<p>
+  Machined edges are not uncommon in sheet metal cutting industry, especially, for thick materials. This addition also improves the overall recognition rate for normal parts without intentional bevels but having angled cuts or countersinks touching the blank's edges.
+</p>
+
+<table align="center" style="border: 1px solid rgb(220, 220, 220);" cellpadding="5" cellspacing="0" width="100%">
+  <tr>
+    <td align="center" class="table-content-header" width="40%">
+      Distribution
+    </td>
+    <td class="table-content-header">
+      Activation
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-block" width="40%">
+      CLI/Executable
+    </td>
+    <td class="table-content-block code">
+      -milling
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-block" width="40%">
+      C++/C#
+    </td>
+    <td class="table-content-block code">
+      InspectFile::SetRecognizeMilling()
+    </td>
+  </tr>
+</table>
+
 <h2 id="toc-details-1288">Bend segments for pure rolled parts</h2>
 
 <table>
@@ -162,6 +213,7 @@
 <h1 id="toc-changelog-cnc">CNC</h1>
 
 <ul>
+  <li class="no_bullet commit-msg-wip">[CNC] #1295: The reported maxLength property for a flat-milled surface looks like overestimation w.r.t. the real length.
   <li class="no_bullet commit-msg-wip">[CNC] #1292: Possibly unstable results of clearance measurement.
   <li class="no_bullet commit-msg-wip">[CNC] #1284: Overlapping negative cells for a turned+milled part.
   <li class="no_bullet commit-msg-wip">[CNC] [<a href="https://gitlab.com/ssv/AnalysisSitus_extensions/-/milestones/66#tab-issues">Milestone</a>] Introduce strategies for negative volumes: off, regular polygons, raw prisms, normalized point clouds.

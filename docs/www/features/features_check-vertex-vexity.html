@@ -79,16 +79,26 @@
 <h1>Check vertex convexity</h1>
 
 <p>
-  Just like we can test if a <a href="./features_check-dih-angles.html">dihedral angle</a> is convex, concave or smooth, the same classification can be useful recognition cue for vertices.
+  Just like we can test if a <a href="./features_check-dih-angles.html">dihedral angle</a> is convex, concave or smooth, the same classification can be useful recognition cue for vertices. While dihedral angles characterize transitions between adjacent faces, vertex vexity characterizes the local geometry at corners where multiple edges meet within a single face.
 </p>
 
 <div align="center"><img src="../imgs/vertex-vexity_01.png"/></div>
 
 <p>
-  E.g., for each vertex in a planar domain, we can analyze the angle between a pair of edges that meet in this vertex. Such information can be used for accessibility analysis, i.e., if a mill can approach the vicinity of a certain part's corner.
+  For each vertex in a planar or cylindrical domain, we can analyze the angle between a pair of edges that meet at this vertex. This information can be used for accessibility analysis, i.e., determining if a milling tool can approach the vicinity of a certain part's corner without collision.
 </p>
 
 <div align="center"><img src="../imgs/vertex-vexity_02.png"/></div>
+
+<p>
+  The algorithm works by examining consecutive edges along each wire of a face. For two edges $E_1$ and $E_2$ sharing a common vertex $V$, the tangent vectors at $V$ are computed and oriented consistently. The angle $\alpha$ between these vectors is then measured. To determine the convexity type, a probe point is constructed by taking small steps along both tangent directions from $V$. This probe point is then classified against the face using a 2D point-in-face test:
+</p>
+<ul>
+  <li>If $\alpha \approx \pi$ (edges are collinear): the vertex is <b>smooth</b></li>
+  <li>If $\alpha \approx 0$ (edges nearly overlap): the vertex is <b>concave</b></li>
+  <li>If the probe lies inside the face and $\alpha > \pi$: the vertex is <b>convex</b></li>
+  <li>If the probe lies outside the face and $\alpha < \pi$: the vertex is <b>concave</b></li>
+</ul>
 
 <p>
   To analyze vertex convexity, select a face and run <span class="code-inline">check-vertex-vexity</span> command. Analysis Situs will also report the measured angles (in degrees) in the 3D viewer near the corresponding vertices.
@@ -96,6 +106,52 @@
 
 <div align="center"><a href="../imgs/vertex-vexity_03.png"><img src="../imgs/vertex-vexity_03.png" width="60%"/></a></div>
 <div align="center"><a href="../imgs/vertex-vexity_04.png"><img src="../imgs/vertex-vexity_04.png" width="60%"/></a></div>
+
+<p>
+  <b>Tcl usage example:</b>
+</p>
+
+<pre><code class="tcl"># Load a CAD model.
+load-brep model.brep
+
+# Check vertex vexity for face 1, storing counts in variables.
+check-vertex-vexity -fid 1 numConvex numConcave numSmooth
+
+# Display the results.
+puts "Convex vertices: $numConvex"
+puts "Concave vertices: $numConcave"
+puts "Smooth vertices: $numSmooth"
+</code></pre>
+
+<p>
+  <b>C++ usage example:</b>
+</p>
+
+<pre><code class="cpp">// Build the AAG from the CAD shape.
+Handle(asiAlgo_AAG) aag = new asiAlgo_AAG(shape);
+
+// Initialize the vertex vexity checker.
+asiAlgo_CheckVertexVexity checker(aag);
+
+// Check all contours in face with ID 1.
+asiAlgo_CheckVertexVexity::t_vexityMap vexity;
+checker.CheckContours(1, vexity);
+
+// Iterate over vertices and their vexity info.
+for (asiAlgo_CheckVertexVexity::t_vexityMap::Iterator it(vexity);
+     it.More(); it.Next())
+{
+  const TopoDS_Vertex&amp; V = it.Key();
+  asiAlgo_FeatureAngleType angType = it.Value().angType;
+  double angleDeg = it.Value().angRad * 180.0 / M_PI;
+
+  // Process vertex vexity...
+}
+</code></pre>
+
+<p>
+  The command returns three counts: the number of convex, concave, and smooth vertices found in the specified face. These metrics can serve as feature descriptors for machine learning approaches or as heuristics in rule-based feature recognition systems.
+</p>
 
 <p class="note">You can read more about why this heuristic can be useful in the <a href="http://quaoar.su/blog/page/to-the-automatic-milling-feature-recognition">corresponding blog post</a>.</p>
 

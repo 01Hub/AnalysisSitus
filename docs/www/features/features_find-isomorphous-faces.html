@@ -79,16 +79,90 @@
 <h1>Find isomorphous faces</h1>
 
 <p>
-  Searching for subgraph isomorphisms has been considered as a general way of a feature matching over the past decades. Although this method is known to possess high complexity, it has remarkable advantages over the rule-based approaches which employ ad-hoc shape interrogation procedures. The primary benefit of the subgraph isomorphism method is its ability to handle custom feature definitions (i.e., the user's features). It is a single common algorithm that operates with whatever feature descriptors represented with their AAG subgraphs. In practice, the availability of isomorphism searching algorithms allows users of a geometric modeling system to specify their features using a formal graph language or simply by interactive picking of feature faces.
+  Searching for subgraph isomorphisms has been considered as a general way of feature matching over the past decades <a href="../references.html#joshi-chang-1988">[Joshi &amp; Chang, 1988]</a>. Although this method is known to possess high complexity, it has remarkable advantages over the rule-based approaches which employ ad-hoc shape interrogation procedures. The primary benefit of the subgraph isomorphism method is its ability to handle custom feature definitions (i.e., the user's features). It is a single common algorithm that operates with whatever feature descriptors represented with their <a href="./features_aag.html">AAG</a> subgraphs. In practice, the availability of isomorphism searching algorithms allows users of a geometric modeling system to specify their features using a formal graph language or simply by interactive picking of feature faces.
 </p>
 
 <p>
-  The computational complexity of subgraph isomorphism is O(N^K), where N is the number of faces in the problem graph, and K is the number of feature faces to match. While such a complexity implies a computationally exhaustive implementation, the overall approach remains practical. An appropriate set of topological and geometric heuristics should be employed to reduce computation time. The purpose of heuristics is two-fold. First, by preliminary elimination of some nodes from the CAD model's AAG, one reduces the dimension of a problem, i.e., the employed adjacency matrix. Second, eliminating impossible bijections from the candidate isomorphism matrix reduces the number of checks, making the overall computation less intensive than in a general case.
+  The computational complexity of subgraph isomorphism is $O(N^K)$, where $N$ is the number of faces in the problem graph, and $K$ is the number of feature faces to match. While such a complexity implies a computationally exhaustive implementation, the overall approach remains practical. An appropriate set of topological and geometric heuristics should be employed to reduce computation time. The purpose of heuristics is two-fold. First, by preliminary elimination of some nodes from the CAD model's AAG, one reduces the dimension of a problem, i.e., the employed adjacency matrix. Second, eliminating impossible bijections from the candidate isomorphism matrix reduces the number of checks, making the overall computation less intensive than in a general case.
 </p>
 
 <p>
-  You can find more information on this approach in our paper <a href="../references.html#slyadnev-graphs-2020">[Slyadnev et al, 2020]</a>.
+  The algorithm works by constructing a bijection matrix $M$ of size $K \times N$, where each row corresponds to a vertex in the pattern graph $P$, and each column corresponds to a vertex in the problem graph $G$. An entry $M(i,j) = 1$ indicates that the $i$-th pattern vertex can potentially be matched to the $j$-th problem vertex. The algorithm recursively explores all valid bijections, pruning impossible assignments based on structural constraints. A valid isomorphism is found when $M \cdot (M \cdot G)^T = P$, which ensures that the adjacency structure is preserved.
 </p>
+
+<p>
+  The implementation uses several heuristics to prune the search space:
+</p>
+<ol>
+  <li><b>Degree check</b>: A pattern vertex can only match a problem vertex with equal or greater degree (number of neighbors).</li>
+  <li><b>Arc attribute filtering</b>: The edge attributes (e.g., convex/concave angles) in $G$ must contain those of $P$ as a subset.</li>
+  <li><b>Cardinal matching</b>: The number of vertices, edges, and wires in each face must match between pattern and problem nodes.</li>
+  <li><b>Geometry type matching</b>: The underlying surface types (plane, cylinder, etc.) must be compatible.</li>
+</ol>
+
+<p>
+  For a detailed discussion of this approach, see our paper <a href="../references.html#slyadnev-graphs-2020">[Slyadnev et al, 2020]</a>.
+</p>
+
+<p>
+  <b>C++ usage example:</b>
+</p>
+
+<pre><code class="cpp">// Build the problem graph G from the CAD part.
+Handle(asiAlgo_AAG) G = new asiAlgo_AAG(partShape);
+
+// Build the pattern graph P from the feature descriptor.
+Handle(asiAlgo_AAG) P = new asiAlgo_AAG(patternShape);
+
+// Initialize the isomorphism solver.
+asiAlgo_Isomorphism solver;
+solver.InitGraph(G);
+
+// Find all subgraph isomorphisms.
+if (solver.Perform(P))
+{
+  // Get the feature faces found.
+  asiAlgo_Feature featureFaces = solver.GetAllFeatures();
+
+  // Iterate over matched face IDs.
+  for (asiAlgo_Feature::Iterator it(featureFaces); it.More(); it.Next())
+  {
+    int faceId = it.Key();
+    // Process matched face...
+  }
+}
+</code></pre>
+
+<p>
+  <b>Tcl usage example:</b>
+</p>
+
+<pre><code class="tcl"># Load the CAD model.
+load-part model.stp
+
+# Select faces to define a pattern (e.g., a pocket feature).
+set patternFids { 33 34 35 36 41 44 45 46 }
+
+# Create a pattern variable from selected face IDs.
+set-as-var P -fids {*}$patternFids
+
+# Find all isomorphisms of the pattern in the model.
+set matchedFids [find-isomorphisms P]
+
+# Display the matched faces.
+puts "Recognized face IDs: $matchedFids"
+select-faces {*}$matchedFids
+</code></pre>
+
+<p>
+  The following test results illustrate the algorithm matching user-defined feature patterns on various CAD models:
+</p>
+
+<ul>
+  <li><a href="https://analysissitus.org/results/feature-recognition/find-isomorphisms/A01.html">A01</a>: Pocket feature recognition on surverul model.</li>
+  <li><a href="https://analysissitus.org/results/feature-recognition/find-isomorphisms/A02.html">A02</a>: Complex feature matching on ANC101 model.</li>
+  <li><a href="https://analysissitus.org/results/feature-recognition/find-isomorphisms/A03.html">A03</a>: Multiple isomorphism instances on ANC101 model.</li>
+</ul>
 
 <!-- Optional references to community resources -->
 <div class="mg">
