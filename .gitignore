@@ -116,3 +116,5 @@ install-occt-760-sdk/
 data/private/
 
 install-simulator-occt-760/
+
+.claude/
