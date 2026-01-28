@@ -1,0 +1,121 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+ <head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <title>Analysis Situs: grab assembly bodies</title>
+  <link rel="shortcut icon" type="image/png" href="../imgs/favicon.png"/>
+  <link rel="stylesheet" type="text/css" href="../css/situ-main-style.css">
+
+  <!-- [begin] Global site tag (gtag.js) - Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-112292727-2"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'UA-112292727-2');
+  </script>
+  <!-- [end] Google Analytics -->
+
+
+  <!-- [begin] Code highlight -->
+  <link rel="stylesheet" href="../css/highlight.min.css">
+  <script src="../js/highlight.min.js"></script>
+  <!-- [end] Code highlight -->
+
+</head>
+<body>
+
+<a name="top"></a> <!-- anchor for 'back to top' link -->
+<table width="100%"><tr><td>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td align="left" class="header">
+    <span class="header-logo"><a href="../index.html" class="header-href">Analysis&nbsp;Situs</a></span>
+    &nbsp;
+    ./<a class="header-href" href="../featuresext.html">extensions</a>/grab assembly bodies
+  </td>
+</tr>
+</table>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td class="header-menu"><a href="../get_started.html">Get started</a></td>
+  <td class="header-menu">
+    <div class="dropdown">
+      <button class="dropbtn">Features &rarr;</button>
+      <div class="dropdown-content">
+        <a href="../features.html">Open source</a>
+        <a href="../featuresext.html">Commercial</a>
+      </div>
+    </div>
+  </td>
+  <td class="header-menu"><a href="http://analysissitus.org/forum/index.php">Forum</a></td>
+  <td class="header-menu"><a href="../contact_us.html">Contact us</a></td>
+</tr>
+</table>
+</td></tr></table>
+
+<div class="content-body">
+<!-- [BEGIN] contents -->
+
+<h1>Grab assembly bodies</h1>
+
+<p>
+  The <span class="code-inline">grabBodiesExe</span> utility extracts individual parts from STEP assembly files and saves each part as a separate STEP file. This is useful for batch processing assemblies, analyzing individual components, or preparing parts for manufacturing analysis.
+</p>
+
+<pre>
+  grabBodiesExe &lt;input.step&gt; &lt;output-directory&gt;
+</pre>
+
+<p>
+  The utility reads the input assembly file, expands all compound shapes, and iterates through all parts to extract solid bodies. Each part is saved to a separate numbered STEP file in a subdirectory named after the input file.
+</p>
+
+<p>
+  Output files are saved to <span class="code-inline">&lt;output-directory&gt;/&lt;input-filename-base&gt;/</span> with sequential numbering (1.stp, 2.stp, 3.stp, etc.). The utility automatically creates the output directory if it doesn't exist.
+</p>
+
+<pre class="code">
+# Extract all bodies from an assembly
+grabBodiesExe assembly.step ./output
+
+# This creates:
+# ./output/assembly/1.stp
+# ./output/assembly/2.stp
+# ./output/assembly/3.stp
+# ...
+</pre>
+
+<p>
+  The utility processes only solid and shell bodies. Open shells (shells with free edges) are skipped with a warning message. Closed shells without free edges are automatically converted to solid bodies before export.
+</p>
+
+<p>
+  This tool is particularly useful for:
+</p>
+
+<ul>
+  <li>Splitting large assemblies into individual parts for separate analysis</li>
+  <li>Preparing components for manufacturing cost estimation</li>
+  <li>Extracting specific bodies from complex assembly structures</li>
+  <li>Batch processing of assembly files in automated workflows</li>
+</ul>
+
+<!-- [END] contents -->
+</div>
+<br/>
+<table class="footer" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td>
+    <small>&copy; Quaoar&nbsp;Studio&nbsp;LLC 2015-present &nbsp; (Yerevan, Armenia)</small> | &nbsp; <a class="footer-href" href="#top">^^^</a>  &nbsp; | &nbsp; <a href="../contact_us.html" class="footer-href">contact us</a> &nbsp; | &nbsp; <a href="https://www.youtube.com/channel/UCc0exKIoqbeOSqKoc1RnfBQ" class="icon brands fa-youtube"></a> &nbsp; | &nbsp; <a href="https://quaoar.su" class="icon brands fa-medium"></a> &nbsp; | &nbsp; <a href="https://www.linkedin.com/in/sergey-slyadnev-277496b1" class="icon brands fa-linkedin"></a>
+  </td>
+</tr>
+</table>
+
+<script>
+hljs.highlightAll();
+</script>
+
+</body>
+</html>

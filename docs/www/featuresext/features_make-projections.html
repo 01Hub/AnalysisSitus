@@ -1,0 +1,137 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+ <head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <title>Analysis Situs: make projections</title>
+  <link rel="shortcut icon" type="image/png" href="../imgs/favicon.png"/>
+  <link rel="stylesheet" type="text/css" href="../css/situ-main-style.css">
+
+  <!-- [begin] Global site tag (gtag.js) - Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-112292727-2"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'UA-112292727-2');
+  </script>
+  <!-- [end] Google Analytics -->
+
+
+  <!-- [begin] Code highlight -->
+  <link rel="stylesheet" href="../css/highlight.min.css">
+  <script src="../js/highlight.min.js"></script>
+  <!-- [end] Code highlight -->
+
+</head>
+<body>
+
+<a name="top"></a> <!-- anchor for 'back to top' link -->
+<table width="100%"><tr><td>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td align="left" class="header">
+    <span class="header-logo"><a href="../index.html" class="header-href">Analysis&nbsp;Situs</a></span>
+    &nbsp;
+    ./<a class="header-href" href="../featuresext.html">extensions</a>/make projections
+  </td>
+</tr>
+</table>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td class="header-menu"><a href="../get_started.html">Get started</a></td>
+  <td class="header-menu">
+    <div class="dropdown">
+      <button class="dropbtn">Features &rarr;</button>
+      <div class="dropdown-content">
+        <a href="../features.html">Open source</a>
+        <a href="../featuresext.html">Commercial</a>
+      </div>
+    </div>
+  </td>
+  <td class="header-menu"><a href="http://analysissitus.org/forum/index.php">Forum</a></td>
+  <td class="header-menu"><a href="../contact_us.html">Contact us</a></td>
+</tr>
+</table>
+</td></tr></table>
+
+<div class="content-body">
+<!-- [BEGIN] contents -->
+
+<h1>Make projections</h1>
+
+<p>
+  The <span class="code-inline">makeProjectionExe</span> utility creates 2D projections of 3D CAD models using Hidden Line Removal (HLR) algorithm. The projection is exported as a DXF drawing, suitable for manufacturing documentation, technical drawings, or visualization purposes.
+</p>
+
+<pre>
+  makeProjectionExe &lt;input.step&gt; &lt;output.dxf&gt; [-dir &lt;x&gt; &lt;y&gt; &lt;z&gt;]
+</pre>
+
+<p>
+  The utility supports two modes of operation. In automatic mode, the projection direction is guessed using the part orientation algorithm. In manual mode, you specify the projection direction explicitly as a vector.
+</p>
+
+<p>
+  To determine the suggested projection direction without creating a DXF file, run the utility with only the input filename:
+</p>
+
+<pre class="code">
+# Guess projection direction
+makeProjectionExe part.step
+
+# Output: Guessed projection direction: 0 -1 0
+</pre>
+
+<p>
+  To create a projection with automatic direction detection:
+</p>
+
+<pre class="code">
+# Create projection with guessed direction
+makeProjectionExe part.step drawing.dxf
+</pre>
+
+<p>
+  To create a projection with a specific direction (e.g., view from negative Y axis):
+</p>
+
+<pre class="code">
+# Create projection along specific direction
+makeProjectionExe part.step drawing.dxf -dir 0 -1 0
+</pre>
+
+<p>
+  The direction vector does not need to be normalized. The utility accepts any non-zero vector and automatically normalizes it. Common projection directions include:
+</p>
+
+<ul>
+  <li><span class="code-inline">-dir 0 0 1</span> - top view (from +Z)</li>
+  <li><span class="code-inline">-dir 0 0 -1</span> - bottom view (from -Z)</li>
+  <li><span class="code-inline">-dir 1 0 0</span> - right side view (from +X)</li>
+  <li><span class="code-inline">-dir -1 0 0</span> - left side view (from -X)</li>
+  <li><span class="code-inline">-dir 0 1 0</span> - front view (from +Y)</li>
+  <li><span class="code-inline">-dir 0 -1 0</span> - back view (from -Y)</li>
+</ul>
+
+<p>
+  The output DXF file uses AutoCAD R14 format and contains the visible and hidden edges of the projection. The projection plane is automatically oriented to align with the XY plane in the drawing coordinate system.
+</p>
+
+<!-- [END] contents -->
+</div>
+<br/>
+<table class="footer" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td>
+    <small>&copy; Quaoar&nbsp;Studio&nbsp;LLC 2015-present &nbsp; (Yerevan, Armenia)</small> | &nbsp; <a class="footer-href" href="#top">^^^</a>  &nbsp; | &nbsp; <a href="../contact_us.html" class="footer-href">contact us</a> &nbsp; | &nbsp; <a href="https://www.youtube.com/channel/UCc0exKIoqbeOSqKoc1RnfBQ" class="icon brands fa-youtube"></a> &nbsp; | &nbsp; <a href="https://quaoar.su" class="icon brands fa-medium"></a> &nbsp; | &nbsp; <a href="https://www.linkedin.com/in/sergey-slyadnev-277496b1" class="icon brands fa-linkedin"></a>
+  </td>
+</tr>
+</table>
+
+<script>
+hljs.highlightAll();
+</script>
+
+</body>
+</html>

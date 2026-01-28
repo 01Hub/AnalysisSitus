@@ -1,0 +1,122 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+ <head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <title>Analysis Situs: colorize STEP files</title>
+  <link rel="shortcut icon" type="image/png" href="../imgs/favicon.png"/>
+  <link rel="stylesheet" type="text/css" href="../css/situ-main-style.css">
+
+  <!-- [begin] Global site tag (gtag.js) - Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-112292727-2"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'UA-112292727-2');
+  </script>
+  <!-- [end] Google Analytics -->
+
+
+  <!-- [begin] Code highlight -->
+  <link rel="stylesheet" href="../css/highlight.min.css">
+  <script src="../js/highlight.min.js"></script>
+  <!-- [end] Code highlight -->
+
+</head>
+<body>
+
+<a name="top"></a> <!-- anchor for 'back to top' link -->
+<table width="100%"><tr><td>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td align="left" class="header">
+    <span class="header-logo"><a href="../index.html" class="header-href">Analysis&nbsp;Situs</a></span>
+    &nbsp;
+    ./<a class="header-href" href="../featuresext.html">extensions</a>/colorize STEP files
+  </td>
+</tr>
+</table>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td class="header-menu"><a href="../get_started.html">Get started</a></td>
+  <td class="header-menu">
+    <div class="dropdown">
+      <button class="dropbtn">Features &rarr;</button>
+      <div class="dropdown-content">
+        <a href="../features.html">Open source</a>
+        <a href="../featuresext.html">Commercial</a>
+      </div>
+    </div>
+  </td>
+  <td class="header-menu"><a href="http://analysissitus.org/forum/index.php">Forum</a></td>
+  <td class="header-menu"><a href="../contact_us.html">Contact us</a></td>
+</tr>
+</table>
+</td></tr></table>
+
+<div class="content-body">
+<!-- [BEGIN] contents -->
+
+<h1>Colorize STEP files</h1>
+
+<p>
+  The <span class="code-inline">colorizeExe</span> utility applies colors to specific faces in STEP files based on JSON specifications. This is useful for highlighting features, visualizing manufacturing operations, or creating presentation models with color-coded regions.
+</p>
+
+<pre>
+  colorizeExe &lt;input.step&gt; -colors &lt;colors.json&gt; -out &lt;output.step&gt;
+</pre>
+
+<p>
+  The utility reads the input STEP file, applies colors to faces according to the JSON configuration, and writes a new STEP file with the color information embedded in the XCAF (Extended Data Exchange) structure.
+</p>
+
+<p>
+  The JSON file specifies which faces to colorize and what colors to apply. Face IDs correspond to the topological face indices in the STEP model. The color values are specified as RGB components in the range 0-255.
+</p>
+
+<pre class="code">
+{
+  "faceColors": [
+    {
+      "color": { "r": 255, "g": 0, "b": 0 },
+      "faceIds": [1, 5, 12, 23]
+    },
+    {
+      "color": { "r": 0, "g": 128, "b": 255 },
+      "faceIds": [3, 7, 9]
+    },
+    {
+      "color": { "r": 50, "g": 205, "g": 50 },
+      "faceIds": [2, 4, 6, 8, 10, 11]
+    }
+  ]
+}
+</pre>
+
+<p>
+  Each entry in the <span class="code-inline">faceColors</span> array defines a color and a list of face IDs to apply that color to. You can specify any number of color groups. If a face is not listed in the JSON, it will retain its original appearance (or remain uncolored if the input file has no colors).
+</p>
+
+<p>
+  To determine face IDs, you can use Analysis Situs interactive viewer or other CAD tools that support topological indexing. The face indices are 1-based and follow OpenCascade's TopExp face enumeration order.
+</p>
+
+<!-- [END] contents -->
+</div>
+<br/>
+<table class="footer" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td>
+    <small>&copy; Quaoar&nbsp;Studio&nbsp;LLC 2015-present &nbsp; (Yerevan, Armenia)</small> | &nbsp; <a class="footer-href" href="#top">^^^</a>  &nbsp; | &nbsp; <a href="../contact_us.html" class="footer-href">contact us</a> &nbsp; | &nbsp; <a href="https://www.youtube.com/channel/UCc0exKIoqbeOSqKoc1RnfBQ" class="icon brands fa-youtube"></a> &nbsp; | &nbsp; <a href="https://quaoar.su" class="icon brands fa-medium"></a> &nbsp; | &nbsp; <a href="https://www.linkedin.com/in/sergey-slyadnev-277496b1" class="icon brands fa-linkedin"></a>
+  </td>
+</tr>
+</table>
+
+<script>
+hljs.highlightAll();
+</script>
+
+</body>
+</html>

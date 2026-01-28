@@ -134,6 +134,7 @@
   <li class="no_bullet commit-msg-wip">[SMRU] #1126: Add compensation for countersunk and counterbored drilled holes for the sake of more precise reporting of 3208.
   <li class="no_bullet commit-msg-wip">[SMRU] Add defeaturing to bending sequence simulation.
   <li class="no_bullet commit-msg-wip">[DXF] #1143: Dangling elements show up on DXF processing when exported to SVG and glTF.
+  <li class="no_bullet commit-msg">[DXF] Add convertBrepDxfExe utility to convert BREP contour files to DXF format.
   <li class="no_bullet commit-msg-wip">[SMRU] #1146: Recognize notches in sheet metal parts.
   <li class="no_bullet commit-msg-wip">[SMRU] #1153: Folded sheet metal part with a small aligned flange is reported to be globally aligned while it is not.
   <li class="no_bullet commit-msg-wip">[SMRU] #1154: Profile with many cuts remains unrecognized.
@@ -210,10 +211,20 @@
   SMRU now supports advanced visualization of manufacturing directions (such as grinding) through glTF texture mapping. The implementation uses UV coordinates derived from the unfolded flat pattern to apply directional textures to the 3D folded geometry. Each mesh vertex is mapped from the folded state to a common UV space defined by the maximized pattern, enabling consistent texture alignment across all faces.
 </p>
 
-<div align="center"><a href="../../imgs/versions/v2026.1/1274.png"><img src="../../imgs/versions/v2026.1/1274.png" width="50%"/></a></div>
+<div align="center"><a href="../../imgs/ext/smru-uv-mapping.gif"><img src="../../imgs/ext/smru-uv-mapping.gif" width="70%"/></a></div>
 
 <p>
   This feature enables web-based visualization of manufacturing directions using standard glTF viewers without specialized CAD software. The accompanying Three.js viewer demonstrates the capability by applying directional arrow textures that automatically orient according to the UV coordinates. For detailed technical documentation, see <a href="../features_smru-gltf-uv-mapping.html">UV mapping in glTF</a>.
+</p>
+
+<h2 id="toc-details-convert-brep-dxf">Convert BREP contours to DXF</h2>
+
+<p>
+  A new utility <span class="code-inline">convertBrepDxfExe</span> has been added to convert BREP contour files to DXF format. This utility addresses a common workflow requirement: extracting specific contours (including holes) from DXF files and saving them as separate DXF files.
+</p>
+
+<p>
+  When processing DXF files with <span class="code-inline">asiDxfExe</span> or <span class="code-inline">inspectDxfExe</span>, BREP files are automatically generated for all contours, including both parts and holes. Previously, the <span class="code-inline">-explodeParts</span> flag only exported top-level parts, not nested holes. The new utility fills this gap by allowing conversion of any BREP contour file to DXF format using the asiDxfRw library. The output uses AutoCAD R14 format with proper handling of lines, arcs, circles, ellipses, and splines. For more information, see <a href="../features_convert-brep-to-dxf.html">Convert BREP contours to DXF</a>.
 </p>
 
 <h2 id="toc-details-1288">Bend segments for pure rolled parts</h2>

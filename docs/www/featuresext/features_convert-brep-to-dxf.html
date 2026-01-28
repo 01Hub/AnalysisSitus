@@ -1,0 +1,110 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+ <head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <title>Analysis Situs: convert BREP contours to DXF</title>
+  <link rel="shortcut icon" type="image/png" href="../imgs/favicon.png"/>
+  <link rel="stylesheet" type="text/css" href="../css/situ-main-style.css">
+
+  <!-- [begin] Global site tag (gtag.js) - Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-112292727-2"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'UA-112292727-2');
+  </script>
+  <!-- [end] Google Analytics -->
+
+
+  <!-- [begin] Code highlight -->
+  <link rel="stylesheet" href="../css/highlight.min.css">
+  <script src="../js/highlight.min.js"></script>
+  <!-- [end] Code highlight -->
+
+</head>
+<body>
+
+<a name="top"></a> <!-- anchor for 'back to top' link -->
+<table width="100%"><tr><td>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td align="left" class="header">
+    <span class="header-logo"><a href="../index.html" class="header-href">Analysis&nbsp;Situs</a></span>
+    &nbsp;
+    ./<a class="header-href" href="../featuresext.html">extensions</a>/convert BREP to DXF
+  </td>
+</tr>
+</table>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td class="header-menu"><a href="../get_started.html">Get started</a></td>
+  <td class="header-menu">
+    <div class="dropdown">
+      <button class="dropbtn">Features &rarr;</button>
+      <div class="dropdown-content">
+        <a href="../features.html">Open source</a>
+        <a href="../featuresext.html">Commercial</a>
+      </div>
+    </div>
+  </td>
+  <td class="header-menu"><a href="http://analysissitus.org/forum/index.php">Forum</a></td>
+  <td class="header-menu"><a href="../contact_us.html">Contact us</a></td>
+</tr>
+</table>
+</td></tr></table>
+
+<div class="content-body">
+<!-- [BEGIN] contents -->
+
+<h1>Convert BREP contours to DXF</h1>
+
+<p>
+  The <span class="code-inline">convertBrepDxfExe</span> utility converts BREP contour files to DXF format. This is useful for extracting specific contours (including holes) from DXF files that were processed by <span class="code-inline">asiDxfExe</span> or <span class="code-inline">inspectDxfExe</span>.
+</p>
+
+<pre>
+  convertBrepDxfExe &lt;input.brep&gt; &lt;output.dxf&gt;
+</pre>
+
+<p>
+  When you process a DXF file with <span class="code-inline">inspectDxfExe</span> or <span class="code-inline">asiDxfExe</span>, BREP files are automatically generated for all contours, including parts and holes. Each contour is saved as <span class="code-inline">Contour_N.brep</span> where N is the contour index. To identify which contour corresponds to a specific feature (like an arc-shaped hole), check the JSON output which lists all parts and their nested holes.
+</p>
+
+<p>
+  Once you've identified the contour you need, use <span class="code-inline">convertBrepDxfExe</span> to convert it to DXF:
+</p>
+
+<pre class="code">
+# Step 1: Process DXF file to generate BREP contours
+asiDxfExe input.dxf output.json
+
+# Step 2: Check JSON to identify which contour is your target
+# (e.g., Contour_5 is the arc hole you want to extract)
+
+# Step 3: Convert the specific contour to DXF
+convertBrepDxfExe Contour_5.brep extracted_hole.dxf
+</pre>
+
+<p>
+  The output DXF files use AutoCAD R14 format with units set to millimeters. All entities are placed on layer 0. The utility uses the asiDxfRw library to properly convert BREP geometry to DXF entities, supporting lines, arcs, circles, ellipses, and splines.
+</p>
+
+<!-- [END] contents -->
+</div>
+<br/>
+<table class="footer" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td>
+    <small>&copy; Quaoar&nbsp;Studio&nbsp;LLC 2015-present &nbsp; (Yerevan, Armenia)</small> | &nbsp; <a class="footer-href" href="#top">^^^</a>  &nbsp; | &nbsp; <a href="../contact_us.html" class="footer-href">contact us</a> &nbsp; | &nbsp; <a href="https://www.youtube.com/channel/UCc0exKIoqbeOSqKoc1RnfBQ" class="icon brands fa-youtube"></a> &nbsp; | &nbsp; <a href="https://quaoar.su" class="icon brands fa-medium"></a> &nbsp; | &nbsp; <a href="https://www.linkedin.com/in/sergey-slyadnev-277496b1" class="icon brands fa-linkedin"></a>
+  </td>
+</tr>
+</table>
+
+<script>
+hljs.highlightAll();
+</script>
+
+</body>
+</html>
