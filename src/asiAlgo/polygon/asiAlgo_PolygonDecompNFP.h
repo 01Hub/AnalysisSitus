@@ -62,7 +62,7 @@ namespace polygon
 class DecompNFP : public BaseNFP
 {
   // OCCT RTTI
-  DEFINE_STANDARD_RTTI_INLINE(DecompNFP, ActAPI_IAlgorithm)
+  DEFINE_STANDARD_RTTI_INLINE(DecompNFP, BaseNFP)
 
 public:
 

@@ -108,6 +108,8 @@
 <h1 id="toc-changelog-smru-dxf">SMRU, DXF</h1>
 
 <ul>
+  <li class="no_bullet commit-msg-wip">[SMRU] #1296: Missing grinding direction texture for the seed face of a sample sheet metal part.
+  <li class="no_bullet commit-msg-i">[SMRU] #1274: Introduce UV mapping in glTF files to encode sheet metal grinding directions.
   <li class="no_bullet commit-msg-wip">[SMRU, DXF] #1291: Possible issue with DXF complexity score (extrusion performance is non-acceptable).
   <li class="no_bullet commit-msg-wip">[SMRU] #1290: Inspector fails with segmentation fault on Linux.
   <li class="no_bullet commit-msg-wip">[SMRU] #1282: Unify hash code for mirrored parts.
@@ -195,6 +197,24 @@
     </td>
   </tr>
 </table>
+
+<h2 id="toc-details-1274">UV mapping in glTF for grinding directions</h2>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1274</td>
+</tr>
+</table>
+
+<p>
+  SMRU now supports advanced visualization of manufacturing directions (such as grinding) through glTF texture mapping. The implementation uses UV coordinates derived from the unfolded flat pattern to apply directional textures to the 3D folded geometry. Each mesh vertex is mapped from the folded state to a common UV space defined by the maximized pattern, enabling consistent texture alignment across all faces.
+</p>
+
+<div align="center"><a href="../../imgs/versions/v2026.1/1274.png"><img src="../../imgs/versions/v2026.1/1274.png" width="50%"/></a></div>
+
+<p>
+  This feature enables web-based visualization of manufacturing directions using standard glTF viewers without specialized CAD software. The accompanying Three.js viewer demonstrates the capability by applying directional arrow textures that automatically orient according to the UV coordinates. For detailed technical documentation, see <a href="../features_smru-gltf-uv-mapping.html">UV mapping in glTF</a>.
+</p>
 
 <h2 id="toc-details-1288">Bend segments for pure rolled parts</h2>
 

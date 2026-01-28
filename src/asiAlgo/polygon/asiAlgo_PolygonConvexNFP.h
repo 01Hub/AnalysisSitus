@@ -57,6 +57,9 @@ namespace polygon
 //! No-fit polygon algorithm for convex shapes.
 class ConvexNFP : public BaseNFP
 {
+  // OCCT RTTI
+  DEFINE_STANDARD_RTTI_INLINE(ConvexNFP, BaseNFP)
+
 public:
 
   //! Finds an optimal complementary part for the given one.

@@ -85,8 +85,10 @@ bool AnimateNFP::operator()(const t_ptr<geom_Polygon>& a,
     //
     for ( const auto& NFP_pole : NFP_poles )
     {
+#if defined WIN32
       if ( sleep )
         Sleep(sleep);
+#endif
 
       t_uv B_transform = NFP_pole - B->GetRefOrigin();
 
