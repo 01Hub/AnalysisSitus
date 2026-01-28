@@ -1,0 +1,151 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+ <head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <title>Analysis Situs: suppress faces</title>
+  <link rel="shortcut icon" type="image/png" href="../imgs/favicon.png"/>
+  <link rel="stylesheet" type="text/css" href="../css/situ-main-style.css">
+
+  <!-- [begin] Global site tag (gtag.js) - Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-112292727-2"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'UA-112292727-2');
+  </script>
+  <!-- [end] Google Analytics -->
+
+
+  <!-- [begin] Code highlight -->
+  <link rel="stylesheet" href="../css/highlight.min.css">
+  <script src="../js/highlight.min.js"></script>
+  <!-- [end] Code highlight -->
+
+  <!-- [begin] Pseudocode -->
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
+          integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
+          crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+        tex2jax: {
+            inlineMath: [['$','$'], ['\\(','\\)']],
+            displayMath: [['$$','$$'], ['\\[','\\]']],
+            processEscapes: true,
+            processEnvironments: true,
+        }
+    });
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pseudocode@latest/build/pseudocode.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/pseudocode@latest/build/pseudocode.min.js"></script>
+  <!-- [end] Pseudocode -->
+
+</head>
+<body>
+
+<a name="top"></a> <!-- anchor for 'back to top' link -->
+<table width="100%"><tr><td>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td align="left" class="header">
+    <span class="header-logo"><a href="../index.html" class="header-href">Analysis&nbsp;Situs</a></span>
+    &nbsp;
+    ./<a class="header-href" href="../features.html">features</a>/suppress faces
+  </td>
+</tr>
+</table>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td class="header-menu"><a href="../get_started.html">Get started</a></td>
+  <td class="header-menu">
+    <div class="dropdown">
+      <button class="dropbtn">Features &rarr;</button>
+      <div class="dropdown-content">
+        <a href="../features.html">Open source</a>
+        <a href="../featuresext.html">Commercial</a>
+      </div>
+    </div>
+  </td>
+  <td class="header-menu"><a href="http://analysissitus.org/forum/index.php">Forum</a></td>
+  <td class="header-menu"><a href="../contact_us.html">Contact us</a></td>
+</tr>
+</table>
+</td></tr></table>
+
+<div class="content-body">
+<!-- [BEGIN] contents -->
+
+<h1>Suppress faces</h1>
+
+<p>
+Analysis Situs provides several methods for removing faces from CAD models:
+</p>
+
+<table class="fancy" style="border-collapse: collapse; width: 100%; font-size: 0.9em;">
+<tr style="background-color: #f0f0f0;">
+  <th width="25%" style="padding: 12px; text-align: left; border: 1px solid #ddd;">Method</th>
+  <th width="15%" style="padding: 12px; text-align: left; border: 1px solid #ddd;">Behavior</th>
+  <th width="60%" style="padding: 12px; text-align: left; border: 1px solid #ddd;">Description</th>
+</tr>
+<tr style="background-color: #fafafa;">
+  <td style="padding: 12px; border: 1px solid #ddd; vertical-align: top;"><strong>Basic deletion</strong><br/><span class="code-inline">kill-face &lt;fid&gt;</span><br/><span class="code-inline">kill-faces &lt;fid&gt;</span></td>
+  <td style="padding: 12px; border: 1px solid #ddd; vertical-align: top;">No repair<br/>Generates gaps</td>
+  <td style="padding: 12px; border: 1px solid #ddd; vertical-align: top;">Pure topological deletion without repairing neighbors. Creates gaps and free edges. Used for low-level operations and model cleanup.<br/><pre style="padding: 10px;">kill-face 42
+kill-faces 10 20 30</pre></td>
+</tr>
+<tr style="background-color: #ffffff;">
+  <td style="padding: 12px; border: 1px solid #ddd; vertical-align: top;"><strong>Smart removal</strong><br/><span class="code-inline">kill-face &lt;fid&gt; -defeat</span></td>
+  <td style="padding: 12px; border: 1px solid #ddd; vertical-align: top;">May fail</td>
+  <td style="padding: 12px; border: 1px solid #ddd; vertical-align: top;">Stitches neighboring faces to produce a watertight model. Performs geometric reconstruction by extending and retrimming adjacent surfaces.<br/><pre style="padding: 10px;">kill-face 42 -defeat</pre></td>
+</tr>
+<tr style="background-color: #fafafa;">
+  <td style="padding: 12px; border: 1px solid #ddd; vertical-align: top;"><strong>Defeaturing</strong><br/><span class="code-inline">suppress-features [&lt;fid&gt; ...]</span></td>
+  <td style="padding: 12px; border: 1px solid #ddd; vertical-align: top;">Valid result</td>
+  <td style="padding: 12px; border: 1px solid #ddd; vertical-align: top;">Comprehensive workflow for multiple features. Analyzes dependencies and suppression order. Use <span class="code-inline">-graph</span> to visualize modification history.<br/><pre style="padding: 10px;">suppress-features 10 20 30
+suppress-features -graph</pre></td>
+</tr>
+<tr style="background-color: #ffffff;">
+  <td style="padding: 12px; border: 1px solid #ddd; vertical-align: top;"><strong>Blend suppression</strong><br/><span class="code-inline">kill-blend &lt;fid&gt;</span><br/><span class="code-inline">kill-blends-inc</span></td>
+  <td style="padding: 12px; border: 1px solid #ddd; vertical-align: top;">Valid result</td>
+  <td style="padding: 12px; border: 1px solid #ddd; vertical-align: top;">Specialized algorithms for fillets and rounds. <span class="code-inline">kill-blend</span> removes a blend chain from seed face. <span class="code-inline">kill-blends-inc</span> performs automatic incremental suppression. Based on <a href="../references.html#venkataraman-2002">[Venkataraman et al., 2002]</a>. See <a href="./features_suppress-blends.html">blend suppression</a> page.<br/><pre style="padding: 10px;">kill-blend 15
+kill-blends-inc</pre></td>
+</invoke>
+</tr>
+<tr style="background-color: #fafafa;">
+  <td style="padding: 12px; border: 1px solid #ddd; vertical-align: top;"><strong>Euler operators</strong><br/><span class="code-inline">KEF operator</span></td>
+  <td style="padding: 12px; border: 1px solid #ddd; vertical-align: top;">"Assembly language" of defeaturing</td>
+  <td style="padding: 12px; border: 1px solid #ddd; vertical-align: top;">Topology-preserving face removal. Maintains Euler-Poincar&eacute; formula without geometric reconstruction. See <a href="./features_euler-ops.html">Euler operators</a> page.</td>
+</tr>
+</table>
+
+<h2>Hard vs soft defeaturing</h2>
+
+<p>
+<strong>Soft features</strong> are topologically isolated—they don't share edges with other geometry. Removal only requires deleting faces without reconstruction (<span class="code-inline">asiAlgo_SuppressSoft</span>).
+</p>
+
+<p>
+<strong>Hard features</strong> are intertwined with neighboring geometry, sharing edges and vertices. Removal requires extending, trimming, or blending adjacent surfaces to fill gaps (<span class="code-inline">asiAlgo_SuppressHard</span>). This is much more difficult.
+</p>
+
+
+
+<!-- [END] contents -->
+</div>
+<br/>
+<table class="footer" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td>
+    <small>&copy; Quaoar&nbsp;Studio&nbsp;LLC 2015-present &nbsp; (Yerevan, Armenia)</small> | &nbsp; <a class="footer-href" href="#top">^^^</a>  &nbsp; | &nbsp; <a href="../contact_us.html" class="footer-href">contact us</a> &nbsp; | &nbsp; <a href="https://www.youtube.com/channel/UCc0exKIoqbeOSqKoc1RnfBQ" class="icon brands fa-youtube"></a> &nbsp; | &nbsp; <a href="https://quaoar.su" class="icon brands fa-medium"></a> &nbsp; | &nbsp; <a href="https://www.linkedin.com/in/sergey-slyadnev-277496b1" class="icon brands fa-linkedin"></a>
+  </td>
+</tr>
+</table>
+
+<script>
+hljs.highlightAll();
+pseudocode.renderClass("pseudocode");
+</script>
+
+</body>
+</html>

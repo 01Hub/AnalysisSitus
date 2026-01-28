@@ -1,7 +1,7 @@
 //-----------------------------------------------------------------------------
 // Created on: 28 January 2026
 //-----------------------------------------------------------------------------
-// Copyright (c) 2022-present, Sergey Slyadnev
+// Copyright (c) 2026-present, Sergey Slyadnev
 // All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
@@ -38,75 +38,56 @@
 
 //-----------------------------------------------------------------------------
 
-asiAlgo_CheckMinWidth::asiAlgo_CheckMinWidth(ActAPI_ProgressEntry progress,
+asiAlgo_CheckMinWidth::asiAlgo_CheckMinWidth(const TopoDS_Shape&  shape,
+                                             ActAPI_ProgressEntry progress,
                                              ActAPI_PlotterEntry  plotter)
 : ActAPI_IAlgorithm (progress, plotter),
+  m_shape           (shape),
   m_minWidth        (RealLast())
 {}
 
 //-----------------------------------------------------------------------------
 
-bool asiAlgo_CheckMinWidth::Perform(const TopoDS_Shape& shape,
-                                    const double        threshold)
+asiAlgo_CheckMinWidth::asiAlgo_CheckMinWidth(const Handle(asiAlgo_AAG)& aag,
+                                             ActAPI_ProgressEntry       progress,
+                                             ActAPI_PlotterEntry        plotter)
+: ActAPI_IAlgorithm (progress, plotter),
+  m_aag             (aag),
+  m_minWidth        (RealLast())
+{
+  if ( !m_aag.IsNull() )
+    m_shape = m_aag->GetMasterShape();
+}
+
+//-----------------------------------------------------------------------------
+
+bool asiAlgo_CheckMinWidth::operator()(const int    faceID,
+                                       const double threshold)
 {
   m_results.clear();
   m_minWidth = RealLast();
 
-  if ( shape.IsNull() )
+  if ( m_shape.IsNull() )
   {
     m_progress.SendLogMessage(LogErr(Normal) << "Null shape.");
     return false;
   }
 
-  // Collect all faces.
-  std::vector<TopoDS_Face> faces;
-  for ( TopExp_Explorer exp(shape, TopAbs_FACE); exp.More(); exp.Next() )
-  {
-    faces.push_back( TopoDS::Face( exp.Current() ) );
-  }
+  // TODO: Implement the UV-space raycasting algorithm.
+  // Steps:
+  // 1. Get the face by faceID
+  // 2. Find all concave edges of the face
+  // 3. Find all convex vertices at these concave edges (probe points)
+  // 4. For each probe point:
+  //    a. Transform to UV space of the face
+  //    b. Raycast across the face domain
+  //    c. Find the shortest ray
+  // 5. Construct 2D curve for the shortest ray
+  // 6. Map back to 3D and measure arc length
+  // 7. Update m_minWidth and m_results
 
-  const int numFaces = (int) faces.size();
-
-  if ( numFaces < 2 )
-  {
-    m_progress.SendLogMessage(LogWarn(Normal) << "Not enough faces for width analysis.");
-    return true;
-  }
-
-  // Check distances between all face pairs.
-  for ( int i = 0; i < numFaces - 1; ++i )
-  {
-    for ( int j = i + 1; j < numFaces; ++j )
-    {
-      BRepExtrema_DistShapeShape distTool(faces[i], faces[j]);
-
-      if ( !distTool.IsDone() )
-        continue;
-
-      const double dist = distTool.Value();
-
-      // Skip zero distances (adjacent faces).
-      if ( dist < Precision::Confusion() )
-        continue;
-
-      // Update minimum width.
-      if ( dist < m_minWidth )
-        m_minWidth = dist;
-
-      // Record violation.
-      if ( dist < threshold )
-      {
-        t_result res;
-        res.Point1   = distTool.PointOnShape1(1);
-        res.Point2   = distTool.PointOnShape2(1);
-        res.Distance = dist;
-        //
-        m_results.push_back(res);
-      }
-    }
-  }
-
-  return m_results.empty();
+  m_progress.SendLogMessage(LogWarn(Normal) << "Algorithm not yet implemented.");
+  return false;
 }
 
 //-----------------------------------------------------------------------------

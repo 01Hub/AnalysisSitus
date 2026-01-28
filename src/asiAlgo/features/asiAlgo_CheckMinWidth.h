@@ -1,7 +1,7 @@
 //-----------------------------------------------------------------------------
 // Created on: 28 January 2026
 //-----------------------------------------------------------------------------
-// Copyright (c) 2022-present, Sergey Slyadnev
+// Copyright (c) 2026-present, Sergey Slyadnev
 // All rights reserved.
 //
 // Redistribution and use in source and binary forms, with or without
@@ -33,6 +33,7 @@
 
 // asiAlgo includes
 #include <asiAlgo.h>
+#include <asiAlgo_AAG.h>
 
 // Active Data includes
 #include <ActAPI_IAlgorithm.h>
@@ -45,9 +46,32 @@
 
 //! \ingroup ASI_AFR
 //!
-//! Checks minimum material width (thickness) on a shape. This algorithm
-//! identifies regions where the material thickness falls below a specified
-//! threshold value.
+//! Measures minimum material width for faces intended to be end-milled.
+//! This algorithm analyzes both flat faces and curved faces (assuming curved
+//! faces are milled with ball-end mills) to detect narrow necks that could
+//! pose manufacturability issues.
+//!
+//! \section sec_algorithm Algorithm
+//!
+//! The algorithm operates on a face-by-face basis using the Attributed
+//! Adjacency Graph (AAG) of the CAD part:
+//!
+//! 1. **Identify candidate probe points**: For the face under analysis, locate
+//!    all concave edges (potentially problematic for milling). At these concave
+//!    edges, find all convex vertices - these are the locations where narrow
+//!    necks typically begin. Additional probe points may be added as needed.
+//!
+//! 2. **UV-space raycasting**: Transform the problem to the UV parametric space
+//!    of the face. From each candidate probe point, cast rays across the face
+//!    domain to find potential narrow passages.
+//!
+//! 3. **Minimum width computation**: Select the shortest ray found during
+//!    raycasting. Construct a 2D curve representing this ray in UV space,
+//!    map it back to 3D Euclidean space, and measure its arc length. This
+//!    length represents the minimum width at that location.
+//!
+//! The algorithm identifies critical dimensions that constrain the minimum
+//! tool diameter for end-milling operations.
 class asiAlgo_CheckMinWidth : public ActAPI_IAlgorithm
 {
   // OCCT RTTI
@@ -67,22 +91,35 @@ public:
 
 public:
 
-  //! Constructor.
+  //! Constructor accepting TopoDS_Shape.
+  //! \param[in] shape    part shape to analyze.
   //! \param[in] progress progress notifier.
   //! \param[in] plotter  imperative plotter.
   asiAlgo_EXPORT
-    asiAlgo_CheckMinWidth(ActAPI_ProgressEntry progress = nullptr,
+    asiAlgo_CheckMinWidth(const TopoDS_Shape&  shape,
+                          ActAPI_ProgressEntry progress = nullptr,
                           ActAPI_PlotterEntry  plotter  = nullptr);
+
+  //! Constructor accepting AAG.
+  //! \param[in] aag      Attributed Adjacency Graph of the part.
+  //! \param[in] progress progress notifier.
+  //! \param[in] plotter  imperative plotter.
+  asiAlgo_EXPORT
+    asiAlgo_CheckMinWidth(const Handle(asiAlgo_AAG)& aag,
+                          ActAPI_ProgressEntry       progress = nullptr,
+                          ActAPI_PlotterEntry        plotter  = nullptr);
 
 public:
 
-  //! Performs minimum width analysis on the given shape.
-  //! \param[in] shape     shape to analyze.
+  //! Functor interface for minimum width analysis on a specific face.
+  //! \param[in] faceID    face ID (1-based index) to analyze.
   //! \param[in] threshold minimum acceptable width.
   //! \return true if the check passes (no violations), false otherwise.
   asiAlgo_EXPORT bool
-    Perform(const TopoDS_Shape& shape,
-            const double        threshold);
+    operator()(const int    faceID,
+               const double threshold);
+
+public:
 
   //! \return minimum width found during analysis.
   asiAlgo_EXPORT double
@@ -94,6 +131,8 @@ public:
 
 protected:
 
+  TopoDS_Shape          m_shape;    //!< Part shape.
+  Handle(asiAlgo_AAG)   m_aag;      //!< Attributed Adjacency Graph.
   double                m_minWidth; //!< Minimum width found.
   std::vector<t_result> m_results;  //!< Analysis results.
 
