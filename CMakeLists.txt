@@ -17,6 +17,11 @@ set (ASI_DOCS         "${CMAKE_SOURCE_DIR}/docs/www" CACHE PATH "Directory with 
 # Build configurations
 set (CMAKE_CONFIGURATION_TYPES Release Debug RelWithDebInfo CACHE INTERNAL "" FORCE)
 
+# Sync AnalysisSitus and SALOME's linker flags on linux.
+if (NOT WIN32)
+  add_definitions(-D_GLIBCXX_USE_CXX11_ABI=0)
+endif()
+
 #-------------------------------------------------------------------------------
 # Prepare finding 3rd-parties
 #-------------------------------------------------------------------------------
