@@ -108,6 +108,8 @@
 <h1 id="toc-changelog-smru-dxf">SMRU, DXF</h1>
 
 <ul>
+  <li class="no_bullet commit-msg">[SMRU] #1291: Thickening of perforated sheets is too slow for production use.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1299: Bent pipes with spline elbows are not recognized.
   <li class="no_bullet commit-msg-wip">[SMRU] #1296: Missing grinding direction texture for the seed face of a sample sheet metal part.
   <li class="no_bullet commit-msg-i">[SMRU] #1274: Introduce UV mapping in glTF files to encode sheet metal grinding directions.
   <li class="no_bullet commit-msg-wip">[SMRU, DXF] #1291: Possible issue with DXF complexity score (extrusion performance is non-acceptable).
@@ -122,7 +124,7 @@
   <li class="no_bullet commit-msg-wip">[SMRU] #1152: Animation file for bending sequence simulation.
   <li class="no_bullet commit-msg-wip">[SMRU] Instability of test cases on Linux.
   <li class="no_bullet commit-msg-wip">[SMRU] CI/CD for linux builds.
-  <li class="no_bullet commit-msg-i">[SMRU] Advanced algorithm for laser-cut parts having machining features.
+  <li class="no_bullet commit-msg-started">[SMRU] #677: Advanced algorithm for laser-cut parts having machining features.
   <li class="no_bullet commit-msg-wip">[SMRU] #1060: Face IDs of the closest cutout are demanded for better DFM reporting.
   <li class="no_bullet commit-msg-wip">[SMRU] #1063: The flat pattern appeared to be messed up after unfolding.
   <li class="no_bullet commit-msg-wip">[SMRU] #1034: Compute and report the convex hull of a flat pattern.
@@ -149,6 +151,12 @@
 </ul>
 
 <h2 id="toc-details-smru-milling">Sheet metal parts with machined edges</h2>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#677</td>
+</tr>
+</table>
 
 <p>
   For the users of both CNC and SMRU development kits, there is a new feature available: recognition of machined edges (beveled cuts). The CNC recognition algorithms are employed to identify chamfers and fillets. The extracted information is injected into the baseline SMRU workflow as the following diagram explains:
@@ -241,9 +249,29 @@
 
 <div align="center"><a href="../../imgs/versions/v2026.1/1288.png"><img src="../../imgs/versions/v2026.1/1288.png" width="70%"/></a></div>
 
+<h2 id="toc-details-1291">Faster extrusion of perforated sheets</h2>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1291</td>
+</tr>
+</table>
+
+<p>
+  The <span class="code-inline">extrudeContoursExe</span> utility has been optimized for parts with many through holes. Previously, each through hole was cut from the extruded solid using Boolean subtraction, which became prohibitively slow for perforated sheets with hundreds of holes. The new implementation avoids Boolean operations for through holes entirely.
+</p>
+
+<div align="center"><a href="../../imgs/versions/v2026.1/1291.png"><img src="../../imgs/versions/v2026.1/1291.png" width="70%"/></a></div>
+
+<p>
+  For more information, see the "<a href="../features_extrude-dxf-contours.html">Extrude DXF contours</a>" documentation page.
+</p>
+
 <h1 id="toc-changelog-cnc">CNC</h1>
 
 <ul>
+  <li class="no_bullet commit-msg-wip">[CNC] #1300: Report which axis has been used to compute pointwise depths and make the algorithm report all possibilities
+  <li class="no_bullet commit-msg-wip">[CNC] #1298: Countersink subfeature is not reported for the provided compound hole.
   <li class="no_bullet commit-msg-wip">[CNC] #1295: The reported maxLength property for a flat-milled surface looks like overestimation w.r.t. the real length.
   <li class="no_bullet commit-msg-wip">[CNC] #1292: Possibly unstable results of clearance measurement.
   <li class="no_bullet commit-msg-wip">[CNC] #1284: Overlapping negative cells for a turned+milled part.

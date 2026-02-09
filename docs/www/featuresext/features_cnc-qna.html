@@ -234,6 +234,41 @@
     </div>
   </details>
 
+  <details class="faq-item" id="q9">
+    <summary>
+      <span class="faq-question-marker">9</span>
+      <span class="faq-question-text">Why are some wall faces not recognized?</span>
+      <span class="faq-question-toggle"></span>
+      <a href="#q9" class="faq-question-anchor" title="Link to this question">#</a>
+    </summary>
+    <div class="faq-answer">
+      <p>
+        Feature recognition in the CNC SDK is based on punctual manufacturability tests. Grey wall faces like the ones shown below do not get any allowed axes because they are occluded and there are no rounded walls to accommodate a tool radius. Red means "bad." If all 5 axes are red, then there is no feasible approach to a face. You can inspect the axes per face by running the <span class="code-inline">cnc-recognize-axes</span> command.
+      </p>
+      <div align="center"><a href="../imgs/ext/cnc-faq_unrecognized-walls.png"><img src="../imgs/ext/cnc-faq_unrecognized-walls.png" width="60%"/></a></div>
+    </div>
+  </details>
+
+  <details class="faq-item" id="q10">
+    <summary>
+      <span class="faq-question-marker">10</span>
+      <span class="faq-question-text">What types of faces are classified as unrecognized?</span>
+      <span class="faq-question-toggle"></span>
+      <a href="#q9" class="faq-question-anchor" title="Link to this question">#</a>
+    </summary>
+    <div class="faq-answer">
+      <p>
+        Typically, these are spline faces (if they are not detected as blends/fillets) and faces belonging to unsupported feature types, such as keyways or angled pockets.
+      </p>
+      <p>
+        For spline faces, being "unrecognized" may also indicate a potential need to 3D mill them (with a ball-nose mill), although this might require extra feasibility checks that are probably a good option for <a href="../faq.html#q5">customization</a>.
+      </p>
+      <p>
+        As for keyways, angled pockets, and similar features, we are progressively extending the recognition API, so what is not recognized today will be improved tomorrow. Your feedback will definitely help us prioritize.
+      </p>
+    </div>
+  </details>
+
 </div>
 
 <!-- [END] contents -->
