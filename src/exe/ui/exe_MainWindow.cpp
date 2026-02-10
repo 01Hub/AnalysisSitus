@@ -165,6 +165,15 @@ void exe_MainWindow::onRedo()
 
 //-----------------------------------------------------------------------------
 
+void exe_MainWindow::onDumpAutoread()
+{
+  Handle(exe_CommonFacilities) cf = exe_CommonFacilities::Instance();
+  //
+  cf->Interp->Eval("dump-autoread");
+}
+
+//-----------------------------------------------------------------------------
+
 //! Creates main (part) viewer.
 void exe_MainWindow::createPartViewer()
 {
@@ -579,6 +588,19 @@ void exe_MainWindow::createToolbar()
   connect( redoAction, SIGNAL( triggered() ), this, SLOT( onRedo() ) );
   //
   this->Toolbar.pToolbar->addAction(redoAction);
+
+  // Add separator.
+  this->Toolbar.pToolbar->addSeparator();
+
+  // Dump autoread.
+  const QIcon dumpAutoreadIcon = QIcon(":icons/asitus/asitus_save_icon_16x16.svg");
+  QAction*    dumpAutoreadAction = new QAction(dumpAutoreadIcon, tr("Dump &autoread"), this);
+  dumpAutoreadAction->setShortcut(Qt::CTRL + Qt::SHIFT + Qt::Key_S);
+  dumpAutoreadAction->setStatusTip("Dump Active Script to autoread.log");
+  //
+  connect( dumpAutoreadAction, SIGNAL( triggered() ), this, SLOT( onDumpAutoread() ) );
+  //
+  this->Toolbar.pToolbar->addAction(dumpAutoreadAction);
 
   this->Toolbar.pToolbar->setIconSize( QSize(16, 16) );
 }

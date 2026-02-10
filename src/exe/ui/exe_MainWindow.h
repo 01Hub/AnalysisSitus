@@ -73,6 +73,7 @@ protected slots:
   void onClear();
   void onUndo();
   void onRedo();
+  void onDumpAutoread();
 
 private:
 
