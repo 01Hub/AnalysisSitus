@@ -31,6 +31,9 @@
 // Own include
 #include <asiVisu_InteractorStylePick.h>
 
+// Standard includes
+#include <iostream>
+
 // VTK includes
 #include <vtkCallbackCommand.h>
 #include <vtkObjectFactory.h>
@@ -144,6 +147,14 @@ void asiVisu_InteractorStylePick::OnLeftButtonDown()
   if ( this->CurrentRenderer == nullptr )
     return;
 
+  // Check if this is a double-click
+  int repeatCount = this->Interactor->GetRepeatCount();
+  if ( repeatCount > 0 )
+  {
+    std::cout << "Double-click detected! Repeat count: " << repeatCount << std::endl;
+    this->InvokeEvent(EVENT_DOUBLE_CLICK, nullptr);
+  }
+
   m_bIsLeftButtonDown = true;
 
   m_PickedPos[0] = this->Interactor->GetEventPosition()[0];
@@ -191,6 +202,8 @@ void asiVisu_InteractorStylePick::OnLeftButtonUp()
   this->EndRotate();
   this->InvokeEvent(EVENT_ROTATION_END, nullptr);
 }
+
+//-----------------------------------------------------------------------------
 
 //! Callback for "Key Press" event.
 void asiVisu_InteractorStylePick::OnKeyPress()
