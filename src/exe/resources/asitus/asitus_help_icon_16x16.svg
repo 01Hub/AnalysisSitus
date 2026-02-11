@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="16" height="16" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+  <!-- Help/question mark icon -->
+  <!-- Question mark -->
+  <path d="M 5 5 Q 5 2 8 2 Q 11 2 11 5 Q 11 7 8 8 L 8 10.5"
+        fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- Dot -->
+  <circle cx="8" cy="13" r="1" fill="#ffffff"/>
+</svg>

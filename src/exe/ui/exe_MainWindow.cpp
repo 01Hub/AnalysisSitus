@@ -50,8 +50,12 @@
 #pragma warning(push, 0)
 #include <QApplication>
 #include <QDesktopWidget>
+#include <QDialog>
 #include <QDir>
 #include <QDockWidget>
+#include <QGridLayout>
+#include <QLabel>
+#include <QPushButton>
 #include <QTextStream>
 #include <QToolBar>
 #include <QVBoxLayout>
@@ -182,6 +186,89 @@ void exe_MainWindow::onClearConsole()
   //
   if ( cf->Console )
     cf->Console->clearAndReset();
+}
+
+//-----------------------------------------------------------------------------
+
+void exe_MainWindow::onShowShortcuts()
+{
+  QDialog dialog(this);
+  dialog.setWindowTitle("Active Script Shortcuts");
+  dialog.setMinimumWidth(500);
+
+  QVBoxLayout* mainLayout = new QVBoxLayout(&dialog);
+
+  // Set larger font for better readability on high-DPI displays
+  QFont largeFont;
+  largeFont.setPointSize(9);
+
+  // Create grid layout for shortcuts
+  QGridLayout* gridLayout = new QGridLayout();
+  gridLayout->setSpacing(12);
+  gridLayout->setColumnStretch(1, 1);
+
+  // Add shortcuts
+  int row = 0;
+
+  QLabel* lbl1 = new QLabel("<b>Enter</b>");
+  lbl1->setFont(largeFont);
+  QLabel* desc1 = new QLabel("Execute current line");
+  desc1->setFont(largeFont);
+  gridLayout->addWidget(lbl1, row, 0, Qt::AlignLeft);
+  gridLayout->addWidget(desc1, row++, 1, Qt::AlignLeft);
+
+  QLabel* lbl2 = new QLabel("<b>Shift+Enter</b>");
+  lbl2->setFont(largeFont);
+  QLabel* desc2 = new QLabel("Insert empty line after current line");
+  desc2->setFont(largeFont);
+  gridLayout->addWidget(lbl2, row, 0, Qt::AlignLeft);
+  gridLayout->addWidget(desc2, row++, 1, Qt::AlignLeft);
+
+  QLabel* lbl3 = new QLabel("<b>Ctrl+↑</b>");
+  lbl3->setFont(largeFont);
+  QLabel* desc3 = new QLabel("Zoom in");
+  desc3->setFont(largeFont);
+  gridLayout->addWidget(lbl3, row, 0, Qt::AlignLeft);
+  gridLayout->addWidget(desc3, row++, 1, Qt::AlignLeft);
+
+  QLabel* lbl4 = new QLabel("<b>Ctrl+↓</b>");
+  lbl4->setFont(largeFont);
+  QLabel* desc4 = new QLabel("Zoom out");
+  desc4->setFont(largeFont);
+  gridLayout->addWidget(lbl4, row, 0, Qt::AlignLeft);
+  gridLayout->addWidget(desc4, row++, 1, Qt::AlignLeft);
+
+  QLabel* lbl5 = new QLabel("<b>Ctrl+Space</b>");
+  lbl5->setFont(largeFont);
+  QLabel* desc5 = new QLabel("Replace \\ with /");
+  desc5->setFont(largeFont);
+  gridLayout->addWidget(lbl5, row, 0, Qt::AlignLeft);
+  gridLayout->addWidget(desc5, row++, 1, Qt::AlignLeft);
+
+  QLabel* lbl6 = new QLabel("<b>Ctrl+Shift+S</b>");
+  lbl6->setFont(largeFont);
+  QLabel* desc6 = new QLabel("Save to autoread.log");
+  desc6->setFont(largeFont);
+  gridLayout->addWidget(lbl6, row, 0, Qt::AlignLeft);
+  gridLayout->addWidget(desc6, row++, 1, Qt::AlignLeft);
+
+  mainLayout->addLayout(gridLayout);
+
+  // OK button
+  QPushButton* okButton = new QPushButton("OK");
+  okButton->setFont(largeFont);
+  okButton->setDefault(true);
+  okButton->setMinimumHeight(30);
+  connect(okButton, SIGNAL(clicked()), &dialog, SLOT(accept()));
+
+  QHBoxLayout* buttonLayout = new QHBoxLayout();
+  buttonLayout->addStretch();
+  buttonLayout->addWidget(okButton);
+  buttonLayout->addStretch();
+
+  mainLayout->addLayout(buttonLayout);
+
+  dialog.exec();
 }
 
 //-----------------------------------------------------------------------------
@@ -572,6 +659,16 @@ void exe_MainWindow::createDockWindows()
     connect(clearConsoleAction, SIGNAL(triggered()), this, SLOT(onClearConsole()));
     //
     pConsoleToolbar->addAction(clearConsoleAction);
+
+    // Shortcuts help button.
+    const QIcon helpIcon       = QIcon(":icons/asitus/asitus_help_icon_16x16.svg");
+    QAction*    shortcutsAction = new QAction(helpIcon, tr("Shortcuts"), pConsoleToolbar);
+    shortcutsAction->setStatusTip("Show keyboard shortcuts");
+    shortcutsAction->setToolTip("Show keyboard shortcuts");
+    //
+    connect(shortcutsAction, SIGNAL(triggered()), this, SLOT(onShowShortcuts()));
+    //
+    pConsoleToolbar->addAction(shortcutsAction);
     //
     pConsoleLayout->addWidget(pConsoleToolbar);
     pConsoleLayout->addWidget(Widgets.wConsole);

@@ -75,6 +75,7 @@ protected slots:
   void onRedo();
   void onDumpAutoread();
   void onClearConsole();
+  void onShowShortcuts();
 
 private:
 
