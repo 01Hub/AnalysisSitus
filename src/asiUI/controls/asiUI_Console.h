@@ -85,6 +85,9 @@ public:
   //! \param[in] command text of the command for insertion
   void addCommand(QString command);
 
+  //! Clears the console and resets it to its initial state with header and prompt.
+  void clearAndReset();
+
   //! Returns command arguments defined in help of Tcl command.
   //! \param commandTcl    [in]  the command information.
   //! \param positionAfter [out] the position in help where arguments end.
@@ -131,6 +134,9 @@ private slots:
   //! Visualizes the description for active command of the completer.
   void completerHighlighted();
 
+  //! Highlights the current line where the cursor is located.
+  void highlightCurrentLine();
+
 private:
   //! Shows the command description label.
   //! \param description [in]  the command description.
@@ -140,6 +146,12 @@ private:
 
   //! Hides description label.
   void hideCommandDescription();
+
+  //! Adds initialization text (version headers and prompt).
+  void addInitializationText();
+
+  //! Returns initialization text (version headers) as a single QString.
+  QString getInitializationText() const;
 
 protected:
 

@@ -137,28 +137,18 @@ asiUI_Console::asiUI_Console(const Handle(asiTcl_Interp)& interp,
   QObject::connect(m_pCompleter, SIGNAL(highlighted(const QString&)),
                    this,         SLOT(completerHighlighted()));
 
+  // Connect cursor position changed to current line highlighting
+  QObject::connect(this, SIGNAL(cursorPositionChanged()),
+                   this, SLOT(highlightCurrentLine()));
+
   /* =========================
    *  Add initialization text.
    * ========================= */
 
-  this->addText( QString("OpenCascade version: %1\n")
-                 .arg(OCC_VERSION_COMPLETE), false, false );
+  this->addInitializationText();
 
-  this->addText( QString("Tcl version: %1 [%2.%3.%4.%5]\n"
-                         "Type 'show-commands' to display available commands.\n***")
-                 .arg(TCL_VERSION)
-                 .arg(TCL_MAJOR_VERSION)
-                 .arg(TCL_MINOR_VERSION)
-                 .arg(TCL_RELEASE_LEVEL)
-                 .arg(TCL_RELEASE_SERIAL), false, false );
-
-  /*this->addText(READY_PROMPT, true, false);
-  this->addText( QString("set scripts-dir $env(ASI_TEST_SCRIPTS); puts ${scripts-dir}"),
-                 false, false );*/
-
-  // Add prompt
-  m_prompt = READY_PROMPT;
-  this->addText(READY_PROMPT, true, false);
+  // Highlight the current line
+  this->highlightCurrentLine();
 }
 
 //-----------------------------------------------------------------------------
@@ -186,6 +176,47 @@ QSize asiUI_Console::sizeHint() const
 void asiUI_Console::addCommand(QString command)
 {
   textCursor().insertText(command);
+}
+
+//-----------------------------------------------------------------------------
+
+void asiUI_Console::clearAndReset()
+{
+  // Wrap entire operation in a single edit block for proper undo support
+  QTextCursor cursor = this->textCursor();
+  cursor.beginEditBlock();
+
+  // Select all text and delete it
+  cursor.select(QTextCursor::Document);
+  cursor.removeSelectedText();
+
+  // Re-create the character format with monospace styling
+  // (this is lost when document is cleared)
+  QTextCharFormat cf;
+  cf.setFontFixedPitch(true);
+  cf.setFontStyleHint(QFont::Monospace);
+  cf.setFontFamily("monospace");
+
+  // Set this as the current format
+  this->setCurrentCharFormat(cf);
+
+  // Re-add initialization text with proper formatting
+  QString initText = getInitializationText();
+  cursor.insertText(initText + "\n", cf);
+
+  // Add prompt
+  m_prompt = READY_PROMPT;
+  cursor.insertText(READY_PROMPT, cf);
+
+  // End the edit block (entire operation is now one undoable action)
+  cursor.endEditBlock();
+
+  // Update the text cursor
+  this->setTextCursor(cursor);
+  this->ensureCursorVisible();
+
+  // Highlight the current line
+  this->highlightCurrentLine();
 }
 
 //-----------------------------------------------------------------------------
@@ -652,4 +683,61 @@ void asiUI_Console::hideCommandDescription()
     return;
   m_description->hide();
   m_descriptionShown = false;
+}
+
+//-----------------------------------------------------------------------------
+
+QString asiUI_Console::getInitializationText() const
+{
+  QString initText;
+
+  initText += QString("OpenCascade version: %1\n")
+              .arg(OCC_VERSION_COMPLETE);
+
+  initText += QString("Tcl version: %1 [%2.%3.%4.%5]\n"
+                      "Type 'show-commands' to display available commands.\n***")
+              .arg(TCL_VERSION)
+              .arg(TCL_MAJOR_VERSION)
+              .arg(TCL_MINOR_VERSION)
+              .arg(TCL_RELEASE_LEVEL)
+              .arg(TCL_RELEASE_SERIAL);
+
+  return initText;
+}
+
+//-----------------------------------------------------------------------------
+
+void asiUI_Console::addInitializationText()
+{
+  QString initText = getInitializationText();
+
+  // Add the header text
+  this->addText(initText, false, false);
+
+  // Add prompt
+  m_prompt = READY_PROMPT;
+  this->addText(READY_PROMPT, true, false);
+}
+
+//-----------------------------------------------------------------------------
+
+void asiUI_Console::highlightCurrentLine()
+{
+  QList<QTextEdit::ExtraSelection> extraSelections;
+
+  if ( !this->isReadOnly() )
+  {
+    QTextEdit::ExtraSelection selection;
+
+    // Set a delicate highlight color for the current line
+    QColor lineColor = QColor(50, 50, 60); // Slightly lighter than background (30,30,30)
+    selection.format.setBackground(lineColor);
+    selection.format.setProperty(QTextFormat::FullWidthSelection, true);
+    selection.cursor = this->textCursor();
+    selection.cursor.clearSelection();
+
+    extraSelections.append(selection);
+  }
+
+  this->setExtraSelections(extraSelections);
 }

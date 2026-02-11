@@ -53,6 +53,8 @@
 #include <QDir>
 #include <QDockWidget>
 #include <QTextStream>
+#include <QToolBar>
+#include <QVBoxLayout>
 #pragma warning(pop)
 
 #define EXE_LOAD_MODULE(name) \
@@ -170,6 +172,16 @@ void exe_MainWindow::onDumpAutoread()
   Handle(exe_CommonFacilities) cf = exe_CommonFacilities::Instance();
   //
   cf->Interp->Eval("dump-autoread");
+}
+
+//-----------------------------------------------------------------------------
+
+void exe_MainWindow::onClearConsole()
+{
+  Handle(exe_CommonFacilities) cf = exe_CommonFacilities::Instance();
+  //
+  if ( cf->Console )
+    cf->Console->clearAndReset();
 }
 
 //-----------------------------------------------------------------------------
@@ -533,7 +545,38 @@ void exe_MainWindow::createDockWindows()
     Widgets.wConsole = new asiUI_Console(cf->Interp, pDockLogWindow);
     cf->Console      = Widgets.wConsole;
     //
-    pDockConsoleWindow->setWidget(Widgets.wConsole);
+    // Create container with toolbar for console.
+    QWidget*     pConsoleContainer = new QWidget();
+    QVBoxLayout* pConsoleLayout    = new QVBoxLayout(pConsoleContainer);
+    QToolBar*    pConsoleToolbar   = new QToolBar();
+    //
+    pConsoleLayout->setContentsMargins(0, 0, 0, 0);
+    pConsoleLayout->setSpacing(0);
+    pConsoleToolbar->setIconSize(QSize(16, 16));
+    //
+    // Dump autoread button.
+    const QIcon dumpAutoreadIcon   = QIcon(":icons/asitus/asitus_save_icon_16x16.svg");
+    QAction*    dumpAutoreadAction = new QAction(dumpAutoreadIcon, tr("Dump &autoread"), pConsoleToolbar);
+    dumpAutoreadAction->setShortcut(Qt::CTRL + Qt::SHIFT + Qt::Key_S);
+    dumpAutoreadAction->setStatusTip("Dump Active Script to autoread.log");
+    //
+    connect(dumpAutoreadAction, SIGNAL(triggered()), this, SLOT(onDumpAutoread()));
+    //
+    pConsoleToolbar->addAction(dumpAutoreadAction);
+
+    // Clear console button.
+    const QIcon clearConsoleIcon   = QIcon(":icons/asitus/asitus_clear_console_icon_16x16.svg");
+    QAction*    clearConsoleAction = new QAction(clearConsoleIcon, tr("Clear &Console"), pConsoleToolbar);
+    clearConsoleAction->setStatusTip("Clear Active Script to initial state");
+    //
+    connect(clearConsoleAction, SIGNAL(triggered()), this, SLOT(onClearConsole()));
+    //
+    pConsoleToolbar->addAction(clearConsoleAction);
+    //
+    pConsoleLayout->addWidget(pConsoleToolbar);
+    pConsoleLayout->addWidget(Widgets.wConsole);
+    //
+    pDockConsoleWindow->setWidget(pConsoleContainer);
     //
     this->addDockWidget(Qt::BottomDockWidgetArea, pDockConsoleWindow);
   }
@@ -588,19 +631,6 @@ void exe_MainWindow::createToolbar()
   connect( redoAction, SIGNAL( triggered() ), this, SLOT( onRedo() ) );
   //
   this->Toolbar.pToolbar->addAction(redoAction);
-
-  // Add separator.
-  this->Toolbar.pToolbar->addSeparator();
-
-  // Dump autoread.
-  const QIcon dumpAutoreadIcon = QIcon(":icons/asitus/asitus_save_icon_16x16.svg");
-  QAction*    dumpAutoreadAction = new QAction(dumpAutoreadIcon, tr("Dump &autoread"), this);
-  dumpAutoreadAction->setShortcut(Qt::CTRL + Qt::SHIFT + Qt::Key_S);
-  dumpAutoreadAction->setStatusTip("Dump Active Script to autoread.log");
-  //
-  connect( dumpAutoreadAction, SIGNAL( triggered() ), this, SLOT( onDumpAutoread() ) );
-  //
-  this->Toolbar.pToolbar->addAction(dumpAutoreadAction);
 
   this->Toolbar.pToolbar->setIconSize( QSize(16, 16) );
 }
