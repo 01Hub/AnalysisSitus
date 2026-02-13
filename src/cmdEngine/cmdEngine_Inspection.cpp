@@ -51,6 +51,7 @@
 // asiAlgo includes
 #include <asiAlgo_AAGIterator.h>
 #include <asiAlgo_AttrBlendCandidate.h>
+#include <asiAlgo_AttrFaceProbe.h>
 #include <asiAlgo_BlendType.h>
 #include <asiAlgo_CheckDihedralAngle.h>
 #include <asiAlgo_CheckValidity.h>
@@ -2905,6 +2906,9 @@ int ENGINE_RecognizeBlends(const Handle(asiTcl_Interp)& interp,
   // Whether to store the recognition result.
   const bool isStore = interp->HasKeyword(argc, argv, "store");
 
+  // Whether to dump the result as JSON.
+  const bool isDump = interp->HasKeyword(argc, argv, "dump");
+
   double rDevPerc = 1.0;
   interp->GetKeyValue<double>(argc, argv, "cdev", rDevPerc);
 
@@ -3003,6 +3007,48 @@ int ENGINE_RecognizeBlends(const Handle(asiTcl_Interp)& interp,
       cmdEngine::cf->ObjectBrowser->Populate();
   }
 
+  // Dump JSON to the editor dialog.
+  if ( isDump && IsGui )
+  {
+    // Extract chains if not already done.
+    std::vector<asiAlgo_BlendChain> dumpChains;
+    //
+    recognizer.GetChains(dumpChains, rDevPerc);
+
+    std::stringstream out;
+    out << "{";
+    out << "\n  \"" << asiPropName_BlendChains << "\": [";
+    {
+      int ci = 0;
+      for ( const auto& chain : dumpChains )
+      {
+        if ( ci++ != 0 )
+          out << ",";
+
+        const asiAlgo_Feature&         fids  = chain.first;
+        const asiAlgo_BlendChainProps&  props = chain.second;
+
+        out << "\n    {";
+
+        std::string ws(6, ' ');
+        std::string nl = "\n" + ws;
+
+        out <<        nl << "\"" << asiPropName_FaceIds << "\": " << asiAlgo_Utils::Json::FromFeature(fids);
+        out << "," << nl << "\"" << asiPropName_Radius  << "\": " << props.Radius;
+        out << "," << nl << "\"" << asiPropName_Length   << "\": " << props.Length;
+        out << "," << nl << "\"" << asiPropName_CrossEdgeLength << "\": " << props.CrossEdgeLength;
+
+        out << "\n    }";
+      }
+    }
+    out << "\n  ]";
+    out << "\n}\n";
+
+    asiUI_DialogDump* pDumpDlg = new asiUI_DialogDump( "Blend Chains" );
+    pDumpDlg->Populate( out.str() );
+    pDumpDlg->show();
+  }
+
   // Dump to result.
   *interp << resIndices;
 
@@ -3073,6 +3119,36 @@ int ENGINE_RecognizeHoles(const Handle(asiTcl_Interp)& interp,
   // Highlight the detected faces.
   if ( !cmdEngine::cf.IsNull() && cmdEngine::cf->ViewerPart )
     partApi.HighlightFaces(resIndices);
+
+  // Dump JSON to the editor dialog.
+  if ( interp->HasKeyword(argc, argv, "dump") && IsGui )
+  {
+    // Split hole faces into connected components (individual holes).
+    std::vector<asiAlgo_Feature> holes;
+    G->GetConnectedComponents(resIndices, holes);
+
+    std::stringstream out;
+    out << "{";
+    out << "\n  \"" << asiPropName_Holes << "\": [";
+    {
+      int hi = 0;
+      for ( const auto& hole : holes )
+      {
+        if ( hi++ != 0 )
+          out << ",";
+
+        out << "\n    {";
+        out << "\n      \"" << asiPropName_FaceIds << "\": " << asiAlgo_Utils::Json::FromFeature(hole);
+        out << "\n    }";
+      }
+    }
+    out << "\n  ]";
+    out << "\n}\n";
+
+    asiUI_DialogDump* pDumpDlg = new asiUI_DialogDump( "Holes" );
+    pDumpDlg->Populate( out.str() );
+    pDumpDlg->show();
+  }
 
   // Dump to result.
   *interp << resIndices;
@@ -3154,6 +3230,32 @@ int ENGINE_RecognizeShafts(const Handle(asiTcl_Interp)& interp,
   // Highlight the detected faces.
   if ( !cmdEngine::cf.IsNull() && cmdEngine::cf->ViewerPart )
     partApi.HighlightFaces(resIndices);
+
+  // Dump JSON to the editor dialog.
+  if ( interp->HasKeyword(argc, argv, "dump") && IsGui )
+  {
+    std::stringstream out;
+    out << "{";
+    out << "\n  \"" << asiPropName_Shafts << "\": [";
+    {
+      int si = 0;
+      for ( const auto& shaft : shafts )
+      {
+        if ( si++ != 0 )
+          out << ",";
+
+        out << "\n    {";
+        asiAlgo_Shaft::ToJSON( shaft, 6, out );
+        out << "\n    }";
+      }
+    }
+    out << "\n  ]";
+    out << "\n}\n";
+
+    asiUI_DialogDump* pDumpDlg = new asiUI_DialogDump( "Shafts" );
+    pDumpDlg->Populate( out.str() );
+    pDumpDlg->show();
+  }
 
   // Dump to result.
   *interp << resIndices;
@@ -3252,6 +3354,42 @@ int ENGINE_RecognizeCavities(const Handle(asiTcl_Interp)& interp,
   // Highlight the detected faces.
   if ( !cmdEngine::cf.IsNull() && cmdEngine::cf->ViewerPart )
     partApi.HighlightFaces(resIndices);
+
+  // Dump JSON to the editor dialog.
+  if ( interp->HasKeyword(argc, argv, "dump") && IsGui )
+  {
+    const std::vector< std::pair<asiAlgo_Feature, asiAlgo_Feature> >&
+      cavities = recCavities.GetCavities();
+
+    std::stringstream out;
+    out << "{";
+    out << "\n  \"" << asiPropName_Cavities << "\": [";
+    {
+      int ci = 0;
+      for ( const auto& tuple : cavities )
+      {
+        if ( ci++ != 0 )
+          out << ",";
+
+        const asiAlgo_Feature& feature = tuple.first;
+        const asiAlgo_Feature& bases   = tuple.second;
+
+        std::string ws(6, ' ');
+        std::string nl = "\n" + ws;
+
+        out << "\n    {";
+        out <<        nl << "\"" << asiPropName_FaceIds << "\": " << asiAlgo_Utils::Json::FromFeature(feature);
+        out << "," << nl << "\"" << asiPropName_BaseFaceIds << "\": " << asiAlgo_Utils::Json::FromFeature(bases);
+        out << "\n    }";
+      }
+    }
+    out << "\n  ]";
+    out << "\n}\n";
+
+    asiUI_DialogDump* pDumpDlg = new asiUI_DialogDump( "Cavities" );
+    pDumpDlg->Populate( out.str() );
+    pDumpDlg->show();
+  }
 
   // Dump to result.
   *interp << resIndices;
@@ -3820,11 +3958,6 @@ int ENGINE_RecognizeBaseFaces(const Handle(asiTcl_Interp)& interp,
                               int                          argc,
                               const char**                 argv)
 {
-  if ( argc != 1 )
-  {
-    return interp->ErrorOnWrongArgs(argv[0]);
-  }
-
   // Get part.
   Handle(asiData_PartNode) partNode = cmdEngine::model->GetPartNode();
   //
@@ -3881,6 +4014,21 @@ int ENGINE_RecognizeBaseFaces(const Handle(asiTcl_Interp)& interp,
   if ( !cmdEngine::cf.IsNull() && cmdEngine::cf->ViewerPart )
     asiEngine_Part( cmdEngine::model,
                     cmdEngine::cf->ViewerPart->PrsMgr() ).HighlightFaces(resIndices);
+
+  // Dump JSON to the editor dialog.
+  if ( interp->HasKeyword(argc, argv, "dump") && IsGui )
+  {
+    std::stringstream out;
+    out << "{";
+    out << "\n  \"" << asiPropName_BaseFaces << "\": {";
+    out << "\n    \"" << asiPropName_FaceIds << "\": " << asiAlgo_Utils::Json::FromFeature(resIndices);
+    out << "\n  }";
+    out << "\n}\n";
+
+    asiUI_DialogDump* pDumpDlg = new asiUI_DialogDump( "Base Faces" );
+    pDumpDlg->Populate( out.str() );
+    pDumpDlg->show();
+  }
 
   // Dump to result.
   *interp << resIndices;
@@ -4514,6 +4662,21 @@ int ENGINE_RecognizeHull(const Handle(asiTcl_Interp)& interp,
 
       interp->GetPlotter().DRAW_SURFACE( occPlane, Color_White, "halfspace" );
     }
+  }
+
+  // Dump JSON to the editor dialog.
+  if ( interp->HasKeyword(argc, argv, "dump") && IsGui )
+  {
+    std::stringstream out;
+    out << "{";
+    out << "\n  \"" << asiPropName_ConvexHull << "\": {";
+    out << "\n    \"" << asiPropName_FaceIds << "\": " << asiAlgo_Utils::Json::FromFeature(ids);
+    out << "\n  }";
+    out << "\n}\n";
+
+    asiUI_DialogDump* pDumpDlg = new asiUI_DialogDump( "Convex Hull" );
+    pDumpDlg->Populate( out.str() );
+    pDumpDlg->show();
   }
 
   return TCL_OK;
@@ -5648,6 +5811,50 @@ int ENGINE_RecognizeProbes(const Handle(asiTcl_Interp)& interp,
   // Print out.
   interp->GetProgress().SendLogMessage(LogInfo(Normal) << "Probed faces: %1" << ids);
 
+  // Dump JSON to the editor dialog.
+  if ( interp->HasKeyword(argc, argv, "dump") && IsGui )
+  {
+    std::stringstream out;
+    out << "{";
+    out << "\n  \"" << asiPropName_Probes << "\": [";
+    {
+      int pi = 0;
+      for ( TColStd_MapIteratorOfPackedMapOfInteger it(ids); it.More(); it.Next() )
+      {
+        const int fid = it.Key();
+
+        if ( pi++ != 0 )
+          out << ",";
+
+        std::string ws(6, ' ');
+        std::string nl = "\n" + ws;
+
+        out << "\n    {";
+        out << nl << "\"" << asiPropName_FaceId << "\": " << fid;
+
+        // Retrieve the probe point from the AAG attribute.
+        Handle(asiAlgo_AttrFaceProbe)
+          probeAttr = Handle(asiAlgo_AttrFaceProbe)::DownCast(
+            aag->GetNodeAttribute( fid, asiAlgo_AttrFaceProbe::GUID() ) );
+        //
+        if ( !probeAttr.IsNull() )
+        {
+          const gp_Pnt& pt = probeAttr->GetFaceProbe();
+          out << "," << nl << "\"" << asiPropName_ProbePoint << "\": "
+              << asiAlgo_Utils::Json::FromPointAsTuple(pt);
+        }
+
+        out << "\n    }";
+      }
+    }
+    out << "\n  ]";
+    out << "\n}\n";
+
+    asiUI_DialogDump* pDumpDlg = new asiUI_DialogDump( "Probes" );
+    pDumpDlg->Populate( out.str() );
+    pDumpDlg->show();
+  }
+
   return TCL_OK;
 }
 
@@ -6013,7 +6220,7 @@ void cmdEngine::Commands_Inspection(const Handle(asiTcl_Interp)&      interp,
   //-------------------------------------------------------------------------//
   interp->AddCommand("recognize-blends",
     //
-    "recognize-blends [-radius <r>] [-fid <id>] [{-ebf | -vbf}] [-store [-cdev <perc>]]\n"
+    "recognize-blends [-radius <r>] [-fid <id>] [{-ebf | -vbf}] [-store [-cdev <perc>]] [-dump]\n"
     "\n"
     "\t Recognizes all blend faces in the active part. The optional\n"
     "\t '-fid' key allows to specify the face ID to start recognition from.\n"
@@ -6031,7 +6238,7 @@ void cmdEngine::Commands_Inspection(const Handle(asiTcl_Interp)&      interp,
   //-------------------------------------------------------------------------//
   interp->AddCommand("recognize-holes",
     //
-    "recognize-holes [-radius <r>]\n"
+    "recognize-holes [-radius <r>] [-dump]\n"
     "\t Recognizes drilled holes.",
     //
     __FILE__, group, ENGINE_RecognizeHoles);
@@ -6039,7 +6246,7 @@ void cmdEngine::Commands_Inspection(const Handle(asiTcl_Interp)&      interp,
   //-------------------------------------------------------------------------//
   interp->AddCommand("recognize-shafts",
   //
-  "recognize-shafts [-radius <r>]\n"
+  "recognize-shafts [-radius <r>] [-dump]\n"
   "\t Recognizes cylindrical shafts.",
   //
   __FILE__, group, ENGINE_RecognizeShafts);
@@ -6047,7 +6254,7 @@ void cmdEngine::Commands_Inspection(const Handle(asiTcl_Interp)&      interp,
   //-------------------------------------------------------------------------//
   interp->AddCommand("recognize-cavities",
     //
-    "recognize-cavities [-size <maxSize>]\n"
+    "recognize-cavities [-size <maxSize>] [-dump]\n"
     "\t Recognizes arbitrary cavities in the active part. If the '-size'\n"
     "\t key is passed, it allows to limit the size of a cavity feature\n"
     "\t being recognized. The size is computed simply as the max dimension of\n"
@@ -6141,7 +6348,7 @@ void cmdEngine::Commands_Inspection(const Handle(asiTcl_Interp)&      interp,
   //-------------------------------------------------------------------------//
   interp->AddCommand("recognize-base-faces",
     //
-    "recognize-base-faces\n"
+    "recognize-base-faces [-dump]\n"
     "\t Recognizes all base faces, i.e., the faces where features may exist.",
     //
     __FILE__, group, ENGINE_RecognizeBaseFaces);
@@ -6219,7 +6426,7 @@ void cmdEngine::Commands_Inspection(const Handle(asiTcl_Interp)&      interp,
   //-------------------------------------------------------------------------//
   interp->AddCommand("recognize-hull",
     //
-    "recognize-hull [-toler <tol>] [-num <numPts>] [-draw] [-rtcd]\n"
+    "recognize-hull [-toler <tol>] [-num <numPts>] [-draw] [-rtcd] [-dump]\n"
     "\t Builds convex hull of the workpiece and selects all faces lying on it.\n"
     "\t Pass tolerance with the '-toler' keyword to specify the precision of PMC\n"
     "\t over the boundary. Use the '-num' keyword to specify the number of sampling\n"
@@ -6331,7 +6538,7 @@ void cmdEngine::Commands_Inspection(const Handle(asiTcl_Interp)&      interp,
   //-------------------------------------------------------------------------//
   interp->AddCommand("recognize-probes",
     //
-    "recognize-probes [-toler <tol>] [-draw]\n"
+    "recognize-probes [-toler <tol>] [-draw] [-dump]\n"
     "\t This function takes a sample point from each CAD face. The retrieved\n"
     "\t points serve as geometric anchors for the spatial location of faces.\n"
     "\t Their coordinates are attached to the corresponding faces as AAG\n"
