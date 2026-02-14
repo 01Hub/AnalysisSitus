@@ -33,6 +33,7 @@
 
 // asiAlgo includes
 #include <asiAlgo_AAGIterator.h>
+#include <asiAlgo_AdjacencyMxEigen.h>
 #include <asiAlgo_FeatureAttrAngle.h>
 #include <asiAlgo_Timer.h>
 
@@ -43,12 +44,79 @@
 
 //-----------------------------------------------------------------------------
 
+//! Helper struct that allows keeping Eigen completely inside.
+struct asiAlgo_Isomorphism::EigenData
+{
+  asiAlgo_Isomorphism*            m_owner;                            //!< Owner object (the algorithm).
+  Eigen::MatrixXd                 m_G, m_P;                           //!< Problem and pattern matrices.
+  std::vector<Eigen::MatrixXd>    m_Ms;                               //!< Bijection matrices (found isomorphisms).
+  asiAlgo_AdjacencyMx::t_indexMap m_G_eigenMapping, m_P_eigenMapping; //!< Mappings.
+
+  //! Ctor.
+  EigenData(asiAlgo_Isomorphism* owner) : m_owner(owner) {}
+
+  //! Initializes bijection matrix `M0`.
+  //! \return the initialized matrix.
+  Eigen::MatrixXd
+    init_M0() const;
+
+  //! Checks if the passed matrix `M` encodes some solution.
+  //! Each row in the matrix `M` should contain at least one
+  //! element equal to 1.
+  //! \param[in] M bijection matrix to check.
+  //! \return true/false.
+  bool
+    solutionExists(const Eigen::MatrixXd& M) const;
+
+  //! Checks if the passed matrix `M` encodes isomorphism
+  //! of the graph `P` w.r.t. any subgraph of the problem
+  //! graph `G`.
+  //! \param[in] M bijection matrix to check.
+  //! \return true/false.
+  bool
+    isIsomorphism(const Eigen::MatrixXd& M);
+
+  //! Prunes the passed bijection candidate matrix.
+  //! \param[in,out] M the matrix to prune.
+  void
+    prune(Eigen::MatrixXd& M);
+
+  //! Recursive routine to find isomorphisms.
+  //! \param[in]     curRow   the currently processed row.
+  //! \param[in]     M        the current state of the `M` bijection matrix.
+  //! \param[in,out] usedCols the used columns.
+  void
+    recurse(const int                   curRow,
+            const Eigen::MatrixXd&      M,
+            TColStd_PackedMapOfInteger& usedCols);
+
+  //! Returns the domain image (1-based face ID) of the passed `V_P` vertex of the pattern
+  //! graph w.r.t. to the given bijection specified by the `M` matrix.
+  //!
+  //! \param[in] V_P_eigenIdx the zero-based index of a vertex in the pattern graph.
+  //! \param[in] M            the bijection matrix (isomorphism).
+  //! \return index of the `V_P` vertex in the problem graph `G`.
+  t_topoId
+    getDomainImage(const int              V_P_eigenIdx,
+                   const Eigen::MatrixXd& M) const;
+};
+
+//-----------------------------------------------------------------------------
+
 asiAlgo_Isomorphism::asiAlgo_Isomorphism(ActAPI_ProgressEntry progress,
                                          ActAPI_PlotterEntry  plotter)
 : ActAPI_IAlgorithm(progress, plotter)
 {
   m_iNumTests = 0;
   m_iModes    = Mode_MatchCardinals;
+  m_eigenData = new EigenData(this);
+}
+
+//-----------------------------------------------------------------------------
+
+asiAlgo_Isomorphism::~asiAlgo_Isomorphism()
+{
+  delete m_eigenData;
 }
 
 //-----------------------------------------------------------------------------
@@ -130,7 +198,7 @@ bool asiAlgo_Isomorphism::Perform(const Handle(asiAlgo_AAG)& P_aag)
   this->fillFacesInfo(m_P_aag, m_faceInfo_P);
 
   // Clean up the results.
-  m_Ms.clear();
+  m_eigenData->m_Ms.clear();
 
   // Reset the number of tests.
   m_iNumTests = 0;
@@ -141,8 +209,8 @@ bool asiAlgo_Isomorphism::Perform(const Handle(asiAlgo_AAG)& P_aag)
 #endif
 
   // Convert to Eigen matrices. The mappings between the indices are preserved in the member-field maps.
-  m_P = m_P_aag->GetNeighborhood().AsEigenMx(m_P_eigenMapping);
-  m_G = m_G_aag->GetNeighborhood().AsEigenMx(m_G_eigenMapping);
+  m_eigenData->m_P = asiAlgo_AdjMxToEigen(m_P_aag->GetNeighborhood(), m_eigenData->m_P_eigenMapping);
+  m_eigenData->m_G = asiAlgo_AdjMxToEigen(m_G_aag->GetNeighborhood(), m_eigenData->m_G_eigenMapping);
 
   // Convert to standard matrices. The mappings between the indices are preserved in the member-field maps.
   m_P_std = m_P_aag->GetNeighborhood().AsStandard(m_P_stdMapping);
@@ -157,7 +225,7 @@ bool asiAlgo_Isomorphism::Perform(const Handle(asiAlgo_AAG)& P_aag)
 #endif
 
   // Initial bijection.
-  Eigen::MatrixXd M0 = this->init_M0();
+  Eigen::MatrixXd M0 = m_eigenData->init_M0();
 
 #if defined COUT_DEBUG
   TIMER_FINISH
@@ -178,11 +246,11 @@ bool asiAlgo_Isomorphism::Perform(const Handle(asiAlgo_AAG)& P_aag)
 
   // Find isomorphisms recursively.
   TColStd_PackedMapOfInteger usedCols;
-  this->recurse(0, M0, usedCols);
+  m_eigenData->recurse(0, M0, usedCols);
 
 #if defined COUT_DEBUG
   std::cout << "Num. of conducted tests for isomorphism: " << m_iNumTests << std::endl;
-  std::cout << "Num. of found isomorphisms: " << m_Ms.size() << std::endl;
+  std::cout << "Num. of found isomorphisms: " << m_eigenData->m_Ms.size() << std::endl;
 
   TIMER_FINISH
   TIMER_COUT_RESULT_MSG("Find isomorphisms recursively")
@@ -204,10 +272,9 @@ bool asiAlgo_Isomorphism::Perform(const Handle(asiAlgo_AAG)& P_aag)
 
 //-----------------------------------------------------------------------------
 
-const std::vector<Eigen::MatrixXd>&
-  asiAlgo_Isomorphism::GetIsomorphisms() const
+int asiAlgo_Isomorphism::GetNumIsomorphisms() const
 {
-  return m_Ms;
+  return int( m_eigenData->m_Ms.size() );
 }
 
 //-----------------------------------------------------------------------------
@@ -232,25 +299,29 @@ TColStd_PackedMapOfInteger asiAlgo_Isomorphism::GetAllFeatures() const
 
 //-----------------------------------------------------------------------------
 
-int
-  asiAlgo_Isomorphism::GetDomainImage(const int              V_P,
-                                      const Eigen::MatrixXd& M) const
-{
-  return this->getDomainImage(m_P_eigenMapping.Find2(V_P), M);
-}
-
-//-----------------------------------------------------------------------------
-
 void
   asiAlgo_Isomorphism::GetDomainImages(const int                   V_P,
                                        TColStd_PackedMapOfInteger& images) const
 {
   // Loop over the found isomorphisms.
-  for ( const auto& M : m_Ms )
+  for ( const auto& M : m_eigenData->m_Ms )
   {
-    const t_topoId im = this->getDomainImage(m_P_eigenMapping.Find2(V_P), M);
+    const t_topoId im = m_eigenData->getDomainImage(m_eigenData->m_P_eigenMapping.Find2(V_P), M);
     images.Add(im);
   }
+}
+
+//-----------------------------------------------------------------------------
+
+int asiAlgo_Isomorphism::GetDomainImageFromFirst(const int V_P) const
+{
+  // Check if there are any isomorphisms.
+  if ( m_eigenData->m_Ms.empty() )
+    return 0;
+
+  // Get the image from the first isomorphism.
+  const int V_P_eigenIdx = m_eigenData->m_P_eigenMapping.Find2(V_P);
+  return m_eigenData->getDomainImage(V_P_eigenIdx, m_eigenData->m_Ms[0]);
 }
 
 //-----------------------------------------------------------------------------
@@ -300,36 +371,11 @@ void asiAlgo_Isomorphism::fillFacesInfo(const Handle(asiAlgo_AAG)&            aa
 
 //-----------------------------------------------------------------------------
 
-Eigen::MatrixXd asiAlgo_Isomorphism::init_M0() const
-{
-  const int nRows = m_P_aag->GetNumberOfNodes();
-  const int nCols = m_G_aag->GetNumberOfNodes();
-
-  Eigen::MatrixXd M0(nRows, nCols);
-
-  // Iterate rows of P.
-  for ( int idx_P = 0; idx_P < nRows; ++idx_P )
-  {
-    // Iterate rows of G.
-    for ( int idx_G = 0; idx_G < nCols; ++idx_G )
-    {
-      if ( this->areMatching(idx_P, idx_G) )
-        M0(idx_P, idx_G) = 1;
-      else
-        M0(idx_P, idx_G) = 0;
-    }
-  }
-
-  return M0;
-}
-
-//-----------------------------------------------------------------------------
-
 bool asiAlgo_Isomorphism::areMatching(const int V_P_eigenIdx,
                                       const int V_G_eigenIdx) const
 {
-  const t_topoId V_P = m_P_eigenMapping.Find1(V_P_eigenIdx);
-  const t_topoId V_G = m_G_eigenMapping.Find1(V_G_eigenIdx);
+  const t_topoId V_P = m_eigenData->m_P_eigenMapping.Find1(V_P_eigenIdx);
+  const t_topoId V_G = m_eigenData->m_G_eigenMapping.Find1(V_G_eigenIdx);
 
   const t_faceInfo& info_G = m_faceInfo_G(V_G);
   const t_faceInfo& info_P = m_faceInfo_P(V_P);
@@ -442,7 +488,32 @@ bool asiAlgo_Isomorphism::areMatching(const int V_P_eigenIdx,
 
 //-----------------------------------------------------------------------------
 
-bool asiAlgo_Isomorphism::solutionExists(const Eigen::MatrixXd& M) const
+Eigen::MatrixXd asiAlgo_Isomorphism::EigenData::init_M0() const
+{
+  const int nRows = m_owner->m_P_aag->GetNumberOfNodes();
+  const int nCols = m_owner->m_G_aag->GetNumberOfNodes();
+
+  Eigen::MatrixXd M0(nRows, nCols);
+
+  // Iterate rows of P.
+  for ( int idx_P = 0; idx_P < nRows; ++idx_P )
+  {
+    // Iterate rows of G.
+    for ( int idx_G = 0; idx_G < nCols; ++idx_G )
+    {
+      if ( m_owner->areMatching(idx_P, idx_G) )
+        M0(idx_P, idx_G) = 1;
+      else
+        M0(idx_P, idx_G) = 0;
+    }
+  }
+
+  return M0;
+}
+
+//-----------------------------------------------------------------------------
+
+bool asiAlgo_Isomorphism::EigenData::solutionExists(const Eigen::MatrixXd& M) const
 {
   for ( int r = 0; r < M.rows(); ++r )
   {
@@ -465,9 +536,9 @@ bool asiAlgo_Isomorphism::solutionExists(const Eigen::MatrixXd& M) const
 
 //-----------------------------------------------------------------------------
 
-bool asiAlgo_Isomorphism::isIsomorphism(const Eigen::MatrixXd& M)
+bool asiAlgo_Isomorphism::EigenData::isIsomorphism(const Eigen::MatrixXd& M)
 {
-  m_iNumTests++;
+  m_owner->m_iNumTests++;
 
   Eigen::MatrixXd MG = M*(M*m_G).transpose();
 
@@ -476,18 +547,18 @@ bool asiAlgo_Isomorphism::isIsomorphism(const Eigen::MatrixXd& M)
 
 //-----------------------------------------------------------------------------
 
-void asiAlgo_Isomorphism::prune(Eigen::MatrixXd& M)
+void asiAlgo_Isomorphism::EigenData::prune(Eigen::MatrixXd& M)
 {
   // The order of iteration does matter. Simply swapping the following
   // two loops (so that to iterate columns first, instead of rows like
   // it is now) may slow down runtime twice for some cases.
   for ( int r = 0; r < M.rows(); ++r ) // P graph.
   {
-    const std::vector<int>& neighbors_P = m_P_std[r];
+    const std::vector<int>& neighbors_P = m_owner->m_P_std[r];
 
     for ( int c = 0; c < M.cols(); ++c ) // G graph.
     {
-      const std::vector<int>& neighbors_G = m_G_std[c];
+      const std::vector<int>& neighbors_G = m_owner->m_G_std[c];
 
       if ( M(r, c) == 1 )
       {
@@ -530,9 +601,9 @@ void asiAlgo_Isomorphism::prune(Eigen::MatrixXd& M)
 
 //-----------------------------------------------------------------------------
 
-void asiAlgo_Isomorphism::recurse(const int                   curRow,
-                                  const Eigen::MatrixXd&      M,
-                                  TColStd_PackedMapOfInteger& usedCols)
+void asiAlgo_Isomorphism::EigenData::recurse(const int                   curRow,
+                                             const Eigen::MatrixXd&      M,
+                                             TColStd_PackedMapOfInteger& usedCols)
 {
   // Check the stopping criterion.
   const int numRows = int( M.rows() );
@@ -544,26 +615,19 @@ void asiAlgo_Isomorphism::recurse(const int                   curRow,
     {
       std::stringstream buff;
       buff << M;
-      m_progress.SendLogMessage( LogInfo(Normal) << "Checking isomorphism for M:\n%1"
+      m_owner->m_progress.SendLogMessage( LogInfo(Normal) << "Checking isomorphism for M:\n%1"
                                                   << buff.str() );
     }
 #endif
 
-    // Dump M.
-    /*{
-      std::stringstream buff;
-      buff << M;
-      std::cout << "M: " << buff.str();
-    }*/
-
-    const bool isIsomorphism = this->isIsomorphism(M);
+    const bool iso = this->isIsomorphism(M);
 
 #if defined COUT_DEBUG
-    m_progress.SendLogMessage( LogInfo(Normal) << "Isomorphism: %1."
-                                               << isIsomorphism );
+    m_owner->m_progress.SendLogMessage( LogInfo(Normal) << "Isomorphism: %1."
+                                               << iso );
 #endif
 
-    if ( isIsomorphism )
+    if ( iso )
     {
       m_Ms.push_back(M);
     }
@@ -625,8 +689,8 @@ void asiAlgo_Isomorphism::recurse(const int                   curRow,
 
 //-----------------------------------------------------------------------------
 
-t_topoId asiAlgo_Isomorphism::getDomainImage(const int              V_P_eigenIdx,
-                                             const Eigen::MatrixXd& M) const
+t_topoId asiAlgo_Isomorphism::EigenData::getDomainImage(const int              V_P_eigenIdx,
+                                                        const Eigen::MatrixXd& M) const
 {
   const int numCols = int( M.cols() );
   for ( int c = 0; c < numCols; ++c )
@@ -643,7 +707,7 @@ t_topoId asiAlgo_Isomorphism::getDomainImage(const int              V_P_eigenIdx
 void asiAlgo_Isomorphism::collectFeatures()
 {
   // Loop over the found isomorphisms.
-  for ( size_t i = 0; i < m_Ms.size(); ++i )
+  for ( size_t i = 0; i < m_eigenData->m_Ms.size(); ++i )
   {
     bool isConfirmed = true;
 
@@ -662,8 +726,8 @@ void asiAlgo_Isomorphism::collectFeatures()
       const Handle(asiAlgo_FeatureAttrAngle)
         P_angleAttr = Handle(asiAlgo_FeatureAttrAngle)::DownCast(P_arcAttrSet.AngleAttr);
 
-      const t_topoId imF1 = this->getDomainImage(m_P_eigenMapping.Find2(P_arc.F1), m_Ms[i]);
-      const t_topoId imF2 = this->getDomainImage(m_P_eigenMapping.Find2(P_arc.F2), m_Ms[i]);
+      const t_topoId imF1 = m_eigenData->getDomainImage(m_eigenData->m_P_eigenMapping.Find2(P_arc.F1), m_eigenData->m_Ms[i]);
+      const t_topoId imF2 = m_eigenData->getDomainImage(m_eigenData->m_P_eigenMapping.Find2(P_arc.F2), m_eigenData->m_Ms[i]);
 
       candidates.Add(imF1);
       candidates.Add(imF2);
@@ -689,7 +753,7 @@ void asiAlgo_Isomorphism::collectFeatures()
       Handle(asiAlgo_FeatureAttrAngle)
         P_angleAttr = m_P_aag->ATTR_NODE<asiAlgo_FeatureAttrAngle>(1);
 
-      const t_topoId imF = this->getDomainImage(m_P_eigenMapping.Find2(1), m_Ms[i]);
+      const t_topoId imF = m_eigenData->getDomainImage(m_eigenData->m_P_eigenMapping.Find2(1), m_eigenData->m_Ms[i]);
 
       candidates.Add(imF);
 

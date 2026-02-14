@@ -30,6 +30,7 @@
 
 // Own include
 #include <asiAlgo_AdjacencyMx.h>
+#include <asiAlgo_AdjacencyMxEigen.h>
 
 // asiAlgo includes
 #include <asiAlgo_Utils.h>
@@ -61,10 +62,11 @@ void asiAlgo_AdjacencyMx::Dump(Standard_OStream& out) const
 //-----------------------------------------------------------------------------
 
 Eigen::MatrixXd
-  asiAlgo_AdjacencyMx::AsEigenMx(t_indexMap& idxMap) const
+  asiAlgo_AdjMxToEigen(const asiAlgo_AdjacencyMx&       mx,
+                       asiAlgo_AdjacencyMx::t_indexMap& idxMap)
 {
   // Get dimensions.
-  const int nbRows = this->mx.Extent();
+  const int nbRows = mx.mx.Extent();
   int       nbCols = nbRows;
 
   // Allocate Eigen matrix and initialize it with zeroes as no
@@ -77,7 +79,7 @@ Eigen::MatrixXd
 
   // Fill mapping.
   auto eigenRowIdx = 0;
-  for ( t_mx::Iterator rowIt(this->mx); rowIt.More(); rowIt.Next(), ++eigenRowIdx )
+  for ( asiAlgo_AdjacencyMx::t_mx::Iterator rowIt(mx.mx); rowIt.More(); rowIt.Next(), ++eigenRowIdx )
   {
     const t_topoId rowFaceId = rowIt.Key();
 
@@ -87,7 +89,7 @@ Eigen::MatrixXd
 
   // Populate the matrix.
   eigenRowIdx = 0;
-  for ( t_mx::Iterator rowIt(this->mx); rowIt.More(); rowIt.Next(), ++eigenRowIdx )
+  for ( asiAlgo_AdjacencyMx::t_mx::Iterator rowIt(mx.mx); rowIt.More(); rowIt.Next(), ++eigenRowIdx )
   {
     const TColStd_PackedMapOfInteger& row = rowIt.Value();
 

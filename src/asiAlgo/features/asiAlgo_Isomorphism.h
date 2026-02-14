@@ -64,6 +64,10 @@ public:
     asiAlgo_Isomorphism(ActAPI_ProgressEntry progress = nullptr,
                         ActAPI_PlotterEntry  plotter  = nullptr);
 
+  //! Dtor.
+  asiAlgo_EXPORT
+    ~asiAlgo_Isomorphism();
+
 public:
 
   //! Makes the algorithm to match the geometric props of the
@@ -107,13 +111,12 @@ public:
   //! Solves isomorphism problem for the pattern graph `P`.
   //! \param[in] P_aag subgraph to check.
   //! \return true in case of success, false -- otherwise.
-  //! \sa GetIsomorphisms() method for accessing the results.
   asiAlgo_EXPORT bool
     Perform(const Handle(asiAlgo_AAG)& P_aag);
 
-  //! \return found isomorphisms.
-  asiAlgo_EXPORT const std::vector<Eigen::MatrixXd>&
-    GetIsomorphisms() const;
+  //! \return number of found isomorphisms.
+  asiAlgo_EXPORT int
+    GetNumIsomorphisms() const;
 
   //! \return found features.
   asiAlgo_EXPORT const std::vector<TColStd_PackedMapOfInteger>&
@@ -123,16 +126,6 @@ public:
   asiAlgo_EXPORT asiAlgo_Feature
     GetAllFeatures() const;
 
-  //! Returns the domain image (1-based face ID) of the passed `V_P`
-  //! vertex of the pattern graph for the given solution matrix.
-  //!
-  //! \param[in] V_P the 1-based index of a vertex in the pattern graph.
-  //! \param[in] M   the solution matrix.
-  //! \return the image ID in the problem graoh.
-  asiAlgo_EXPORT int
-    GetDomainImage(const int              V_P,
-                   const Eigen::MatrixXd& M) const;
-
   //! Returns the domain images (1-based face IDs) of the passed `V_P`
   //! vertex of the pattern graph.
   //!
@@ -141,6 +134,14 @@ public:
   asiAlgo_EXPORT void
     GetDomainImages(const int                   V_P,
                     TColStd_PackedMapOfInteger& images) const;
+
+  //! Returns the domain image (1-based face ID) from the FIRST found isomorphism.
+  //! This is useful when you need a consistent mapping from a single isomorphism.
+  //!
+  //! \param[in] V_P the 1-based index of a vertex in the pattern graph.
+  //! \return the image ID in the problem graph, or 0 if no isomorphisms exist.
+  asiAlgo_EXPORT int
+    GetDomainImageFromFirst(const int V_P) const;
 
 protected:
 
@@ -156,16 +157,13 @@ protected:
     {}
   };
 
+  struct EigenData;
+
 protected:
 
   asiAlgo_EXPORT void
     fillFacesInfo(const Handle(asiAlgo_AAG)&                 aag,
                   NCollection_DataMap<t_topoId, t_faceInfo>& map);
-
-  //! Initializes bijection matrix `M0`.
-  //! \return the initialized matrix.
-  asiAlgo_EXPORT Eigen::MatrixXd
-    init_M0() const;
 
   //! Checks if the given vertices of graphs `P` and `G` are matching, i.e.,
   //! if we can put 1 in the corresponding element of the bijection matrix `M`.
@@ -176,46 +174,6 @@ protected:
   asiAlgo_EXPORT bool
     areMatching(const int V_P_eigenIdx,
                 const int V_G_eigenIdx) const;
-
-  //! Checks if the passed matrix `M` encodes some solution.
-  //! Each row in the matrix `M` should contain at least one
-  //! element equal to 1.
-  //! \param[in] M bijection matrix to check.
-  //! \return true/false.
-  asiAlgo_EXPORT bool
-    solutionExists(const Eigen::MatrixXd& M) const;
-
-  //! Checks if the passed matrix `M` encodes isomorphism
-  //! of the graph `P` w.r.t. any subgraph of the problem
-  //! graph `G`.
-  //! \param[in] M bijection matrix to check.
-  //! \return true/false.
-  asiAlgo_EXPORT bool
-    isIsomorphism(const Eigen::MatrixXd& M);
-
-  //! Prunes the passed bijection candidate matrix.
-  //! \param[in,out] M the matrix to prune.
-  asiAlgo_EXPORT void
-    prune(Eigen::MatrixXd& M);
-
-  //! Recursive routine to find isomorphisms.
-  //! \param[in]     curRow   currently processed row.
-  //! \param[in]     M        current state of the `M` bijection matrix.
-  //! \param[in,out] usedCols used columns.
-  asiAlgo_EXPORT void
-    recurse(const int                   curRow,
-            const Eigen::MatrixXd&      M,
-            TColStd_PackedMapOfInteger& usedCols);
-
-  //! Returns the domain image (1-based face ID) of the passed `V_P` vertex of the pattern
-  //! graph w.r.t. to the given bijection specified by the `M` matrix.
-  //!
-  //! \param[in] V_P_eigenIdx zero-based index of a vertex in the pattern graph.
-  //! \param[in] M            bijection matrix (isomorphism).
-  //! \return index of the `V_P` vertex in the problem graph `G`.
-  asiAlgo_EXPORT t_topoId
-    getDomainImage(const int              V_P_eigenIdx,
-                   const Eigen::MatrixXd& M) const;
 
   //! Filters out all collected isomorphisms to reduce them
   //! to the real features. This method checks the arc attributes
@@ -232,20 +190,11 @@ protected:
   //! Adjacency matrices driven by standard C++ collections.
   asiAlgo_AdjacencyMx::t_std_mx m_G_std, m_P_std;
 
-  //! Eigen versions of the adjacency matrices.
-  Eigen::MatrixXd m_G, m_P;
-
-  //! Mappings between the domain and the Eigen versions of adjacency matrices.
-  asiAlgo_AdjacencyMx::t_indexMap m_G_eigenMapping, m_P_eigenMapping;
-
   //! Mappings between the domain and the C++ standard versions of adjacency matrices.
   asiAlgo_AdjacencyMx::t_indexMap m_G_stdMapping, m_P_stdMapping;
 
   //! Face info.
   NCollection_DataMap<t_topoId, t_faceInfo> m_faceInfo_G, m_faceInfo_P;
-
-  //! Found isomorphisms.
-  std::vector<Eigen::MatrixXd> m_Ms;
 
   //! Found features.
   std::vector<TColStd_PackedMapOfInteger> m_features;
@@ -255,6 +204,9 @@ protected:
 
   //! Matching modes.
   int m_iModes;
+
+  //! Eigen-dependent data (pimpl).
+  EigenData* m_eigenData;
 
 };
 

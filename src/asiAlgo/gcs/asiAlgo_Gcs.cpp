@@ -48,12 +48,31 @@
 
 #include <algorithm>
 #include <cfloat>
+#include <functional>
 #include <future>
 #include <iostream>
 #include <limits>
 
 #include "asiAlgo_Gcs.h"
 #include "asiAlgo_GcsGpEq.h"
+#include "asiAlgo_GcsSubSystem.h"
+
+// Eigen includes
+#pragma warning(push, 0)
+#pragma warning(disable : 4702 4701)
+#include <Eigen/QR>
+#pragma warning(default : 4702 4701)
+#pragma warning(pop)
+
+#define EIGEN_VERSION                                                                              \
+    (EIGEN_WORLD_VERSION * 10000 + EIGEN_MAJOR_VERSION * 100 + EIGEN_MINOR_VERSION)
+
+#if EIGEN_VERSION >= 30202
+#define EIGEN_SPARSEQR_COMPATIBLE
+#pragma warning(push, 0)
+#include <Eigen/Sparse>
+#pragma warning(pop)
+#endif
 
 // NOTE: In CMakeList.txt -DEIGEN_NO_DEBUG is set (it does not work with a define here), to solve
 // this: this is needed to fix this SparseQR crash
@@ -4909,26 +4928,101 @@ void System::undoSolution()
     resetToReference();
 }
 
-void System::makeReducedJacobian(Eigen::MatrixXd& J,
-                                 std::map<int, int>& jacobianconstraintmap,
-                                 gcs::VEC_pD& pdiagnoselist,
-                                 std::map<int, int>& tagmultiplicity)
+struct GcsDiagHelper
+{
+    static void makeReducedJacobian(System& sys,
+                                    Eigen::MatrixXd& J,
+                                    std::map<int, int>& jacobianconstraintmap,
+                                    gcs::VEC_pD& pdiagnoselist,
+                                    std::map<int, int>& tagmultiplicity);
+
+    static void makeDenseQRDecomposition(System& sys,
+                                         const Eigen::MatrixXd& J,
+                                         const std::map<int, int>& jacobianconstraintmap,
+                                         Eigen::FullPivHouseholderQR<Eigen::MatrixXd>& qrJT,
+                                         int& rank,
+                                         Eigen::MatrixXd& R,
+                                         bool transposeJ = true,
+                                         bool silent = false);
+
+#ifdef EIGEN_SPARSEQR_COMPATIBLE
+    static void makeSparseQRDecomposition(
+        System& sys,
+        const Eigen::MatrixXd& J,
+        const std::map<int, int>& jacobianconstraintmap,
+        Eigen::SparseQR<Eigen::SparseMatrix<double>, Eigen::COLAMDOrdering<int>>& SqrJT,
+        int& rank,
+        Eigen::MatrixXd& R,
+        bool transposeJ = true,
+        bool silent = false);
+#endif
+
+    static void identifyDependentParametersDenseQR(System& sys,
+                                                   const Eigen::MatrixXd& J,
+                                                   const std::map<int, int>& jacobianconstraintmap,
+                                                   const gcs::VEC_pD& pdiagnoselist,
+                                                   bool silent = false);
+
+#ifdef EIGEN_SPARSEQR_COMPATIBLE
+    static void identifyDependentParametersSparseQR(System& sys,
+                                                    const Eigen::MatrixXd& J,
+                                                    const std::map<int, int>& jacobianconstraintmap,
+                                                    const gcs::VEC_pD& pdiagnoselist,
+                                                    bool silent = false);
+#endif
+
+    template<typename T>
+    static void identifyDependentParameters(System& sys,
+                                            T& qrJ,
+                                            Eigen::MatrixXd& Rparams,
+                                            int rank,
+                                            const gcs::VEC_pD& pdiagnoselist,
+                                            bool silent = false);
+
+    static void identifyDependentGeometryParametersInTransposedJacobianDenseQRDecomposition(
+        System& sys,
+        const Eigen::FullPivHouseholderQR<Eigen::MatrixXd>& qrJT,
+        const gcs::VEC_pD& pdiagnoselist,
+        int paramsNum,
+        int rank);
+
+    static void eliminateNonZerosOverPivotInUpperTriangularMatrix(Eigen::MatrixXd& R, int rank);
+
+    template<typename T>
+    static void identifyConflictingRedundantConstraints(
+        System& sys,
+        Algorithm alg,
+        const T& qrJT,
+        const std::map<int, int>& jacobianconstraintmap,
+        const std::map<int, int>& tagmultiplicity,
+        gcs::VEC_pD& pdiagnoselist,
+        Eigen::MatrixXd& R,
+        int constrNum,
+        int rank,
+        int& nonredundantconstrNum);
+};
+
+void GcsDiagHelper::makeReducedJacobian(System& sys,
+                                         Eigen::MatrixXd& J,
+                                         std::map<int, int>& jacobianconstraintmap,
+                                         gcs::VEC_pD& pdiagnoselist,
+                                         std::map<int, int>& tagmultiplicity)
 {
     // construct specific parameter list for diagonose ignoring driven constraint parameters
-    for (int j = 0; j < int(plist.size()); j++) {
-        auto result1 = std::find(std::begin(pdrivenlist), std::end(pdrivenlist), plist[j]);
+    for (int j = 0; j < int(sys.plist.size()); j++) {
+        auto result1 = std::find(std::begin(sys.pdrivenlist), std::end(sys.pdrivenlist), sys.plist[j]);
 
-        if (result1 == std::end(pdrivenlist)) {
-            pdiagnoselist.push_back(plist[j]);
+        if (result1 == std::end(sys.pdrivenlist)) {
+            pdiagnoselist.push_back(sys.plist[j]);
         }
     }
 
 
-    J = Eigen::MatrixXd::Zero(clist.size(), pdiagnoselist.size());
+    J = Eigen::MatrixXd::Zero(sys.clist.size(), pdiagnoselist.size());
 
     int jacobianconstraintcount = 0;
     int allcount = 0;
-    for (std::vector<Constraint*>::iterator constr = clist.begin(); constr != clist.end();
+    for (std::vector<Constraint*>::iterator constr = sys.clist.begin(); constr != sys.clist.end();
          ++constr) {
         (*constr)->revertParams();
         ++allcount;
@@ -5022,7 +5116,7 @@ int System::diagnose(Algorithm alg)
     std::map<int, int> tagmultiplicity;
 
 
-    makeReducedJacobian(J, jacobianconstraintmap, pdiagnoselist, tagmultiplicity);
+    GcsDiagHelper::makeReducedJacobian(*this, J, jacobianconstraintmap, pdiagnoselist, tagmultiplicity);
 
     // this function will exit with a diagnosis and, unless overridden by functions below, with full
     // DoFs
@@ -5105,16 +5199,16 @@ int System::diagnose(Algorithm alg)
             // the launch policy is set to std::launch::deferred policy, as it is not thread-safe to
             // use them in both at the same time.
             //
-            // identifyDependentParametersDenseQR(J, jacobianconstraintmap, pdiagnoselist, true)
+            // GcsDiagHelper::identifyDependentParametersDenseQR(*this, J, jacobianconstraintmap, pdiagnoselist, true)
             //
-            auto fut = std::async(&System::identifyDependentParametersDenseQR,
-                                  this,
+            auto fut = std::async(&GcsDiagHelper::identifyDependentParametersDenseQR,
+                                  std::ref(*this),
                                   J,
                                   jacobianconstraintmap,
                                   pdiagnoselist,
                                   true);
 
-            makeDenseQRDecomposition(J, jacobianconstraintmap, qrJT, rank, R);
+            GcsDiagHelper::makeDenseQRDecomposition(*this, J, jacobianconstraintmap, qrJT, rank, R);
 
             int paramsNum = qrJT.rows();
             int constrNum = qrJT.cols();
@@ -5132,15 +5226,16 @@ int System::diagnose(Algorithm alg)
             // Detecting conflicting or redundant constraints
             if (constrNum > rank) {  // conflicting or redundant constraints
                 int nonredundantconstrNum;
-                identifyConflictingRedundantConstraints(alg,
-                                                        qrJT,
-                                                        jacobianconstraintmap,
-                                                        tagmultiplicity,
-                                                        pdiagnoselist,
-                                                        R,
-                                                        constrNum,
-                                                        rank,
-                                                        nonredundantconstrNum);
+                GcsDiagHelper::identifyConflictingRedundantConstraints(*this,
+                                                                       alg,
+                                                                       qrJT,
+                                                                       jacobianconstraintmap,
+                                                                       tagmultiplicity,
+                                                                       pdiagnoselist,
+                                                                       R,
+                                                                       constrNum,
+                                                                       rank,
+                                                                       nonredundantconstrNum);
                 if (paramsNum == rank && nonredundantconstrNum > rank) {  // over-constrained
                     dofs = paramsNum - nonredundantconstrNum;
                 }
@@ -5174,26 +5269,27 @@ int System::diagnose(Algorithm alg)
             // the launch policy is set to std::launch::deferred policy, as it is not thread-safe to
             // use them in both at the same time.
             //
-            // identifyDependentParametersSparseQR(J, jacobianconstraintmap, pdiagnoselist, true)
+            // GcsDiagHelper::identifyDependentParametersSparseQR(*this, J, jacobianconstraintmap, pdiagnoselist, true)
             //
             // Debug:
             // auto fut =
-            // std::async(std::launch::deferred,&System::identifyDependentParametersSparseQR, this,
+            // std::async(std::launch::deferred,&GcsDiagHelper::identifyDependentParametersSparseQR, std::ref(*this),
             // J, jacobianconstraintmap, pdiagnoselist, false);
-            auto fut = std::async(&System::identifyDependentParametersSparseQR,
-                                  this,
+            auto fut = std::async(&GcsDiagHelper::identifyDependentParametersSparseQR,
+                                  std::ref(*this),
                                   J,
                                   jacobianconstraintmap,
                                   pdiagnoselist,
                                   /*silent=*/true);
 
-            makeSparseQRDecomposition(J,
-                                      jacobianconstraintmap,
-                                      SqrJT,
-                                      rank,
-                                      R,
-                                      /*transposed=*/true,
-                                      /*silent=*/false);
+            GcsDiagHelper::makeSparseQRDecomposition(*this,
+                                                      J,
+                                                      jacobianconstraintmap,
+                                                      SqrJT,
+                                                      rank,
+                                                      R,
+                                                      /*transposed=*/true,
+                                                      /*silent=*/false);
 
             int paramsNum = SqrJT.rows();
             int constrNum = SqrJT.cols();
@@ -5207,15 +5303,16 @@ int System::diagnose(Algorithm alg)
 
                 int nonredundantconstrNum;
 
-                identifyConflictingRedundantConstraints(alg,
-                                                        SqrJT,
-                                                        jacobianconstraintmap,
-                                                        tagmultiplicity,
-                                                        pdiagnoselist,
-                                                        R,
-                                                        constrNum,
-                                                        rank,
-                                                        nonredundantconstrNum);
+                GcsDiagHelper::identifyConflictingRedundantConstraints(*this,
+                                                                       alg,
+                                                                       SqrJT,
+                                                                       jacobianconstraintmap,
+                                                                       tagmultiplicity,
+                                                                       pdiagnoselist,
+                                                                       R,
+                                                                       constrNum,
+                                                                       rank,
+                                                                       nonredundantconstrNum);
 
                 if (paramsNum == rank && nonredundantconstrNum > rank) {  // over-constrained
                     dofs = paramsNum - nonredundantconstrNum;
@@ -5236,13 +5333,14 @@ int System::diagnose(Algorithm alg)
     return dofs;
 }
 
-void System::makeDenseQRDecomposition(const Eigen::MatrixXd& J,
-                                      const std::map<int, int>& jacobianconstraintmap,
-                                      Eigen::FullPivHouseholderQR<Eigen::MatrixXd>& qrJT,
-                                      int& rank,
-                                      Eigen::MatrixXd& R,
-                                      bool transposeJ,
-                                      bool silent)
+void GcsDiagHelper::makeDenseQRDecomposition(System& sys,
+                                              const Eigen::MatrixXd& J,
+                                              const std::map<int, int>& jacobianconstraintmap,
+                                              Eigen::FullPivHouseholderQR<Eigen::MatrixXd>& qrJT,
+                                              int& rank,
+                                              Eigen::MatrixXd& R,
+                                              bool transposeJ,
+                                              bool silent)
 {
 
 #ifdef _GCS_DEBUG
@@ -5277,7 +5375,7 @@ void System::makeDenseQRDecomposition(const Eigen::MatrixXd& J,
 
             rowsNum = qrJT.rows();
             colsNum = qrJT.cols();
-            qrJT.setThreshold(qrpivotThreshold);
+            qrJT.setThreshold(sys.qrpivotThreshold);
             rank = qrJT.rank();
 
             if (colsNum >= rowsNum) {
@@ -5298,8 +5396,8 @@ void System::makeDenseQRDecomposition(const Eigen::MatrixXd& J,
 #endif
     }
 
-    if (debugMode == IterationLevel && !silent) {
-        SolverReportingManager::Manager().LogQRSystemInformation(*this, rowsNum, colsNum, rank);
+    if (sys.debugMode == IterationLevel && !silent) {
+        SolverReportingManager::Manager().LogQRSystemInformation(sys, rowsNum, colsNum, rank);
     }
 
 #ifdef _GCS_DEBUG_SOLVER_JACOBIAN_QR_DECOMPOSITION_TRIANGULAR_MATRIX
@@ -5315,7 +5413,8 @@ void System::makeDenseQRDecomposition(const Eigen::MatrixXd& J,
 }
 
 #ifdef EIGEN_SPARSEQR_COMPATIBLE
-void System::makeSparseQRDecomposition(
+void GcsDiagHelper::makeSparseQRDecomposition(
+    System& sys,
     const Eigen::MatrixXd& J,
     const std::map<int, int>& jacobianconstraintmap,
     Eigen::SparseQR<Eigen::SparseMatrix<double>, Eigen::COLAMDOrdering<int>>& SqrJT,
@@ -5371,7 +5470,7 @@ void System::makeSparseQRDecomposition(
 
             rowsNum = SqrJT.rows();
             colsNum = SqrJT.cols();
-            SqrJT.setPivotThreshold(qrpivotThreshold);
+            SqrJT.setPivotThreshold(sys.qrpivotThreshold);
             rank = SqrJT.rank();
 
             if (colsNum >= rowsNum) {
@@ -5391,8 +5490,8 @@ void System::makeSparseQRDecomposition(
         }
     }
 
-    if (debugMode == IterationLevel && !silent) {
-        SolverReportingManager::Manager().LogQRSystemInformation(*this, rowsNum, colsNum, rank);
+    if (sys.debugMode == IterationLevel && !silent) {
+        SolverReportingManager::Manager().LogQRSystemInformation(sys, rowsNum, colsNum, rank);
     }
 
 #ifdef _GCS_DEBUG_SOLVER_JACOBIAN_QR_DECOMPOSITION_TRIANGULAR_MATRIX
@@ -5410,7 +5509,8 @@ void System::makeSparseQRDecomposition(
 }
 #endif  // EIGEN_SPARSEQR_COMPATIBLE
 
-void System::identifyDependentParametersDenseQR(const Eigen::MatrixXd& J,
+void GcsDiagHelper::identifyDependentParametersDenseQR(System& sys,
+                                                        const Eigen::MatrixXd& J,
                                                 const std::map<int, int>& jacobianconstraintmap,
                                                 const gcs::VEC_pD& pdiagnoselist,
                                                 bool silent)
@@ -5420,23 +5520,25 @@ void System::identifyDependentParametersDenseQR(const Eigen::MatrixXd& J,
 
     int rank;
 
-    makeDenseQRDecomposition(J, jacobianconstraintmap, qrJ, rank, Rparams, false, true);
+    makeDenseQRDecomposition(sys, J, jacobianconstraintmap, qrJ, rank, Rparams, false, true);
 
-    identifyDependentParameters(qrJ, Rparams, rank, pdiagnoselist, silent);
+    identifyDependentParameters(sys, qrJ, Rparams, rank, pdiagnoselist, silent);
 }
 
 #ifdef EIGEN_SPARSEQR_COMPATIBLE
-void System::identifyDependentParametersSparseQR(const Eigen::MatrixXd& J,
-                                                 const std::map<int, int>& jacobianconstraintmap,
-                                                 const gcs::VEC_pD& pdiagnoselist,
-                                                 bool silent)
+void GcsDiagHelper::identifyDependentParametersSparseQR(System& sys,
+                                                         const Eigen::MatrixXd& J,
+                                                         const std::map<int, int>& jacobianconstraintmap,
+                                                         const gcs::VEC_pD& pdiagnoselist,
+                                                         bool silent)
 {
     Eigen::SparseQR<Eigen::SparseMatrix<double>, Eigen::COLAMDOrdering<int>> SqrJ;
     Eigen::MatrixXd Rparams;
 
     int nontransprank;
 
-    makeSparseQRDecomposition(J,
+    makeSparseQRDecomposition(sys,
+                              J,
                               jacobianconstraintmap,
                               SqrJ,
                               nontransprank,
@@ -5444,12 +5546,13 @@ void System::identifyDependentParametersSparseQR(const Eigen::MatrixXd& J,
                               false,
                               true);  // do not transpose allow to diagnose parameters
 
-    identifyDependentParameters(SqrJ, Rparams, nontransprank, pdiagnoselist, silent);
+    identifyDependentParameters(sys, SqrJ, Rparams, nontransprank, pdiagnoselist, silent);
 }
 #endif
 
 template<typename T>
-void System::identifyDependentParameters(T& qrJ,
+void GcsDiagHelper::identifyDependentParameters(System& sys,
+                                                 T& qrJ,
                                          Eigen::MatrixXd& Rparams,
                                          int rank,
                                          const gcs::VEC_pD& pdiagnoselist,
@@ -5469,20 +5572,20 @@ void System::identifyDependentParameters(T& qrJ,
     }
 #endif
 
-    pDependentParametersGroups.resize(qrJ.cols() - rank);
+    sys.pDependentParametersGroups.resize(qrJ.cols() - rank);
     for (int j = rank; j < qrJ.cols(); j++) {
         for (int row = 0; row < rank; row++) {
             if (fabs(Rparams(row, j)) > 1e-10) {
                 int origCol = qrJ.colsPermutation().indices()[row];
 
-                pDependentParametersGroups[j - rank].push_back(pdiagnoselist[origCol]);
-                pDependentParameters.push_back(pdiagnoselist[origCol]);
+                sys.pDependentParametersGroups[j - rank].push_back(pdiagnoselist[origCol]);
+                sys.pDependentParameters.push_back(pdiagnoselist[origCol]);
             }
         }
         int origCol = qrJ.colsPermutation().indices()[j];
 
-        pDependentParametersGroups[j - rank].push_back(pdiagnoselist[origCol]);
-        pDependentParameters.push_back(pdiagnoselist[origCol]);
+        sys.pDependentParametersGroups[j - rank].push_back(pdiagnoselist[origCol]);
+        sys.pDependentParameters.push_back(pdiagnoselist[origCol]);
     }
 
 #ifdef _GCS_DEBUG
@@ -5491,13 +5594,14 @@ void System::identifyDependentParameters(T& qrJ,
                                                     (Eigen::MatrixXd)qrJ.colsPermutation());
 
         SolverReportingManager::Manager().LogGroupOfParameters("ParameterGroups",
-                                                               pDependentParametersGroups);
+                                                               sys.pDependentParametersGroups);
     }
 
 #endif
 }
 
-void System::identifyDependentGeometryParametersInTransposedJacobianDenseQRDecomposition(
+void GcsDiagHelper::identifyDependentGeometryParametersInTransposedJacobianDenseQRDecomposition(
+    System& sys,
     const Eigen::FullPivHouseholderQR<Eigen::MatrixXd>& qrJT,
     const gcs::VEC_pD& pdiagnoselist,
     int paramsNum,
@@ -5582,11 +5686,11 @@ void System::identifyDependentGeometryParametersInTransposedJacobianDenseQRDecom
 
 
     for (auto param : depParamCols) {
-        pDependentParameters.push_back(pdiagnoselist[param]);
+        sys.pDependentParameters.push_back(pdiagnoselist[param]);
     }
 }
 
-void System::eliminateNonZerosOverPivotInUpperTriangularMatrix(Eigen::MatrixXd& R, int rank)
+void GcsDiagHelper::eliminateNonZerosOverPivotInUpperTriangularMatrix(Eigen::MatrixXd& R, int rank)
 {
     for (int i = 1; i < rank; i++) {
         // eliminate non zeros above pivot
@@ -5603,7 +5707,8 @@ void System::eliminateNonZerosOverPivotInUpperTriangularMatrix(Eigen::MatrixXd& 
 }
 
 template<typename T>
-void System::identifyConflictingRedundantConstraints(
+void GcsDiagHelper::identifyConflictingRedundantConstraints(
+    System& sys,
     Algorithm alg,
     const T& qrJT,
     const std::map<int, int>& jacobianconstraintmap,
@@ -5622,16 +5727,16 @@ void System::identifyConflictingRedundantConstraints(
             if (fabs(R(row, j)) > 1e-10) {
                 int origCol = qrJT.colsPermutation().indices()[row];
 
-                conflictGroups[j - rank].push_back(clist[jacobianconstraintmap.at(origCol)]);
+                conflictGroups[j - rank].push_back(sys.clist[jacobianconstraintmap.at(origCol)]);
             }
         }
         int origCol = qrJT.colsPermutation().indices()[j];
 
-        conflictGroups[j - rank].push_back(clist[jacobianconstraintmap.at(origCol)]);
+        conflictGroups[j - rank].push_back(sys.clist[jacobianconstraintmap.at(origCol)]);
     }
 
     // Augment the information regarding the group of constraints that are conflicting or redundant.
-    if (debugMode == IterationLevel) {
+    if (sys.debugMode == IterationLevel) {
         SolverReportingManager::Manager().LogGroupOfConstraints(
             "Analysing groups of constraints of special interest",
             conflictGroups);
@@ -5732,13 +5837,13 @@ void System::identifyConflictingRedundantConstraints(
     }
 
     // Augment information regarding the choice made by popularity contest
-    if (debugMode == IterationLevel) {
+    if (sys.debugMode == IterationLevel) {
         SolverReportingManager::Manager().LogSetOfConstraints("Chosen redundants", skipped);
     }
 
     std::vector<Constraint*> clistTmp;
-    clistTmp.reserve(clist.size());
-    for (std::vector<Constraint*>::iterator constr = clist.begin(); constr != clist.end();
+    clistTmp.reserve(sys.clist.size());
+    for (std::vector<Constraint*>::iterator constr = sys.clist.begin(); constr != sys.clist.end();
          ++constr) {
         if ((*constr)->isDriving() && skipped.count(*constr) == 0) {
             clistTmp.push_back(*constr);
@@ -5746,9 +5851,9 @@ void System::identifyConflictingRedundantConstraints(
     }
 
     SubSystem* subSysTmp = new SubSystem(clistTmp, pdiagnoselist);
-    int res = solve(subSysTmp, true, alg, true);
+    int res = sys.solve(subSysTmp, true, alg, true);
 
-    if (debugMode == Minimal || debugMode == IterationLevel) {
+    if (sys.debugMode == Minimal || sys.debugMode == IterationLevel) {
         std::string solvername;
         switch (alg) {
             case 0:
@@ -5762,8 +5867,8 @@ void System::identifyConflictingRedundantConstraints(
                 break;
         }
 
-        m_progress.SendLogMessage(LogInfo(Normal) << "Sketcher::RedundantSolving-%1-\n"
-                                                  << solvername);
+        sys.m_progress.SendLogMessage(LogInfo(Normal) << "Sketcher::RedundantSolving-%1-\n"
+                                                      << solvername);
     }
 
     if (res == Success) {
@@ -5772,16 +5877,16 @@ void System::identifyConflictingRedundantConstraints(
              constr != skipped.end();
              ++constr) {
             double err = (*constr)->error();
-            if (err * err < convergenceRedundant) {
-                redundant.insert(*constr);
+            if (err * err < sys.convergenceRedundant) {
+                sys.redundant.insert(*constr);
             }
         }
-        resetToReference();
+        sys.resetToReference();
 
-        if (debugMode == Minimal || debugMode == IterationLevel)
+        if (sys.debugMode == Minimal || sys.debugMode == IterationLevel)
         {
-          m_progress.SendLogMessage(LogInfo(Normal) << "Sketcher Redundant solving: %d redundants\n"
-                                                    << (int) (redundant.size()));
+          sys.m_progress.SendLogMessage(LogInfo(Normal) << "Sketcher Redundant solving: %d redundants\n"
+                                                        << (int) (sys.redundant.size()));
         }
 
         std::vector<std::vector<Constraint*>> conflictGroupsOrig = conflictGroups;
@@ -5789,14 +5894,14 @@ void System::identifyConflictingRedundantConstraints(
         for (int i = (int) ( conflictGroupsOrig.size() ) - 1; i >= 0; i--) {
             bool isRedundant = false;
             for (std::size_t j = 0; j < conflictGroupsOrig[i].size(); j++) {
-                if (redundant.count(conflictGroupsOrig[i][j]) > 0) {
+                if (sys.redundant.count(conflictGroupsOrig[i][j]) > 0) {
                     isRedundant = true;
 
-                    if (debugMode == IterationLevel) {
-                        m_progress.SendLogMessage(LogInfo(Normal) << "(Partially) Redundant, Group %d, index %d, Tag: %d\n"
-                                                                  << i
-                                                                  << (int) (j)
-                                                                  << (conflictGroupsOrig[i][j])->getTag());
+                    if (sys.debugMode == IterationLevel) {
+                        sys.m_progress.SendLogMessage(LogInfo(Normal) << "(Partially) Redundant, Group %d, index %d, Tag: %d\n"
+                                                                      << i
+                                                                      << (int) (j)
+                                                                      << (conflictGroupsOrig[i][j])->getTag());
                     }
 
                     break;
@@ -5826,36 +5931,36 @@ void System::identifyConflictingRedundantConstraints(
         }
     }
 
-    conflictingTags.resize(conflictingTagsSet.size());
-    std::copy(conflictingTagsSet.begin(), conflictingTagsSet.end(), conflictingTags.begin());
+    sys.conflictingTags.resize(conflictingTagsSet.size());
+    std::copy(conflictingTagsSet.begin(), conflictingTagsSet.end(), sys.conflictingTags.begin());
 
     // output of redundant tags
     SET_I redundantTagsSet, partiallyRedundantTagsSet;
-    for (std::set<Constraint*>::iterator constr = redundant.begin(); constr != redundant.end();
+    for (std::set<Constraint*>::iterator constr = sys.redundant.begin(); constr != sys.redundant.end();
          ++constr) {
         redundantTagsSet.insert((*constr)->getTag());
         partiallyRedundantTagsSet.insert((*constr)->getTag());
     }
 
     // remove tags represented at least in one non-redundant constraint
-    for (std::vector<Constraint*>::iterator constr = clist.begin(); constr != clist.end();
+    for (std::vector<Constraint*>::iterator constr = sys.clist.begin(); constr != sys.clist.end();
          constr++) {
-        if (redundant.count(*constr) == 0) {
+        if (sys.redundant.count(*constr) == 0) {
             redundantTagsSet.erase((*constr)->getTag());
         }
     }
 
-    redundantTags.resize(redundantTagsSet.size());
-    std::copy(redundantTagsSet.begin(), redundantTagsSet.end(), redundantTags.begin());
+    sys.redundantTags.resize(redundantTagsSet.size());
+    std::copy(redundantTagsSet.begin(), redundantTagsSet.end(), sys.redundantTags.begin());
 
     for (auto r : redundantTagsSet) {
         partiallyRedundantTagsSet.erase(r);
     }
 
-    partiallyRedundantTags.resize(partiallyRedundantTagsSet.size());
+    sys.partiallyRedundantTags.resize(partiallyRedundantTagsSet.size());
     std::copy(partiallyRedundantTagsSet.begin(),
               partiallyRedundantTagsSet.end(),
-              partiallyRedundantTags.begin());
+              sys.partiallyRedundantTags.begin());
 
     nonredundantconstrNum = constrNum;
 }

@@ -36,6 +36,7 @@
 #include <asiData_PartNode.h>
 
 // asiAlgo includes
+#include <asiAlgo_AdjacencyMxEigen.h>
 #include <asiAlgo_Isomorphism.h>
 #include <asiAlgo_Timer.h>
 
@@ -74,7 +75,7 @@ bool asiEngine_Isomorphism::Compute(const TCollection_AsciiString& featureName,
     asiAlgo_AdjacencyMx::t_indexMap mapping;
 
     std::stringstream buff;
-    buff << P->GetNeighborhood().AsEigenMx(mapping);
+    buff << asiAlgo_AdjMxToEigen(P->GetNeighborhood(), mapping);
     m_progress.SendLogMessage( LogInfo(Normal) << "P:\n%1" << buff.str() );
     std::cout << "P:\n" << buff.str() << std::endl;
   }
@@ -141,7 +142,7 @@ bool asiEngine_Isomorphism::Compute(const TCollection_AsciiString& featureName,
           asiAlgo_AdjacencyMx::t_indexMap mapping;
 
           std::stringstream buff;
-          buff << G->GetNeighborhood().AsEigenMx(mapping);
+          buff << asiAlgo_AdjMxToEigen(G->GetNeighborhood(), mapping);
           m_progress.SendLogMessage( LogInfo(Normal) << "G:\n%1" << buff.str() );
           std::cout << "G:\n" << buff.str() << std::endl;
         }
@@ -159,13 +160,10 @@ bool asiEngine_Isomorphism::Compute(const TCollection_AsciiString& featureName,
         continue;
       }
 
-      // Get bijection matrices.
-      const std::vector<Eigen::MatrixXd>& isos = isomorphism.GetIsomorphisms();
-
       if ( flags & Verbose )
       {
         m_progress.SendLogMessage( LogInfo(Normal) << "Found %1 isomorphism(s)."
-                                                   << int( isos.size() ) );
+                                                   << isomorphism.GetNumIsomorphisms() );
       }
 
       // Get all found feature faces.

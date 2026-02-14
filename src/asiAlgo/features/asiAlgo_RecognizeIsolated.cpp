@@ -44,6 +44,9 @@
 #include <TopExp_Explorer.hxx>
 #include <TopoDS_Wire.hxx>
 
+// Standard includes
+#include <algorithm>
+
 #undef COUT_DEBUG
 #if defined COUT_DEBUG
   #pragma message("===== warning: COUT_DEBUG is enabled")

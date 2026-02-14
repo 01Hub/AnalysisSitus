@@ -29,28 +29,13 @@
 // Active Data includes
 #include <ActAPI_IAlgorithm.h>
 
-// Eigen includes
-#pragma warning(push, 0)
-#pragma warning(disable : 4702 4701)
-#include <Eigen/QR>
-#pragma warning(default : 4702 4701)
-#pragma warning(pop)
-
-#include "asiAlgo_GcsSubSystem.h"
-
-
-#define EIGEN_VERSION                                                                              \
-    (EIGEN_WORLD_VERSION * 10000 + EIGEN_MAJOR_VERSION * 100 + EIGEN_MINOR_VERSION)
-
-#if EIGEN_VERSION >= 30202
-#define EIGEN_SPARSEQR_COMPATIBLE
-#pragma warning(push, 0)
-#include <Eigen/Sparse>
-#pragma warning(pop)
-#endif
+// GCS includes
+#include "asiAlgo_GcsConstraints.h"
 
 namespace gcs
 {
+
+class SubSystem;
 ///////////////////////////////////////
 // Other BFGS Solver parameters
 ///////////////////////////////////////
@@ -114,8 +99,12 @@ enum SpecialTag
     DefaultTemporaryConstraint = -1
 };
 
+struct GcsDiagHelper;
+
 class System : public ActAPI_IAlgorithm
 {
+    friend struct GcsDiagHelper;
+
     // This is the main class. It holds all constraints and information
     // about partitioning into subsystems and solution strategies
 private:
@@ -158,70 +147,6 @@ private:
     int solve_BFGS(SubSystem* subsys, bool isFine = true, bool isRedundantsolving = false);
     int solve_LM(SubSystem* subsys, bool isRedundantsolving = false);
     int solve_DL(SubSystem* subsys, bool isRedundantsolving = false);
-
-    void makeReducedJacobian(Eigen::MatrixXd& J,
-                             std::map<int, int>& jacobianconstraintmap,
-                             gcs::VEC_pD& pdiagnoselist,
-                             std::map<int, int>& tagmultiplicity);
-
-    void makeDenseQRDecomposition(const Eigen::MatrixXd& J,
-                                  const std::map<int, int>& jacobianconstraintmap,
-                                  Eigen::FullPivHouseholderQR<Eigen::MatrixXd>& qrJT,
-                                  int& rank,
-                                  Eigen::MatrixXd& R,
-                                  bool transposeJ = true,
-                                  bool silent = false);
-
-#ifdef EIGEN_SPARSEQR_COMPATIBLE
-    void makeSparseQRDecomposition(
-        const Eigen::MatrixXd& J,
-        const std::map<int, int>& jacobianconstraintmap,
-        Eigen::SparseQR<Eigen::SparseMatrix<double>, Eigen::COLAMDOrdering<int>>& SqrJT,
-        int& rank,
-        Eigen::MatrixXd& R,
-        bool transposeJ = true,
-        bool silent = false);
-#endif
-    // This function name is long for a reason:
-    // - Only for DenseQR
-    // - Only for Transposed Jacobian QR decomposition
-    void identifyDependentGeometryParametersInTransposedJacobianDenseQRDecomposition(
-        const Eigen::FullPivHouseholderQR<Eigen::MatrixXd>& qrJT,
-        const gcs::VEC_pD& pdiagnoselist,
-        int paramsNum,
-        int rank);
-
-    template<typename T>
-    void identifyConflictingRedundantConstraints(Algorithm alg,
-                                                 const T& qrJT,
-                                                 const std::map<int, int>& jacobianconstraintmap,
-                                                 const std::map<int, int>& tagmultiplicity,
-                                                 gcs::VEC_pD& pdiagnoselist,
-                                                 Eigen::MatrixXd& R,
-                                                 int constrNum,
-                                                 int rank,
-                                                 int& nonredundantconstrNum);
-
-    void eliminateNonZerosOverPivotInUpperTriangularMatrix(Eigen::MatrixXd& R, int rank);
-
-#ifdef EIGEN_SPARSEQR_COMPATIBLE
-    void identifyDependentParametersSparseQR(const Eigen::MatrixXd& J,
-                                             const std::map<int, int>& jacobianconstraintmap,
-                                             const gcs::VEC_pD& pdiagnoselist,
-                                             bool silent = true);
-#endif
-
-    void identifyDependentParametersDenseQR(const Eigen::MatrixXd& J,
-                                            const std::map<int, int>& jacobianconstraintmap,
-                                            const gcs::VEC_pD& pdiagnoselist,
-                                            bool silent = true);
-
-    template<typename T>
-    void identifyDependentParameters(T& qrJ,
-                                     Eigen::MatrixXd& Rparams,
-                                     int rank,
-                                     const gcs::VEC_pD& pdiagnoselist,
-                                     bool silent = true);
 
 #ifdef _GCS_EXTRACT_SOLVER_SUBSYSTEM_
     void extractSubsystem(SubSystem* subsys, bool isRedundantsolving);

@@ -38,6 +38,9 @@
 // OCCT includes
 #include <TColStd_MapIteratorOfPackedMapOfInteger.hxx>
 
+// Standard includes
+#include <algorithm>
+
 //-----------------------------------------------------------------------------
 
 void asiAlgo_AttrBlendCandidate::SetRadius(const double r)

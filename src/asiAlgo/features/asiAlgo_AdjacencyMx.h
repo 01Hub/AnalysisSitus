@@ -42,13 +42,6 @@
 // Standard includes
 #include <vector>
 
-// Eigen includes
-#pragma warning(push, 0)
-#pragma warning(disable : 4702 4701)
-#include <Eigen/Dense>
-#pragma warning(default : 4702 4701)
-#pragma warning(pop)
-
 //-----------------------------------------------------------------------------
 
 //! \ingroup ASI_AFR
@@ -98,13 +91,6 @@ public:
   t_mx mx; //!< Adjacency rows.
 
 public:
-
-  //! Converts the adjacency matrix to the Eigen matrix.
-  //! \param[out] idxMap the mapping between the original face IDs and their corresponding indices
-  //!                    in the output Eigen matrix.
-  //! \return equivalent Eigen matrix.
-  asiAlgo_EXPORT Eigen::MatrixXd
-    AsEigenMx(t_indexMap& idxMap) const;
 
   //! Converts the adjacency matrix to the standard C++ matrix.
   //! \param[out] idxMap the mapping between the original face IDs and their corresponding indices

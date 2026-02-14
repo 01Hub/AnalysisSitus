@@ -447,6 +447,9 @@ set (features_H_FILES
   features/asiAlgo_TopoAttrOrientation.h
   features/asiAlgo_TopoGraph.h
 )
+set (features_INTERNAL_H_FILES
+  features/asiAlgo_AdjacencyMxEigen.h
+)
 set (features_CPP_FILES
   features/asiAlgo_AAG.cpp
   features/asiAlgo_AAGIterator.cpp
@@ -790,10 +793,12 @@ set (gcs_H_FILES
   gcs/asiAlgo_Gcs.h
   gcs/asiAlgo_GcsConstraints.h
   gcs/asiAlgo_GcsGeo.h
-  gcs/asiAlgo_GcsGpEq.h
   gcs/asiAlgo_GcsGraph.h
-  gcs/asiAlgo_GcsSubSystem.h
   gcs/asiAlgo_GcsUtils.h
+)
+set (gcs_INTERNAL_H_FILES
+  gcs/asiAlgo_GcsGpEq.h
+  gcs/asiAlgo_GcsSubSystem.h
 )
 set (gcs_CPP_FILES
   gcs/asiAlgo_Gcs.cpp
@@ -975,6 +980,10 @@ foreach (FILE ${features_H_FILES})
   source_group ("Header Files\\Features" FILES "${FILE}")
 endforeach (FILE)
 
+foreach (FILE ${features_INTERNAL_H_FILES})
+  source_group ("Header Files\\Features" FILES "${FILE}")
+endforeach (FILE)
+
 foreach (FILE ${features_CPP_FILES})
   source_group ("Source Files\\Features" FILES "${FILE}")
 endforeach (FILE)
@@ -1052,6 +1061,10 @@ foreach (FILE ${discr_CPP_FILES})
 endforeach (FILE)
 
 foreach (FILE ${gcs_H_FILES})
+  source_group ("Header Files\\GCS" FILES "${FILE}")
+endforeach (FILE)
+
+foreach (FILE ${gcs_INTERNAL_H_FILES})
   source_group ("Header Files\\GCS" FILES "${FILE}")
 endforeach (FILE)
 
@@ -1141,7 +1154,7 @@ add_library (asiAlgo SHARED
   ${dict_H_FILES}        ${dict_CPP_FILES}
   ${dict_salome_H_FILES} ${dict_salome_CPP_FILES}
   ${editing_H_FILES}     ${editing_CPP_FILES}
-  ${features_H_FILES}    ${features_CPP_FILES}
+  ${features_H_FILES}    ${features_INTERNAL_H_FILES} ${features_CPP_FILES}
   ${hlr_H_FILES}         ${hlr_CPP_FILES}
   ${interop_H_FILES}     ${interop_CPP_FILES}
   ${mesh_H_FILES}        ${mesh_CPP_FILES}
@@ -1151,7 +1164,7 @@ add_library (asiAlgo SHARED
   ${re_H_FILES}          ${re_CPP_FILES}
   ${utils_H_FILES}       ${utils_CPP_FILES}
   ${discr_H_FILES}       ${discr_CPP_FILES}
-  ${gcs_H_FILES}         ${gcs_CPP_FILES}
+  ${gcs_H_FILES}         ${gcs_INTERNAL_H_FILES} ${gcs_CPP_FILES}
 )
 
 target_link_libraries(asiAlgo asiActiveData)
