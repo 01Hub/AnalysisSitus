@@ -1,0 +1,189 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+ <head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <title>Analysis Situs: TOC Demo</title>
+  <link rel="shortcut icon" type="image/png" href="./imgs/favicon.png"/>
+  <link rel="stylesheet" type="text/css" href="./css/situ-main-style.css">
+
+  <!--
+    Quick navigation script. Use a div with "toc-panel" class having a
+    nested div with "toc" id to place the navigation panel.
+   -->
+  <script src="./js/toc.js"></script>
+
+</head>
+<body>
+
+<a name="top"></a>
+<table width="100%"><tr><td>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td align="left" class="header">
+    <span class="header-logo"><a href="./index.html" class="header-href">Analysis&nbsp;Situs</a></span>
+    &nbsp;
+    ./TOC Demo
+  </td>
+</tr>
+</table>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td class="header-menu"><a href="./get_started.html">Get started</a></td>
+  <td class="header-menu">
+    <div class="dropdown">
+      <button class="dropbtn">Features &rarr;</button>
+      <div class="dropdown-content">
+        <a href="./features.html">Open source</a>
+        <a href="./featuresext.html">Commercial</a>
+      </div>
+    </div>
+  </td>
+  <td class="header-menu"><a href="http://analysissitus.org/forum/index.php">Forum</a></td>
+  <td class="header-menu"><a href="./contact_us.html">Contact us</a></td>
+</tr>
+</table>
+</td></tr></table>
+
+<div class="content-body">
+<!-- [BEGIN] contents -->
+
+<div class="toc-panel"><div id="toc"></div></div>
+
+<h1 id="introduction">Introduction</h1>
+
+<p>
+This is a demonstration page showing the new auto-generated Table of Contents feature. The TOC appears on the right side of the page and follows you as you scroll.
+</p>
+
+<p>
+Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+</p>
+
+<h2 id="features">Key Features</h2>
+
+<p>
+The TOC implementation includes several modern features:
+</p>
+
+<ul>
+  <li><strong>Auto-generation</strong> - Automatically built from H1, H2, H3 headings</li>
+  <li><strong>Sticky positioning</strong> - Stays visible as you scroll</li>
+  <li><strong>Active highlighting</strong> - Shows your current section</li>
+  <li><strong>Smooth scrolling</strong> - Click any link for smooth navigation</li>
+  <li><strong>Responsive</strong> - Hides on mobile and tablet devices</li>
+</ul>
+
+<h3 id="auto-generation">Auto-Generation</h3>
+
+<p>
+The TOC is built automatically from all headings with ID attributes. You don't need to manually maintain the list - just add IDs to your headings and the script handles the rest.
+</p>
+
+<p>
+Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
+</p>
+
+<h3 id="sticky-position">Sticky Positioning</h3>
+
+<p>
+The TOC uses CSS sticky positioning to stay visible in the viewport as you scroll down the page. This makes navigation convenient for long documents.
+</p>
+
+<h2 id="implementation">Implementation Details</h2>
+
+<p>
+The implementation consists of three main parts:
+</p>
+
+<h3 id="javascript">JavaScript</h3>
+
+<p>
+The <span class="code-inline">toc.js</span> file contains vanilla JavaScript code that scans the page for headings, builds the nested list structure, and adds scroll-based highlighting.
+</p>
+
+<div class="code"><pre>function buildToc(containerSelector, headingSelector) {
+  const container = document.querySelector(containerSelector);
+  const headings = container.querySelectorAll(headingSelector);
+  // ... build TOC HTML
+}</pre></div>
+
+<h3 id="css">CSS Styling</h3>
+
+<p>
+The styling uses modern CSS with flexbox layout to create a proper two-column design. The main content area adjusts its width to make room for the TOC sidebar.
+</p>
+
+<div class="code"><pre>.content-body {
+  display: flex;
+  gap: 2rem;
+  align-items: flex-start;
+}</pre></div>
+
+<h3 id="html">HTML Structure</h3>
+
+<p>
+To add TOC to a page, simply include the script and add the TOC panel container:
+</p>
+
+<div class="code"><pre>&lt;script src="./js/toc.js"&gt;&lt;/script&gt;
+
+&lt;div class="content-body"&gt;
+  &lt;div class="toc-panel"&gt;&lt;div id="toc"&gt;&lt;/div&gt;&lt;/div&gt;
+
+  &lt;h1 id="my-heading"&gt;My Heading&lt;/h1&gt;
+  &lt;p&gt;Content...&lt;/p&gt;
+&lt;/div&gt;</pre></div>
+
+<h2 id="usage">Usage Guide</h2>
+
+<p>
+Here's how to use the TOC feature in your documentation pages:
+</p>
+
+<h3 id="step1">Step 1: Include the Script</h3>
+
+<p>
+Add the TOC script reference in your page's head section, before other scripts.
+</p>
+
+<h3 id="step2">Step 2: Add TOC Container</h3>
+
+<p>
+Place the TOC panel div at the beginning of your content-body section.
+</p>
+
+<h3 id="step3">Step 3: Add Heading IDs</h3>
+
+<p>
+Ensure all your H1, H2, and H3 headings have unique ID attributes. The TOC will only include headings that have IDs.
+</p>
+
+<h2 id="responsive">Responsive Behavior</h2>
+
+<p>
+On screens smaller than 1024px wide (tablets and phones), the TOC is automatically hidden and the content takes full width. This ensures good readability on mobile devices.
+</p>
+
+<h2 id="conclusion">Conclusion</h2>
+
+<p>
+The new TOC feature provides a professional, modern navigation experience for documentation pages. It's automatic, responsive, and enhances usability without cluttering the layout.
+</p>
+
+<p>
+Scroll up and down this page to see how the active section highlighting works. Click any TOC link to experience the smooth scrolling navigation.
+</p>
+
+<!-- [END] contents -->
+</div>
+
+<table width="100%">
+<tr>
+  <td class="footer">
+    &copy; 2015-2025 <a class="footer-href" href="https://quaoar.su">OPEN CASCADE SAS</a>
+  </td>
+</tr>
+</table>
+
+</body>
+</html>

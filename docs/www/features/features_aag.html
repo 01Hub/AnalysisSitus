@@ -19,6 +19,12 @@
 
 
 
+  <!--
+    Quick navigation script. Use a div with "toc-panel" class having a
+    nested div with "toc" id to place the navigation panel.
+   -->
+  <script src="../js/toc.js"></script>
+
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
           integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
@@ -72,7 +78,9 @@
 <div class="content-body">
 <!-- [BEGIN] contents -->
 
-<h1>AAG overview</h1>
+<div class="toc-panel"><div id="toc"></div></div>
+
+<h1 id="aag-overview">AAG overview</h1>
 
 <blockquote class="quote">"AAG = Amazing Adjacency Graph" (its grateful users).</blockquote>
 
@@ -87,7 +95,7 @@ The following figure gives an example of AAG built for a synthetic model.
 
 <div align="center"><img src="../imgs/aag_illustration.png"/></div>
 
-<h2>Motivation</h2>
+<h2 id="motivation">Motivation</h2>
 
 <p>AAG is a convenient shape descriptor. It serves the following purposes:</p>
 
@@ -107,7 +115,7 @@ The following figure gives an example of AAG built for a synthetic model.
 
 <div align="center"><img src="../imgs/aag_example.png"/></div>
 
-<h2>Adjacency relationship</h2>
+<h2 id="adjacency-relationship">Adjacency relationship</h2>
 
 <p>
   Adjacency relationships between faces is expressed by graph links (arcs) connecting the corresponding graph nodes. A link exists if there is at least one common edge between a couple of faces. If the faces share more than one edge, there is still exactly one link in the graph, although the corresponding edges are cached in one of the arc attributes. Therefore, AAG captures the edge-based connectivity of a model.
@@ -131,7 +139,7 @@ The following figure gives an example of AAG built for a synthetic model.
 
 <div align="center"><img src="../imgs/aag-vertex-adjacency_03.png"/></div>
 
-<h1>Dumping to JSON</h1>
+<h1 id="dumping-to-json">Dumping to JSON</h1>
 
 <p>
 Analysis Situs allows dumping the attributed adjacency graph in JSON format for subsequent use in external feature recognizers. Here is
@@ -189,7 +197,7 @@ To dump AAG for the active part to a JSON-file, use the following Tcl command:
   dump-aag-json &lt;filename&gt;
 </div>
 
-<h1>Tcl usage</h1>
+<h1 id="tcl-usage">Tcl usage</h1>
 
 <p>
 The following commands operate on AAG in Analysis Situs:
@@ -218,9 +226,9 @@ The following commands operate on AAG in Analysis Situs:
   </tr>
 </table>
 
-<h1>C++ usage</h1>
+<h1 id="cpp-usage">C++ usage</h1>
 
-<h2>Constructing AAG</h2>
+<h2 id="constructing-aag">Constructing AAG</h2>
 
 <p>
 An AAG is constructed from a shape. The <span class="code-inline">allowSmooth</span> parameter controls whether smooth (G1-continuous) transitions are identified. Enabling it adds computational cost.
@@ -238,7 +246,7 @@ Handle(asiAlgo_AAG) aag = new asiAlgo_AAG(shape, true);
 int numFaces = aag->GetNumberOfNodes();
 </pre></div>
 
-<h2>Iterating faces and neighbors</h2>
+<h2 id="iterating-faces-neighbors">Iterating faces and neighbors</h2>
 
 <p>
 Use <span class="code-inline">GetFace()</span> to retrieve a face by its 1-based index and <span class="code-inline">GetNeighbors()</span> to get indices of adjacent faces.
@@ -261,7 +269,7 @@ for ( int fid = 1; fid <= aag->GetNumberOfNodes(); ++fid )
 }
 </pre></div>
 
-<h2>Accessing dihedral angle attributes</h2>
+<h2 id="accessing-dihedral-angles">Accessing dihedral angle attributes</h2>
 
 <p>
 Arc attributes store information about the adjacency between two faces, including the dihedral angle type (convex, concave, or smooth).
@@ -290,7 +298,7 @@ if ( aag->HasArc(arc) )
 }
 </pre></div>
 
-<h2>Finding convex and concave faces</h2>
+<h2 id="finding-convex-concave-faces">Finding convex and concave faces</h2>
 
 <p>
 AAG provides methods to find faces where all incident arcs have the same vexity.
@@ -306,7 +314,7 @@ aag->FindConvexOnly(convexFaces);
 aag->FindConcaveOnly(concaveFaces);
 </pre></div>
 
-<h2>Working with subgraphs</h2>
+<h2 id="working-with-subgraphs">Working with subgraphs</h2>
 
 <p>
 AAG supports subgraph operations for limiting the scope of graph traversals. This is useful for feature recognition algorithms that need to focus on specific regions.
@@ -329,7 +337,7 @@ aag->PushSubgraph(facesToKeep);
 aag->PopSubgraph();
 </pre></div>
 
-<h2>Iterating arc attributes</h2>
+<h2 id="iterating-arc-attributes">Iterating arc attributes</h2>
 
 <p>
 To iterate over all arcs and their attributes:

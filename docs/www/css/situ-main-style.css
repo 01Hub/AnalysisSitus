@@ -119,6 +119,11 @@ code {
   margin-right: 4%;
 }
 
+/* No need for content-main wrapper anymore */
+.content-main {
+  /* Removed - not needed with fixed TOC */
+}
+
 .citeus, .bibtex {
   padding: 0.5rem 1rem;
   background-color: rgb(245, 245, 245);
@@ -394,48 +399,73 @@ a.footer-href {
   background-color: #ffa;
 }
 
-/* Table of Contents Panel */
+/* Table of Contents Panel - Fixed to viewport */
 .toc-panel {
-  position: sticky;
-  top: 20px;
-  float: right;
-  max-width: 320px;
-  margin-left: 2rem;
-  margin-bottom: 1.5rem;
-  padding: 1.2rem 1.5rem;
-  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-  border-radius: 10px;
-  border-left: 4px solid #447790;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
-  font-size: 1.05rem;
-  line-height: 1.6;
+  position: fixed;
+  top: 120px;
+  right: 20px;
+  width: 220px;
+  max-height: calc(100vh - 140px);
+  overflow-y: auto;
+  padding: 1.2rem;
+  background: #ffffff;
+  border-left: 3px solid #e9ecef;
+  font-size: 1.4rem;
+  line-height: 1.4;
   z-index: 100;
 }
 
+/* Custom scrollbar for TOC */
+.toc-panel::-webkit-scrollbar {
+  width: 4px;
+}
+
+.toc-panel::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.toc-panel::-webkit-scrollbar-thumb {
+  background: #d0d0d0;
+  border-radius: 2px;
+}
+
+.toc-panel::-webkit-scrollbar-thumb:hover {
+  background: #b0b0b0;
+}
+
 .toc-panel::before {
-  content: "Contents";
+  content: "On this page";
   display: block;
-  font-size: 1.15rem;
-  font-weight: 600;
-  color: #447790;
-  margin-bottom: 0.8rem;
-  padding-bottom: 0.6rem;
-  border-bottom: 2px solid rgba(68, 119, 144, 0.2);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #2c3e50;
+  margin-bottom: 0.9rem;
+  padding-bottom: 0;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .toc-panel a {
   text-decoration: none;
-  color: #495057;
-  transition: color 0.2s ease, padding-left 0.2s ease;
+  color: #6c757d;
+  transition: color 0.15s ease;
   display: block;
-  padding: 0.3rem 0;
+  padding: 0.35rem 0;
+  padding-left: 0.8rem;
+  border-left: 2px solid transparent;
+  font-size: 1.35rem;
 }
 
 .toc-panel a:hover {
   color: #447790;
-  padding-left: 0.3rem;
+}
+
+.toc-panel a:visited {
+  color: #6c757d;
+}
+
+.toc-panel a:visited:hover {
+  color: #447790;
 }
 
 .ul-toc {
@@ -445,28 +475,41 @@ a.footer-href {
 }
 
 .ul-toc .ul-toc {
-  padding-left: 1.2rem;
-  margin-top: 0.2rem;
-  border-left: 2px solid rgba(68, 119, 144, 0.15);
+  padding-left: 0;
+  margin-top: 0;
 }
 
 .ul-toc li {
-  margin: 0.15rem 0;
+  margin: 0;
 }
 
 .ul-toc > li > a {
   font-weight: 500;
-  color: #343a40;
+  color: #495057;
 }
 
 .ul-toc .ul-toc > li > a {
   font-weight: 400;
-  font-size: 0.95rem;
+  font-size: 1.25rem;
   color: #6c757d;
+  padding-left: 1.5rem;
 }
 
-.ul-toc .ul-toc > li > a:hover {
+.ul-toc .ul-toc .ul-toc > li > a {
+  padding-left: 2.2rem;
+  font-size: 1.15rem;
+}
+
+/* Active TOC link (current section) */
+.toc-panel a.active-toc-link {
   color: #447790;
+  font-weight: 500;
+  border-left-color: #447790;
+}
+
+/* Smooth scroll behavior */
+html {
+  scroll-behavior: smooth;
 }
 
 .icon.brands:before {
@@ -1142,6 +1185,13 @@ button.dropbtn:hover {
 }
 
 /* Responsive adjustments */
+@media (max-width: 1400px) {
+  /* Hide TOC on smaller screens where it would overlap content */
+  .toc-panel {
+    display: none;
+  }
+}
+
 @media (max-width: 700px) {
   .timeline::before {
     left: 19px;
