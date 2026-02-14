@@ -1,0 +1,178 @@
+<!DOCTYPE HTML>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Search Debug</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 20px auto;
+      padding: 20px;
+    }
+    h1 { color: #333; }
+    .status { padding: 10px; margin: 10px 0; border-radius: 4px; }
+    .status.loading { background: #fff3cd; border-left: 4px solid #ffc107; }
+    .status.success { background: #d4edda; border-left: 4px solid #28a745; }
+    .status.error { background: #f8d7da; border-left: 4px solid #dc3545; }
+    .info { background: #e7f3ff; padding: 15px; margin: 15px 0; border-left: 4px solid #0366d6; }
+    pre { background: #f5f5f5; padding: 10px; overflow-x: auto; }
+    button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>🔍 Search Debug Page</h1>
+
+  <div id="status" class="status loading">
+    Initializing...
+  </div>
+
+  <div class="info">
+    <strong>Note:</strong> If you're opening this as <code>file://</code>, the search will fail due to CORS.
+    <br><strong>Solution:</strong> Use the local server (see below).
+  </div>
+
+  <h2>Environment Info</h2>
+  <pre id="env"></pre>
+
+  <h2>Test Actions</h2>
+  <button onclick="testIndexPath()">Test Index Path</button>
+  <button onclick="testLoadIndex()">Test Load Index</button>
+  <button onclick="testSearch()">Test Search for "gltf"</button>
+
+  <h2>Results</h2>
+  <pre id="results"></pre>
+
+  <h2>How to Run Local Server</h2>
+  <div class="info">
+    <strong>Windows:</strong>
+    <pre>cd docs\www
+node serve.js</pre>
+    Or double-click <code>serve.bat</code>
+    <br><br>
+    <strong>Linux/Mac:</strong>
+    <pre>cd docs/www
+./serve.sh</pre>
+    Then open: <a href="http://localhost:8000/debug-search.html">http://localhost:8000/debug-search.html</a>
+  </div>
+
+  <script>
+    let logs = [];
+
+    function log(msg) {
+      logs.push(msg);
+      document.getElementById('results').textContent = logs.join('\n');
+      console.log(msg);
+    }
+
+    function setStatus(msg, type) {
+      const statusEl = document.getElementById('status');
+      statusEl.textContent = msg;
+      statusEl.className = 'status ' + type;
+    }
+
+    // Show environment info
+    document.getElementById('env').textContent = `
+Protocol: ${window.location.protocol}
+Host: ${window.location.host}
+Pathname: ${window.location.pathname}
+Full URL: ${window.location.href}
+`;
+
+    // Check if file:// protocol
+    if (window.location.protocol === 'file:') {
+      setStatus('⚠️ Running as file:// - CORS will block fetch()', 'error');
+      log('ERROR: Cannot load search index from file:// protocol');
+      log('SOLUTION: Run the local server (see instructions above)');
+    } else {
+      setStatus('✅ Running on HTTP server - OK', 'success');
+    }
+
+    // Test functions
+    function testIndexPath() {
+      log('\n=== Testing Index Path ===');
+      const path = window.location.pathname;
+      log(`Current path: ${path}`);
+
+      // Simulate the detection logic
+      const pathParts = path.replace(/^\//, '').split('/');
+      const isInSubdir = pathParts.length > 1 &&
+        (path.includes('/features/') ||
+         path.includes('/featuresext/') ||
+         path.includes('/stories/'));
+
+      const indexPath = isInSubdir ? '../search-index.json' : './search-index.json';
+      log(`Path parts: ${JSON.stringify(pathParts)}`);
+      log(`Is in subdirectory: ${isInSubdir}`);
+      log(`Index path: ${indexPath}`);
+    }
+
+    async function testLoadIndex() {
+      log('\n=== Testing Load Index ===');
+      setStatus('Loading index...', 'loading');
+
+      const indexPath = './search-index.json';
+      log(`Fetching: ${indexPath}`);
+
+      try {
+        const response = await fetch(indexPath);
+        log(`Response status: ${response.status} ${response.statusText}`);
+
+        if (!response.ok) {
+          throw new Error(`HTTP error ${response.status}`);
+        }
+
+        const data = await response.json();
+        log(`✅ Success! Loaded ${data.pages.length} pages`);
+        log(`First page: ${data.pages[0].title}`);
+        setStatus(`✅ Index loaded: ${data.pages.length} pages`, 'success');
+      } catch (error) {
+        log(`❌ Failed: ${error.message}`);
+        setStatus('❌ Failed to load index', 'error');
+      }
+    }
+
+    async function testSearch() {
+      log('\n=== Testing Search for "gltf" ===');
+      setStatus('Searching...', 'loading');
+
+      try {
+        const response = await fetch('./search-index.json');
+        const data = await response.json();
+        const pages = data.pages;
+
+        log(`Searching ${pages.length} pages for "gltf"...`);
+
+        const results = pages.filter(page => {
+          const titleMatch = page.title.toLowerCase().includes('gltf');
+          const contentMatch = page.content.toLowerCase().includes('gltf');
+          const keywordMatch = page.keywords.some(k => k.includes('gltf'));
+          return titleMatch || contentMatch || keywordMatch;
+        });
+
+        log(`Found ${results.length} results:`);
+        results.slice(0, 5).forEach((result, i) => {
+          log(`  ${i + 1}. ${result.title} (${result.url})`);
+        });
+
+        if (results.length > 5) {
+          log(`  ... and ${results.length - 5} more`);
+        }
+
+        setStatus(`✅ Found ${results.length} results`, 'success');
+      } catch (error) {
+        log(`❌ Search failed: ${error.message}`);
+        setStatus('❌ Search failed', 'error');
+      }
+    }
+
+    // Auto-run tests if on HTTP
+    if (window.location.protocol !== 'file:') {
+      setTimeout(() => {
+        testIndexPath();
+        setTimeout(testLoadIndex, 500);
+      }, 100);
+    }
+  </script>
+</body>
+</html>

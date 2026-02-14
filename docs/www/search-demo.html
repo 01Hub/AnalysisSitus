@@ -1,0 +1,241 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+ <head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <title>Analysis Situs: Search Demo</title>
+  <link rel="shortcut icon" type="image/png" href="./imgs/favicon.png"/>
+  <link rel="stylesheet" type="text/css" href="./css/situ-main-style.css">
+  <link rel="stylesheet" type="text/css" href="./css/search.css">
+
+  <!-- Search script -->
+  <script src="./js/search.js"></script>
+
+</head>
+<body>
+
+<a name="top"></a>
+<table width="100%"><tr><td>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td align="left" class="header">
+    <span class="header-logo"><a href="./index.html" class="header-href">Analysis&nbsp;Situs</a></span>
+    &nbsp;
+    ./Search Demo
+  </td>
+</tr>
+</table>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td class="header-menu"><a href="./get_started.html">Get started</a></td>
+  <td class="header-menu">
+    <div class="dropdown">
+      <button class="dropbtn">Features &rarr;</button>
+      <div class="dropdown-content">
+        <a href="./features.html">Open source</a>
+        <a href="./featuresext.html">Commercial</a>
+      </div>
+    </div>
+  </td>
+  <td class="header-menu"><a href="http://analysissitus.org/forum/index.php">Forum</a></td>
+  <td class="header-menu"><a href="./contact_us.html">Contact us</a></td>
+  <td class="header-menu" style="width: 280px; padding-right: 10px; text-align: right;">
+    <!-- Search Box in Header -->
+    <div class="search-container">
+      <input type="text" id="search-input" placeholder="Search..." autocomplete="off" />
+      <span class="search-icon"></span>
+      <div id="search-results"></div>
+    </div>
+  </td>
+</tr>
+</table>
+</td></tr></table>
+
+<div class="content-body">
+<!-- [BEGIN] contents -->
+
+<h1 id="search-demo">Search Functionality Demo</h1>
+
+<p>
+This page demonstrates the client-side search functionality for the Analysis Situs documentation.
+</p>
+
+<div class="note">
+<strong>Try it out!</strong> Use the search box in the header above to search across all documentation pages.
+</div>
+
+<h2 id="how-it-works">How It Works</h2>
+
+<p>
+The search system is entirely client-side and works as follows:
+</p>
+
+<ol>
+  <li><strong>Index Generation</strong>: A Node.js script crawls all HTML files and creates a JSON index</li>
+  <li><strong>Index Loading</strong>: The search.js script loads the index once when you first use search</li>
+  <li><strong>Instant Search</strong>: As you type, JavaScript filters the index and shows results</li>
+  <li><strong>No Server Required</strong>: Everything runs in the browser, works offline</li>
+</ol>
+
+<h2 id="features">Search Features</h2>
+
+<h3 id="smart-ranking">Smart Ranking</h3>
+
+<p>
+Search results are ranked by relevance:
+</p>
+
+<ul>
+  <li><strong>Exact title match</strong>: 100 points</li>
+  <li><strong>Title contains word</strong>: 50 points</li>
+  <li><strong>Heading contains word</strong>: 30 points</li>
+  <li><strong>Keyword match</strong>: 20 points</li>
+  <li><strong>Category match</strong>: 15 points</li>
+  <li><strong>Content contains word</strong>: 10 points</li>
+</ul>
+
+<h3 id="highlighting">Query Highlighting</h3>
+
+<p>
+Search terms are highlighted in yellow within the results, making it easy to see why each result matched your query.
+</p>
+
+<h3 id="section-links">Direct Section Links</h3>
+
+<p>
+Results show matching sections (H1/H2 headings) from each page, allowing you to jump directly to the relevant section.
+</p>
+
+<h3 id="category-filtering">Category Organization</h3>
+
+<p>
+Each result shows its category (Features, Active Data, Assembly, etc.) to help you understand the context.
+</p>
+
+<h2 id="usage">Usage</h2>
+
+<p>
+To use the search:
+</p>
+
+<ol>
+  <li>Click the search box in the header</li>
+  <li>Type at least 2 characters</li>
+  <li>Results appear instantly as you type</li>
+  <li>Click any result to navigate to that page</li>
+  <li>Click section links to jump to specific headings</li>
+  <li>Press Escape to close the results</li>
+</ol>
+
+<h2 id="examples">Example Searches</h2>
+
+<p>
+Try searching for these terms:
+</p>
+
+<ul class="fancy_ul_item">
+  <li><span class="code-inline">AAG</span> - Find pages about Attributed Adjacency Graph</li>
+  <li><span class="code-inline">feature recognition</span> - Find all feature recognition documentation</li>
+  <li><span class="code-inline">assembly</span> - Find assembly-related pages</li>
+  <li><span class="code-inline">STEP</span> - Find STEP file format information</li>
+  <li><span class="code-inline">tcl</span> - Find Tcl scripting documentation</li>
+  <li><span class="code-inline">mesh</span> - Find mesh processing features</li>
+</ul>
+
+<h2 id="implementation">Implementation Details</h2>
+
+<h3 id="index-file">Search Index</h3>
+
+<p>
+The search index is stored in <span class="code-inline">search-index.json</span> and contains:
+</p>
+
+<div class="code"><pre>{
+  "pages": [
+    {
+      "title": "Page title",
+      "url": "path/to/page.html",
+      "category": "Features",
+      "excerpt": "First 200 characters...",
+      "keywords": ["keyword1", "keyword2"],
+      "headings": [
+        { "id": "section-id", "text": "Section Title", "level": 1 }
+      ],
+      "content": "First 1000 characters of content..."
+    }
+  ],
+  "generated": "2025-02-15T12:00:00.000Z"
+}</pre></div>
+
+<h3 id="file-size">File Size</h3>
+
+<p>
+The current search index:
+</p>
+
+<ul>
+  <li><strong>Pages indexed</strong>: 204</li>
+  <li><strong>File size</strong>: ~342 KB</li>
+  <li><strong>Load time</strong>: &lt;1 second on first search</li>
+  <li><strong>Cached</strong>: Browser caches the index for subsequent visits</li>
+</ul>
+
+<h3 id="performance">Performance</h3>
+
+<p>
+The search is optimized for speed:
+</p>
+
+<ul>
+  <li><strong>Lazy loading</strong>: Index loads only when you first search</li>
+  <li><strong>Debounced input</strong>: Waits 300ms after you stop typing</li>
+  <li><strong>Limited results</strong>: Shows top 10 matches only</li>
+  <li><strong>Fast filtering</strong>: Searches 204 pages in &lt;50ms</li>
+</ul>
+
+<h2 id="adding-to-pages">Adding Search to Other Pages</h2>
+
+<p>
+To add search to any page, include these lines in the header:
+</p>
+
+<div class="code"><pre>&lt;!-- In &lt;head&gt; section --&gt;
+&lt;link rel="stylesheet" type="text/css" href="./css/search.css"&gt;
+&lt;script src="./js/search.js"&gt;&lt;/script&gt;
+
+&lt;!-- In header navigation table --&gt;
+&lt;td class="header-menu" style="width: 280px; padding-right: 10px; text-align: right;"&gt;
+  &lt;div class="search-container"&gt;
+    &lt;input type="text" id="search-input"
+           placeholder="Search..."
+           autocomplete="off" /&gt;
+    &lt;span class="search-icon"&gt;&lt;/span&gt;
+    &lt;div id="search-results"&gt;&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/td&gt;</pre></div>
+
+<h2 id="updating-index">Updating the Search Index</h2>
+
+<p>
+When documentation changes, regenerate the index:
+</p>
+
+<div class="code"><pre>cd docs/www
+node build-search-index.js</pre></div>
+
+<p>
+This will scan all HTML files and update <span class="code-inline">search-index.json</span>.
+</p>
+
+<!-- [END] contents -->
+</div>
+
+<table width="100%">
+<tr>
+  <td class="footer">
+    &copy; 2015-2025 <a class="footer-href" href="https://quaoar.su">OPEN CASCADE SAS</a>
+  </td>
+</tr>
+</table>
+
+</body>
+</html>

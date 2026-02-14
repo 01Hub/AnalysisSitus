@@ -1,0 +1,44 @@
+#!/bin/sh
+#
+# Git pre-commit hook to auto-rebuild search index
+#
+# Installation:
+#   Copy this file to .git/hooks/pre-commit
+#   Make it executable: chmod +x .git/hooks/pre-commit
+#
+# What it does:
+#   - Checks if any HTML files were modified
+#   - If yes, rebuilds search index
+#   - Automatically stages the updated index file
+#
+
+echo "🔍 Checking for HTML changes..."
+
+# Check if any HTML files are being committed
+HTML_CHANGED=$(git diff --cached --name-only --diff-filter=ACM | grep '\.html$')
+
+if [ -n "$HTML_CHANGED" ]; then
+  echo "📝 HTML files changed, rebuilding search index..."
+
+  # Change to docs/www directory
+  cd docs/www || exit 1
+
+  # Rebuild search index
+  node build-search-index.js
+
+  if [ $? -eq 0 ]; then
+    echo "✅ Search index rebuilt successfully"
+
+    # Stage the updated index file
+    git add search-index.json
+
+    echo "📦 search-index.json added to commit"
+  else
+    echo "❌ Failed to rebuild search index"
+    exit 1
+  fi
+else
+  echo "✓ No HTML changes detected, skipping index rebuild"
+fi
+
+exit 0

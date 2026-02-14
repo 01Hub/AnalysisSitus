@@ -1,0 +1,69 @@
+<!DOCTYPE HTML>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Search Test</title>
+  <link rel="stylesheet" href="./css/search.css">
+  <script src="./js/search.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    .test-container { max-width: 600px; margin: 0 auto; }
+    h1 { color: #333; }
+    .note { background: #e7f3ff; padding: 15px; margin: 20px 0; border-left: 4px solid #0366d6; }
+  </style>
+</head>
+<body>
+  <div class="test-container">
+    <h1>🔍 Search Test Page</h1>
+
+    <div class="note">
+      <strong>Test the search:</strong> Try searching for "gltf", "AAG", "feature recognition", etc.
+    </div>
+
+    <div class="search-container">
+      <input type="text" id="search-input" placeholder="Search..." autocomplete="off" />
+      <span class="search-icon"></span>
+      <div id="search-results"></div>
+    </div>
+
+    <h2>What to Test:</h2>
+    <ul>
+      <li><strong>gltf</strong> - Should find glTF-related pages</li>
+      <li><strong>AAG</strong> - Should find Attributed Adjacency Graph</li>
+      <li><strong>mesh</strong> - Should find mesh processing</li>
+      <li><strong>assembly</strong> - Should find assembly pages</li>
+      <li><strong>feature recognition</strong> - Should find FR docs</li>
+    </ul>
+
+    <h2>Debug Info:</h2>
+    <div id="debug" style="background: #f0f0f0; padding: 10px; margin-top: 20px; font-family: monospace; font-size: 12px;">
+      <p>Current path: <span id="path"></span></p>
+      <p>Index path: <span id="indexPath"></span></p>
+      <p>Index loaded: <span id="loaded">No</span></p>
+      <p>Pages in index: <span id="pageCount">-</span></p>
+    </div>
+  </div>
+
+  <script>
+    // Display debug info
+    document.getElementById('path').textContent = window.location.pathname;
+
+    // Hook into the search initialization to show debug info
+    const originalInit = window.loadSearchIndex;
+    window.loadSearchIndex = async function() {
+      const result = await originalInit.call(this);
+      document.getElementById('loaded').textContent = result.length > 0 ? 'Yes' : 'No';
+      document.getElementById('pageCount').textContent = result.length;
+      return result;
+    };
+
+    // Show index path
+    setTimeout(() => {
+      const pathFunc = window.getSearchIndexPath;
+      if (pathFunc) {
+        document.getElementById('indexPath').textContent = pathFunc();
+      }
+    }, 100);
+  </script>
+</body>
+</html>

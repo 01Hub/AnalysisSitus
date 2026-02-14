@@ -25,6 +25,11 @@
   <script src="../js/toc.js"></script>
 
 
+  <!-- [begin] Search -->
+  <link rel="stylesheet" type="text/css" href="../css/search.css">
+  <script src="../js/search.js"></script>
+  <!-- [end] Search -->
+
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
           integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
@@ -70,6 +75,13 @@
   </td>
   <td class="header-menu"><a href="http://analysissitus.org/forum/index.php">Forum</a></td>
   <td class="header-menu"><a href="../contact_us.html">Contact us</a></td>
+  <td class="header-menu" style="width: 280px; padding-right: 10px; text-align: right;">
+    <div class="search-container">
+      <input type="text" id="search-input" placeholder="Search..." autocomplete="off" />
+      <span class="search-icon"></span>
+      <div id="search-results"></div>
+    </div>
+  </td>
 </tr>
 </table>
 </td></tr></table>
