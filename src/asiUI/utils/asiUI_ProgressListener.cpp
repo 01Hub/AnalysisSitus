@@ -31,6 +31,9 @@
 // Own include
 #include <asiUI_ProgressListener.h>
 
+// STL includes
+#include <algorithm>
+
 // asiUI includes
 #include <asiUI_ProgressNotifier.h>
 #include <asiUI_StatusBar.h>

@@ -31,6 +31,9 @@
 // Own include
 #include <asiAlgo_BVHAlgo.h>
 
+// STL includes
+#include <algorithm>
+
 // OCCT includes
 #include <Precision.hxx>
 

@@ -56,6 +56,7 @@
 #include <cmdEngine_IStream.h>
 
 // STD includes
+#include <algorithm>
 #include <chrono>
 #include <ctime>
 #include <iostream>

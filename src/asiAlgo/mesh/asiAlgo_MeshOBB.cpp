@@ -43,6 +43,7 @@
 #pragma warning(pop)
 
 // STL includes
+#include <algorithm>
 #include <vector>
 
 #undef COUT_DEBUG

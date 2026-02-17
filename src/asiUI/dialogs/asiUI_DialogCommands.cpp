@@ -31,6 +31,9 @@
 // Own include
 #include <asiUI_DialogCommands.h>
 
+// STL includes
+#include <algorithm>
+
 // asiEngine includes
 #include <asiEngine_Part.h>
 

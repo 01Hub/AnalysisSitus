@@ -31,6 +31,9 @@
 // cmdRE includes
 #include <cmdRE.h>
 
+// STL includes
+#include <algorithm>
+
 // asiAlgo includes
 #include <asiAlgo_CheckDeviations.h>
 #include <asiAlgo_Cloudify.h>

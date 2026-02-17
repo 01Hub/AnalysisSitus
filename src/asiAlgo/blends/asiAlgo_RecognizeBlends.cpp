@@ -31,6 +31,9 @@
 // Own include
 #include <asiAlgo_RecognizeBlends.h>
 
+// STL includes
+#include <algorithm>
+
 // asiAlgo includes
 #include <asiAlgo_AAGIterator.h>
 #include <asiAlgo_AttrBlendCandidate.h>

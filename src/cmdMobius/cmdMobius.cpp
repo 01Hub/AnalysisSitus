@@ -29,6 +29,7 @@
 //-----------------------------------------------------------------------------
 
 // cmdMobius includes
+#include <algorithm>
 #include <cmdMobius_Mesh.h>
 
 // asiEngine includes

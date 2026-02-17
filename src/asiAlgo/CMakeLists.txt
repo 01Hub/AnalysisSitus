@@ -661,6 +661,7 @@ set (points_CPP_FILES
 # Polygon
 #------------------------------------------------------------------------------
 
+if (USE_MOBIUS)
 set (polygon_H_FILES
   polygon/asiAlgo_PolygonAnimateNFP.h
   polygon/asiAlgo_PolygonBaseNFP.h
@@ -679,6 +680,10 @@ set (polygon_CPP_FILES
   polygon/asiAlgo_PolygonDecompose.cpp
   polygon/polypartition.cpp
 )
+else()
+set (polygon_H_FILES)
+set (polygon_CPP_FILES)
+endif()
 
 #------------------------------------------------------------------------------
 # Reverse engineering

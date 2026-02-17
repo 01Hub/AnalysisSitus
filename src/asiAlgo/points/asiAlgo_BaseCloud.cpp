@@ -40,6 +40,7 @@
 #include <gp_Vec.hxx>
 
 // Standard includes
+#include <algorithm>
 #include <array>
 
 // Eigen includes

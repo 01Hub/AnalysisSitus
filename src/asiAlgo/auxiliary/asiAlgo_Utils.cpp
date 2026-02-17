@@ -56,6 +56,9 @@ typedef rapidjson::Document::Object    t_jsonObject;
 // Own include
 #include <asiAlgo_Utils.h>
 
+// STL includes
+#include <algorithm>
+
 // asiAlgo includes
 #include <asiAlgo_AAG.h>
 #include <asiAlgo_BuildCoonsSurf.h>

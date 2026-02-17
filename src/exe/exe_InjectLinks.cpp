@@ -38,6 +38,7 @@
 #include <TCollection_AsciiString.hxx>
 
 // Standard includes
+#include <algorithm>
 #include <vector>
 
 // Qt includes

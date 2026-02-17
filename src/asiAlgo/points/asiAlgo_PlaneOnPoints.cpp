@@ -31,6 +31,9 @@
 // Own include
 #include <asiAlgo_PlaneOnPoints.h>
 
+// STL includes
+#include <algorithm>
+
 // Eigen includes
 #pragma warning(push, 0)
 #pragma warning(disable : 4702 4701)

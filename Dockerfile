@@ -95,6 +95,7 @@ RUN apt-get install -y libfreetype6-dev
 COPY cmake              /as/cmake
 COPY src                /as/src
 COPY data               /as/data
+COPY scripts            /as/scripts
 COPY asiExe.sh          /as
 COPY asiExeOffscreen.sh /as
 COPY asiExeServer.sh    /as

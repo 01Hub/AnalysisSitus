@@ -42,6 +42,7 @@
 //#include <collide_Utils.h>
 
 // Standard includes
+#include <algorithm>
 #include <thread>
 
 using namespace asiAlgo::collide;

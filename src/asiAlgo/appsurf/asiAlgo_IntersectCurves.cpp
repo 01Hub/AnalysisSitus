@@ -31,6 +31,9 @@
 // Own include
 #include <asiAlgo_IntersectCurves.h>
 
+// STL includes
+#include <algorithm>
+
 // asiAlgo includes
 #include <asiAlgo_BaseCloud.h>
 

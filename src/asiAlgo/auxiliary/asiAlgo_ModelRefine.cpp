@@ -66,6 +66,7 @@
 #endif // _PreComp_
 
 // Own include
+#include <algorithm>
 #include "asiAlgo_ModelRefine.h"
 
 using namespace asiAlgo_ModelRefine;
