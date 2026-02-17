@@ -88,6 +88,7 @@ public slots:
   void onSelectFaces    ();
   void onSelectEdges    ();
   void onSelectVertices ();
+  void onSelectNone     ();
 
 signals:
 
@@ -98,6 +99,7 @@ signals:
   void selectionFacesOn    ();
   void selectionEdgesOn    ();
   void selectionVerticesOn ();
+  void selectionOff        ();
 
 private:
 
@@ -125,11 +127,12 @@ private:
 
     struct t_select
     {
-      t_select() : pFaces(nullptr), pEdges(nullptr), pVertices(nullptr) {} //!< Ctor.
+      t_select() : pFaces(nullptr), pEdges(nullptr), pVertices(nullptr), pNone(nullptr) {} //!< Ctor.
 
       QPushButton* pFaces;    //!< Enables selection by faces.
       QPushButton* pEdges;    //!< Enables selection by edges.
       QPushButton* pVertices; //!< Enables selection by vertices.
+      QPushButton* pNone;     //!< Disables interactive selection.
     } Select;
   };
 

@@ -80,6 +80,7 @@ asiUI_ControlsPart::asiUI_ControlsPart(const Handle(asiEngine_Model)& model,
   m_widgets.Select.pFaces    = new QPushButton("Faces");
   m_widgets.Select.pEdges    = new QPushButton("Edges");
   m_widgets.Select.pVertices = new QPushButton("Vertices");
+  m_widgets.Select.pNone     = new QPushButton("None");
 
   // Group box for loading CAD files.
   QGroupBox*   pLoadGroup = new QGroupBox("Load from");
@@ -103,6 +104,7 @@ asiUI_ControlsPart::asiUI_ControlsPart(const Handle(asiEngine_Model)& model,
   pSelectLay->addWidget(m_widgets.Select.pFaces);
   pSelectLay->addWidget(m_widgets.Select.pEdges);
   pSelectLay->addWidget(m_widgets.Select.pVertices);
+  pSelectLay->addWidget(m_widgets.Select.pNone);
 
   // Set main layout.
   m_pMainLayout->addWidget(pLoadGroup);
@@ -129,6 +131,7 @@ asiUI_ControlsPart::asiUI_ControlsPart(const Handle(asiEngine_Model)& model,
   connect( m_widgets.Select.pFaces,    SIGNAL( clicked() ), SLOT( onSelectFaces    () ) );
   connect( m_widgets.Select.pEdges,    SIGNAL( clicked() ), SLOT( onSelectEdges    () ) );
   connect( m_widgets.Select.pVertices, SIGNAL( clicked() ), SLOT( onSelectVertices () ) );
+  connect( m_widgets.Select.pNone,     SIGNAL( clicked() ), SLOT( onSelectNone     () ) );
 }
 
 //-----------------------------------------------------------------------------
@@ -361,4 +364,13 @@ void asiUI_ControlsPart::onSelectVertices()
 
   // Notify
   emit selectionVerticesOn();
+}
+
+//-----------------------------------------------------------------------------
+
+//! Disables interactive selection.
+void asiUI_ControlsPart::onSelectNone()
+{
+  // Notify
+  emit selectionOff();
 }

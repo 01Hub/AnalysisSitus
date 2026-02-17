@@ -77,6 +77,7 @@ protected slots:
   void onSelectionFacesOn    ();
   void onSelectionEdgesOn    ();
   void onSelectionVerticesOn ();
+  void onSelectionOff        ();
 
 protected:
 

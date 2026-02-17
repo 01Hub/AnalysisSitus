@@ -106,6 +106,9 @@ void asiUI_ControlsPartListener::Connect()
   //
   connect( m_wControls, SIGNAL ( selectionVerticesOn() ),
            this,        SLOT   ( onSelectionVerticesOn() ) );
+  //
+  connect( m_wControls, SIGNAL ( selectionOff() ),
+           this,        SLOT   ( onSelectionOff() ) );
 }
 
 //-----------------------------------------------------------------------------
@@ -199,6 +202,24 @@ void asiUI_ControlsPartListener::onSelectionEdgesOn()
 
   prs->MainActor()->SetPickable(0);
   prs->ContourActor()->SetPickable(1);
+}
+
+//-----------------------------------------------------------------------------
+
+//! Reaction on disabling interactive selection.
+void asiUI_ControlsPartListener::onSelectionOff()
+{
+  // Disable selection mode
+  m_partViewer->PrsMgr()->SetSelectionMode(SelectionMode_None);
+
+  Handle(asiVisu_PartPrs)
+    prs = Handle(asiVisu_PartPrs)::DownCast( m_partViewer->PrsMgr()->GetPresentation( m_model->GetPartNode() ) );
+  //
+  if ( !prs.IsNull() )
+  {
+    prs->MainActor()->SetPickable(0);
+    prs->ContourActor()->SetPickable(0);
+  }
 }
 
 //-----------------------------------------------------------------------------
