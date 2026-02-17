@@ -129,6 +129,7 @@ public slots:
   asiUI_EXPORT void onZoomIn();
   asiUI_EXPORT void onZoomOut();
   asiUI_EXPORT void onSelectAll();
+  asiUI_EXPORT void onSelectSmoothFaces();
   asiUI_EXPORT void onDefeature();
   asiUI_EXPORT void onMeasure();
   asiUI_EXPORT void onRotationStarted();

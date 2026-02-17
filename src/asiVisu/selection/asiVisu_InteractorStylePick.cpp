@@ -31,9 +31,6 @@
 // Own include
 #include <asiVisu_InteractorStylePick.h>
 
-// Standard includes
-#include <iostream>
-
 // VTK includes
 #include <vtkCallbackCommand.h>
 #include <vtkObjectFactory.h>
@@ -50,7 +47,8 @@ vtkStandardNewMacro(asiVisu_InteractorStylePick)
 asiVisu_InteractorStylePick::asiVisu_InteractorStylePick()
 : vtkInteractorStyleTrackballCamera (),
   m_bIsLeftButtonDown               (false),
-  m_bIsRotation                     (false)
+  m_bIsRotation                     (false),
+  m_bIsDoubleClick                  (false)
 {
   m_pPickInput = new asiVisu_PickInput();
   //
@@ -68,7 +66,8 @@ asiVisu_InteractorStylePick::asiVisu_InteractorStylePick(const asiVisu_Interacto
 : vtkInteractorStyleTrackballCamera (),
   m_pPickInput                      (nullptr),
   m_bIsLeftButtonDown               (false),
-  m_bIsRotation                     (false)
+  m_bIsRotation                     (false),
+  m_bIsDoubleClick                  (false)
 {
 }
 
@@ -151,7 +150,7 @@ void asiVisu_InteractorStylePick::OnLeftButtonDown()
   int repeatCount = this->Interactor->GetRepeatCount();
   if ( repeatCount > 0 )
   {
-    std::cout << "Double-click detected! Repeat count: " << repeatCount << std::endl;
+    m_bIsDoubleClick = true;
     this->InvokeEvent(EVENT_DOUBLE_CLICK, nullptr);
   }
 
@@ -187,8 +186,10 @@ void asiVisu_InteractorStylePick::OnLeftButtonUp()
       m_pPickInput->IsMultiple = false;
     }
 
-    // Invoke observers
-    if ( !m_bIsRotation )
+    // Invoke observers. Skip the pick if this up event is the second half
+    // of a double-click: the smooth selection was already applied on the
+    // down event, and we must not overwrite it.
+    if ( !m_bIsRotation && !m_bIsDoubleClick )
       this->InvokeEvent(EVENT_PICK_DEFAULT, m_pPickInput);
   }
   else
@@ -196,6 +197,8 @@ void asiVisu_InteractorStylePick::OnLeftButtonUp()
     m_PickedPos[0] = pos[0];
     m_PickedPos[1] = pos[1];
   }
+
+  m_bIsDoubleClick = false;
 
   // Invoke observers
   m_bIsRotation = false;

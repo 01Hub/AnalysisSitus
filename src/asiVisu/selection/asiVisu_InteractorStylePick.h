@@ -131,6 +131,10 @@ private:
   //! Indicates whether rotation is in progress.
   bool m_bIsRotation;
 
+  //! Indicates that the last down event was a double-click, so the
+  //! subsequent up event should not trigger a pick.
+  bool m_bIsDoubleClick;
+
   //! Custom callbacks called on camera rotation event.
   NCollection_Sequence<unsigned long> m_rotationCallbackIds;
 

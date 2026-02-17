@@ -34,6 +34,8 @@
 // asiAlgo includes
 #include <asiAlgo_BuildHLR.h>
 #include <asiAlgo_ComputeOutline.h>
+#include <asiAlgo_FeatureAttrAngle.h>
+#include <asiAlgo_FeatureAngleType.h>
 #include <asiAlgo_SuppressFeatures.h>
 #include <asiAlgo_Timer.h>
 
@@ -552,6 +554,10 @@ asiUI_ViewerPart::asiUI_ViewerPart(const Handle(asiEngine_Model)& model,
     if ( !m_prs_mgr->GetDefaultInteractorStyle()->HasObserver(EVENT_MEASURE) )
       m_prs_mgr->GetDefaultInteractorStyle()->AddObserver(EVENT_MEASURE, m_partCallback);
 
+    // Set observer for smooth face selection on double-click
+    if ( !m_prs_mgr->GetDefaultInteractorStyle()->HasObserver(EVENT_DOUBLE_CLICK) )
+      m_prs_mgr->GetDefaultInteractorStyle()->AddObserver(EVENT_DOUBLE_CLICK, m_partCallback);
+
     // Get notified once a sub-shape is picked
     connect( m_pickCallback, SIGNAL( picked() ), this, SLOT( onSubShapesPicked() ) );
     connect( m_pickCallback, SIGNAL( picked() ), this, SLOT( onWhateverPicked() ) );
@@ -571,8 +577,9 @@ asiUI_ViewerPart::asiUI_ViewerPart(const Handle(asiEngine_Model)& model,
     connect( m_partCallback, SIGNAL( selectAll() ),            this, SLOT( onSelectAll() ) );
     connect( m_partCallback, SIGNAL( defeature() ),            this, SLOT( onDefeature() ) );
     connect( m_partCallback, SIGNAL( buildHLROutline() ),      this, SLOT( onBuildHLROutline() ) );
-    connect( m_partCallback, SIGNAL( buildHLRDiscrOutline() ), this, SLOT( onBuildHLRDiscrOutline() ) );
-    connect( m_partCallback, SIGNAL( measure() ),              this, SLOT( onMeasure() ) );
+    connect( m_partCallback, SIGNAL( buildHLRDiscrOutline() ),  this, SLOT( onBuildHLRDiscrOutline() ) );
+    connect( m_partCallback, SIGNAL( measure() ),               this, SLOT( onMeasure() ) );
+    connect( m_partCallback, SIGNAL( selectSmoothFaces() ),     this, SLOT( onSelectSmoothFaces() ) );
 
     /* ===============================
      *  Setting up rotation callbacks
@@ -1106,6 +1113,77 @@ void asiUI_ViewerPart::onSelectAll()
   aag->GetAllFaces(fids);
 
   partApi.HighlightFaces(fids);
+}
+
+//-----------------------------------------------------------------------------
+
+void asiUI_ViewerPart::onSelectSmoothFaces()
+{
+  asiEngine_Part partApi(m_model, m_prs_mgr, m_progress, m_plotter);
+
+  // Get the face that was picked with the first click of the double-click.
+  TColStd_PackedMapOfInteger seedFaces;
+  partApi.GetHighlightedFaces(seedFaces);
+  //
+  if ( seedFaces.IsEmpty() )
+    return;
+
+  // Get AAG (must have been computed and stored in the Part node).
+  Handle(asiAlgo_AAG) aag = partApi.GetAAG();
+  //
+  if ( aag.IsNull() )
+    return;
+
+  // BFS over smooth arcs to collect all transitively smooth-connected faces.
+  TColStd_PackedMapOfInteger result;
+  TColStd_PackedMapOfInteger worklist;
+  //
+  for ( TColStd_MapIteratorOfPackedMapOfInteger it(seedFaces); it.More(); it.Next() )
+  {
+    result.Add( it.Key() );
+    worklist.Add( it.Key() );
+  }
+  //
+  while ( !worklist.IsEmpty() )
+  {
+    // Pop the first element from the worklist.
+    TColStd_MapIteratorOfPackedMapOfInteger wit(worklist);
+    const int currentFace = wit.Key();
+    worklist.Remove(currentFace);
+
+    // Iterate over all neighbors of the current face.
+    const TColStd_PackedMapOfInteger& neighbors = aag->GetNeighbors(currentFace);
+    //
+    for ( TColStd_MapIteratorOfPackedMapOfInteger nit(neighbors); nit.More(); nit.Next() )
+    {
+      const int neighborFace = nit.Key();
+      //
+      if ( result.Contains(neighborFace) )
+        continue; // already in the result set
+
+      // Check if the arc between the two faces is smooth.
+      asiAlgo_AAG::t_arc arc(currentFace, neighborFace);
+      //
+      if ( !aag->HasArcAttributes(arc) )
+        continue;
+
+      const Handle(asiAlgo_FeatureAttr)& arcAttrBase = aag->GetArcAttribute(arc);
+      //
+      Handle(asiAlgo_FeatureAttrAngle)
+        arcAttrAngle = Handle(asiAlgo_FeatureAttrAngle)::DownCast(arcAttrBase);
+      //
+      if ( arcAttrAngle.IsNull() )
+        continue;
+
+      if ( asiAlgo_FeatureAngle::IsSmooth( arcAttrAngle->GetAngleType() ) )
+      {
+        result.Add(neighborFace);
+        worklist.Add(neighborFace);
+      }
+    }
+  }
+
+  partApi.HighlightFaces(result);
 }
 
 //-----------------------------------------------------------------------------
