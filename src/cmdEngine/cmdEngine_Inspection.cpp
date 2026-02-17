@@ -2931,10 +2931,21 @@ int ENGINE_RecognizeBlends(const Handle(asiTcl_Interp)& interp,
                                       interp->GetProgress()/*,
                                       interp->GetPlotter() */);
   //
-  if ( !recognizer.Perform(fid, maxRadius) )
+  if ( fid )
   {
-    interp->GetProgress().SendLogMessage(LogErr(Normal) << "Recognition failed.");
-    return TCL_ERROR;
+    if ( !recognizer.PerformSingleFace(fid, maxRadius) )
+    {
+      interp->GetProgress().SendLogMessage(LogErr(Normal) << "Recognition failed.");
+      return TCL_ERROR;
+    }
+  }
+  else
+  {
+    if ( !recognizer.Perform(maxRadius) )
+    {
+      interp->GetProgress().SendLogMessage(LogErr(Normal) << "Recognition failed.");
+      return TCL_ERROR;
+    }
   }
 
   // Get the detected faces.

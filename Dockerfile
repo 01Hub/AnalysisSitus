@@ -144,7 +144,7 @@ RUN make -j8 install
 
 WORKDIR /usr/local/bin/analysissitus/bin
 
-### Run with: docker run --rm -it -e DISPLAY=192.168.1.42:0.0 analysis-situs:latest
+### Run with: docker run --rm -it -e DISPLAY=192.168.1.102:0.0 analysis-situs:latest
 
 ### Headless run:
 ### ./asiExeOffscreen.sh "/runcommand='make-box a 0 0 0 1 1 1; set-as-part a; save-step s.stp'"

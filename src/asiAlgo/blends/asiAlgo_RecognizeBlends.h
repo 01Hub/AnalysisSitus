@@ -103,13 +103,13 @@ public:
   asiAlgo_EXPORT virtual bool
     Perform(const double radius = 1e100);
 
-  //! Performs recognition of fillets starting from the given seed face.
-  //! \param[in] faceId 1-based ID of the seed face.
+  //! Performs fillet recognition for the given single face.
+  //! \param[in] faceId 1-based ID of the target face.
   //! \param[in] radius radius of interest.
   //! \return true in case of success, false -- otherwise.
   asiAlgo_EXPORT virtual bool
-    Perform(const int    faceId,
-            const double radius = 1e100);
+    PerformSingleFace(const int    faceId,
+                      const double radius = 1e100);
 
   //! Extracts fillet chains with their properties.
   //! This method should be called after `Perform()`, i.e.,

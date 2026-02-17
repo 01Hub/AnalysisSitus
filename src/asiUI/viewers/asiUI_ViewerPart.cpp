@@ -36,6 +36,8 @@
 #include <asiAlgo_ComputeOutline.h>
 #include <asiAlgo_FeatureAttrAngle.h>
 #include <asiAlgo_FeatureAngleType.h>
+#include <asiAlgo_RecognizeBlends.h>
+#include <asiAlgo_RecognizeDrillHoles.h>
 #include <asiAlgo_SuppressFeatures.h>
 #include <asiAlgo_Timer.h>
 
@@ -1122,7 +1124,7 @@ void asiUI_ViewerPart::onSelectSmoothFaces()
   asiEngine_Part partApi(m_model, m_prs_mgr, m_progress, m_plotter);
 
   // Get the face that was picked with the first click of the double-click.
-  TColStd_PackedMapOfInteger seedFaces;
+  asiAlgo_Feature seedFaces;
   partApi.GetHighlightedFaces(seedFaces);
   //
   if ( seedFaces.IsEmpty() )
@@ -1134,11 +1136,79 @@ void asiUI_ViewerPart::onSelectSmoothFaces()
   if ( aag.IsNull() )
     return;
 
-  // BFS over smooth arcs to collect all transitively smooth-connected faces.
-  TColStd_PackedMapOfInteger result;
-  TColStd_PackedMapOfInteger worklist;
+  // Use the first seed face as the feature-recognition entry point.
+  const int faceId = asiAlgo_Feature::Iterator(seedFaces).Key();
+
+  TIMER_NEW
+  TIMER_GO
+
+  // --- Stage 1: blend recognition ---
+  {
+    asiAlgo_RecognizeBlends blendRec(aag);
+    //
+    if ( blendRec.Perform(1e100) )
+    {
+      std::vector<asiAlgo_BlendChain> chains;
+      blendRec.GetChains(chains);
+
+      for ( const auto& chain : chains )
+      {
+        if ( chain.first.Extent() <= 1 )
+          continue; // Not interesting to autoselect.
+
+        if ( chain.first.Contains(faceId) )
+        {
+          TIMER_FINISH
+          TIMER_COUT_RESULT_NOTIFIER_IF(m_progress, "Recognized as a blend chain", 0.1)
+
+          partApi.HighlightFaces(chain.first);
+          return;
+        }
+      }
+    }
+  }
+
+  // --- Stage 2: hole recognition ---
+  {
+    asiAlgo_Feature seedSet;
+    seedSet.Add(faceId);
+
+    asiAlgo_RecognizeDrillHoles holeRec(aag, true);
+    //
+    if ( holeRec.Perform() )
+    {
+      const asiAlgo_Feature& holeIds = holeRec.GetResultIndices();
+      //
+      if ( !holeIds.IsEmpty() && holeIds.Contains(faceId) )
+      {
+        TIMER_FINISH
+        TIMER_COUT_RESULT_NOTIFIER_IF(m_progress, "Recognized as a drilled hole", 0.1)
+
+        aag->PushSubgraph(holeIds);
+        {
+          std::vector<asiAlgo_Feature> ccomps;
+          aag->GetConnectedComponents(ccomps);
+          //
+          for ( const auto& ccomp : ccomps )
+          {
+            if ( ccomp.Contains(faceId) )
+            {
+              partApi.HighlightFaces(ccomp);
+              break;
+            }
+          }
+        }
+        aag->PopSubgraph();
+        return;
+      }
+    }
+  }
+
+  // --- Stage 3: smooth BFS fallback ---
+  asiAlgo_Feature result;
+  asiAlgo_Feature worklist;
   //
-  for ( TColStd_MapIteratorOfPackedMapOfInteger it(seedFaces); it.More(); it.Next() )
+  for ( asiAlgo_Feature::Iterator it(seedFaces); it.More(); it.Next() )
   {
     result.Add( it.Key() );
     worklist.Add( it.Key() );
@@ -1147,14 +1217,14 @@ void asiUI_ViewerPart::onSelectSmoothFaces()
   while ( !worklist.IsEmpty() )
   {
     // Pop the first element from the worklist.
-    TColStd_MapIteratorOfPackedMapOfInteger wit(worklist);
+    asiAlgo_Feature::Iterator wit(worklist);
     const int currentFace = wit.Key();
     worklist.Remove(currentFace);
 
     // Iterate over all neighbors of the current face.
-    const TColStd_PackedMapOfInteger& neighbors = aag->GetNeighbors(currentFace);
+    const asiAlgo_Feature& neighbors = aag->GetNeighbors(currentFace);
     //
-    for ( TColStd_MapIteratorOfPackedMapOfInteger nit(neighbors); nit.More(); nit.Next() )
+    for ( asiAlgo_Feature::Iterator nit(neighbors); nit.More(); nit.Next() )
     {
       const int neighborFace = nit.Key();
       //
@@ -1182,6 +1252,9 @@ void asiUI_ViewerPart::onSelectSmoothFaces()
       }
     }
   }
+
+  TIMER_FINISH
+  TIMER_COUT_RESULT_NOTIFIER_IF(m_progress, "Propagated by smooth transitions", 0.1)
 
   partApi.HighlightFaces(result);
 }

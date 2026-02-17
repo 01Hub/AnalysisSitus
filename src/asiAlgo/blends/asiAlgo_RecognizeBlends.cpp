@@ -571,8 +571,8 @@ bool asiAlgo_RecognizeBlends::Perform(const double radius)
 
 //-----------------------------------------------------------------------------
 
-bool asiAlgo_RecognizeBlends::Perform(const int    faceId,
-                                      const double radius)
+bool asiAlgo_RecognizeBlends::PerformSingleFace(const int    faceId,
+                                                const double radius)
 {
   if ( !faceId )
     return this->Perform(radius);
