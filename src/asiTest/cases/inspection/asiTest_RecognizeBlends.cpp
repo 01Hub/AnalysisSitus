@@ -88,7 +88,7 @@ outcome asiTest_RecognizeBlends::runtest(const int   funcID,
   asiAlgo_RecognizeBlends recognizer(shape, cf->Progress);
 
   // Perform recognition starting from the guess face.
-  if ( !recognizer.Perform(seedFaceId) )
+  if ( !recognizer.PerformSingleFace(seedFaceId) )
   {
     cf->Progress.SendLogMessage(LogErr(Normal) << "Recognition failed.");
     return res.failure();
