@@ -2234,7 +2234,7 @@ int ENGINE_KillBlend(const Handle(asiTcl_Interp)& interp,
                                       interp->GetProgress()/*,
                                       interp->GetPlotter()*/ );
   //
-  if ( !recognizer.Perform(fid) )
+  if ( !recognizer.PerformSingleFace(fid) )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "Recognition failed.");
 
