@@ -43,6 +43,8 @@
 #include <QObject>
 #pragma warning(pop)
 
+class QMainWindow;
+
 //! Default slots for reaction on algorithmic events.
 class asiUI_ProgressListener : public QObject
 {
@@ -55,6 +57,13 @@ public:
                            const Handle(ActAPI_IProgressNotifier)& notifier,
                            const Handle(asiUI_Logger)&             logger,
                            const bool                              processEvents = false);
+
+  asiUI_EXPORT
+    asiUI_ProgressListener(const Handle(asiUI_IStatusBar)&         statusBar,
+                           const Handle(ActAPI_IProgressNotifier)& notifier,
+                           const Handle(asiUI_Logger)&             logger,
+                           const bool                              processEvents,
+                           QMainWindow*                            mainWindow);
 
   asiUI_EXPORT virtual
     ~asiUI_ProgressListener();
@@ -82,6 +91,11 @@ protected:
   Handle(ActAPI_IProgressNotifier) m_notifier;       //!< Progress notifier.
   Handle(asiUI_Logger)             m_logger;         //!< Logger instance.
   bool                             m_bProcessEvents; //!< Whether to process Qt events on updates.
+
+#ifdef _WIN32
+  void* m_pTaskbar; //!< ITaskbarList3 COM interface pointer.
+  void* m_hwnd;     //!< Cached HWND of the main window.
+#endif
 
 };
 

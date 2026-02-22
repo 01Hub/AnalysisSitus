@@ -579,7 +579,9 @@ void exe_MainWindow::createDockWindows()
   cf->Logger           = new asiUI_Logger(Widgets.wLogger);
   cf->ProgressListener = new asiUI_ProgressListener( statusBar,
                                                      cf->Progress.Access(),
-                                                     Handle(asiUI_Logger)::DownCast(cf->Logger) );
+                                                     Handle(asiUI_Logger)::DownCast(cf->Logger),
+                                                     false,
+                                                     this );
   cf->ProgressListener->Connect();
 
   /* ==================================

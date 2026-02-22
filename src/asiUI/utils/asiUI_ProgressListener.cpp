@@ -42,7 +42,73 @@
 // Qt includes
 #pragma warning(push, 0)
 #include <QCoreApplication>
+#include <QMainWindow>
 #pragma warning(pop)
+
+#ifdef _WIN32
+// We cannot include <shobjidl.h> or even <combaseapi.h> because OCCT's
+// glext.h includes <windows.h> with WIN32_LEAN_AND_MEAN, making the
+// include guard _WINDOWS_ active without OLE types (LPMSG, etc.).
+// Any COM header that transitively pulls in <oleidl.h> will fail.
+// Instead, we declare CoCreateInstance manually and define a minimal
+// ITaskbarList3-compatible vtable struct. Basic types (HWND, HRESULT,
+// GUID, etc.) are available from the already-included <windows.h>.
+
+#ifndef CLSCTX_INPROC_SERVER
+#define CLSCTX_INPROC_SERVER 0x1
+#endif
+
+#ifndef _OBJBASE_H_
+extern "C" __declspec(dllimport)
+HRESULT __stdcall CoCreateInstance(const GUID& rclsid,
+                                   void*       pUnkOuter,
+                                   DWORD       dwClsContext,
+                                   const GUID& riid,
+                                   void**      ppv);
+#endif
+
+namespace
+{
+  // Taskbar progress flags (TBPF_*).
+  enum
+  {
+    asiTBPF_NOPROGRESS    = 0x00,
+    asiTBPF_INDETERMINATE = 0x01,
+    asiTBPF_NORMAL        = 0x02,
+    asiTBPF_ERROR         = 0x04
+  };
+
+  // CLSID_TaskbarList {56FDF344-FD6D-11d0-958A-006097C9A090}
+  static const GUID asiCLSID_TaskbarList =
+    {0x56FDF344, 0xFD6D, 0x11d0, {0x95, 0x8A, 0x00, 0x60, 0x97, 0xC9, 0xA0, 0x90}};
+
+  // IID_ITaskbarList3 {ea1afb91-9e28-4b86-90e9-9e9f8a5eefaf}
+  static const GUID asiIID_ITaskbarList3 =
+    {0xea1afb91, 0x9e28, 0x4b86, {0x90, 0xe9, 0x9e, 0x9f, 0x8a, 0x5e, 0xef, 0xaf}};
+
+  // Minimal vtable-compatible struct matching ITaskbarList3 layout.
+  // Includes IUnknown methods directly to avoid depending on <unknwn.h>.
+  struct asiITaskbarList3
+  {
+    // IUnknown
+    virtual HRESULT       __stdcall QueryInterface(const GUID&, void**) = 0;
+    virtual unsigned long __stdcall AddRef() = 0;
+    virtual unsigned long __stdcall Release() = 0;
+    // ITaskbarList
+    virtual HRESULT __stdcall HrInit() = 0;
+    virtual HRESULT __stdcall AddTab(HWND) = 0;
+    virtual HRESULT __stdcall DeleteTab(HWND) = 0;
+    virtual HRESULT __stdcall ActivateTab(HWND) = 0;
+    virtual HRESULT __stdcall SetActiveAlt(HWND) = 0;
+    // ITaskbarList2
+    virtual HRESULT __stdcall MarkFullscreenWindow(HWND, BOOL) = 0;
+    // ITaskbarList3
+    virtual HRESULT __stdcall SetProgressValue(HWND, ULONGLONG, ULONGLONG) = 0;
+    virtual HRESULT __stdcall SetProgressState(HWND, int) = 0;
+  };
+}
+
+#endif
 
 //-----------------------------------------------------------------------------
 
@@ -63,13 +129,68 @@ asiUI_ProgressListener::asiUI_ProgressListener(const Handle(asiUI_IStatusBar)&  
   m_notifier       (notifier),
   m_logger         (logger),
   m_bProcessEvents (processEvents)
+#ifdef _WIN32
+  , m_pTaskbar (nullptr)
+  , m_hwnd     (nullptr)
+#endif
 {}
+
+//-----------------------------------------------------------------------------
+
+//! Constructor with main window for Windows taskbar progress.
+//! \param statusBar     [in] status bar.
+//! \param notifier      [in] progress notifier.
+//! \param logger        [in] logger instance.
+//! \param processEvents [in] enables/disables Qt events processing.
+//! \param mainWindow    [in] main window. If non-null, progress will be
+//!                           reflected on the Windows taskbar icon.
+asiUI_ProgressListener::asiUI_ProgressListener(const Handle(asiUI_IStatusBar)&         statusBar,
+                                               const Handle(ActAPI_IProgressNotifier)& notifier,
+                                               const Handle(asiUI_Logger)&             logger,
+                                               const bool                              processEvents,
+                                               QMainWindow*                            mainWindow)
+: QObject          (),
+  m_statusBar      (statusBar),
+  m_notifier       (notifier),
+  m_logger         (logger),
+  m_bProcessEvents (processEvents)
+#ifdef _WIN32
+  , m_pTaskbar (nullptr)
+  , m_hwnd     (nullptr)
+#endif
+{
+#ifdef _WIN32
+  if ( mainWindow )
+  {
+    m_hwnd = (HWND)mainWindow->winId();
+
+    asiITaskbarList3* pTaskbar = nullptr;
+    HRESULT hr = CoCreateInstance(asiCLSID_TaskbarList, nullptr, CLSCTX_INPROC_SERVER,
+                                  asiIID_ITaskbarList3, (void**)&pTaskbar);
+
+    if ( SUCCEEDED(hr) && pTaskbar )
+    {
+      hr = pTaskbar->HrInit();
+
+      if ( SUCCEEDED(hr) )
+        m_pTaskbar = pTaskbar;
+      else
+        pTaskbar->Release();
+    }
+  }
+#endif
+}
 
 //-----------------------------------------------------------------------------
 
 //! Destructor.
 asiUI_ProgressListener::~asiUI_ProgressListener()
-{}
+{
+#ifdef _WIN32
+  if ( m_pTaskbar )
+    ((asiITaskbarList3*)m_pTaskbar)->Release();
+#endif
+}
 
 //-----------------------------------------------------------------------------
 
@@ -140,6 +261,13 @@ void asiUI_ProgressListener::onStep()
       double Progress = (double) m_notifier->CurrentProgress() / Capacity;
 
       pStatusBar->UpdateProgress( int(Progress * 100) );
+
+#ifdef _WIN32
+      if ( m_pTaskbar )
+        ((asiITaskbarList3*)m_pTaskbar)->SetProgressValue((HWND)m_hwnd,
+                                                       m_notifier->CurrentProgress(),
+                                                       Capacity);
+#endif
     }
     else
       pStatusBar->UpdateProgress(0);
@@ -211,19 +339,46 @@ void asiUI_ProgressListener::onStatus(const int status)
       pStatusBar->ShowProgress(true);
       pStatusBar->EnableCancelButton(true);
       pStatusBar->SetProgressInfinite( m_notifier->IsInfinite() );
+
+#ifdef _WIN32
+      if ( m_pTaskbar )
+        ((asiITaskbarList3*)m_pTaskbar)->SetProgressState(
+          (HWND)m_hwnd,
+          m_notifier->IsInfinite() ? asiTBPF_INDETERMINATE : asiTBPF_NORMAL);
+#endif
     }
     break;
 
     case Progress_Canceled:
     {
       pStatusBar->ShowProgress(false);
+
+#ifdef _WIN32
+      if ( m_pTaskbar )
+        ((asiITaskbarList3*)m_pTaskbar)->SetProgressState((HWND)m_hwnd, asiTBPF_NOPROGRESS);
+#endif
     }
     break;
 
     case Progress_Succeeded:
+    {
+      pStatusBar->ShowProgress(false);
+
+#ifdef _WIN32
+      if ( m_pTaskbar )
+        ((asiITaskbarList3*)m_pTaskbar)->SetProgressState((HWND)m_hwnd, asiTBPF_NOPROGRESS);
+#endif
+    }
+    break;
+
     case Progress_Failed:
     {
       pStatusBar->ShowProgress(false);
+
+#ifdef _WIN32
+      if ( m_pTaskbar )
+        ((asiITaskbarList3*)m_pTaskbar)->SetProgressState((HWND)m_hwnd, asiTBPF_ERROR);
+#endif
     }
     break;
 
