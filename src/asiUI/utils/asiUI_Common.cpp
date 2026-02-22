@@ -37,7 +37,34 @@
 // Qt includes
 #pragma warning(push, 0)
 #include <QFileDialog>
+#include <QFileInfo>
+#include <QSettings>
 #pragma warning(pop)
+
+namespace
+{
+  static const char* SETTINGS_ORG = "AnalysisSitus";
+  static const char* SETTINGS_APP = "AnalysisSitus";
+  static const char* SETTINGS_KEY = "lastFileDialogDir";
+
+  //! Returns the last used directory from persistent settings.
+  QString lastUsedDir()
+  {
+    QSettings settings(SETTINGS_ORG, SETTINGS_APP);
+    return settings.value(SETTINGS_KEY).toString();
+  }
+
+  //! Saves the directory of the selected file to persistent settings.
+  void saveLastUsedDir(const QString& filename)
+  {
+    if ( filename.isEmpty() )
+      return;
+
+    QFileInfo fi(filename);
+    QSettings settings(SETTINGS_ORG, SETTINGS_APP);
+    settings.setValue(SETTINGS_KEY, fi.absolutePath());
+  }
+}
 
 //! Allows to select filename for graphics format.
 //! \param action [in] open or save.
@@ -180,13 +207,18 @@ QStringList
                                 const QString& openTitle,
                                 const QString& preferredName)
 {
-  QString dir = preferredName;
+  QString dir = preferredName.isEmpty() ? lastUsedDir() : preferredName;
 
-  return QFileDialog::getOpenFileNames(nullptr, openTitle, dir, filter, nullptr
+  QStringList filenames = QFileDialog::getOpenFileNames(nullptr, openTitle, dir, filter, nullptr
 #ifndef WIN32
         , QFileDialog::DontUseNativeDialog
 #endif
   );
+
+  if ( !filenames.isEmpty() )
+    saveLastUsedDir(filenames.first());
+
+  return filenames;
 }
 
 //! Selects filename for opening or saving.
@@ -202,7 +234,7 @@ QString asiUI_Common::selectFile(const QString&       filter,
                                  const QString&       preferredName,
                                  const OpenSaveAction action)
 {
-  QString dir = preferredName;
+  QString dir = preferredName.isEmpty() ? lastUsedDir() : preferredName;
   QString filename;
 
   try
@@ -235,6 +267,8 @@ QString asiUI_Common::selectFile(const QString&       filter,
     return "";
   }
 
+  saveLastUsedDir(filename);
+
   return filename;
 }
 
@@ -265,12 +299,13 @@ QStringList asiUI_Common::selectFiles(const QString& filter,
                                       const QString& dialogTitle,
                                       const QString& preferredName)
 {
+  QString dir = preferredName.isEmpty() ? lastUsedDir() : preferredName;
   QStringList filenames;
 
   try
   {
     filenames = QFileDialog::getOpenFileNames(
-        nullptr, dialogTitle, preferredName, filter, nullptr
+        nullptr, dialogTitle, dir, filter, nullptr
 #ifndef WIN32
         , QFileDialog::DontUseNativeDialog
 #endif
@@ -280,6 +315,9 @@ QStringList asiUI_Common::selectFiles(const QString& filter,
   {
     return {};
   }
+
+  if ( !filenames.isEmpty() )
+    saveLastUsedDir(filenames.first());
 
   return filenames;
 }
