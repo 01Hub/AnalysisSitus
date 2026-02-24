@@ -41,6 +41,7 @@
 #include <NCollection_CellFilter.hxx>
 #include <STEPControl_Reader.hxx>
 #include <STEPControl_Writer.hxx>
+#include <StepBasic_Product.hxx>
 #include <StepData_StepModel.hxx>
 #include <StepGeom_BSplineCurveWithKnots.hxx>
 #include <StepGeom_CartesianPoint.hxx>
@@ -251,4 +252,59 @@ bool asiAlgo_STEP::Write(const TopoDS_Shape&            shape,
 
   // Success
   return true;
+}
+
+//-----------------------------------------------------------------------------
+
+bool asiAlgo_STEP::Write(const TopoDS_Shape&            shape,
+                         const TCollection_AsciiString& filename,
+                         const TCollection_AsciiString& productName)
+{
+  STEPControl_Writer writer;
+
+  SetHeaders(writer);
+
+  if ( writer.Transfer( shape, STEPControl_AsIs ) != IFSelect_RetDone )
+  {
+    std::cout << "Failed to transfer shape to STEP" << std::endl;
+    return false;
+  }
+
+  // Set the product name in the STEP model.
+  if ( !productName.IsEmpty() )
+    SetProductName(writer.Model(), productName);
+
+  if ( writer.Write( filename.ToCString() ) != IFSelect_RetDone )
+  {
+    std::cout << "Failed to write shape into the file " << filename.ToCString() << std::endl;
+    return false;
+  }
+
+  return true;
+}
+
+//-----------------------------------------------------------------------------
+
+void asiAlgo_STEP::SetProductName(const Handle(StepData_StepModel)& model,
+                                  const TCollection_AsciiString&     name)
+{
+  if ( model.IsNull() || name.IsEmpty() )
+    return;
+
+  Handle(TCollection_HAsciiString)
+    hName = new TCollection_HAsciiString(name);
+
+  Interface_EntityIterator entIt = model->Entities();
+  //
+  for ( ; entIt.More(); entIt.Next() )
+  {
+    Handle(StepBasic_Product)
+      product = Handle(StepBasic_Product)::DownCast( entIt.Value() );
+    //
+    if ( !product.IsNull() )
+    {
+      product->SetId(hName);
+      product->SetName(hName);
+    }
+  }
 }

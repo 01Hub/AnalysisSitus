@@ -147,6 +147,11 @@ bool asiAlgo_WriteSTEPWithMeta::transfer(STEPControl_Writer&             writer,
   // Transfer shape.
   writer.Transfer(shape, mode, false);
 
+  // Set the product name if provided by the input.
+  TCollection_AsciiString bodyName = m_input->GetName();
+  if ( !bodyName.IsEmpty() )
+    asiAlgo_STEP::SetProductName(writer.Model(), bodyName);
+
   // Compute graph explicitly here.
   writer.WS()->ComputeGraph(true);
 

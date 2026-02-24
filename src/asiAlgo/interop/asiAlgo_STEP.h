@@ -34,6 +34,9 @@
 // asiAlgo includes
 #include <asiAlgo_BaseSTEP.h>
 
+// OCCT includes
+#include <StepData_StepModel.hxx>
+
 //-----------------------------------------------------------------------------
 
 //! \ingroup ASI_INTEROP
@@ -66,6 +69,14 @@ public:
   asiAlgo_EXPORT static bool
     SetHeaders(STEPControl_Writer& writer);
 
+  //! Sets the product name in the STEP model by iterating over
+  //! all `StepBasic_Product` entities and renaming them.
+  //! \param[in] model STEP model to modify.
+  //! \param[in] name  product name to set.
+  asiAlgo_EXPORT static void
+    SetProductName(const Handle(StepData_StepModel)& model,
+                   const TCollection_AsciiString&     name);
+
 public:
 
   //! Ctor accepting progress notifier and imperative plotter.
@@ -95,6 +106,16 @@ public:
   asiAlgo_EXPORT bool
     Write(const TopoDS_Shape&            shape,
           const TCollection_AsciiString& filename);
+
+  //! Saves the passed CAD model to STEP file with a custom product name.
+  //! \param[in] shape       shape to store.
+  //! \param[in] filename    file to save.
+  //! \param[in] productName name to assign to the STEP product entity.
+  //! \return true in case of success, false -- otherwise.
+  asiAlgo_EXPORT bool
+    Write(const TopoDS_Shape&            shape,
+          const TCollection_AsciiString& filename,
+          const TCollection_AsciiString& productName);
 
 };
 

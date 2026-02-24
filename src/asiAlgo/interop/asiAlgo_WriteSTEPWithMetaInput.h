@@ -36,6 +36,7 @@
 
 // OCCT includes
 #include <Quantity_Color.hxx>
+#include <TCollection_AsciiString.hxx>
 #include <TopoDS_Shape.hxx>
 
 //-----------------------------------------------------------------------------
@@ -91,6 +92,10 @@ public:
   //! \return location.
   virtual TopLoc_Location
     GetLocation() const = 0;
+
+  //! \return product name for the STEP file, empty by default.
+  virtual TCollection_AsciiString
+    GetName() const { return ""; }
 
 };
 
