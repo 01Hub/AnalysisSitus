@@ -106,7 +106,13 @@
 #include <QVBoxLayout>
 #pragma warning(pop)
 
+#include <BRepBuilderAPI_MakeEdge.hxx>
+#include <BRepBuilderAPI_MakeFace.hxx>
+#include <BRepBuilderAPI_MakeWire.hxx>
 #include <GeomConvert.hxx>
+
+// Standard includes
+#include <fstream>
 
 #if defined USE_MOBIUS
   #include <mobius/cascade.h>

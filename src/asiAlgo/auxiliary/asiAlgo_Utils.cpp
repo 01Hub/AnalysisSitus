@@ -7016,7 +7016,8 @@ Handle(Image_AlienPixMap)
                                           const int                          height,
                                           const Quantity_Color&              shapeColor,
                                           const Quantity_Color&              bgColor,
-                                          const Graphic3d_TypeOfShadingModel dm)
+                                          const Graphic3d_TypeOfShadingModel dm,
+                                          const std::optional<gp_Dir>&       viewDir)
 {
   Handle(Aspect_DisplayConnection)
     displayConnection = new Aspect_DisplayConnection();
@@ -7079,7 +7080,10 @@ Handle(Image_AlienPixMap)
   //* View setup
   view->SetWindow(win);
   view->SetComputedMode(false);
-  view->SetProj(V3d_XposYnegZpos);
+  if ( viewDir.has_value() )
+    view->SetProj(viewDir->X(), viewDir->Y(), viewDir->Z());
+  else
+    view->SetProj(V3d_XposYnegZpos);
   view->AutoZFit();
 
   //* AIS context
@@ -7115,10 +7119,11 @@ bool asiAlgo_Utils::Graphics::GeneratePicture(const TopoDS_Shape&               
                                               const std::string&                 filename,
                                               const Quantity_Color&              shapeColor,
                                               const Quantity_Color&              bgColor,
-                                              const Graphic3d_TypeOfShadingModel dm)
+                                              const Graphic3d_TypeOfShadingModel dm,
+                                              const std::optional<gp_Dir>&       viewDir)
 {
   Handle(Image_AlienPixMap)
-    pixmap = GeneratePixmap(shape, width, height, shapeColor, bgColor, dm);
+    pixmap = GeneratePixmap(shape, width, height, shapeColor, bgColor, dm, viewDir);
 
   if ( pixmap.IsNull() )
     return false;

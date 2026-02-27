@@ -50,11 +50,10 @@ class Edge;
 
 typedef std::pair<Edge*, bool> PairOfPEdgeBoolean;
 
-//! Computes a hash code for the given pair of the pointer to an edge and a boolean value of the face boundary,
-//! in the range [1, upper].
-//! \param val   the given pair of the edge pointer and a Boolean value.
-//! \param upper the upper bound of the range for the hash code to compute.
-//! \return the computed hash code, in the range [1, upper].
+//! Computes a hash code for an (edge pointer, face boundary flag) pair.
+//! \param val   edge pointer and boundary flag pair.
+//! \param upper upper bound of hash range.
+//! \return hash code in range [1, upper].
 inline int HashCode(const PairOfPEdgeBoolean& val,
                     const int                 upper)
 {

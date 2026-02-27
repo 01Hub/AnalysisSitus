@@ -54,12 +54,18 @@ namespace discr {
 class Wire;
 class Vertex;
 
-//! Discrete edge consisting of a discrete 3D curve and one or two discrete pcurves for a face (2 pcurves
-//! for a seam edge on a closed surface). Each pcurve of a seam edge is associated with the edge's orientation.
-//! All the pcurves are synchronized with the 3D curve by number of points and their geometric placement.
-//! If an edge is DEGENERATED, its 3D curve consists of two equal points and it has one pcurve on one face only.
-//! A non-degenerated edge may participate in several FRONTs. A front is a wire representing a free boundary of
-//! a shell ora sharp edges sequence or whatever user defines.
+//! Discrete edge representation.
+//!
+//! Contains a discrete 3D curve and one or two pcurves. Seam edges on closed
+//! surfaces have two pcurves, each associated with the edge's orientation.
+//! All pcurves are synchronized with the 3D curve (same point count, matching
+//! geometric placement).
+//!
+//! Degenerated edges have a 3D curve of two coincident points and a single
+//! pcurve on one face.
+//!
+//! Non-degenerated edges may participate in multiple FRONTs (wires representing
+//! free shell boundaries, sharp edge sequences, or user-defined groupings).
 class Edge
 {
 public:

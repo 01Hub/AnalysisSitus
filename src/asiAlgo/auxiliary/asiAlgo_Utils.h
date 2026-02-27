@@ -628,6 +628,7 @@ namespace asiAlgo_Utils
     //! \param[in] shapeColor the color of the shape in RGB.
     //! \param[in] bgColor    the color of the background in RGB.
     //! \param[in] dm         the shading display mode.
+    //! \param[in] viewDir    the optional view direction (defaults to V3d_XposYnegZpos).
     //! \return the generated in-memory pixmap.
     asiAlgo_EXPORT Handle(Image_AlienPixMap)
       GeneratePixmap(const TopoDS_Shape&                shape,
@@ -641,7 +642,8 @@ namespace asiAlgo_Utils
                                                                                  CompColorOfBg(),
                                                                                  CompColorOfBg(),
                                                                                  Quantity_TOC_RGB),
-                     const Graphic3d_TypeOfShadingModel dm = Graphic3d_TypeOfShadingModel_DEFAULT);
+                     const Graphic3d_TypeOfShadingModel dm = Graphic3d_TypeOfShadingModel_DEFAULT,
+                     const std::optional<gp_Dir>&       viewDir = std::nullopt);
 
     //! Generates the picture of the given shape from the axonometric camera view.
     //! The off-screen rendering technique is used.
@@ -652,6 +654,7 @@ namespace asiAlgo_Utils
     //! \param[in] shapeColor the color of the shape in RGB.
     //! \param[in] bgColor    the color of the background.
     //! \param[in] dm         the shading display mode.
+    //! \param[in] viewDir    the optional view direction (defaults to V3d_XposYnegZpos).
     //! \return true in case of success, false -- otherwise.
     asiAlgo_EXPORT bool
       GeneratePicture(const TopoDS_Shape&                shape,
@@ -666,7 +669,8 @@ namespace asiAlgo_Utils
                                                                                   CompColorOfBg(),
                                                                                   CompColorOfBg(),
                                                                                   Quantity_TOC_RGB),
-                      const Graphic3d_TypeOfShadingModel dm = Graphic3d_TypeOfShadingModel_DEFAULT);
+                      const Graphic3d_TypeOfShadingModel dm = Graphic3d_TypeOfShadingModel_DEFAULT,
+                      const std::optional<gp_Dir>&       viewDir = std::nullopt);
   } // Graphics namespace.
 
   //! Functions for working with 1-dimensional ranges.

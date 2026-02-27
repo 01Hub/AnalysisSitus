@@ -54,6 +54,7 @@
 #include <asiAlgo_AttrFaceProbe.h>
 #include <asiAlgo_BlendType.h>
 #include <asiAlgo_CheckDihedralAngle.h>
+#include <asiAlgo_CheckMinWidth.h>
 #include <asiAlgo_CheckValidity.h>
 #include <asiAlgo_CheckVertexVexity.h>
 #include <asiAlgo_CompleteEdgeLoop.h>
@@ -5080,6 +5081,94 @@ int ENGINE_CheckVertexVexity(const Handle(asiTcl_Interp)& interp,
 
 //-----------------------------------------------------------------------------
 
+int ENGINE_CheckMinWidth(const Handle(asiTcl_Interp)& interp,
+                         int                          argc,
+                         const char**                 argv)
+{
+  // Get part's AAG.
+  Handle(asiData_PartNode)
+    partNode = Handle(asiEngine_Model)::DownCast( interp->GetModel() )->GetPartNode();
+  //
+  if ( partNode.IsNull() || !partNode->IsWellFormed() )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "Part Node is null or ill-defined.");
+    return TCL_ERROR;
+  }
+  //
+  Handle(asiAlgo_AAG) G = partNode->GetAAG();
+  //
+  if ( G.IsNull() )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "AAG is null.");
+    return TCL_ERROR;
+  }
+
+  // Get face ID: either from -fid or from selection.
+  int fid = 0;
+  //
+  if ( !interp->GetKeyValue(argc, argv, "fid", fid) )
+  {
+    // Try to get selected face.
+    asiAlgo_Feature selected;
+    //
+    if ( !cmdEngine::cf.IsNull() )
+    {
+      asiEngine_Part( cmdEngine::model,
+                      cmdEngine::cf->ViewerPart->PrsMgr() ).GetHighlightedFaces(selected);
+    }
+
+    if ( selected.IsEmpty() || selected.Extent() != 1 )
+    {
+      interp->GetProgress().SendLogMessage(LogErr(Normal) << "Please select a single face or use -fid option.");
+      return TCL_ERROR;
+    }
+
+    fid = selected.GetMinimalMapped();
+  }
+  else if ( !fid )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "Face ID must be positive.");
+    return TCL_ERROR;
+  }
+
+  // Pass plotter only when -draw is explicitly requested.
+  const bool isDraw = interp->HasKeyword(argc, argv, "draw");
+
+  // Run the check.
+  asiAlgo_CheckMinWidth algo( G,
+                              interp->GetProgress(),
+                              isDraw ? interp->GetPlotter() : nullptr );
+  //
+  if ( !algo(fid) )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "check-min-width failed for face %1." << fid);
+    return TCL_ERROR;
+  }
+
+  const double minWidth = algo.GetMinWidth();
+
+  interp->GetProgress().SendLogMessage(
+    LogInfo(Normal) << "Min width for face %1: %2." << fid << minWidth);
+
+  // Optionally set the result into a caller-supplied TCL variable.
+  // Expected arg counts (when no variable is passed):
+  //   check-min-width                → argc == 1 (selected face)
+  //   check-min-width -fid F         → argc == 3
+  //   check-min-width -draw          → argc == 2 (selected face)
+  //   check-min-width -fid F -draw   → argc == 4
+  //
+  // Last argument is a variable if argc is one more than the expected count.
+  const bool isFidPassed = interp->HasKeyword(argc, argv, "fid");
+  const int expectedArgc = 1 + (isFidPassed ? 2 : 0) + (isDraw ? 1 : 0);
+  //
+  if ( argc == expectedArgc + 1 )
+    interp->SetVarFundamental<double>(argv[argc - 1], minWidth);
+
+  return TCL_OK;
+}
+
+//-----------------------------------------------------------------------------
+
 int ENGINE_CheckDistanceToBbox(const Handle(asiTcl_Interp)& interp,
                                int                          argc,
                                const char**                 argv)
@@ -6467,6 +6556,19 @@ void cmdEngine::Commands_Inspection(const Handle(asiTcl_Interp)&      interp,
     "\t face of interest.",
     //
     __FILE__, group, ENGINE_CheckVertexVexity);
+
+  //-------------------------------------------------------------------------//
+  interp->AddCommand("check-min-width",
+    //
+    "check-min-width [-fid <fid>] [-draw] [<widthVar>]\n"
+    "\t Measures the minimum in-plane material width (neck width) for the\n"
+    "\t specified face. If -fid is not provided, uses the currently selected\n"
+    "\t face. The algorithm ray-casts in UV space from convex vertices at\n"
+    "\t concave neighbor edges to find the narrowest passage. Pass -draw to\n"
+    "\t visualise boundary pcurves, probe points, and rays in the imperative\n"
+    "\t plotter. Optionally stores the minimum width in <widthVar>.",
+    //
+    __FILE__, group, ENGINE_CheckMinWidth);
 
   //-------------------------------------------------------------------------//
   interp->AddCommand("check-distance-to-bbox",

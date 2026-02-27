@@ -32,15 +32,14 @@
 #define asiAlgo_CheckMinWidth_h
 
 // asiAlgo includes
-#include <asiAlgo.h>
 #include <asiAlgo_AAG.h>
 
 // Active Data includes
 #include <ActAPI_IAlgorithm.h>
 
-// OCCT includes
+// OpenCascade includes
+#include <Bnd_Box2d.hxx>
 #include <TopoDS_Shape.hxx>
-#include <gp_Pnt.hxx>
 
 //-----------------------------------------------------------------------------
 
@@ -82,11 +81,25 @@ public:
   //! Result of minimum width analysis at a specific location.
   struct t_result
   {
-    gp_Pnt Point1;    //!< First point of the minimum distance pair.
-    gp_Pnt Point2;    //!< Second point of the minimum distance pair.
-    double Distance;  //!< Distance between Point1 and Point2.
+    gp_Pnt probe;    //!< First point of the minimum distance pair.
+    gp_Pnt hit;      //!< Second point of the minimum distance pair.
+    double distance; //!< Distance between Point1 and Point2.
 
-    t_result() : Distance(0.0) {}
+    t_result() : distance(0.0) {}
+
+    t_result(const gp_Pnt& p1, const gp_Pnt& p2, const double dist)
+    : probe    (p1),
+      hit      (p2),
+      distance (dist)
+    {}
+  };
+
+  //! Pcurve with complementary information used in ray casting.
+  struct t_pcu
+  {
+    Handle(Geom2d_Curve)  c2d;
+    Bnd_Box2d             bbox2d;
+    std::vector<gp_Pnt2d> probes;
   };
 
 public:
@@ -112,22 +125,32 @@ public:
 public:
 
   //! Functor interface for minimum width analysis on a specific face.
-  //! \param[in] faceID    face ID (1-based index) to analyze.
-  //! \param[in] threshold minimum acceptable width.
-  //! \return true if the check passes (no violations), false otherwise.
+  //! \param[in] faceID the face ID (1-based index) to analyze.
+  //! \return true on success, false if the algorithm could not run (e.g.,
+  //!         null AAG or face with no pcurves). Use `GetMinWidth()` and
+  //!         `GetResults()` to inspect the measurement outcome.
   asiAlgo_EXPORT bool
-    operator()(const int    faceID,
-               const double threshold);
+    operator()(const int faceID);
 
 public:
 
-  //! \return minimum width found during analysis.
+  //! \return the minimum width found during analysis.
   asiAlgo_EXPORT double
     GetMinWidth() const;
 
-  //! \return results of the analysis (violation points).
+  //! \return results of the analysis.
   asiAlgo_EXPORT const std::vector<t_result>&
     GetResults() const;
+
+protected:
+
+  //! Casts a ray in the `ax` direction (positive and negative) until
+  //! intersection with the given set of curves.
+  asiAlgo_EXPORT std::optional<gp_Pnt2d>
+    raycast(const gp_Ax2d&            ax,
+            const double              rayLen,
+            const std::vector<t_pcu>& pcurves,
+            const size_t              skipIdx) const;
 
 protected:
 

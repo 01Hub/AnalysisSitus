@@ -1,5 +1,5 @@
 # Set working variables.
-set datafile [locate_data_file milled_005.stp]
+set datafile private/extensions/milled_005.stp
 
 # Reference numbers.
 set ref_nbSurfBezier     0

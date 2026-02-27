@@ -6,7 +6,7 @@ set eps          0.25
 
 # Read input geometry.
 set datadir $env(ASI_TEST_DATA)
-clear; load-part $datadir/$datafile
+clear; load-part $datafile
 
 # Idle mode for visualization only.
 poly-decompose-polygon -fid $fid -eps $eps -idle
