@@ -67,11 +67,16 @@ namespace
 bool DecompNFP::OptimizePair(const t_ptr<geom_Polygon>& A,
                              t_ptr<geom_Polygon>&       resA,
                              t_ptr<geom_Polygon>&       resB,
+                             core_IsoTransformChain*    trsfB,
                              ActAPI_ProgressEntry       progress,
                              ActAPI_PlotterEntry        plotter)
 {
   double              bestArea = DBL_MAX;
   t_ptr<geom_Polygon> bestA, bestB;
+  t_uv                B_T;
+
+  // Centroid of A (used as rotation center for 180-deg flip).
+  const t_uv cogA = A->ComputeCenter();
 
   // NFP algorithm.
   DecompNFP computeNFP(progress, nullptr);
@@ -123,23 +128,31 @@ bool DecompNFP::OptimizePair(const t_ptr<geom_Polygon>& A,
       bestArea = area;
       bestA    = A->Copy();
       bestB    = B->Copy();
+      B_T      = B_transform;
     }
-
-    /*if ( !plotter.Access().IsNull() )
-    {
-      t_asciiString B_name = "B_moved_";
-      B_name += "pairArea";
-      B_name += area;
-
-      plotter.DRAW_SHAPE(cascade::GetOpenCascadeFace(B),
-                          Color_Blue, 1, true, B_name);
-    }*/
 
     B->Move( B_transform.Inverted(), true );
   }
 
   resA = bestA;
   resB = bestB;
+
+  // Build the transformation chain for B if requested.
+  // The chain maps any point from A's local frame to B's optimized position:
+  //
+  // `B_T * T(+cogA) * R(180, OZ) * T(-cogA) * P`
+  //
+  // So here the point `P` is first moved to the COG of A, then rotated by 180 degrees,
+  // and then moved back (these three transforms are required from 180-degrees flip).
+  // Finally, the computed "best" transformation is applied.
+  if ( trsfB )
+  {
+    *trsfB = core_IsoTransformChain();
+    *trsfB << t_trsf( t_qn(),                  t_xyz(B_T.U(), B_T.V(), 0.)     ); // 4
+    *trsfB << t_trsf( t_qn(),                  t_xyz(cogA.U(),  cogA.V(), 0.)  ); // 3
+    *trsfB << t_trsf( t_qn(t_xyz::OZ(), M_PI), t_xyz()                         ); // 2
+    *trsfB << t_trsf( t_qn(),                  t_xyz(-cogA.U(), -cogA.V(), 0.) ); // 1
+  }
 
   return true;
 }

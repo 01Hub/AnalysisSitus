@@ -38,6 +38,7 @@
 #include <ActAPI_IAlgorithm.h>
 
 // Mobius includes
+#include <mobius/core_IsoTransformChain.h>
 #include <mobius/geom_Polygon.h>
 
 // Standard includes
@@ -104,6 +105,9 @@ public:
   //! \param[in]  A        the part in question.
   //! \param[out] resA     the optimization outcome (A).
   //! \param[out] resB     the optimization outcome (B).
+  //! \param[out] trsfB    if non-null, receives the transformation chain that
+  //!                      maps any point from A's local frame to B's optimized
+  //!                      position (rotate 180 deg around A's centroid + translate).
   //! \param[in]  progress the progress notifier.
   //! \param[in]  plotter  the imperative plotter.
   //! \return true in the case of success, false -- otherwise.
@@ -111,6 +115,7 @@ public:
     OptimizePair(const mobius::t_ptr<mobius::geom_Polygon>& A,
                  mobius::t_ptr<mobius::geom_Polygon>&       resA,
                  mobius::t_ptr<mobius::geom_Polygon>&       resB,
+                 mobius::core_IsoTransformChain*            trsfB    = nullptr,
                  ActAPI_ProgressEntry                       progress = nullptr,
                  ActAPI_PlotterEntry                        plotter  = nullptr);
 

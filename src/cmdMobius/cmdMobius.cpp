@@ -2633,7 +2633,7 @@ int MOBIUS_POLY_DecimatePolygon(const Handle(asiTcl_Interp)& interp,
 
   const double eps = Atof(argv[1]);
   //
-  interp->GetProgress().SendLogMessage(LogNotice(Normal) << "Ramer–Douglas–Peucker with epsilon = %1."
+  interp->GetProgress().SendLogMessage(LogNotice(Normal) << "Ramerï¿½Douglasï¿½Peucker with epsilon = %1."
                                                          << eps);
 
   /* =====================
@@ -3330,6 +3330,7 @@ int MOBIUS_POLY_DecompNFPOpt(const Handle(asiTcl_Interp)& interp,
   if ( !polygon::DecompNFP::OptimizePair( A,
                                           optA,
                                           optB,
+                                          nullptr,
                                           interp->GetProgress(),
                                           doDraw ? interp->GetPlotter() : nullptr ) )
   {
