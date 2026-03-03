@@ -44,13 +44,17 @@
 // Qt includes
 #pragma warning(push, 0)
 #include <QEvent>
-#include <QPainter>
-#include <QLineEdit>
-#include <QCompleter>
 #include <QFileDialog>
-#include <QToolButton>
+#include <QFileSystemModel>
+#include <QLineEdit>
+#include <QListView>
+#include <QPainter>
+#include <QCompleter>
 #include <QRegExpValidator>
+#include <QTimer>
 #include <QStyleOptionViewItem>
+#include <QToolButton>
+#include <QTreeView>
 #pragma warning(pop)
 
 //! Constructor.
@@ -195,6 +199,49 @@ QString asiUI_DatumPathItem::Browse()
   aDialog.setNameFilter( GetFilter() );
   aDialog.setWindowTitle( GetTitle() );
   aDialog.setOption(QFileDialog::DontUseNativeDialog);
+  aDialog.resize(800, 500);
+
+  // Pre-select the current filename and scroll to it.
+  QString currentPath = m_pDatumImpl->getString();
+  if ( !currentPath.isEmpty() )
+    aDialog.selectFile(currentPath);
+
+  // Defer scrolling to let the file system model finish loading
+  // after exec() starts the event loop.
+  if ( !currentPath.isEmpty() )
+  {
+    QFileInfo fi(currentPath);
+    QString   filename = fi.fileName();
+
+    QTimer::singleShot( 200, &aDialog, [&aDialog, filename]()
+    {
+      auto scrollView = [&](QAbstractItemView* view)
+      {
+        if ( !view )
+          return;
+
+        QAbstractItemModel* model = view->model();
+        //
+        if ( !model )
+          return;
+
+        for ( int row = 0; row < model->rowCount( view->rootIndex() ); ++row )
+        {
+          QModelIndex idx = model->index( row, 0, view->rootIndex() );
+          //
+          if ( model->data(idx).toString() == filename )
+          {
+            view->setCurrentIndex(idx);
+            view->scrollTo( idx, QAbstractItemView::PositionAtCenter );
+            return;
+          }
+        }
+      };
+
+      scrollView( aDialog.findChild<QListView*>("listView") );
+      scrollView( aDialog.findChild<QTreeView*>("treeView") );
+    });
+  }
 
   if ( aDialog.exec() != QFileDialog::Accepted )
     return QString();
