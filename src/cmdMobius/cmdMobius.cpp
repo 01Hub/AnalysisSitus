@@ -49,7 +49,6 @@
 #include <asiAlgo_MeshOrient.h>
 #include <asiAlgo_MeshSmooth.h>
 #include <asiAlgo_PolygonAnimateNFP.h>
-#include <asiAlgo_PolygonBestOrientation.h>
 #include <asiAlgo_PolygonConvexNFP.h>
 #include <asiAlgo_PolygonDecompNFP.h>
 #include <asiAlgo_PolygonCollide.h>
@@ -2934,51 +2933,6 @@ int MOBIUS_POLY_DecomposePolygon(const Handle(asiTcl_Interp)& interp,
 
 //-----------------------------------------------------------------------------
 
-int MOBIUS_POLY_OrientPolygon(const Handle(asiTcl_Interp)& interp,
-                              int                          argc,
-                              const char**                 argv)
-{
-#if defined USE_MOBIUS
-  interp->GetProgress().SendLogMessage(LogNotice(Normal) << "Decomposing with the PolyPartition algorithm.");
-
-  // Get polygon.
-  t_ptr<geom_Polygon>
-    mbPolygon = ::ConvertFaceToPolygon( ::GetSelectedFace(interp, "fid", argc, argv),
-                                        interp->GetProgress() );
-
-  polygon::BestOrientation orient( interp->GetProgress(),
-                                   interp->GetPlotter() );
-
-  // Get the mode of computation.
-  int mode = 0;
-  interp->GetKeyValue(argc, argv, "mode", mode);
-
-  // Get the angular increment (0 means fixed orientation).
-  double stepAngleDeg = 45.;
-  interp->GetKeyValue(argc, argv, "ang", stepAngleDeg);
-
-  // Compute.
-  if ( !orient(mbPolygon,
-               stepAngleDeg,
-               mode) )
-  {
-    PRINT_ERROR("Failed to orient the polygon.");
-    return TCL_ERROR;
-  }
-
-  return TCL_OK;
-#else
-  (void) argc;
-  (void) argv;
-
-  interp->GetProgress().SendLogMessage(LogErr(Normal) << "Mobius is not available.");
-
-  return TCL_ERROR;
-#endif
-}
-
-//-----------------------------------------------------------------------------
-
 int MOBIUS_POLY_ConvexNFP(const Handle(asiTcl_Interp)& interp,
                           int                          argc,
                           const char**                 argv)
@@ -3817,14 +3771,6 @@ void cmdMobius::Factory(const Handle(asiTcl_Interp)&      interp,
     "\t Decomposes a polygonal representation of the passed face into convex subpolygons.",
     //
     __FILE__, group, MOBIUS_POLY_DecomposePolygon);
-
-  //-------------------------------------------------------------------------//
-  interp->AddCommand("poly-orient-polygon",
-    //
-    "poly-orient-polygon [-ang <stepAngleDeg>]\n"
-    "\t Finds the best orientation for a polygon stored in the active part.",
-    //
-    __FILE__, group, MOBIUS_POLY_OrientPolygon);
 
   //-------------------------------------------------------------------------//
   interp->AddCommand("poly-convex-nfp",

@@ -665,7 +665,6 @@ if (USE_MOBIUS)
 set (polygon_H_FILES
   polygon/asiAlgo_PolygonAnimateNFP.h
   polygon/asiAlgo_PolygonBaseNFP.h
-  polygon/asiAlgo_PolygonBestOrientation.h
   polygon/asiAlgo_PolygonConvexNFP.h
   polygon/asiAlgo_PolygonDecompNFP.h
   polygon/asiAlgo_PolygonCollide.h
@@ -675,7 +674,6 @@ set (polygon_H_FILES
 set (polygon_CPP_FILES
   polygon/asiAlgo_PolygonAnimateNFP.cpp
   polygon/asiAlgo_PolygonBaseNFP.cpp
-  polygon/asiAlgo_PolygonBestOrientation.cpp
   polygon/asiAlgo_PolygonCollide.cpp
   polygon/asiAlgo_PolygonConvexNFP.cpp
   polygon/asiAlgo_PolygonDecompNFP.cpp

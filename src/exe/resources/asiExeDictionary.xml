@@ -44,13 +44,22 @@
     <description>Number of part instances.</description>
   </datum>
 
-  <datum id="Part_Angle" format="" label="Angle">
+  <datum id="Part_Angle" format="" label="Angle step">
     <dimensions>
       <dimension name="extra" value="deg" />
     </dimensions>
     <domain type="Float" min="0" max="360" />
     <ui widget="SpinBox" widgetParams="step=10.0" />
     <description>Allowed part rotation.</description>
+  </datum>
+
+  <datum id="Part_FixedAngle" format="" label="Fixed angle">
+    <dimensions>
+      <dimension name="extra" value="deg" />
+    </dimensions>
+    <domain type="Float" min="0" max="360" default="0"/>
+    <ui widget="SpinBox" widgetParams="step=10.0" />
+    <description>Predefined rotation angle for the part.</description>
   </datum>
 
   <datum id="Part_Clusterize" format="" label="Clusterize">
