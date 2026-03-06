@@ -1,0 +1,24 @@
+# Two overlapping rectangles:
+#   Part A: (0,0)-(10,0)-(10,10)-(0,10)
+#   Part B: (5,5)-(15,5)-(15,15)-(5,15)
+# They share a (5,5)-(10,10) overlap region with 2 edge crossings.
+
+set datadir $env(ASI_TEST_DATA)
+set refNumIpts 2
+
+# Load part A and store as named IV variable.
+clear
+load-brep $datadir/public/cad/nesting/collide_A.brep
+set-as-var partA
+
+# Load part B and store as named IV variable.
+clear-part
+load-brep $datadir/public/cad/nesting/collide_B.brep
+set-as-var partB
+
+# Run collision check.
+set numIpts [poly-collide-polygons partA partB -draw]
+
+if { $numIpts != $refNumIpts } {
+  error "Expected ${refNumIpts} intersection points but got ${numIpts}."
+}

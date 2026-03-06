@@ -668,6 +668,7 @@ set (polygon_H_FILES
   polygon/asiAlgo_PolygonBestOrientation.h
   polygon/asiAlgo_PolygonConvexNFP.h
   polygon/asiAlgo_PolygonDecompNFP.h
+  polygon/asiAlgo_PolygonCollide.h
   polygon/asiAlgo_PolygonDecompose.h
   polygon/polypartition.h
 )
@@ -675,6 +676,7 @@ set (polygon_CPP_FILES
   polygon/asiAlgo_PolygonAnimateNFP.cpp
   polygon/asiAlgo_PolygonBaseNFP.cpp
   polygon/asiAlgo_PolygonBestOrientation.cpp
+  polygon/asiAlgo_PolygonCollide.cpp
   polygon/asiAlgo_PolygonConvexNFP.cpp
   polygon/asiAlgo_PolygonDecompNFP.cpp
   polygon/asiAlgo_PolygonDecompose.cpp

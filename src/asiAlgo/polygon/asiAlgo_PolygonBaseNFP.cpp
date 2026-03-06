@@ -52,21 +52,7 @@ BaseNFP::BaseNFP(ActAPI_ProgressEntry progress,
 
 //-----------------------------------------------------------------------------
 
-gp_XYZ BaseNFP::p3d(const t_uv& uv)
-{
-  return gp_XYZ( uv.U(), uv.V(), 0. );
-}
-
-//-----------------------------------------------------------------------------
-
-gp_XYZ BaseNFP::p3d(const std::optional<t_uv>& uv)
-{
-  return gp_XYZ( uv->U(), uv->V(), 0. );
-}
-
-//-----------------------------------------------------------------------------
-
-bool BaseNFP::computeConvexHull(const t_ptr<geom_Polygon>& A,
+bool BaseNFP::ComputeConvexHull(const t_ptr<geom_Polygon>& A,
                                 const t_ptr<geom_Polygon>& B,
                                 t_ptr<geom_Polygon>&       res)
 {
@@ -104,10 +90,10 @@ bool BaseNFP::computeConvexHull(const t_ptr<geom_Polygon>& A,
 
 //-----------------------------------------------------------------------------
 
-double BaseNFP::computeBboxArea(const t_ptr<geom_Polygon>& A,
+double BaseNFP::ComputeBboxArea(const t_ptr<geom_Polygon>& A,
                                 const t_ptr<geom_Polygon>& B)
 {
-  t_bbox2d bbox = computeBbox(A, B);
+  t_bbox2d bbox = ComputeBbox(A, B);
 
   return bbox.ComputeArea();
 }
@@ -116,11 +102,11 @@ double BaseNFP::computeBboxArea(const t_ptr<geom_Polygon>& A,
 
 //! Returns the area of the convex hull for two polygons.
 std::optional<double>
-  BaseNFP::computeHullArea(const t_ptr<geom_Polygon>& A,
+  BaseNFP::ComputeHullArea(const t_ptr<geom_Polygon>& A,
                            const t_ptr<geom_Polygon>& B)
 {
   t_ptr<geom_Polygon> hull;
-  const bool isOk = computeConvexHull(A, B, hull);
+  const bool isOk = ComputeConvexHull(A, B, hull);
   //
   if ( !isOk )
     return std::nullopt;
@@ -130,8 +116,38 @@ std::optional<double>
 
 //-----------------------------------------------------------------------------
 
+//! Returns the area of the convex hull for a single polygon.
+std::optional<double>
+  BaseNFP::ComputeHullArea(const t_ptr<geom_Polygon>& A)
+{
+  const std::vector<t_uv>& poles = A->GetPoles();
+
+  std::vector<gp_XY> pcloud, hull;
+  pcloud.reserve( poles.size() );
+  //
+  for ( const auto& pole : poles )
+    pcloud.push_back( gp_XY( pole.U(), pole.V() ) );
+
+  asiAlgo_QuickHull2d qHull;
+  //
+  if ( !qHull(pcloud, hull) )
+    return std::nullopt;
+
+  // Make polygon and compute its area.
+  std::vector<t_uv> chPoints;
+  chPoints.reserve( hull.size() );
+  //
+  for ( const auto& hullPt : hull )
+    chPoints.push_back( { hullPt.X(), hullPt.Y() } );
+
+  t_ptr<geom_Polygon> hullPoly = new geom_Polygon(chPoints);
+  return hullPoly->ComputeArea(true);
+}
+
+//-----------------------------------------------------------------------------
+
 //! Computes the bounding box for two polygons.
-t_bbox2d BaseNFP::computeBbox(const t_ptr<geom_Polygon>& A,
+t_bbox2d BaseNFP::ComputeBbox(const t_ptr<geom_Polygon>& A,
                               const t_ptr<geom_Polygon>& B)
 {
   t_bbox2d resBbox;
@@ -148,4 +164,18 @@ t_bbox2d BaseNFP::computeBbox(const t_ptr<geom_Polygon>& A,
   resBbox.Add(B_uMax, B_vMax);
 
   return resBbox;
+}
+
+//-----------------------------------------------------------------------------
+
+gp_XYZ BaseNFP::p3d(const t_uv& uv)
+{
+  return gp_XYZ( uv.U(), uv.V(), 0. );
+}
+
+//-----------------------------------------------------------------------------
+
+gp_XYZ BaseNFP::p3d(const std::optional<t_uv>& uv)
+{
+  return gp_XYZ( uv->U(), uv->V(), 0. );
 }

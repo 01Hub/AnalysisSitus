@@ -321,9 +321,16 @@ static int source_tcl_commands(const Handle(asiTcl_Interp)& interp,
                                const char**                 cmdTest_NotUsed( a ))
 {
   // Try to use application's path in case of missed 'ASI_TCL_SCRIPTS' environment variable.
-  std::string appDirPath = QCoreApplication::applicationDirPath().toLocal8Bit().constData();
-
-  std::string script = "if { ![info exists env(ASI_TCL_SCRIPTS) ] } { set env(ASI_TCL_SCRIPTS) \"" + appDirPath + "/tcl\" }";
+  std::string script;
+  if ( QCoreApplication::instance() )
+  {
+    std::string appDirPath = QCoreApplication::applicationDirPath().toLocal8Bit().constData();
+    script = "if { ![info exists env(ASI_TCL_SCRIPTS) ] } { set env(ASI_TCL_SCRIPTS) \"" + appDirPath + "/tcl\" }";
+  }
+  else
+  {
+    script = "if { ![info exists env(ASI_TCL_SCRIPTS) ] } { set env(ASI_TCL_SCRIPTS) \"[pwd]/tcl\" }";
+  }
 
   int result = interp->Eval( script.c_str() );
 

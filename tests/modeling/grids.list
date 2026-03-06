@@ -13,9 +13,10 @@
 13 pconcat
 14 polygon-concave-nfp
 15 polygon-convex-nfp
-16 polygon-decompose
-17 repatch
-18 suppress-features
-19 topo-killer
-20 untrim
-21 unify-same-domain
+16 polygon-collide
+17 polygon-decompose
+18 repatch
+19 suppress-features
+20 topo-killer
+21 untrim
+22 unify-same-domain

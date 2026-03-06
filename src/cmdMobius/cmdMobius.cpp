@@ -52,6 +52,7 @@
 #include <asiAlgo_PolygonBestOrientation.h>
 #include <asiAlgo_PolygonConvexNFP.h>
 #include <asiAlgo_PolygonDecompNFP.h>
+#include <asiAlgo_PolygonCollide.h>
 #include <asiAlgo_PolygonDecompose.h>
 #include <asiAlgo_RTCD.h>
 #include <asiAlgo_Timer.h>
@@ -75,6 +76,7 @@
 
 // OpenCascade includes
 #include <BRepBuilderAPI_Transform.hxx>
+#include <BRepTools.hxx>
 #include <BRepTools_WireExplorer.hxx>
 #include <ElSLib.hxx>
 #include <gp_Pln.hxx>
@@ -416,6 +418,29 @@ namespace
     NCollection_DataMap< int, t_ptr<t_plane> > m_planarDomains;
 
   };
+
+  //! Converts a TopoDS_Face to a nest_Part (outer loop + inner loops)
+  //! by discarding the Z coordinate.
+  t_ptr<nest_Part> ConvertFaceToNestPart(const TopoDS_Face& face)
+  {
+    // Outer wire.
+    TopoDS_Wire outerWire = BRepTools::OuterWire(face);
+    t_ptr<t_polygon> outer = cascade::GetMobiusPgonDiscardZ(outerWire);
+
+    // Inner wires (holes).
+    std::vector< t_ptr<t_polygon> > inner;
+    //
+    for ( TopExp_Explorer wExp(face, TopAbs_WIRE); wExp.More(); wExp.Next() )
+    {
+      const TopoDS_Wire& w = TopoDS::Wire( wExp.Current() );
+      if ( w.IsSame(outerWire) )
+        continue;
+
+      inner.push_back( cascade::GetMobiusPgonDiscardZ(w) );
+    }
+
+    return new nest_Part(outer, inner);
+  }
 #endif
 }
 
@@ -3362,6 +3387,111 @@ int MOBIUS_POLY_DecompNFPOpt(const Handle(asiTcl_Interp)& interp,
 
 //-----------------------------------------------------------------------------
 
+int MOBIUS_POLY_CollidePolygons(const Handle(asiTcl_Interp)& interp,
+                                int                          argc,
+                                const char**                 argv)
+{
+#if defined USE_MOBIUS
+  if ( argc < 3 )
+  {
+    return interp->ErrorOnWrongArgs(argv[0]);
+  }
+
+  const bool doDraw = interp->HasKeyword(argc, argv, "draw");
+
+  const Handle(ActAPI_IModel)& model = interp->GetModel();
+
+  // Resolve named shapes from the IV.
+  Handle(asiData_IVTopoItemNode)
+    node_A = Handle(asiData_IVTopoItemNode)::DownCast( model->FindNodeByName(argv[1]) );
+  //
+  if ( node_A.IsNull() )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "Cannot find topological object '%1'." << argv[1]);
+    return TCL_ERROR;
+  }
+
+  Handle(asiData_IVTopoItemNode)
+    node_B = Handle(asiData_IVTopoItemNode)::DownCast( model->FindNodeByName(argv[2]) );
+  //
+  if ( node_B.IsNull() )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "Cannot find topological object '%1'." << argv[2]);
+    return TCL_ERROR;
+  }
+
+  // Convert IV shapes to faces.
+  TopoDS_Face faceA, faceB;
+  {
+    TopoDS_Shape shA = node_A->GetShape();
+    TopoDS_Shape shB = node_B->GetShape();
+
+    // Accept a face directly or the first face from a compound.
+    for ( TopExp_Explorer exp(shA, TopAbs_FACE); exp.More(); exp.Next() )
+    { faceA = TopoDS::Face( exp.Current() ); break; }
+    //
+    for ( TopExp_Explorer exp(shB, TopAbs_FACE); exp.More(); exp.Next() )
+    { faceB = TopoDS::Face( exp.Current() ); break; }
+  }
+  //
+  if ( faceA.IsNull() || faceB.IsNull() )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "Cannot extract faces from the input shapes.");
+    return TCL_ERROR;
+  }
+
+  // Convert faces to nest_Parts (outer loop + inner loops).
+  t_ptr<nest_Part> partA = ConvertFaceToNestPart(faceA);
+  t_ptr<nest_Part> partB = ConvertFaceToNestPart(faceB);
+
+  // Run collision.
+  polygon::Collide doCollide( interp->GetProgress(),
+                              interp->GetPlotter() );
+  //
+  std::vector<t_uv> ipts;
+  const bool collides = doCollide(partA, partB, ipts);
+
+  interp->GetProgress().SendLogMessage(
+    LogInfo(Normal) << "Collision: %1, intersection points: %2."
+                    << (collides ? "yes" : "no")
+                    << int( ipts.size() ) );
+
+  // Draw shapes and intersection points.
+  if ( doDraw )
+  {
+    interp->GetPlotter().REDRAW_SHAPE("collide_A",
+                                       cascade::GetOpenCascadeFace(partA),
+                                       Color_White, 1., true);
+
+    interp->GetPlotter().REDRAW_SHAPE("collide_B",
+                                       cascade::GetOpenCascadeFace(partB),
+                                       Color_Green, 1., true);
+
+    for ( size_t i = 0; i < ipts.size(); ++i )
+    {
+      gp_Pnt P(ipts[i].U(), ipts[i].V(), 0.);
+      //
+      interp->GetPlotter().REDRAW_POINT(
+        TCollection_AsciiString("ipt_") + int(i), P, Color_Red);
+    }
+  }
+
+  // Return the number of intersection points.
+  *interp << int( ipts.size() );
+
+  return TCL_OK;
+#else
+  (void) argc;
+  (void) argv;
+
+  interp->GetProgress().SendLogMessage(LogErr(Normal) << "Mobius is not available.");
+
+  return TCL_ERROR;
+#endif
+}
+
+//-----------------------------------------------------------------------------
+
 int MOBIUS_POLY_AnimateNFP(const Handle(asiTcl_Interp)& interp,
                            int                          argc,
                            const char**                 argv)
@@ -3727,6 +3857,19 @@ void cmdMobius::Factory(const Handle(asiTcl_Interp)&      interp,
     "\t Builds an optimal complement for the passed polygon assuming it's a concave one.",
     //
     __FILE__, group, MOBIUS_POLY_DecompNFPOpt);
+
+  //-------------------------------------------------------------------------//
+  interp->AddCommand("poly-collide-polygons",
+    //
+    "poly-collide-polygons <nameA> <nameB> [-draw]\n"
+    "\t Takes two preloaded polygonal shapes by their names in the\n"
+    "\t imperative viewer (use set-as-var to preload) and checks them\n"
+    "\t for intersections using the Mobius collision detection. The shapes\n"
+    "\t are expected to be planar faces lying in the XOY plane. Returns\n"
+    "\t the number of intersection points. Pass '-draw' to visualize\n"
+    "\t the intersection points.",
+    //
+    __FILE__, group, MOBIUS_POLY_CollidePolygons);
 
   //-------------------------------------------------------------------------//
   interp->AddCommand("poly-animate-nfp",

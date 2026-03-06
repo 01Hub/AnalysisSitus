@@ -1,0 +1,11 @@
+# Smoke test: run check-min-width on a face of a milled part and verify
+# the command completes without errors. Face 1 of milled_001.stp is a large
+# outer planar face with only convex arc neighbours (no narrow neck), so the
+# algorithm returns immediately and reports RealLast() as the minimum width.
+
+set datafile    public/cad/milled/milled_001.stp
+set fid         1
+set ref_minWidth -1
+set tol          0.
+
+__check-min-width

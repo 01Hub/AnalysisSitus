@@ -1,0 +1,12 @@
+# Check-min-width on milled_003.stp: run on face 1 with zero threshold.
+# milled_003 is an all-prismatic pocket part (no blends). Face 1 is the top
+# planar face (stock top). We only verify the command runs without errors; the
+# reference width is -1 (smoke-test mode). Update ref_minWidth and tol once the
+# expected width for this face is known from a calibration run.
+
+set datafile    public/cad/milled/milled_003.stp
+set fid         1
+set ref_minWidth -1
+set tol          0.
+
+__check-min-width

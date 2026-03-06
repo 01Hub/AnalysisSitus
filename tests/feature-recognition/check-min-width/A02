@@ -1,0 +1,12 @@
+# Check-min-width on ANC101: run on face 1 (outer base face).
+# The outer planar base of ANC101 has no concave arc neighbours from the
+# outside, so the algorithm should return immediately (no probes) and the
+# returned width is RealLast(). Verifies the command handles such a face
+# gracefully.
+
+set datafile    public/cad/ANC101.stp
+set fid         1
+set ref_minWidth -1
+set tol          0.
+
+__check-min-width

@@ -112,7 +112,7 @@ bool ConvexNFP::OptimizePair(const t_ptr<geom_Polygon>& A,
 
       B->Move(B_transform, true);
 
-      const double area = *( computeHullArea(A, B) );
+      const double area = *( ComputeHullArea(A, B) );
       //
       if ( area < bestArea )
       {

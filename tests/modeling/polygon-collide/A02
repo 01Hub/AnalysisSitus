@@ -1,0 +1,24 @@
+# Two interlocking nesting parts (collide_01_A, collide_01_B).
+
+set datadir $env(ASI_TEST_DATA)
+
+# Load part A and store as named IV variable.
+clear
+load-brep $datadir/public/cad/nesting/collide_01_A.brep
+set-as-var partA
+
+# Load part B and store as named IV variable.
+clear-part
+load-brep $datadir/public/cad/nesting/collide_01_B.brep
+set-as-var partB
+
+set-as-part
+vdump -filename "${imagedir}/${test_image}_1.png" -top
+
+# Run collision check.
+set numIpts [poly-collide-polygons partA partB -draw]
+vdump -filename "${imagedir}/${test_image}_1.png" -top
+
+if { $numIpts < 1 } {
+  error "Expected at least 1 intersection point but got ${numIpts}."
+}

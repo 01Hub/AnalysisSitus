@@ -65,6 +65,33 @@ public:
     BaseNFP(ActAPI_ProgressEntry progress = nullptr,
             ActAPI_PlotterEntry  plotter  = nullptr);
 
+public:
+
+  //! Builds a convex hull around the two passed polygons.
+  asiAlgo_EXPORT static bool
+    ComputeConvexHull(const mobius::t_ptr<mobius::geom_Polygon>& A,
+                      const mobius::t_ptr<mobius::geom_Polygon>& B,
+                      mobius::t_ptr<mobius::geom_Polygon>&       res);
+
+  //! Returns the area of the bounding box for two polygons.
+  asiAlgo_EXPORT static double
+    ComputeBboxArea(const mobius::t_ptr<mobius::geom_Polygon>& A,
+                    const mobius::t_ptr<mobius::geom_Polygon>& B);
+
+  //! Returns the area of the convex hull for two polygons.
+  asiAlgo_EXPORT static std::optional<double>
+    ComputeHullArea(const mobius::t_ptr<mobius::geom_Polygon>& A,
+                    const mobius::t_ptr<mobius::geom_Polygon>& B);
+
+  //! Returns the area of the convex hull for a single polygon.
+  asiAlgo_EXPORT static std::optional<double>
+    ComputeHullArea(const mobius::t_ptr<mobius::geom_Polygon>& A);
+
+  //! Computes the bounding box for two polygons.
+  asiAlgo_EXPORT static mobius::t_bbox2d
+    ComputeBbox(const mobius::t_ptr<mobius::geom_Polygon>& A,
+                const mobius::t_ptr<mobius::geom_Polygon>& B);
+
 protected:
 
   //! Returns the UV coordinates in the XOY plane with `Z=0`.
@@ -74,27 +101,6 @@ protected:
   //! Evaluates the passed two-dimensional point in the XOY plane.
   asiAlgo_EXPORT static gp_XYZ
     p3d(const std::optional<mobius::t_uv>& uv);
-
-  //! Builds a convex hull around the two passed polygons.
-  asiAlgo_EXPORT static bool
-    computeConvexHull(const mobius::t_ptr<mobius::geom_Polygon>& A,
-                      const mobius::t_ptr<mobius::geom_Polygon>& B,
-                      mobius::t_ptr<mobius::geom_Polygon>&       res);
-
-  //! Returns the area of the bounding box for two polygons.
-  asiAlgo_EXPORT static double
-    computeBboxArea(const mobius::t_ptr<mobius::geom_Polygon>& A,
-                    const mobius::t_ptr<mobius::geom_Polygon>& B);
-
-  //! Returns the area of the convex hull for two polygons.
-  asiAlgo_EXPORT static std::optional<double>
-    computeHullArea(const mobius::t_ptr<mobius::geom_Polygon>& A,
-                    const mobius::t_ptr<mobius::geom_Polygon>& B);
-
-  //! Computes the bounding box for two polygons.
-  asiAlgo_EXPORT static mobius::t_bbox2d
-    computeBbox(const mobius::t_ptr<mobius::geom_Polygon>& A,
-                const mobius::t_ptr<mobius::geom_Polygon>& B);
 
 };
 
