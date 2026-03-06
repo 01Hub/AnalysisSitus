@@ -83,6 +83,7 @@
 #include <QApplication>
 #include <QClipboard>
 #include <QHeaderView>
+#include <QKeyEvent>
 #include <QMenu>
 #include <QTreeWidgetItemIterator>
 #pragma warning(pop)
@@ -2060,4 +2061,39 @@ void asiUI_ObjectBrowser::onPartition()
       m_viewers[k]->PrsMgr()->DeletePresentation(partNode);
       m_viewers[k]->PrsMgr()->Actualize(partNode, false, true);
     }
+}
+
+//-----------------------------------------------------------------------------
+
+void asiUI_ObjectBrowser::keyPressEvent(QKeyEvent* event)
+{
+  if ( event->key() == Qt::Key_Space )
+  {
+    // Toggle visibility of selected nodes.
+    std::vector<std::pair<Handle(ActAPI_INode), QTreeWidgetItem*>> nodesWithWidgets;
+    //
+    if ( this->selectedNodes(nodesWithWidgets) )
+    {
+      for ( auto& nw : nodesWithWidgets )
+      {
+        QTreeWidgetItem* item_ui = nw.second;
+
+        if ( !(item_ui->flags() & Qt::ItemIsUserCheckable) )
+          continue;
+
+        // Toggle checkbox.
+        const Qt::CheckState newState = (item_ui->checkState(1) == Qt::Checked)
+                                          ? Qt::Unchecked
+                                          : Qt::Checked;
+        //
+        item_ui->setCheckState(1, newState);
+        // `onDataChanged` fires automatically and handles show/hide.
+      }
+    }
+
+    event->accept();
+    return;
+  }
+
+  QTreeWidget::keyPressEvent(event);
 }

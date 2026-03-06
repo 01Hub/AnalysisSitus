@@ -200,6 +200,8 @@ protected:
     populateContextMenu(const Handle(ActAPI_HNodeList)& activeNodes,
                         QMenu*                          pMenu);
 
+  void keyPressEvent(QKeyEvent* event) override;
+
 protected:
 
   bool selectedNode  (Handle(ActAPI_INode)&     Node) const;
