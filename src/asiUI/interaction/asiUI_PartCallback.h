@@ -83,6 +83,7 @@ signals:
   void buildHLROutline();
   void buildHLRDiscrOutline();
   void measure();
+  void repatch();
   void selectSmoothFaces();
 
 private:

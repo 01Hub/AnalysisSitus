@@ -104,6 +104,7 @@
 #define EVENT_BUILD_HLR_OUTLINE_DISCR (vtkCommand::UserEvent + 1020)
 #define EVENT_MEASURE                 (vtkCommand::UserEvent + 1021)
 #define EVENT_DOUBLE_CLICK            (vtkCommand::UserEvent + 1022)
+#define EVENT_REPATCH                 (vtkCommand::UserEvent + 1023)
 
 // For interactive picking:
 #define EVENT_DETECT_WORLD_POINT  (vtkCommand::UserEvent + 2010) // World picker.

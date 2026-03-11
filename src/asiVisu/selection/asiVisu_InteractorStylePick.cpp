@@ -245,6 +245,22 @@ void asiVisu_InteractorStylePick::OnKeyPress()
   else if ( key == "o" )
     this->Interactor->GetAltKey() ? this->InvokeEvent(EVENT_BUILD_HLR_OUTLINE_DISCR) :
                                     this->InvokeEvent(EVENT_BUILD_HLR_OUTLINE);
+  //
+  else if ( key == "r" )
+    this->InvokeEvent(EVENT_REPATCH);
+}
+
+//! Overrides default OnChar() to prevent VTK's built-in key handling
+//! (e.g., "r" for camera reset) from interfering with our custom bindings.
+void asiVisu_InteractorStylePick::OnChar()
+{
+  std::string key = this->Interactor->GetKeySym();
+
+  // Suppress VTK defaults for keys we handle in OnKeyPress().
+  if ( key == "r" || key == "h" || key == "b" || key == "m" || key == "o" )
+    return;
+
+  vtkInteractorStyleTrackballCamera::OnChar();
 }
 
 bool asiVisu_InteractorStylePick::IsControlPressed() const

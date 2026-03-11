@@ -124,6 +124,10 @@ void asiUI_PartCallback::Execute(vtkObject*    asiVisu_NotUsed(pCaller),
   else if ( eventId == EVENT_MEASURE )
     emit measure();
 
+  // "R"
+  else if ( eventId == EVENT_REPATCH )
+    emit repatch();
+
   // Double-click
   else if ( eventId == EVENT_DOUBLE_CLICK )
     emit selectSmoothFaces();

@@ -132,6 +132,7 @@ public slots:
   asiUI_EXPORT void onSelectSmoothFaces();
   asiUI_EXPORT void onDefeature();
   asiUI_EXPORT void onMeasure();
+  asiUI_EXPORT void onRepatch();
   asiUI_EXPORT void onRotationStarted();
 
 signals:

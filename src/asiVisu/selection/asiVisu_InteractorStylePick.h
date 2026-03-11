@@ -90,6 +90,9 @@ public:
   asiVisu_EXPORT virtual void
     OnKeyPress();
 
+  asiVisu_EXPORT virtual void
+    OnChar();
+
   asiVisu_EXPORT bool
     IsControlPressed() const;
 

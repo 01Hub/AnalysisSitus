@@ -38,6 +38,7 @@
 #include <asiAlgo_FeatureAngleType.h>
 #include <asiAlgo_RecognizeBlends.h>
 #include <asiAlgo_RecognizeDrillHoles.h>
+#include <asiAlgo_RepatchFaces.h>
 #include <asiAlgo_SuppressFeatures.h>
 #include <asiAlgo_Timer.h>
 
@@ -556,6 +557,10 @@ asiUI_ViewerPart::asiUI_ViewerPart(const Handle(asiEngine_Model)& model,
     if ( !m_prs_mgr->GetDefaultInteractorStyle()->HasObserver(EVENT_MEASURE) )
       m_prs_mgr->GetDefaultInteractorStyle()->AddObserver(EVENT_MEASURE, m_partCallback);
 
+    // Set observer for repatching
+    if ( !m_prs_mgr->GetDefaultInteractorStyle()->HasObserver(EVENT_REPATCH) )
+      m_prs_mgr->GetDefaultInteractorStyle()->AddObserver(EVENT_REPATCH, m_partCallback);
+
     // Set observer for smooth face selection on double-click
     if ( !m_prs_mgr->GetDefaultInteractorStyle()->HasObserver(EVENT_DOUBLE_CLICK) )
       m_prs_mgr->GetDefaultInteractorStyle()->AddObserver(EVENT_DOUBLE_CLICK, m_partCallback);
@@ -581,6 +586,7 @@ asiUI_ViewerPart::asiUI_ViewerPart(const Handle(asiEngine_Model)& model,
     connect( m_partCallback, SIGNAL( buildHLROutline() ),      this, SLOT( onBuildHLROutline() ) );
     connect( m_partCallback, SIGNAL( buildHLRDiscrOutline() ),  this, SLOT( onBuildHLRDiscrOutline() ) );
     connect( m_partCallback, SIGNAL( measure() ),               this, SLOT( onMeasure() ) );
+    connect( m_partCallback, SIGNAL( repatch() ),               this, SLOT( onRepatch() ) );
     connect( m_partCallback, SIGNAL( selectSmoothFaces() ),     this, SLOT( onSelectSmoothFaces() ) );
 
     /* ===============================
@@ -1299,6 +1305,38 @@ void asiUI_ViewerPart::onDefeature()
     }
     //
     partApi.Update(resShape, H);
+  }
+  m_model->CommitCommand();
+}
+
+//-----------------------------------------------------------------------------
+
+void asiUI_ViewerPart::onRepatch()
+{
+  asiEngine_Part partApi(m_model, m_prs_mgr, m_progress, m_plotter);
+
+  TopoDS_Shape shape = partApi.GetShape();
+  //
+  if ( shape.IsNull() )
+    return;
+
+  // Get selected faces.
+  asiAlgo_Feature fids;
+  partApi.GetHighlightedFaces(fids);
+  //
+  if ( fids.IsEmpty() )
+    return;
+
+  // Repatch.
+  asiAlgo_RepatchFaces repatcher(shape, m_progress, m_plotter);
+  //
+  if ( !repatcher.Perform(fids) )
+    return;
+
+  // Update data model.
+  m_model->OpenCommand();
+  {
+    partApi.Update( repatcher.GetResult() );
   }
   m_model->CommitCommand();
 }
