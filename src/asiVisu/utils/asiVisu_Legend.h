@@ -37,6 +37,8 @@
 // VTK includes
 #pragma warning(push, 0)
 #include <vtkActor2D.h>
+#include <vtkCallbackCommand.h>
+#include <vtkRenderWindowInteractor.h>
 #include <vtkSmartPointer.h>
 #include <vtkTextActor.h>
 #pragma warning(pop)
@@ -99,10 +101,29 @@ public:
   //! \return all managed 2D actors (for external overlay tracking).
   const std::vector<vtkSmartPointer<vtkActor2D>>& GetActors() const;
 
+  //! Installs mouse event observers on the interactor so the user
+  //! can drag the legend by clicking and holding on it.
+  void EnableDrag(vtkRenderWindowInteractor* interactor);
+
+  //! Removes all drag-related event observers.
+  void DisableDrag();
+
 private:
 
   void buildActors(vtkRenderer* renderer);
   void clearActors();
+
+  // Drag support.
+  static void ProcessEvents(vtkObject*    caller,
+                             unsigned long eventId,
+                             void*         clientData,
+                             void*         callData);
+
+  void onPress(int x, int y);
+  void onMove(int x, int y);
+  void onRelease();
+  bool hitTest(int x, int y) const;
+  void capturePositions();
 
 private:
 
@@ -123,6 +144,25 @@ private:
 
   //! Renderer this legend is currently attached to.
   vtkRenderer* m_pRenderer;
+
+  // --- Drag state ---
+
+  vtkSmartPointer<vtkCallbackCommand> m_dragCallback;  //!< Event callback.
+  vtkRenderWindowInteractor*          m_pInteractor;   //!< Non-owning.
+  unsigned long m_tagPress;   //!< Observer tag for LeftButtonPress.
+  unsigned long m_tagMove;    //!< Observer tag for MouseMove.
+  unsigned long m_tagRelease; //!< Observer tag for LeftButtonRelease.
+  bool          m_bDragging;  //!< True while the user is dragging.
+  int           m_iDragStartMouseX; //!< Mouse X at drag start.
+  int           m_iDragStartMouseY; //!< Mouse Y at drag start.
+
+  //! Bounding box in display pixels (computed in buildActors).
+  int m_iBBoxX0, m_iBBoxY0, m_iBBoxX1, m_iBBoxY1;
+
+  //! Captured positions at drag start for delta-based repositioning.
+  std::vector<std::pair<double,double>> m_origTextPositions;
+  std::vector<double>                   m_origMeshPoints;
+  int m_iOrigBBoxX0, m_iOrigBBoxY0, m_iOrigBBoxX1, m_iOrigBBoxY1;
 };
 
 #endif

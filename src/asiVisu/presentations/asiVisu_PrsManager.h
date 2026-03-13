@@ -66,6 +66,7 @@
 #include <vector>
 
 class QWidget;
+class asiVisu_Legend;
 class asiVisu_QVTKWidget;
 class QVTKOpenGLNativeWidget;
 
@@ -308,6 +309,15 @@ public:
   //! Removes all registered overlay actors from the renderer.
   asiVisu_EXPORT void
     RemoveAllOverlays();
+
+  //! Takes ownership of a draggable legend. The previous legend
+  //! (if any) is cleaned up and deleted.
+  asiVisu_EXPORT void
+    SetLegend(asiVisu_Legend* legend);
+
+  //! \return the current legend, or nullptr.
+  asiVisu_EXPORT asiVisu_Legend*
+    GetLegend() const;
 
 //-----------------------------------------------------------------------------
 
@@ -579,6 +589,9 @@ private:
 
   //! Overlay actors (legends, annotations) removed on DeleteAllPresentations.
   std::vector<vtkSmartPointer<vtkActor2D>> m_overlayActors;
+
+  //! Draggable legend (owned, nullable).
+  asiVisu_Legend* m_pLegend;
 
 };
 

@@ -50,11 +50,20 @@
 //-----------------------------------------------------------------------------
 
 asiVisu_Legend::asiVisu_Legend()
-  : m_iBaseFontSize(16),
-    m_iPosX        (10),
-    m_iPosY        (10),
-    m_bIsRendered  (false),
-    m_pRenderer    (nullptr)
+  : m_iBaseFontSize    (16),
+    m_iPosX            (10),
+    m_iPosY            (10),
+    m_bIsRendered      (false),
+    m_pRenderer        (nullptr),
+    m_pInteractor      (nullptr),
+    m_tagPress         (0),
+    m_tagMove          (0),
+    m_tagRelease       (0),
+    m_bDragging        (false),
+    m_iDragStartMouseX (0),
+    m_iDragStartMouseY (0),
+    m_iBBoxX0(0), m_iBBoxY0(0), m_iBBoxX1(0), m_iBBoxY1(0),
+    m_iOrigBBoxX0(0), m_iOrigBBoxY0(0), m_iOrigBBoxX1(0), m_iOrigBBoxY1(0)
 {
 }
 
@@ -62,9 +71,9 @@ asiVisu_Legend::asiVisu_Legend()
 
 asiVisu_Legend::~asiVisu_Legend()
 {
-  // Intentionally no RemoveFromRenderer() here: actors stay alive
-  // in the renderer (and in PrsManager overlay tracking) after the
-  // Legend object is destroyed.
+  DisableDrag();
+  // No RemoveFromRenderer() here: when PrsManager owns this legend,
+  // it calls RemoveFromRenderer() before deleting.
 }
 
 //-----------------------------------------------------------------------------
@@ -257,6 +266,24 @@ void asiVisu_Legend::buildActors(vtkRenderer* renderer)
     m_textActors.push_back(ta);
     m_allActors.push_back(ta);
   }
+
+  /* ==================================================
+   *  Compute bounding box for drag hit testing.
+   * ================================================== */
+
+  {
+    int maxLabelLen = 0;
+    for ( const auto& item : m_items )
+      maxLabelLen = std::max( maxLabelLen, (int) item.Label.size() );
+
+    const int padding     = (int)(8 * dpiScale);
+    const int approxTextW = (int)(maxLabelLen * fontSize * 0.7);
+
+    m_iBBoxX0 = posX - padding;
+    m_iBBoxY0 = posY - padding;
+    m_iBBoxX1 = posX + rectSize + gap + approxTextW + padding;
+    m_iBBoxY1 = posY + (n - 1) * rowHeight + rectSize + padding;
+  }
 }
 
 //-----------------------------------------------------------------------------
@@ -266,4 +293,209 @@ void asiVisu_Legend::clearActors()
   m_rectActor = nullptr;
   m_textActors.clear();
   m_allActors.clear();
+}
+
+//-----------------------------------------------------------------------------
+
+void asiVisu_Legend::EnableDrag(vtkRenderWindowInteractor* interactor)
+{
+  DisableDrag();
+
+  if ( !interactor )
+    return;
+
+  m_pInteractor  = interactor;
+  m_dragCallback = vtkSmartPointer<vtkCallbackCommand>::New();
+  m_dragCallback->SetClientData(this);
+  m_dragCallback->SetCallback(ProcessEvents);
+
+  // Higher priority than the default interactor style (0.0) so
+  // the legend gets first crack at mouse events.
+  const float priority = 10.0f;
+
+  m_tagPress   = interactor->AddObserver(
+                    vtkCommand::LeftButtonPressEvent,   m_dragCallback, priority);
+  m_tagMove    = interactor->AddObserver(
+                    vtkCommand::MouseMoveEvent,         m_dragCallback, priority);
+  m_tagRelease = interactor->AddObserver(
+                    vtkCommand::LeftButtonReleaseEvent,  m_dragCallback, priority);
+}
+
+//-----------------------------------------------------------------------------
+
+void asiVisu_Legend::DisableDrag()
+{
+  if ( m_pInteractor )
+  {
+    if ( m_tagPress )
+      m_pInteractor->RemoveObserver(m_tagPress);
+    if ( m_tagMove )
+      m_pInteractor->RemoveObserver(m_tagMove);
+    if ( m_tagRelease )
+      m_pInteractor->RemoveObserver(m_tagRelease);
+  }
+
+  m_dragCallback = nullptr;
+  m_pInteractor  = nullptr;
+  m_tagPress     = 0;
+  m_tagMove      = 0;
+  m_tagRelease   = 0;
+  m_bDragging    = false;
+}
+
+//-----------------------------------------------------------------------------
+
+void asiVisu_Legend::ProcessEvents(vtkObject*    caller,
+                                   unsigned long eventId,
+                                   void*         clientData,
+                                   void*         /*callData*/)
+{
+  auto* self       = static_cast<asiVisu_Legend*>(clientData);
+  auto* interactor = static_cast<vtkRenderWindowInteractor*>(caller);
+  int*  pos        = interactor->GetEventPosition();
+
+  switch ( eventId )
+  {
+    case vtkCommand::LeftButtonPressEvent:
+      self->onPress(pos[0], pos[1]);
+      break;
+    case vtkCommand::MouseMoveEvent:
+      self->onMove(pos[0], pos[1]);
+      break;
+    case vtkCommand::LeftButtonReleaseEvent:
+      self->onRelease();
+      break;
+  }
+}
+
+//-----------------------------------------------------------------------------
+
+void asiVisu_Legend::onPress(int x, int y)
+{
+  if ( !hitTest(x, y) )
+    return;
+
+  m_bDragging        = true;
+  m_iDragStartMouseX = x;
+  m_iDragStartMouseY = y;
+  capturePositions();
+
+  // Consume the event so the interactor style doesn't start rotation.
+  m_dragCallback->AbortFlagOn();
+}
+
+//-----------------------------------------------------------------------------
+
+void asiVisu_Legend::onMove(int x, int y)
+{
+  if ( !m_bDragging )
+    return;
+
+  const int dx = x - m_iDragStartMouseX;
+  const int dy = y - m_iDragStartMouseY;
+
+  // Shift text actors.
+  for ( size_t i = 0; i < m_textActors.size(); ++i )
+  {
+    m_textActors[i]->SetPosition(
+      m_origTextPositions[i].first  + dx,
+      m_origTextPositions[i].second + dy );
+  }
+
+  // Shift rect mesh points.
+  if ( m_rectActor )
+  {
+    auto* mapper = vtkPolyDataMapper2D::SafeDownCast( m_rectActor->GetMapper() );
+
+    if ( mapper && mapper->GetInput() )
+    {
+      vtkPoints* pts = mapper->GetInput()->GetPoints();
+
+      for ( vtkIdType j = 0; j < pts->GetNumberOfPoints(); ++j )
+      {
+        pts->SetPoint(j,
+          m_origMeshPoints[j*3 + 0] + dx,
+          m_origMeshPoints[j*3 + 1] + dy,
+          m_origMeshPoints[j*3 + 2]);
+      }
+      pts->Modified();
+      mapper->GetInput()->Modified();
+    }
+  }
+
+  // Update bounding box.
+  m_iBBoxX0 = m_iOrigBBoxX0 + dx;
+  m_iBBoxY0 = m_iOrigBBoxY0 + dy;
+  m_iBBoxX1 = m_iOrigBBoxX1 + dx;
+  m_iBBoxY1 = m_iOrigBBoxY1 + dy;
+
+  // Re-render.
+  if ( m_pRenderer && m_pRenderer->GetRenderWindow() )
+    m_pRenderer->GetRenderWindow()->Render();
+
+  // Consume the event.
+  m_dragCallback->AbortFlagOn();
+}
+
+//-----------------------------------------------------------------------------
+
+void asiVisu_Legend::onRelease()
+{
+  if ( !m_bDragging )
+    return;
+
+  m_bDragging = false;
+
+  // Consume the event to prevent a spurious pick.
+  m_dragCallback->AbortFlagOn();
+}
+
+//-----------------------------------------------------------------------------
+
+bool asiVisu_Legend::hitTest(int x, int y) const
+{
+  return ( x >= m_iBBoxX0 && x <= m_iBBoxX1 &&
+           y >= m_iBBoxY0 && y <= m_iBBoxY1 );
+}
+
+//-----------------------------------------------------------------------------
+
+void asiVisu_Legend::capturePositions()
+{
+  // Capture text actor positions.
+  m_origTextPositions.clear();
+  for ( const auto& ta : m_textActors )
+  {
+    double* dpos = ta->GetPosition();
+    m_origTextPositions.push_back( { dpos[0], dpos[1] } );
+  }
+
+  // Capture mesh points.
+  m_origMeshPoints.clear();
+  if ( m_rectActor )
+  {
+    auto* mapper = vtkPolyDataMapper2D::SafeDownCast( m_rectActor->GetMapper() );
+
+    if ( mapper && mapper->GetInput() )
+    {
+      vtkPoints* pts  = mapper->GetInput()->GetPoints();
+      const vtkIdType nPts = pts->GetNumberOfPoints();
+
+      m_origMeshPoints.resize(nPts * 3);
+      for ( vtkIdType j = 0; j < nPts; ++j )
+      {
+        double p[3];
+        pts->GetPoint(j, p);
+        m_origMeshPoints[j*3 + 0] = p[0];
+        m_origMeshPoints[j*3 + 1] = p[1];
+        m_origMeshPoints[j*3 + 2] = p[2];
+      }
+    }
+  }
+
+  // Capture bounding box.
+  m_iOrigBBoxX0 = m_iBBoxX0;
+  m_iOrigBBoxY0 = m_iBBoxY0;
+  m_iOrigBBoxX1 = m_iBBoxX1;
+  m_iOrigBBoxY1 = m_iBBoxY1;
 }

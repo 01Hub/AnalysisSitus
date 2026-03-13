@@ -32,6 +32,7 @@
 #include <asiVisu_PrsManager.h>
 
 // asiVisu includes
+#include <asiVisu_Legend.h>
 #include <asiVisu_PartNodeInfo.h>
 #include <asiVisu_Prs.h>
 #include <asiVisu_Pipeline.h>
@@ -110,8 +111,9 @@ void asiVisu_PrsManager::PrintSelf(ostream& os, vtkIndent indent)
 
 //! Constructs presentation manager.
 asiVisu_PrsManager::asiVisu_PrsManager()
-: vtkObject (),
-  m_widget  (nullptr)
+: vtkObject  (),
+  m_widget   (nullptr),
+  m_pLegend  (nullptr)
 {}
 
 //-----------------------------------------------------------------------------
@@ -119,9 +121,10 @@ asiVisu_PrsManager::asiVisu_PrsManager()
 //! Constructs presentation manager.
 //! \param[in] model Data Model instance.
 asiVisu_PrsManager::asiVisu_PrsManager(const Handle(ActAPI_IModel)& model)
-: vtkObject (),
-  m_model   (model),
-  m_widget  (nullptr)
+: vtkObject  (),
+  m_model    (model),
+  m_widget   (nullptr),
+  m_pLegend  (nullptr)
 {}
 
 //-----------------------------------------------------------------------------
@@ -609,12 +612,42 @@ void asiVisu_PrsManager::AddOverlayActor(vtkActor2D* actor)
 
 void asiVisu_PrsManager::RemoveAllOverlays()
 {
+  // Clean up the legend.
+  if ( m_pLegend )
+  {
+    m_pLegend->DisableDrag();
+    m_pLegend->RemoveFromRenderer();
+    delete m_pLegend;
+    m_pLegend = nullptr;
+  }
+
+  // Clean up individual overlay actors.
   for ( auto& actor : m_overlayActors )
   {
     if ( m_renderer )
       m_renderer->RemoveActor2D(actor);
   }
   m_overlayActors.clear();
+}
+
+//-----------------------------------------------------------------------------
+
+void asiVisu_PrsManager::SetLegend(asiVisu_Legend* legend)
+{
+  if ( m_pLegend )
+  {
+    m_pLegend->DisableDrag();
+    m_pLegend->RemoveFromRenderer();
+    delete m_pLegend;
+  }
+  m_pLegend = legend;
+}
+
+//-----------------------------------------------------------------------------
+
+asiVisu_Legend* asiVisu_PrsManager::GetLegend() const
+{
+  return m_pLegend;
 }
 
 //-----------------------------------------------------------------------------
