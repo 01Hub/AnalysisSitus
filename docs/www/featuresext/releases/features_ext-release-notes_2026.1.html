@@ -108,7 +108,7 @@
 <h1 id="toc-changelog-smru-dxf">SMRU, DXF</h1>
 
 <ul>
-  <li class="no_bullet commit-msg-started">[SMRU] #1339: Compilation of OpenGeom fork fails on docker environment.
+  <li class="no_bullet commit-msg">[SMRU] #1339: Compilation of OpenGeom fork fails on docker environment.
   <li class="no_bullet commit-msg">[SMRU] #1338: -noorient key in sm-perform should be -noOrient.
   <li class="no_bullet commit-msg">[SMRU] #1337: -expand key in sm-perform should be -expandCompounds.
   <li class="no_bullet commit-msg">[SMRU] #1336: Sheet metal part unrecognized by SMRU while SpaceClaim unfolds it.
@@ -280,6 +280,8 @@
 <h1 id="toc-changelog-cnc">CNC</h1>
 
 <ul>
+  <li class="no_bullet commit-msg-i">[CNC] #1340: Recognize straight slots and keyway features.
+  <li class="no_bullet commit-msg-wip">[CNC] #1342: Side-milled faces unrecognized when slot is too wide.
   <li class="no_bullet commit-msg-wip">[CNC] #1330: CNC. Face is not recognized.
   <li class="no_bullet commit-msg-wip">[CNC] #1329: Non-isolated engraving is not recognized in turnmilling-part-engraved.
   <li class="no_bullet commit-msg-wip">[CNC] #1328: Engravings duplicate concentric pockets in turnmilling-part-engraved.
@@ -353,6 +355,66 @@
     </td>
   </tr>
 </table>
+
+<h2 id="toc-details-1340">Slot recognition</h2>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1340</td>
+</tr>
+</table>
+
+<p>
+  A new slot recognition algorithm has been added to the CNC milling pipeline. This is a significant improvement for turned+milled parts, where keyways and axial cuts are common features that were previously left unrecognized or misclassified as prismatic contours. A slot is defined as a pair of opposing parallel planar walls with an optional bottom face connecting them. The recognizer uses BVH-accelerated ray casting to find mate faces, validates accessibility along candidate axes, and computes geometric properties (width, depth, length). Slots with transition fillets or bottom faces containing inner contours (holes, cutouts) are rejected by default.
+</p>
+
+<table align="center" cellpadding="4" cellspacing="0" width="100%">
+  <tr>
+    <td align="center" width="33%"><a href="../../imgs/versions/v2026.1/1340_slot01.png"><img src="../../imgs/versions/v2026.1/1340_slot01.png" width="100%"/></a></td>
+    <td align="center" width="33%"><a href="../../imgs/versions/v2026.1/1340_slot02.png"><img src="../../imgs/versions/v2026.1/1340_slot02.png" width="100%"/></a></td>
+    <td align="center" width="33%"><a href="../../imgs/versions/v2026.1/1340_slot03.png"><img src="../../imgs/versions/v2026.1/1340_slot03.png" width="100%"/></a></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><a href="../../imgs/versions/v2026.1/1340_slot04.png"><img src="../../imgs/versions/v2026.1/1340_slot04.png" width="100%"/></a></td>
+    <td align="center" width="33%"><a href="../../imgs/versions/v2026.1/1340_slot05.png"><img src="../../imgs/versions/v2026.1/1340_slot05.png" width="100%"/></a></td>
+    <td align="center" width="33%"><a href="../../imgs/versions/v2026.1/1340_slot06.png"><img src="../../imgs/versions/v2026.1/1340_slot06.png" width="100%"/></a></td>
+  </tr>
+</table>
+
+<p>
+  Slot recognition is enabled by default in <span class="code-inline">cnc-perform</span> / <span class="code-inline">cnc-check</span> and is also available as a standalone command <span class="code-inline">cnc-recognize-slots</span>. A dedicated API function <span class="code-inline">api::RecognizeSlots()</span> is provided for programmatic use. The maximum allowed slot width (default 10&nbsp;mm) can be adjusted as follows:
+</p>
+
+<table align="center" style="border: 1px solid rgb(220, 220, 220);" cellpadding="5" cellspacing="0" width="100%">
+  <tr>
+    <td align="center" class="table-content-header" width="40%">
+      Distribution
+    </td>
+    <td class="table-content-header">
+      Activation
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-block" width="40%">
+      CLI/Executable
+    </td>
+    <td class="table-content-block code">
+      -slotWidth &lt;value&gt;
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-block" width="40%">
+      C++/C#
+    </td>
+    <td class="table-content-block code">
+      InspectFile::SetMaxSlotWidth()
+    </td>
+  </tr>
+</table>
+
+<p>
+  Engraving faces are automatically excluded from the slot recognition domain to avoid false positives.
+</p>
 
 <h1 id="toc-changelog-common">Common</h1>
 

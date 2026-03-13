@@ -1901,32 +1901,28 @@
         "extensions",
         "ver.2026.1",
         "changelog",
-        "ver.",
         "2026.1",
-        "smru,",
+        "smru",
+        "cnc",
         "common",
         "simplification",
         "sheet",
         "metal",
-        "parts",
-        "with",
-        "machined",
-        "edges",
-        "mapping",
-        "gltf",
+        "slot",
+        "keyway",
+        "engraving",
+        "conical",
+        "recognition",
+        "milling",
         "grinding",
-        "directions",
-        "convert",
-        "brep",
+        "gltf",
         "contours",
         "bend",
-        "segments",
-        "pure",
-        "rolled",
-        "faster",
-        "extrusion",
         "perforated",
-        "sheets"
+        "slotWidth",
+        "engravingDepth",
+        "turned",
+        "axial"
       ],
       "headings": [
         {
@@ -1978,9 +1974,19 @@
           "id": "toc-details-1291",
           "text": "Faster extrusion of perforated sheets",
           "level": 2
+        },
+        {
+          "id": "toc-details-1321",
+          "text": "Engraving recognition in CNC pipeline",
+          "level": 2
+        },
+        {
+          "id": "toc-details-1340",
+          "text": "Slot recognition",
+          "level": 2
         }
       ],
-      "content": "Changelog ver. 2026.1 Short-term backlog Development started Important enhancement Ordinary enhancement The task list below represents our \"dynamic\" roadmap for the Extensions SDK. Looking at it will give you a better sense of the features, upgrades, and bug fixes that we are currently working on. Typically, not all of the items listed below will make it into the future release of the SDK. Still, you can see what's around the corner not waiting for the official releases. SMRU, DXF [SMRU] #1291: Thickening of perforated sheets is too slow for production use. [SMRU] #1299: Bent pipes with spline elbows are not recognized. [SMRU] #1296: Missing grinding direction texture for the seed face of a sample sheet metal part. [SMRU] #1274: Introduce UV mapping in glTF files to encode sheet metal grinding directions. [SMRU, DXF] #1291: Possible issue with DXF complexity score (extrusion performance is non-acceptable). [SMRU] #1290: Inspector fails with segmentation fault on Linux. [SMRU] #1282: Un"
+      "content": "Changelog ver. 2026.1 Short-term backlog Development started Important enhancement Ordinary enhancement The task list below represents our dynamic roadmap for the Extensions SDK. SMRU, DXF [SMRU] #1291: Thickening of perforated sheets is too slow for production use. [SMRU] #1274: Introduce UV mapping in glTF files to encode sheet metal grinding directions. [SMRU, DXF] Convert BREP contours to DXF. [SMRU] #1288: Bend segments for pure rolled parts. CNC [CNC] #1340: Recognize straight slots and keyway features. Slot recognition with configurable -slotWidth parameter (default 10 mm). Engraving faces excluded from slot domain. [CNC] #1342: Side-milled faces unrecognized when slot is too wide. [CNC] #1321: Integrate engraving recognition into cnc-perform / cnc-check pipeline with -engravingDepth parameter. [CNC] #1322: Recognize engravings on conical floor faces."
     },
     {
       "title": "extract DXF contours",
@@ -2766,6 +2772,82 @@
       ],
       "headings": [],
       "content": "Release notes ver. 2026.1 (upcoming) ver. 2025.2 (current) ver. 2025.1 ver. 2024.2"
+    },
+    {
+      "title": "Slot Recognition",
+      "url": "featuresext/features_cnc-slot.html",
+      "category": "Commercial Extensions",
+      "excerpt": "Slot Recognition Overview A slot (also known as a groove or keyway) is a milling feature defined by two opposing parallel planar walls with an optional bottom face connecting them. Slots are among the most common machining features in turned+milled parts...",
+      "keywords": [
+        "slot",
+        "groove",
+        "keyway",
+        "recognition",
+        "milling",
+        "feature",
+        "width",
+        "depth",
+        "length",
+        "walls",
+        "bottom",
+        "cnc",
+        "axial",
+        "cut",
+        "turned"
+      ],
+      "headings": [
+        {
+          "id": "toc-slot",
+          "text": "Slot Recognition",
+          "level": 1
+        },
+        {
+          "id": "toc-slot-overview",
+          "text": "Overview",
+          "level": 2
+        },
+        {
+          "id": "toc-slot-geometry",
+          "text": "Geometry",
+          "level": 2
+        },
+        {
+          "id": "toc-slot-algorithm",
+          "text": "Algorithm",
+          "level": 2
+        },
+        {
+          "id": "toc-slot-properties",
+          "text": "Dimensional properties",
+          "level": 2
+        },
+        {
+          "id": "toc-slot-json",
+          "text": "JSON output",
+          "level": 2
+        },
+        {
+          "id": "toc-slot-vs-contours",
+          "text": "Slots vs. prismatic contours",
+          "level": 2
+        },
+        {
+          "id": "toc-slot-configuration",
+          "text": "Configuration",
+          "level": 2
+        },
+        {
+          "id": "toc-slot-usage",
+          "text": "Usage",
+          "level": 2
+        },
+        {
+          "id": "toc-slot-applications",
+          "text": "Manufacturing applications",
+          "level": 2
+        }
+      ],
+      "content": "Slot Recognition Overview A slot (also known as a groove or keyway) is a milling feature defined by two opposing parallel planar walls with an optional bottom face connecting them. Slots are among the most common machining features in turned+milled parts, where keyways and axial cuts are typical features required for mechanical assembly. The Analysis Situs SDK recognizes slot features and extracts their geometric properties for manufacturing analysis. Geometry A slot feature is characterized by: Two opposing parallel walls, Optional bottom face, Width constraint (default 10 mm), Accessibility. Algorithm Seed face selection, Mate face search using BVH-accelerated ray casting, Width validation, Bottom face detection, Transition blend check, Accessibility test, Property extraction. Configuration -slotWidth controls maximum slot width. SetAllowBlends enables transition blends. Engraving faces are excluded automatically."
     },
     {
       "title": "Shoulder Features Recognition",
