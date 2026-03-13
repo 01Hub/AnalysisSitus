@@ -48,6 +48,7 @@
 
 // VTK includes
 #pragma warning(push, 0)
+#include <vtkActor2D.h>
 #include <vtkAxesActor.h>
 #include <vtkCellPicker.h>
 #include <vtkImageData.h>
@@ -60,6 +61,9 @@
 
 // OCCT includes
 #include <NCollection_DataMap.hxx>
+
+// STD includes
+#include <vector>
 
 class QWidget;
 class asiVisu_QVTKWidget;
@@ -293,6 +297,17 @@ public:
 
   asiVisu_EXPORT virtual void
     DeleteAllPresentations();
+
+//-----------------------------------------------------------------------------
+
+  //! Registers an overlay actor (e.g., legend items) that will be
+  //! automatically removed from the renderer on DeleteAllPresentations().
+  asiVisu_EXPORT void
+    AddOverlayActor(vtkActor2D* actor);
+
+  //! Removes all registered overlay actors from the renderer.
+  asiVisu_EXPORT void
+    RemoveAllOverlays();
 
 //-----------------------------------------------------------------------------
 
@@ -561,6 +576,9 @@ private:
 
   //! Imperative plotter.
   ActAPI_PlotterEntry m_plotter;
+
+  //! Overlay actors (legends, annotations) removed on DeleteAllPresentations.
+  std::vector<vtkSmartPointer<vtkActor2D>> m_overlayActors;
 
 };
 

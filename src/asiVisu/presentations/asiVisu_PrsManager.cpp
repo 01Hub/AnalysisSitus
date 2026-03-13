@@ -592,6 +592,29 @@ void asiVisu_PrsManager::DeleteAllPresentations()
     this->DeletePresentation( it.Value() );
   //
   m_nodePresentations.Clear();
+
+  // Also remove any overlay actors (legends, annotations).
+  this->RemoveAllOverlays();
+}
+
+//-----------------------------------------------------------------------------
+
+void asiVisu_PrsManager::AddOverlayActor(vtkActor2D* actor)
+{
+  if ( actor )
+    m_overlayActors.push_back(actor);
+}
+
+//-----------------------------------------------------------------------------
+
+void asiVisu_PrsManager::RemoveAllOverlays()
+{
+  for ( auto& actor : m_overlayActors )
+  {
+    if ( m_renderer )
+      m_renderer->RemoveActor2D(actor);
+  }
+  m_overlayActors.clear();
 }
 
 //-----------------------------------------------------------------------------
