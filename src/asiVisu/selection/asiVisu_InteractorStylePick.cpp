@@ -143,6 +143,83 @@ void asiVisu_InteractorStylePick::OnRightButtonDown()
     vtkInteractorStyleTrackballCamera::OnRightButtonDown();
 }
 
+//-----------------------------------------------------------------------------
+
+void asiVisu_InteractorStylePick::dollyToPosition(double factor)
+{
+  this->FindPokedRenderer(this->Interactor->GetEventPosition()[0],
+                          this->Interactor->GetEventPosition()[1]);
+  //
+  if ( this->CurrentRenderer == nullptr )
+    return;
+
+  vtkCamera* camera = this->CurrentRenderer->GetActiveCamera();
+
+  // Cursor position in display coordinates.
+  const int cx = this->Interactor->GetEventPosition()[0];
+  const int cy = this->Interactor->GetEventPosition()[1];
+
+  // Convert cursor to world before zoom.
+  double worldBefore[4];
+  {
+    double viewFocus[4];
+    camera->GetFocalPoint(viewFocus);
+    this->ComputeWorldToDisplay(viewFocus[0], viewFocus[1], viewFocus[2], viewFocus);
+    this->ComputeDisplayToWorld(cx, cy, viewFocus[2], worldBefore);
+  }
+
+  // Dolly.
+  if ( camera->GetParallelProjection() )
+    camera->SetParallelScale( camera->GetParallelScale() / factor );
+  else
+    camera->Dolly(factor);
+
+  // Convert cursor to world after zoom.
+  double worldAfter[4];
+  {
+    double viewFocus[4];
+    camera->GetFocalPoint(viewFocus);
+    this->ComputeWorldToDisplay(viewFocus[0], viewFocus[1], viewFocus[2], viewFocus);
+    this->ComputeDisplayToWorld(cx, cy, viewFocus[2], worldAfter);
+  }
+
+  // Pan so the point under the cursor stays put.
+  double dx = worldBefore[0] - worldAfter[0];
+  double dy = worldBefore[1] - worldAfter[1];
+  double dz = worldBefore[2] - worldAfter[2];
+
+  double fp[3], pos[3];
+  camera->GetFocalPoint(fp);
+  camera->GetPosition(pos);
+
+  camera->SetFocalPoint(fp[0]  + dx, fp[1]  + dy, fp[2]  + dz);
+  camera->SetPosition  (pos[0] + dx, pos[1] + dy, pos[2] + dz);
+
+  if ( this->AutoAdjustCameraClippingRange )
+    this->CurrentRenderer->ResetCameraClippingRange();
+
+  if ( this->Interactor->GetLightFollowCamera() )
+    this->CurrentRenderer->UpdateLightsGeometryToFollowCamera();
+
+  this->Interactor->Render();
+}
+
+//-----------------------------------------------------------------------------
+
+void asiVisu_InteractorStylePick::OnMouseWheelForward()
+{
+  double factor = this->MotionFactor * 0.2 * this->MouseWheelMotionFactor;
+  this->dollyToPosition( pow(1.1, factor) );
+}
+
+//-----------------------------------------------------------------------------
+
+void asiVisu_InteractorStylePick::OnMouseWheelBackward()
+{
+  double factor = this->MotionFactor * -0.2 * this->MouseWheelMotionFactor;
+  this->dollyToPosition( pow(1.1, factor) );
+}
+
 //! Callback for "Left Button Down" event.
 void asiVisu_InteractorStylePick::OnLeftButtonDown()
 {

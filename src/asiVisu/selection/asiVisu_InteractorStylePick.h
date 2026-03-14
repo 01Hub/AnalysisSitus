@@ -88,6 +88,12 @@ public:
     EndRotate();
 
   asiVisu_EXPORT virtual void
+    OnMouseWheelForward();
+
+  asiVisu_EXPORT virtual void
+    OnMouseWheelBackward();
+
+  asiVisu_EXPORT virtual void
     OnKeyPress();
 
   asiVisu_EXPORT virtual void
@@ -109,6 +115,9 @@ public:
 
   //! Pans the camera by a fixed step in the arrow key direction.
   void panByArrowKey(const std::string& key);
+
+  //! Dolly toward/away from the cursor position.
+  void dollyToPosition(double factor);
 
 private:
 
