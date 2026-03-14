@@ -315,7 +315,7 @@ int main(int argc, char** argv)
     fmt.setDepthBufferSize(1);
     fmt.setStencilBufferSize(0);
     fmt.setStereo(false);
-    fmt.setSamples( vtkOpenGLRenderWindow::GetGlobalMaximumNumberOfMultiSamples() );
+    fmt.setSamples( std::min(8, vtkOpenGLRenderWindow::GetGlobalMaximumNumberOfMultiSamples()) );
     //
     QSurfaceFormat::setDefaultFormat(fmt);
 

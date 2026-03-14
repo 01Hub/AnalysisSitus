@@ -107,6 +107,9 @@ public:
     y = m_PickedPos[1];
   }
 
+  //! Pans the camera by a fixed step in the arrow key direction.
+  void panByArrowKey(const std::string& key);
+
 private:
 
   //! Copying prohibited.

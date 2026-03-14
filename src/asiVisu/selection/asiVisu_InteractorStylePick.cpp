@@ -33,8 +33,14 @@
 
 // VTK includes
 #include <vtkCallbackCommand.h>
+#include <vtkCamera.h>
 #include <vtkObjectFactory.h>
+#include <vtkRenderWindow.h>
 #include <vtkRenderWindowInteractor.h>
+#include <vtkRenderer.h>
+
+// Standard includes
+#include <algorithm>
 
 // Qt includes
 #pragma warning(push, 0)
@@ -248,6 +254,9 @@ void asiVisu_InteractorStylePick::OnKeyPress()
   //
   else if ( key == "r" )
     this->InvokeEvent(EVENT_REPATCH);
+  //
+  else if ( key == "Left" || key == "Right" || key == "Up" || key == "Down" )
+    this->panByArrowKey(key);
 }
 
 //! Overrides default OnChar() to prevent VTK's built-in key handling
@@ -257,7 +266,8 @@ void asiVisu_InteractorStylePick::OnChar()
   std::string key = this->Interactor->GetKeySym();
 
   // Suppress VTK defaults for keys we handle in OnKeyPress().
-  if ( key == "r" || key == "h" || key == "b" || key == "m" || key == "o" )
+  if ( key == "r" || key == "h" || key == "b" || key == "m" || key == "o" ||
+       key == "Left" || key == "Right" || key == "Up" || key == "Down" )
     return;
 
   vtkInteractorStyleTrackballCamera::OnChar();
@@ -278,6 +288,58 @@ void asiVisu_InteractorStylePick::EndRotate()
 {
   vtkInteractorStyleTrackballCamera::EndRotate();
 }
+
+//! Pans the camera by a fixed pixel step in the direction of the arrow key.
+void asiVisu_InteractorStylePick::panByArrowKey(const std::string& key)
+{
+  this->FindPokedRenderer(0, 0);
+  //
+  if ( this->CurrentRenderer == nullptr )
+    return;
+
+  vtkCamera* camera = this->CurrentRenderer->GetActiveCamera();
+  //
+  const int* size = this->CurrentRenderer->GetRenderWindow()->GetSize();
+  const int  step = std::max(size[0], size[1]) / 20;
+
+  int dx = 0, dy = 0;
+  if      ( key == "Left"  ) dx = -step;
+  else if ( key == "Right" ) dx =  step;
+  else if ( key == "Up"    ) dy =  step;
+  else if ( key == "Down"  ) dy = -step;
+
+  // Compute world-space motion from the display-space pixel shift.
+  double viewFocus[4];
+  camera->GetFocalPoint(viewFocus);
+  this->ComputeWorldToDisplay(viewFocus[0], viewFocus[1], viewFocus[2], viewFocus);
+
+  double focalDepth = viewFocus[2];
+  double newPt[4], oldPt[4];
+  this->ComputeDisplayToWorld(viewFocus[0] + dx, viewFocus[1] + dy, focalDepth, newPt);
+  this->ComputeDisplayToWorld(viewFocus[0],      viewFocus[1],      focalDepth, oldPt);
+
+  double motionVector[3] = { oldPt[0] - newPt[0],
+                             oldPt[1] - newPt[1],
+                             oldPt[2] - newPt[2] };
+
+  double fp[3], pos[3];
+  camera->GetFocalPoint(fp);
+  camera->GetPosition(pos);
+
+  camera->SetFocalPoint(fp[0]  + motionVector[0],
+                        fp[1]  + motionVector[1],
+                        fp[2]  + motionVector[2]);
+  camera->SetPosition(pos[0] + motionVector[0],
+                      pos[1] + motionVector[1],
+                      pos[2] + motionVector[2]);
+
+  if ( this->Interactor->GetLightFollowCamera() )
+    this->CurrentRenderer->UpdateLightsGeometryToFollowCamera();
+
+  this->Interactor->Render();
+}
+
+//-----------------------------------------------------------------------------
 
 //! Adds custom callback.
 //! \param theEventID  [in] ID of callback action.

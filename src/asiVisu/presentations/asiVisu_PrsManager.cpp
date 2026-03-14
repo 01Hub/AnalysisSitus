@@ -1132,8 +1132,8 @@ void asiVisu_PrsManager::Initialize(QWidget* pWidget, const bool isOffscreen)
     // Initialize render window.
     m_renderWindow = vtkSmartPointer<vtkRenderWindow>::New();
     //
-    m_renderWindow->SetMultiSamples(64);
-    m_renderWindow->SetLineSmoothing(true);
+    m_renderWindow->SetMultiSamples(8);
+    m_renderWindow->SetLineSmoothing(false);
     m_widget->SetRenderWindow(m_renderWindow);
 
     // Initialize renderer.
@@ -1153,6 +1153,7 @@ void asiVisu_PrsManager::Initialize(QWidget* pWidget, const bool isOffscreen)
 
     // Initialize Render Window Interactor.
     m_renderWindowInteractor = m_renderWindow->GetInteractor();
+    m_renderWindowInteractor->SetDesiredUpdateRate(30.0);
     m_renderWindowInteractor->SetInteractorStyle(m_interactorStyleImage);
 
     // Initialize employed pickers.
