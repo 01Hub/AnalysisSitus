@@ -281,7 +281,7 @@
 
 <ul>
   <li class="no_bullet commit-msg-i">[CNC] #1340: Recognize straight slots and keyway features.
-  <li class="no_bullet commit-msg-wip">[CNC] #1342: Side-milled faces unrecognized when slot is too wide.
+  <li class="no_bullet commit-msg">[CNC] #1342: Side-milled faces unrecognized when slot is too wide.
   <li class="no_bullet commit-msg-wip">[CNC] #1330: CNC. Face is not recognized.
   <li class="no_bullet commit-msg-wip">[CNC] #1329: Non-isolated engraving is not recognized in turnmilling-part-engraved.
   <li class="no_bullet commit-msg-wip">[CNC] #1328: Engravings duplicate concentric pockets in turnmilling-part-engraved.
@@ -415,6 +415,20 @@
 <p>
   Engraving faces are automatically excluded from the slot recognition domain to avoid false positives.
 </p>
+
+<h2 id="toc-details-1342">Side-milled face recognition</h2>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1342</td>
+</tr>
+</table>
+
+<p>
+  Planar faces that can only be machined by side milling are now recognized and reported in the CNC pipeline. Previously, when a slot was too wide to be classified as a slot feature, its wall faces were left unrecognized. The new algorithm identifies planar faces whose normal axis is inaccessible for end milling but reachable by at least one side-milling direction, and verifies that all dihedral angles with neighboring faces are convex. Side-milled faces are reported together with free radial faces under the <span class="code-inline">"sideMilling"</span> JSON section.
+</p>
+
+<div align="center"><a href="../../imgs/versions/v2026.1/1342.png"><img src="../../imgs/versions/v2026.1/1342.png" width="70%"/></a></div>
 
 <h1 id="toc-changelog-common">Common</h1>
 
