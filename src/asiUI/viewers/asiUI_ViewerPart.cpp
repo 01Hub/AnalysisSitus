@@ -80,6 +80,7 @@
 // Qt includes
 #pragma warning(push, 0)
 #include <QDesktopWidget>
+#include <QPainter>
 #include <QVBoxLayout>
 #pragma warning(pop)
 
@@ -97,6 +98,128 @@
 
 namespace
 {
+  const int    IconSz = 20;
+  const QColor Fg(170, 170, 170);
+  const QColor Accent(61, 174, 233);
+
+  QPixmap MakePm()
+  {
+    QPixmap pm(IconSz, IconSz);
+    pm.fill(Qt::transparent);
+    return pm;
+  }
+
+  //! Fit All: four corner brackets.
+  QIcon MakeFitIcon()
+  {
+    QPixmap pm = MakePm();
+    QPainter p(&pm);
+    p.setRenderHint(QPainter::Antialiasing);
+    p.setPen(QPen(Fg, 1.5, Qt::SolidLine, Qt::SquareCap, Qt::MiterJoin));
+    int d = 5; // bracket arm length
+    // top-left
+    p.drawLine(2, 2+d, 2, 2); p.drawLine(2, 2, 2+d, 2);
+    // top-right
+    p.drawLine(17-d, 2, 17, 2); p.drawLine(17, 2, 17, 2+d);
+    // bottom-left
+    p.drawLine(2, 17-d, 2, 17); p.drawLine(2, 17, 2+d, 17);
+    // bottom-right
+    p.drawLine(17-d, 17, 17, 17); p.drawLine(17, 17, 17, 17-d);
+    // Yellow corner dots.
+    QColor yellow(230, 200, 80);
+    p.setPen(Qt::NoPen);
+    p.setBrush(yellow);
+    p.drawEllipse(QPointF(2, 2),   1.5, 1.5);
+    p.drawEllipse(QPointF(17, 2),  1.5, 1.5);
+    p.drawEllipse(QPointF(2, 17),  1.5, 1.5);
+    p.drawEllipse(QPointF(17, 17), 1.5, 1.5);
+    return QIcon(pm);
+  }
+
+  //! Reset: circular arrow.
+  QIcon MakeResetIcon()
+  {
+    QPixmap pm = MakePm();
+    QPainter p(&pm);
+    p.setRenderHint(QPainter::Antialiasing);
+    p.setPen(QPen(Fg, 1.5, Qt::SolidLine, Qt::RoundCap));
+    p.setBrush(Qt::NoBrush);
+    p.drawArc(QRect(3, 3, 13, 13), 60*16, 270*16);
+    // arrowhead at ~330 degrees (bottom-right of arc)
+    p.drawLine(14, 6, 17, 4);
+    p.drawLine(14, 6, 17, 8);
+    return QIcon(pm);
+  }
+
+  //! Stroke-rendered axis label like "+X", "-Z".
+  QIcon MakeAxisLabelIcon(const QString& sign, const QString& axis)
+  {
+    QPixmap pm = MakePm();
+    QPainter p(&pm);
+    p.setRenderHint(QPainter::Antialiasing);
+    p.setPen(QPen(Fg, 1.5, Qt::SolidLine, Qt::RoundCap));
+
+    // Draw sign (+ or -) on the left, large.
+    if ( sign == "+" )
+    {
+      p.drawLine(0, 10, 8, 10);
+      p.drawLine(4, 6, 4, 14);
+    }
+    else
+    {
+      p.drawLine(0, 10, 8, 10);
+    }
+
+    // Draw axis letter with strokes, small, on the right.
+    if ( axis == "X" )
+    {
+      p.drawLine(11, 6, 18, 14);
+      p.drawLine(18, 6, 11, 14);
+    }
+    else if ( axis == "Y" )
+    {
+      p.drawLine(11, 6, 14, 10);
+      p.drawLine(18, 6, 14, 10);
+      p.drawLine(14, 10, 14, 14);
+    }
+    else // Z
+    {
+      p.drawLine(11, 6, 18, 6);
+      p.drawLine(18, 6, 11, 14);
+      p.drawLine(11, 14, 18, 14);
+    }
+    return QIcon(pm);
+  }
+
+  //! Zoom: bare + or - strokes.
+  QIcon MakeZoomIcon(bool plus)
+  {
+    QPixmap pm = MakePm();
+    QPainter p(&pm);
+    p.setRenderHint(QPainter::Antialiasing);
+    p.setPen(QPen(Fg, 1.5, Qt::SolidLine, Qt::RoundCap));
+    p.drawLine(5, 10, 15, 10);
+    if ( plus )
+      p.drawLine(10, 5, 10, 15);
+    return QIcon(pm);
+  }
+
+  //! Orientation widget: colored XYZ axes.
+  QIcon MakeAxesIcon()
+  {
+    QPixmap pm = MakePm();
+    QPainter p(&pm);
+    p.setRenderHint(QPainter::Antialiasing);
+    QPointF o(7, 14);
+    p.setPen(QPen(QColor(210, 70, 70),  1.5, Qt::SolidLine, Qt::RoundCap));
+    p.drawLine(o, QPointF(18, 14));
+    p.setPen(QPen(QColor(70, 180, 70),  1.5, Qt::SolidLine, Qt::RoundCap));
+    p.drawLine(o, QPointF(7, 3));
+    p.setPen(QPen(QColor(70, 120, 210), 1.5, Qt::SolidLine, Qt::RoundCap));
+    p.drawLine(o, QPointF(2, 9));
+    return QIcon(pm);
+  }
+
   void MakeHLR(const Handle(asiEngine_Model)&             model,
                const vtkSmartPointer<asiVisu_PrsManager>& prsMgr,
                const asiAlgo_BuildHLR::Mode               mode,
@@ -616,7 +739,6 @@ asiUI_ViewerPart::asiUI_ViewerPart(const Handle(asiEngine_Model)& model,
 
   m_cameraWidget = vtkSmartPointer<asiVisu_CameraOrientationWidget>::New();
   m_cameraWidget->SetParentRenderer(pRenderer);
-  m_cameraWidget->On();
 
   /* =====================================
    *  Finalize initial state of the scene
@@ -1386,39 +1508,83 @@ void asiUI_ViewerPart::onRotationStarted()
 
 void asiUI_ViewerPart::createActions()
 {
-  QAction* pFitAllAction     = new QAction("Fit",    this);
-  QAction* pResetViewAction  = new QAction("Reset",  this);
-  QAction* pBackViewAction   = new QAction("Back",   this);
-  QAction* pBottomViewAction = new QAction("Bottom", this);
-  QAction* pFrontViewAction  = new QAction("Front",  this);
-  QAction* pLeftViewAction   = new QAction("Left",   this);
-  QAction* pRightViewAction  = new QAction("Right",  this);
-  QAction* pTopViewAction    = new QAction("Top",    this);
-  QAction* pZoomInAction     = new QAction("+",      this);
-  QAction* pZoomOutAction    = new QAction("-",      this);
-  //
-  connect( pFitAllAction,     SIGNAL( triggered() ), this, SLOT( onFitAll      () ) );
-  connect( pResetViewAction,  SIGNAL( triggered() ), this, SLOT( onDefaultView () ) );
-  connect( pBackViewAction,   SIGNAL( triggered() ), this, SLOT( onBackView    () ) );
-  connect( pBottomViewAction, SIGNAL( triggered() ), this, SLOT( onBottomView  () ) );
-  connect( pFrontViewAction,  SIGNAL( triggered() ), this, SLOT( onFrontView   () ) );
-  connect( pLeftViewAction,   SIGNAL( triggered() ), this, SLOT( onLeftView    () ) );
-  connect( pRightViewAction,  SIGNAL( triggered() ), this, SLOT( onRightView   () ) );
-  connect( pTopViewAction,    SIGNAL( triggered() ), this, SLOT( onTopView     () ) );
-  connect( pZoomInAction,     SIGNAL( triggered() ), this, SLOT( onZoomIn      () ) );
-  connect( pZoomOutAction,    SIGNAL( triggered() ), this, SLOT( onZoomOut     () ) );
+  m_toolBar->setIconSize(QSize(IconSz, IconSz));
+  m_toolBar->setToolButtonStyle(Qt::ToolButtonIconOnly);
+  m_toolBar->setStyleSheet(
+    "QToolBar { spacing: 1px; padding: 2px; }"
+    "QToolButton { padding: 3px; border: none; border-radius: 3px; }"
+    "QToolButton:hover { background: rgba(255,255,255,30); }"
+    "QToolButton:pressed { background: rgba(255,255,255,50); }"
+    "QToolButton:checked { background: rgba(61,174,233,80); }"
+  );
 
-  // Add action to the toolbar
+  QAction* pFitAllAction     = new QAction(MakeFitIcon(),                "", this);
+  QAction* pResetViewAction  = new QAction(MakeResetIcon(),              "", this);
+  QAction* pFrontViewAction  = new QAction(MakeAxisLabelIcon("+", "X"),  "", this);
+  QAction* pBackViewAction   = new QAction(MakeAxisLabelIcon("-", "X"),  "", this);
+  QAction* pLeftViewAction   = new QAction(MakeAxisLabelIcon("-", "Y"),  "", this);
+  QAction* pRightViewAction  = new QAction(MakeAxisLabelIcon("+", "Y"),  "", this);
+  QAction* pTopViewAction    = new QAction(MakeAxisLabelIcon("+", "Z"),  "", this);
+  QAction* pBottomViewAction = new QAction(MakeAxisLabelIcon("-", "Z"),  "", this);
+  QAction* pZoomInAction     = new QAction(MakeZoomIcon(true),                 "", this);
+  QAction* pZoomOutAction    = new QAction(MakeZoomIcon(false),                "", this);
+  QAction* pOrientAction     = new QAction(MakeAxesIcon(),                     "", this);
+
+  pFitAllAction->setToolTip("Fit All");
+  pResetViewAction->setToolTip("Reset View");
+  pFrontViewAction->setToolTip("Front");
+  pBackViewAction->setToolTip("Back");
+  pLeftViewAction->setToolTip("Left");
+  pRightViewAction->setToolTip("Right");
+  pTopViewAction->setToolTip("Top");
+  pBottomViewAction->setToolTip("Bottom");
+  pZoomInAction->setToolTip("Zoom In");
+  pZoomOutAction->setToolTip("Zoom Out");
+  pOrientAction->setToolTip("Toggle Orientation Widget");
+  pOrientAction->setCheckable(true);
+  pOrientAction->setChecked(false);
+
+  connect( pFitAllAction,     SIGNAL( triggered()     ), this, SLOT( onFitAll              () ) );
+  connect( pResetViewAction,  SIGNAL( triggered()     ), this, SLOT( onDefaultView         () ) );
+  connect( pBackViewAction,   SIGNAL( triggered()     ), this, SLOT( onBackView            () ) );
+  connect( pBottomViewAction, SIGNAL( triggered()     ), this, SLOT( onBottomView          () ) );
+  connect( pFrontViewAction,  SIGNAL( triggered()     ), this, SLOT( onFrontView           () ) );
+  connect( pLeftViewAction,   SIGNAL( triggered()     ), this, SLOT( onLeftView            () ) );
+  connect( pRightViewAction,  SIGNAL( triggered()     ), this, SLOT( onRightView           () ) );
+  connect( pTopViewAction,    SIGNAL( triggered()     ), this, SLOT( onTopView             () ) );
+  connect( pZoomInAction,     SIGNAL( triggered()     ), this, SLOT( onZoomIn              () ) );
+  connect( pZoomOutAction,    SIGNAL( triggered()     ), this, SLOT( onZoomOut             () ) );
+  connect( pOrientAction,     SIGNAL( toggled(bool)   ), this, SLOT( onToggleOrientation(bool) ) );
+
   m_toolBar->addAction(pFitAllAction);
   m_toolBar->addAction(pResetViewAction);
-  m_toolBar->addAction(pBackViewAction);
-  m_toolBar->addAction(pBottomViewAction);
+  m_toolBar->addSeparator();
   m_toolBar->addAction(pFrontViewAction);
+  m_toolBar->addAction(pBackViewAction);
   m_toolBar->addAction(pLeftViewAction);
   m_toolBar->addAction(pRightViewAction);
   m_toolBar->addAction(pTopViewAction);
+  m_toolBar->addAction(pBottomViewAction);
+  m_toolBar->addSeparator();
   m_toolBar->addAction(pZoomInAction);
   m_toolBar->addAction(pZoomOutAction);
+  m_toolBar->addSeparator();
+  m_toolBar->addAction(pOrientAction);
+}
+
+//-----------------------------------------------------------------------------
+
+void asiUI_ViewerPart::onToggleOrientation(bool on)
+{
+  if ( m_cameraWidget )
+  {
+    if ( on )
+      m_cameraWidget->On();
+    else
+      m_cameraWidget->Off();
+
+    m_prs_mgr->GetRenderWindow()->Render();
+  }
 }
 
 //-----------------------------------------------------------------------------

@@ -134,6 +134,7 @@ public slots:
   asiUI_EXPORT void onMeasure();
   asiUI_EXPORT void onRepatch();
   asiUI_EXPORT void onRotationStarted();
+  asiUI_EXPORT void onToggleOrientation(bool on);
 
 signals:
 
