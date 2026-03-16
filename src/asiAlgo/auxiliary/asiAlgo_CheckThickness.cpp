@@ -377,9 +377,6 @@ bool asiAlgo_CheckThickness::Perform_SphereMethod()
   double minScalar = DBL_MAX;
   double maxScalar = -DBL_MAX;
 
-  // Limit of the ray for hit test.
-  const double ray_limit = m_bvh->GetBoundingDiag() * 5;
-
   m_progress.SendLogMessage(LogInfo(Normal) << "Number of triangles: %1."
                                             << m_resField.triangulation->GetNumTriangles());
 
@@ -390,6 +387,10 @@ bool asiAlgo_CheckThickness::Perform_SphereMethod()
     poly_Triangle<> t;
     if ( !m_resField.triangulation->GetTriangle(th, t) || t.IsDeleted() )
       continue;
+
+    // Check for cancellation.
+    if ( m_progress.IsCancelling() )
+      return false;
 
     // Skip faces lying out of a subdomain, if any.
     const int fid = t.GetFaceRef();
@@ -467,7 +468,11 @@ bool asiAlgo_CheckThickness::Perform_SphereMethod()
     const gp_Pnt gpC   = cascade::GetOpenCascadePnt(C);
     const gp_Lin axisL(gpC, gpDir);
 
-    bool newSphereDetected = false;
+    const int    MaxShrinkIters = 200;
+    int          shrinkIter     = 0;
+    bool         newSphereDetected = false;
+    //
+    const opencascade::handle<BVH_Tree<double, 3>>& bvh = m_bvh->BVH();
     //
     do
     {
@@ -477,16 +482,32 @@ bool asiAlgo_CheckThickness::Perform_SphereMethod()
       // intersect the current sphere.
       RTCD::Sphere bestCandidate = S;
 
-      const opencascade::handle<BVH_Tree<double, 3>>& bvh = m_bvh->BVH();
-      //
       for ( asiAlgo_BVHIterator it(bvh); it.More(); it.Next() )
       {
         const BVH_Vec4i& node = it.Current();
-        //
-        if ( !it.IsLeaf() )
-          continue;
 
-        // Loop over the tentative facets.
+        // For internal nodes, prune subtrees whose AABBs
+        // do not intersect the current sphere.
+        if ( !it.IsLeaf() )
+        {
+          const int ni = it.CurrentIndex();
+
+          const BVH_Vec3d& bmin = bvh->MinPoint(ni);
+          const BVH_Vec3d& bmax = bvh->MaxPoint(ni);
+
+          RTCD::AABB nodeBox;
+          nodeBox.Add( RTCD::Point(bmin.x(), bmin.y(), bmin.z()) );
+          nodeBox.Add( RTCD::Point(bmax.x(), bmax.y(), bmax.z()) );
+
+          if ( !RTCD::TestSphereAABB(S, nodeBox) )
+          {
+            it.BlockLeft();
+            it.BlockRight();
+          }
+          continue;
+        }
+
+        // Loop over the tentative facets in this leaf.
         for ( int fidx = node.y(); fidx <= node.z(); ++fidx )
         {
           if ( fidx == th.iIdx )
@@ -494,44 +515,54 @@ bool asiAlgo_CheckThickness::Perform_SphereMethod()
 
           const asiAlgo_BVHFacets::t_facet& facet = m_bvh->GetFacet(fidx);
 
-          // Build AABB of the leaf facet.
-          RTCD::AABB aabb;
-          //
           const RTCD::Point v0(facet.P0.x(), facet.P0.y(), facet.P0.z());
           const RTCD::Point v1(facet.P1.x(), facet.P1.y(), facet.P1.z());
           const RTCD::Point v2(facet.P2.x(), facet.P2.y(), facet.P2.z());
-          //
-          aabb.Add(v0);
-          aabb.Add(v1);
-          aabb.Add(v2);
-
-          // Check whether sphere intersects the leaf.
-          if ( !RTCD::TestSphereAABB(S, aabb) )
-            continue;
 
           // Detect closest point to center of sphere on this triangle.
           const RTCD::Point q = RTCD::ClosestPtPointTriangle(S.c, v0, v1, v2);
+
+          // Quick rejection: if the closest point is outside the sphere,
+          // this facet cannot shrink it.
+          {
+            const RTCD::Vector dv = q - S.c;
+            if ( RTCD::Dot(dv, dv) > S.r * S.r )
+              continue;
+          }
 
           // Compute a sphere passing through the closest point and the
           // origin, with its center constrained to the axis line.
           // Solved as a 2D circle problem projected onto a plane.
           const gp_Pnt pOnSphere1(q.x, q.y, q.z);
           const gp_Pnt pOnSphere2 = axisL.Location();
+
+          const gp_XYZ uDir = pOnSphere1.XYZ() - pOnSphere2.XYZ();
           //
-          if ( pOnSphere1.Distance(pOnSphere2) < Precision::Confusion() )
-            continue;
+          if ( uDir.SquareModulus() < Precision::SquareConfusion() )
+            continue; // Closest point coincides with origin.
 
           // Construct a projection plane.
           const gp_Pnt probe = axisL.Location().XYZ()
                              + gp_Vec(axisL.Direction()).Normalized().XYZ() * 20.;
 
-          const gp_Dir uAxis(pOnSphere1.XYZ() - pOnSphere2.XYZ());
+          const gp_Dir uAxis(uDir);
 
           const double probe_param = (probe.XYZ() - pOnSphere2.XYZ()).Dot(uAxis.XYZ());
           const gp_XYZ pp          = pOnSphere2.XYZ() + probe_param * uAxis.XYZ();
 
-          const gp_Dir vAxis(probe.XYZ() - pp);
-          const gp_Dir zAxis = uAxis ^ vAxis;
+          const gp_XYZ vDir = probe.XYZ() - pp;
+          //
+          if ( vDir.SquareModulus() < Precision::SquareConfusion() )
+            continue; // Axis is parallel to (pOnSphere1 - pOnSphere2).
+
+          const gp_Dir vAxis(vDir);
+
+          const gp_XYZ zDir = uAxis.XYZ() ^ vAxis.XYZ();
+          //
+          if ( zDir.SquareModulus() < Precision::SquareConfusion() )
+            continue; // uAxis and vAxis are parallel.
+
+          const gp_Dir zAxis(zDir);
 
           const gp_Pln plane(gp_Ax3(pOnSphere2, zAxis, uAxis));
 
@@ -551,7 +582,12 @@ bool asiAlgo_CheckThickness::Perform_SphereMethod()
           ElSLib::Parameters(plane, probe, u, v);
           const gp_Pnt2d probe2d(u, v);
 
-          const gp_Lin2d axis2d(origin, gp_Dir2d(probe2d.XY() - origin.XY()));
+          const gp_XY axis2dDir = probe2d.XY() - origin.XY();
+          //
+          if ( axis2dDir.SquareModulus() < Precision::SquareConfusion() )
+            continue;
+
+          const gp_Lin2d axis2d(origin, gp_Dir2d(axis2dDir));
 
           double a = 0., b = 0., d = 0.;
           axis2d.Coefficients(a, b, d);
@@ -560,10 +596,15 @@ bool asiAlgo_CheckThickness::Perform_SphereMethod()
             continue; // Degenerate case.
 
           // Solve for the circle center.
+          const double denom = 2 * (pc2.X() - pc1.X()) * b / a
+                             + 2 * (pc1.Y() - pc2.Y());
+          //
+          if ( Abs(denom) < Precision::Confusion() )
+            continue; // Degenerate case.
+
           const double yc = ((pc1.X() * pc1.X() - pc2.X() * pc2.X()) +
                              (pc1.Y() * pc1.Y() - pc2.Y() * pc2.Y()) -
-                             2 * (pc2.X() - pc1.X()) * d / a) /
-                            (2 * (pc2.X() - pc1.X()) * b / a + 2 * (pc1.Y() - pc2.Y()));
+                             2 * (pc2.X() - pc1.X()) * d / a) / denom;
           const double xc = (-b * yc + d) / a;
 
           const gp_Pnt center = ElSLib::Value(xc, yc, plane);
@@ -596,7 +637,7 @@ bool asiAlgo_CheckThickness::Perform_SphereMethod()
           newSphereDetected = false;
       }
     }
-    while ( newSphereDetected );
+    while ( newSphereDetected && ++shrinkIter < MaxShrinkIters );
 
     // Store scalar (sphere diameter = local thickness).
     const double fScalar = S.r * 2;
