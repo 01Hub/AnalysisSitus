@@ -239,6 +239,25 @@ namespace RTCD
   asiAlgo_EXPORT Vector
     Normalize(const Vector& V);
 
+  //! Given point `p`, returns point `q` on (or in) AABB `b`,
+  //! closest to `p`.
+  //!
+  //! \sa sec. 5.1.3 in RTCD.
+  asiAlgo_EXPORT void
+    ClosestPtPointAABB(const Point& p, const AABB& b, Point& q);
+
+  //! Returns true if the sphere `s` intersects the AABB `b`.
+  //!
+  //! \sa sec. 5.2.5 in RTCD.
+  asiAlgo_EXPORT bool
+    TestSphereAABB(const Sphere& s, const AABB& b);
+
+  //! Returns the point on (or in) triangle `abc` closest to point `p`.
+  //!
+  //! \sa sec. 5.1.5 in RTCD.
+  asiAlgo_EXPORT Point
+    ClosestPtPointTriangle(const Point& p, const Point& a, const Point& b, const Point& c);
+
   //! Given point `p`, returns point `q` on (or in) OBB `b`,
   //! closest to `p`.
   asiAlgo_EXPORT void

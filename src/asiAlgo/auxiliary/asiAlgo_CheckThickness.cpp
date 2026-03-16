@@ -33,12 +33,17 @@
 
 // asiAlgo includes
 #include <asiAlgo_BaseCloud.h>
+#include <asiAlgo_BVHIterator.h>
 #include <asiAlgo_HitFacet.h>
 #include <asiAlgo_MeshField.h>
 #include <asiAlgo_MeshMerge.h>
+#include <asiAlgo_RTCD.h>
 
 // OpenCascade includes
+#include <ElSLib.hxx>
 #include <gp_Lin.hxx>
+#include <gp_Lin2d.hxx>
+#include <Precision.hxx>
 
 #if defined USE_MOBIUS
   #include <mobius/cascade.h>
@@ -63,6 +68,8 @@ asiAlgo_CheckThickness::asiAlgo_CheckThickness(const TopoDS_Shape&  shape,
 #if defined USE_MOBIUS
   m_customDir       ( 0, 0, 1 ),
 #endif
+  m_minDiameter     ( 0. ),
+  m_maxDiameter     ( DBL_MAX ),
   m_fMinThick       ( 0. ),
   m_fMaxThick       ( 0. )
 {
@@ -88,6 +95,8 @@ asiAlgo_CheckThickness::asiAlgo_CheckThickness(const t_ptr<t_mesh>& tris,
                                                ActAPI_PlotterEntry  plotter)
 : ActAPI_IAlgorithm ( progress, plotter ),
   m_bIsCustomDir    ( false ),
+  m_minDiameter     ( 0. ),
+  m_maxDiameter     ( DBL_MAX ),
   m_fMinThick       ( 0. ),
   m_fMaxThick       ( 0. )
 {
@@ -344,8 +353,273 @@ bool asiAlgo_CheckThickness::Perform_RayMethod()
 
 bool asiAlgo_CheckThickness::Perform_SphereMethod()
 {
-  m_progress.SendLogMessage(LogErr(Normal) << "Sphere-based method is not yet implemented.");
+#if defined USE_MOBIUS
+  if ( m_resField.triangulation.IsNull() )
+  {
+    m_progress.SendLogMessage(LogErr(Normal) << "Null triangulation.");
+    return false;
+  }
+
+  if ( m_bvh.IsNull() )
+  {
+    m_progress.SendLogMessage(LogErr(Normal) << "BVH is not properly initialized.");
+    return false;
+  }
+
+  const double NormShiftCoeff = 0.05;
+
+  asiAlgo_HitFacet HitFacet(m_bvh);
+
+  // Prepare scalar field.
+  Handle(asiAlgo_MeshScalarField) field = new asiAlgo_MeshScalarField;
+  m_resField.fields.push_back(field);
+
+  double minScalar = DBL_MAX;
+  double maxScalar = -DBL_MAX;
+
+  // Limit of the ray for hit test.
+  const double ray_limit = m_bvh->GetBoundingDiag() * 5;
+
+  m_progress.SendLogMessage(LogInfo(Normal) << "Number of triangles: %1."
+                                            << m_resField.triangulation->GetNumTriangles());
+
+  for ( t_mesh::TriangleIterator tit(m_resField.triangulation); tit.More(); tit.Next() )
+  {
+    poly_TriangleHandle th = tit.Current();
+
+    poly_Triangle<> t;
+    if ( !m_resField.triangulation->GetTriangle(th, t) || t.IsDeleted() )
+      continue;
+
+    // Skip faces lying out of a subdomain, if any.
+    const int fid = t.GetFaceRef();
+    //
+    if ( this->HasSubdomain() && !this->IsInSubdomain(fid) )
+      continue;
+
+    // Get triangle vertices.
+    poly_VertexHandle vh[3];
+    t.GetVertices(vh[0], vh[1], vh[2]);
+    //
+    t_xyz P[3];
+    //
+    for ( int k = 0; k < 3; ++k )
+      m_resField.triangulation->GetVertex(vh[k], P[k]);
+
+    // Compute centroid.
+    const t_xyz C = 1./3.*P[0] + 1./3.*P[1] + 1./3.*P[2];
+
+    // Compute normal.
+    t_xyz V1 = P[1] - P[0];
+    //
+    if ( V1.SquaredModulus() < 1e-8 )
+      continue;
+    //
+    V1.Normalize();
+
+    t_xyz V2 = P[2] - P[0];
+    //
+    if ( V2.SquaredModulus() < 1e-8 )
+      continue;
+    //
+    V2.Normalize();
+
+    t_xyz N = V1 ^ V2;
+    //
+    if ( N.SquaredModulus() < 1e-8 )
+      continue;
+    //
+    N.Normalize();
+
+    // Reverse normal to look inward.
+    N.Reverse();
+
+    // Move the probe point slightly inward.
+    t_xyz Pm = C + N * NormShiftCoeff;
+
+    const gp_Dir gpDir = cascade::GetOpenCascadeVec(N);
+    const gp_Pnt gpPm  = cascade::GetOpenCascadePnt(Pm);
+
+    // Cast a ray inward from the centroid to find the initial sphere diameter.
+    double startDiameter = m_maxDiameter;
+
+    HitFacet.SetFaceToSkip(th.iIdx);
+    //
+    gp_Lin ray(gpPm, gpDir);
+    int    hitFacetIdx = -1;
+    gp_XYZ hitPoint;
+    //
+    if ( HitFacet(ray, hitFacetIdx, hitPoint) )
+    {
+      const double dist = cascade::GetOpenCascadePnt(C).Distance(hitPoint);
+      //
+      if ( startDiameter - dist > 0.1 )
+        startDiameter = dist;
+    }
+
+    // Initialize the sphere centered on the ray at startDiameter/2.
+    const t_xyz  sc = C + N * (startDiameter / 2.);
+    RTCD::Sphere S;
+    S.c = RTCD::Point(sc.X(), sc.Y(), sc.Z());
+    S.r = startDiameter / 2.;
+
+    // Iteratively shrink the sphere.
+    const gp_Pnt gpC   = cascade::GetOpenCascadePnt(C);
+    const gp_Lin axisL(gpC, gpDir);
+
+    bool newSphereDetected = false;
+    //
+    do
+    {
+      newSphereDetected = false;
+
+      // Find the smallest sphere by checking all BVH facets that
+      // intersect the current sphere.
+      RTCD::Sphere bestCandidate = S;
+
+      const opencascade::handle<BVH_Tree<double, 3>>& bvh = m_bvh->BVH();
+      //
+      for ( asiAlgo_BVHIterator it(bvh); it.More(); it.Next() )
+      {
+        const BVH_Vec4i& node = it.Current();
+        //
+        if ( !it.IsLeaf() )
+          continue;
+
+        // Loop over the tentative facets.
+        for ( int fidx = node.y(); fidx <= node.z(); ++fidx )
+        {
+          if ( fidx == th.iIdx )
+            continue; // Skip the originating facet.
+
+          const asiAlgo_BVHFacets::t_facet& facet = m_bvh->GetFacet(fidx);
+
+          // Build AABB of the leaf facet.
+          RTCD::AABB aabb;
+          //
+          const RTCD::Point v0(facet.P0.x(), facet.P0.y(), facet.P0.z());
+          const RTCD::Point v1(facet.P1.x(), facet.P1.y(), facet.P1.z());
+          const RTCD::Point v2(facet.P2.x(), facet.P2.y(), facet.P2.z());
+          //
+          aabb.Add(v0);
+          aabb.Add(v1);
+          aabb.Add(v2);
+
+          // Check whether sphere intersects the leaf.
+          if ( !RTCD::TestSphereAABB(S, aabb) )
+            continue;
+
+          // Detect closest point to center of sphere on this triangle.
+          const RTCD::Point q = RTCD::ClosestPtPointTriangle(S.c, v0, v1, v2);
+
+          // Compute a sphere passing through the closest point and the
+          // origin, with its center constrained to the axis line.
+          // Solved as a 2D circle problem projected onto a plane.
+          const gp_Pnt pOnSphere1(q.x, q.y, q.z);
+          const gp_Pnt pOnSphere2 = axisL.Location();
+          //
+          if ( pOnSphere1.Distance(pOnSphere2) < Precision::Confusion() )
+            continue;
+
+          // Construct a projection plane.
+          const gp_Pnt probe = axisL.Location().XYZ()
+                             + gp_Vec(axisL.Direction()).Normalized().XYZ() * 20.;
+
+          const gp_Dir uAxis(pOnSphere1.XYZ() - pOnSphere2.XYZ());
+
+          const double probe_param = (probe.XYZ() - pOnSphere2.XYZ()).Dot(uAxis.XYZ());
+          const gp_XYZ pp          = pOnSphere2.XYZ() + probe_param * uAxis.XYZ();
+
+          const gp_Dir vAxis(probe.XYZ() - pp);
+          const gp_Dir zAxis = uAxis ^ vAxis;
+
+          const gp_Pln plane(gp_Ax3(pOnSphere2, zAxis, uAxis));
+
+          // Project the given points onto the plane.
+          double u = 0., v = 0.;
+
+          ElSLib::Parameters(plane, pOnSphere1, u, v);
+          const gp_Pnt2d pc1(u, v);
+
+          ElSLib::Parameters(plane, pOnSphere2, u, v);
+          const gp_Pnt2d pc2(u, v);
+
+          // Project the axis onto the plane.
+          ElSLib::Parameters(plane, axisL.Location(), u, v);
+          const gp_Pnt2d origin(u, v);
+
+          ElSLib::Parameters(plane, probe, u, v);
+          const gp_Pnt2d probe2d(u, v);
+
+          const gp_Lin2d axis2d(origin, gp_Dir2d(probe2d.XY() - origin.XY()));
+
+          double a = 0., b = 0., d = 0.;
+          axis2d.Coefficients(a, b, d);
+
+          if ( Abs(a) < Precision::Confusion() )
+            continue; // Degenerate case.
+
+          // Solve for the circle center.
+          const double yc = ((pc1.X() * pc1.X() - pc2.X() * pc2.X()) +
+                             (pc1.Y() * pc1.Y() - pc2.Y() * pc2.Y()) -
+                             2 * (pc2.X() - pc1.X()) * d / a) /
+                            (2 * (pc2.X() - pc1.X()) * b / a + 2 * (pc1.Y() - pc2.Y()));
+          const double xc = (-b * yc + d) / a;
+
+          const gp_Pnt center = ElSLib::Value(xc, yc, plane);
+
+          // Check that the center is on the correct side of the origin.
+          const gp_Vec vec1(axisL.Location(), probe);
+          const gp_Vec vec2(axisL.Location(), center);
+          //
+          if ( vec1.Dot(vec2) < 0. )
+            continue;
+
+          const double radius = center.Distance(axisL.Location());
+          //
+          if ( radius < bestCandidate.r )
+          {
+            bestCandidate.c = RTCD::Point(center.X(), center.Y(), center.Z());
+            bestCandidate.r = radius;
+          }
+        }
+      }
+
+      // Check if a smaller sphere was found.
+      if ( bestCandidate.r < S.r )
+      {
+        S = bestCandidate;
+        newSphereDetected = true;
+
+        // Stop shrinking if the minimal diameter is achieved.
+        if ( S.r * 2 <= m_minDiameter )
+          newSphereDetected = false;
+      }
+    }
+    while ( newSphereDetected );
+
+    // Store scalar (sphere diameter = local thickness).
+    const double fScalar = S.r * 2;
+    //
+    field->data.Bind(th.iIdx, fScalar);
+
+    // Update the extreme values.
+    if ( fScalar < minScalar )
+      minScalar = fScalar;
+    //
+    if ( fScalar > maxScalar )
+      maxScalar = fScalar;
+  }
+
+  // Set extreme thickness values.
+  m_fMinThick = minScalar;
+  m_fMaxThick = maxScalar;
+
+  return true;
+#else
+  m_progress.SendLogMessage(LogErr(Normal) << "Mobius is not available.");
   return false;
+#endif
 }
 
 //-----------------------------------------------------------------------------

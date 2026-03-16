@@ -291,6 +291,108 @@ RTCD::Vector RTCD::Normalize(const Vector& V)
 
 //-----------------------------------------------------------------------------
 
+void RTCD::ClosestPtPointAABB(const Point& p, const AABB& aabb, Point& q)
+{
+  // For each coordinate axis, if the point coordinate value is
+  // outside box, clamp it to the box, else keep it as is.
+  for ( int i = 0; i < 3; ++i )
+  {
+    double v = p[i];
+    //
+    if ( v < aabb.min[i] ) v = aabb.min[i];
+    if ( v > aabb.max[i] ) v = aabb.max[i];
+
+    if ( i == 0 ) q.x = v;
+    if ( i == 1 ) q.y = v;
+    if ( i == 2 ) q.z = v;
+  }
+}
+
+//-----------------------------------------------------------------------------
+
+bool RTCD::TestSphereAABB(const Sphere& s, const AABB& aabb)
+{
+  // Find point on AABB closest to sphere center.
+  Point p;
+  ClosestPtPointAABB(s.c, aabb, p);
+
+  // Sphere and AABB intersect if the (squared) distance from sphere
+  // center to point p is less than the (squared) sphere radius.
+  const Vector v = p - s.c;
+
+  return Dot(v, v) <= s.r * s.r;
+}
+
+//-----------------------------------------------------------------------------
+
+RTCD::Point RTCD::ClosestPtPointTriangle(const Point& p,
+                                          const Point& a,
+                                          const Point& b,
+                                          const Point& c)
+{
+  // Check if P in vertex region outside A.
+  const Vector ab = b - a;
+  const Vector ac = c - a;
+  const Vector ap = p - a;
+  const double d1 = Dot(ab, ap);
+  const double d2 = Dot(ac, ap);
+  //
+  if ( d1 <= 0. && d2 <= 0. )
+    return a; // barycentric coordinates (1,0,0)
+
+  // Check if P in vertex region outside B.
+  const Vector bp = p - b;
+  const double d3 = Dot(ab, bp);
+  const double d4 = Dot(ac, bp);
+  //
+  if ( d3 >= 0. && d4 <= d3 )
+    return b; // barycentric coordinates (0,1,0)
+
+  // Check if P in edge region of AB, if so return projection of P onto AB.
+  const double vc = d1 * d4 - d3 * d2;
+  //
+  if ( vc <= 0. && d1 >= 0. && d3 <= 0. )
+  {
+    const double v = d1 / (d1 - d3);
+    return Point( a + ab * v ); // barycentric coordinates (1-v,v,0)
+  }
+
+  // Check if P in vertex region outside C.
+  const Vector cp = p - c;
+  const double d5 = Dot(ab, cp);
+  const double d6 = Dot(ac, cp);
+  //
+  if ( d6 >= 0. && d5 <= d6 )
+    return c; // barycentric coordinates (0,0,1)
+
+  // Check if P in edge region of AC, if so return projection of P onto AC.
+  const double vb = d5 * d2 - d1 * d6;
+  //
+  if ( vb <= 0. && d2 >= 0. && d6 <= 0. )
+  {
+    const double w = d2 / (d2 - d6);
+    return Point( a + ac * w ); // barycentric coordinates (1-w,0,w)
+  }
+
+  // Check if P in edge region of BC, if so return projection of P onto BC.
+  const double va = d3 * d6 - d5 * d4;
+  //
+  if ( va <= 0. && (d4 - d3) >= 0. && (d5 - d6) >= 0. )
+  {
+    const double w = (d4 - d3) / ((d4 - d3) + (d5 - d6));
+    return Point( b + (c - b) * w ); // barycentric coordinates (0,1-w,w)
+  }
+
+  // P inside face region. Compute Q through its barycentric coordinates (u,v,w).
+  const double denom = 1. / (va + vb + vc);
+  const double v     = vb * denom;
+  const double w     = vc * denom;
+
+  return Point( a + ab * v + ac * w ); // = u*a + v*b + w*c, u = va * denom = 1-v-w
+}
+
+//-----------------------------------------------------------------------------
+
 void RTCD::ClosestPtPointOBB(const Point& p, const OBB& b, Point& q)
 {
   Vector d(p - b.c);
@@ -430,7 +532,7 @@ int RTCD::IntersectRayPolyhedron(Point                     p,
                                  double&                   tlast)
 {
   // Set initial interval to being the whole segment. For a ray, tlast should be
-  // set to +DBL_MAX. For a line, additionally tfirst should be set to –DBL_MAX
+  // set to +DBL_MAX. For a line, additionally tfirst should be set to ï¿½DBL_MAX
   tfirst = 0.01f;
   tlast  = DBL_MAX;
 
