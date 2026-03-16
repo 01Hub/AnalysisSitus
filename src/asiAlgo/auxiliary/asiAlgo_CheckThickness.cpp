@@ -354,15 +354,19 @@ bool asiAlgo_CheckThickness::Perform_RayMethod()
 bool asiAlgo_CheckThickness::Perform_SphereMethod()
 {
 #if defined USE_MOBIUS
+  m_progress.SetMessageKey("Sphere-based thickness");
+
   if ( m_resField.triangulation.IsNull() )
   {
     m_progress.SendLogMessage(LogErr(Normal) << "Null triangulation.");
+    m_progress.SetProgressStatus(ActAPI_ProgressStatus::Progress_Failed);
     return false;
   }
 
   if ( m_bvh.IsNull() )
   {
     m_progress.SendLogMessage(LogErr(Normal) << "BVH is not properly initialized.");
+    m_progress.SetProgressStatus(ActAPI_ProgressStatus::Progress_Failed);
     return false;
   }
 
@@ -377,12 +381,20 @@ bool asiAlgo_CheckThickness::Perform_SphereMethod()
   double minScalar = DBL_MAX;
   double maxScalar = -DBL_MAX;
 
-  m_progress.SendLogMessage(LogInfo(Normal) << "Number of triangles: %1."
-                                            << m_resField.triangulation->GetNumTriangles());
+#ifdef DRAW_DEBUG
+  std::vector<gp_XYZ> hits;
+#endif
+
+  const int numTriangles = m_resField.triangulation->GetNumTriangles();
+
+  m_progress.SendLogMessage(LogInfo(Normal) << "Number of triangles: %1." << numTriangles);
+  m_progress.Init(numTriangles);
 
   for ( t_mesh::TriangleIterator tit(m_resField.triangulation); tit.More(); tit.Next() )
   {
     poly_TriangleHandle th = tit.Current();
+
+    m_progress.StepProgress(1);
 
     poly_Triangle<> t;
     if ( !m_resField.triangulation->GetTriangle(th, t) || t.IsDeleted() )
@@ -390,7 +402,10 @@ bool asiAlgo_CheckThickness::Perform_SphereMethod()
 
     // Check for cancellation.
     if ( m_progress.IsCancelling() )
+    {
+      m_progress.SetProgressStatus(ActAPI_ProgressStatus::Progress_Canceled);
       return false;
+    }
 
     // Skip faces lying out of a subdomain, if any.
     const int fid = t.GetFaceRef();
@@ -456,6 +471,15 @@ bool asiAlgo_CheckThickness::Perform_SphereMethod()
       //
       if ( startDiameter - dist > 0.1 )
         startDiameter = dist;
+
+#ifdef DRAW_DEBUG
+      m_plotter.DRAW_VECTOR_AT(ray.Location(), ray.Direction().XYZ(), Color_Green);
+      m_plotter.DRAW_TRIANGLE(cascade::GetOpenCascadePnt(P[0]),
+                              cascade::GetOpenCascadePnt(P[1]),
+                              cascade::GetOpenCascadePnt(P[2]),
+                              Color_Blue);
+      hits.push_back(hitPoint);
+#endif
     }
 
     // Initialize the sphere centered on the ray at startDiameter/2.
@@ -530,6 +554,14 @@ bool asiAlgo_CheckThickness::Perform_SphereMethod()
               continue;
           }
 
+#ifdef DRAW_DEBUG
+          // m_plotter.DRAW_TRIANGLE(gp_Pnt(v0.x, v0.y, v0.z),
+          //                         gp_Pnt(v1.x, v1.y, v1.z),
+          //                         gp_Pnt(v2.x, v2.y, v2.z),
+          //                         Color_Green, "touchTri");
+          // m_plotter.DRAW_POINT(gp_Pnt(q.x, q.y, q.z), Color_Red, "touchTriPoint");
+#endif
+
           // Compute a sphere passing through the closest point and the
           // origin, with its center constrained to the axis line.
           // Solved as a 2D circle problem projected onto a plane.
@@ -575,6 +607,14 @@ bool asiAlgo_CheckThickness::Perform_SphereMethod()
           ElSLib::Parameters(plane, pOnSphere2, u, v);
           const gp_Pnt2d pc2(u, v);
 
+#ifdef DRAW_DEBUG
+          // m_plotter.DRAW_VECTOR_AT(axisL.Location(), axisL.Direction().XYZ(), Color_Red, "direction");
+          // m_plotter.DRAW_POINT(probe, Color_Blue, "probe");
+          // m_plotter.DRAW_POINT(pOnSphere1, Color_Blue, "pOnSphere1");
+          // m_plotter.DRAW_POINT(pOnSphere2, Color_Blue, "pOnSphere2");
+          // m_plotter.DRAW_SURFACE(new Geom_Plane(plane), Color_White, "projPlane");
+#endif
+
           // Project the axis onto the plane.
           ElSLib::Parameters(plane, axisL.Location(), u, v);
           const gp_Pnt2d origin(u, v);
@@ -609,6 +649,13 @@ bool asiAlgo_CheckThickness::Perform_SphereMethod()
 
           const gp_Pnt center = ElSLib::Value(xc, yc, plane);
 
+#ifdef DRAW_DEBUG
+          // gp_Ax2 circleOri(center, plane.Axis().Direction());
+          // gp_Circ circ2d(circleOri, center.Distance(pOnSphere2));
+          // Handle(Geom_Circle) circl = new Geom_Circle(circ2d);
+          // m_plotter.DRAW_CURVE(circl, Color_Maroon, true);
+#endif
+
           // Check that the center is on the correct side of the origin.
           const gp_Vec vec1(axisL.Location(), probe);
           const gp_Vec vec2(axisL.Location(), center);
@@ -622,6 +669,16 @@ bool asiAlgo_CheckThickness::Perform_SphereMethod()
           {
             bestCandidate.c = RTCD::Point(center.X(), center.Y(), center.Z());
             bestCandidate.r = radius;
+
+#ifdef DRAW_DEBUG
+            // BRepPrimAPI_MakeSphere ms(radius);
+            // TopoDS_Shape solid = ms.Shape();
+            // gp_Trsf moveT;
+            // moveT.SetTranslation(gp_Pnt(0., 0., 0.), center);
+            // BRepBuilderAPI_Transform transformer(moveT);
+            // transformer.Perform(solid);
+            // m_plotter.DRAW_SHAPE(transformer.Shape(), "candidateSphere");
+#endif
           }
         }
       }
@@ -639,6 +696,16 @@ bool asiAlgo_CheckThickness::Perform_SphereMethod()
     }
     while ( newSphereDetected && ++shrinkIter < MaxShrinkIters );
 
+#ifdef DRAW_DEBUG
+    // BRepPrimAPI_MakeSphere ms(S.r);
+    // TopoDS_Shape solid = ms.Shape();
+    // gp_Trsf moveT;
+    // moveT.SetTranslation(gp_Pnt(0., 0., 0.), gp_Pnt(S.c.x, S.c.y, S.c.z));
+    // BRepBuilderAPI_Transform transformer(moveT);
+    // transformer.Perform(solid);
+    // m_plotter.DRAW_SHAPE(transformer.Shape(), "outSphere");
+#endif
+
     // Store scalar (sphere diameter = local thickness).
     const double fScalar = S.r * 2;
     //
@@ -652,10 +719,15 @@ bool asiAlgo_CheckThickness::Perform_SphereMethod()
       maxScalar = fScalar;
   }
 
+#ifdef DRAW_DEBUG
+  m_plotter.DRAW_POINTS(hits, Color_Red, "hits");
+#endif
+
   // Set extreme thickness values.
   m_fMinThick = minScalar;
   m_fMaxThick = maxScalar;
 
+  m_progress.SetProgressStatus(ActAPI_ProgressStatus::Progress_Succeeded);
   return true;
 #else
   m_progress.SendLogMessage(LogErr(Normal) << "Mobius is not available.");
