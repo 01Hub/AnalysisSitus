@@ -12,6 +12,7 @@
 #include <vtkObject.h>
 #include <vtkObjectFactory.h>
 #include <vtkRenderWindow.h>
+#include <vtkInteractorStyle.h>
 #include <vtkRenderWindowInteractor.h>
 #include <vtkRenderer.h>
 #include <vtkTransform.h>
@@ -370,6 +371,18 @@ void asiVisu_CameraOrientationWidget::MoveAction(vtkAbstractWidget* w)
   if (rep == nullptr)
   {
     return;
+  }
+
+  // Skip hit-testing and extra renders while the main scene is being
+  // interacted with (rotation, pan, zoom). The widget's ComputeWidgetState
+  // does hardware picking on every mouse move which is very expensive.
+  if (self->WidgetState != WidgetStateType::Active)
+  {
+    vtkInteractorStyle* style =
+      vtkInteractorStyle::SafeDownCast(self->Interactor->GetInteractorStyle());
+    //
+    if (style && style->GetState() != VTKIS_NONE)
+      return;
   }
 
   // Get event position.
