@@ -127,6 +127,39 @@ void asiVisu_InteractorStylePick2d::OnLeftButtonDown()
   this->InvokeEvent(EVENT_PICK_DEFAULT, m_pPickInput);
 }
 
+void asiVisu_InteractorStylePick2d::OnRightButtonDown()
+{
+  this->FindPokedRenderer(this->Interactor->GetEventPosition()[0],
+                          this->Interactor->GetEventPosition()[1]);
+
+  if ( this->CurrentRenderer == nullptr )
+    return;
+
+  if ( this->Interactor->GetControlKey() )
+    this->StartDolly();
+  else
+    this->StartPan();
+}
+
+//-----------------------------------------------------------------------------
+
+void asiVisu_InteractorStylePick2d::OnRightButtonUp()
+{
+  switch ( this->State )
+  {
+    case VTKIS_DOLLY:
+      this->EndDolly();
+      break;
+    case VTKIS_PAN:
+      this->EndPan();
+      break;
+    default:
+      break;
+  }
+}
+
+//-----------------------------------------------------------------------------
+
 //! Callback for "Key Press" event.
 void asiVisu_InteractorStylePick2d::OnKeyPress()
 {

@@ -295,6 +295,15 @@ private:
 
   unsigned long renderEventCallbackObserverId;
 
+  //! True while the right mouse button is held down.
+  bool m_bRightButtonDown;
+
+  //! True if the mouse moved while the right button was held (i.e. a drag).
+  bool m_bRightDragged;
+
+  //! Position where the right button was pressed.
+  QPoint m_rightPressPos;
+
   // Description:
   // Callback called on every vtkCommand::RenderEvent fired by the
   // vtkRenderWindow.

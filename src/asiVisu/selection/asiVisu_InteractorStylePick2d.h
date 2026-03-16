@@ -71,6 +71,12 @@ public:
     OnLeftButtonDown();
 
   virtual void
+    OnRightButtonDown();
+
+  virtual void
+    OnRightButtonUp();
+
+  virtual void
     OnKeyPress();
 
 public:

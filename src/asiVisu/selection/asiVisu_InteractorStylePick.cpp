@@ -53,12 +53,14 @@ vtkStandardNewMacro(asiVisu_InteractorStylePick)
 asiVisu_InteractorStylePick::asiVisu_InteractorStylePick()
 : vtkInteractorStyleTrackballCamera (),
   m_bIsLeftButtonDown               (false),
+  m_bIsRightButtonDown              (false),
   m_bIsRotation                     (false),
   m_bIsDoubleClick                  (false)
 {
   m_pPickInput = new asiVisu_PickInput();
   //
-  m_PickedPos[0] = m_PickedPos[1] = 0;
+  m_PickedPos[0]     = m_PickedPos[1]     = 0;
+  m_RightDownPos[0]  = m_RightDownPos[1]  = 0;
 }
 
 //! Default destructor.
@@ -72,6 +74,7 @@ asiVisu_InteractorStylePick::asiVisu_InteractorStylePick(const asiVisu_Interacto
 : vtkInteractorStyleTrackballCamera (),
   m_pPickInput                      (nullptr),
   m_bIsLeftButtonDown               (false),
+  m_bIsRightButtonDown              (false),
   m_bIsRotation                     (false),
   m_bIsDoubleClick                  (false)
 {
@@ -136,11 +139,39 @@ void asiVisu_InteractorStylePick::OnMouseMove()
 
 void asiVisu_InteractorStylePick::OnRightButtonDown()
 {
-  // Allow the default processing only if the control key is pressed.
-  // Otherwise, we'd like to use our custom behavior such as popping
-  // up context menus.
+  this->FindPokedRenderer(this->Interactor->GetEventPosition()[0],
+                          this->Interactor->GetEventPosition()[1]);
+
+  if ( this->CurrentRenderer == nullptr )
+    return;
+
+  m_bIsRightButtonDown = true;
+  m_RightDownPos[0]    = this->Interactor->GetEventPosition()[0];
+  m_RightDownPos[1]    = this->Interactor->GetEventPosition()[1];
+
   if ( this->Interactor->GetControlKey() )
-    vtkInteractorStyleTrackballCamera::OnRightButtonDown();
+    this->StartDolly();
+  else
+    this->StartPan();
+}
+
+//-----------------------------------------------------------------------------
+
+void asiVisu_InteractorStylePick::OnRightButtonUp()
+{
+  m_bIsRightButtonDown = false;
+
+  switch ( this->State )
+  {
+    case VTKIS_DOLLY:
+      this->EndDolly();
+      break;
+    case VTKIS_PAN:
+      this->EndPan();
+      break;
+    default:
+      break;
+  }
 }
 
 //-----------------------------------------------------------------------------

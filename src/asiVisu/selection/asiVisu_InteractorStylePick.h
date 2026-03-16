@@ -79,6 +79,9 @@ public:
     OnRightButtonDown();
 
   asiVisu_EXPORT virtual void
+    OnRightButtonUp();
+
+  asiVisu_EXPORT virtual void
     OnLeftButtonDown();
 
   asiVisu_EXPORT virtual void
@@ -143,6 +146,9 @@ private:
   //! Indicates whether left mouse button is currently pressed.
   bool m_bIsLeftButtonDown;
 
+  //! Indicates whether right mouse button is currently pressed.
+  bool m_bIsRightButtonDown;
+
   //! Indicates whether rotation is in progress.
   bool m_bIsRotation;
 
@@ -155,6 +161,9 @@ private:
 
   //! Currently picked display position.
   int m_PickedPos[2];
+
+  //! Display position where right button was pressed (for click vs drag).
+  int m_RightDownPos[2];
 
 };
 

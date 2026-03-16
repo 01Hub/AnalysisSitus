@@ -98,6 +98,9 @@ asiVisu_QVTKWidget::asiVisu_QVTKWidget(QWidget* p, Qt::WindowFlags f)
     QSizePolicy( QSizePolicy::Expanding, QSizePolicy::Expanding )
     );
 
+  m_bRightButtonDown = false;
+  m_bRightDragged    = false;
+
   mPaintEngine = new asiVisu_QVTKPaintEngine;
 
   this->mCachedImage = vtkImageData::New();
@@ -356,6 +359,14 @@ vtkImageData* asiVisu_QVTKWidget::cachedImage()
 */
 bool asiVisu_QVTKWidget::event(QEvent* e)
 {
+  // Suppress context menu after a right-button drag (pan or zoom).
+  if ( e->type() == QEvent::ContextMenu && m_bRightDragged )
+  {
+    m_bRightDragged = false;
+    e->accept();
+    return true;
+  }
+
   if(e->type() == QEvent::ParentAboutToChange)
   {
     this->markCachedImageAsDirty();
@@ -495,6 +506,12 @@ void asiVisu_QVTKWidget::paintEvent(QPaintEvent* )
  */
 void asiVisu_QVTKWidget::mousePressEvent(QMouseEvent* e)
 {
+  if ( e->button() == Qt::RightButton )
+  {
+    m_bRightButtonDown = true;
+    m_bRightDragged    = false;
+    m_rightPressPos    = e->pos();
+  }
 
   // Emit a mouse press event for anyone who might be interested
   emit mouseEvent(e);
@@ -510,6 +527,15 @@ void asiVisu_QVTKWidget::mousePressEvent(QMouseEvent* e)
  */
 void asiVisu_QVTKWidget::mouseMoveEvent(QMouseEvent* e)
 {
+  if ( m_bRightButtonDown && !m_bRightDragged )
+  {
+    const int dx = e->pos().x() - m_rightPressPos.x();
+    const int dy = e->pos().y() - m_rightPressPos.y();
+
+    if ( dx*dx + dy*dy > 9 ) // 3-pixel dead zone
+      m_bRightDragged = true;
+  }
+
   if(this->mRenWin)
   {
     mIrenAdapter->ProcessEvent(e, this->mRenWin->GetInteractor());
@@ -544,6 +570,9 @@ void asiVisu_QVTKWidget::leaveEvent(QEvent* e)
  */
 void asiVisu_QVTKWidget::mouseReleaseEvent(QMouseEvent* e)
 {
+  if ( e->button() == Qt::RightButton )
+    m_bRightButtonDown = false;
+
   if(this->mRenWin)
   {
     mIrenAdapter->ProcessEvent(e, this->mRenWin->GetInteractor());
