@@ -60,6 +60,11 @@ RUN cmake .. \
   -DCMAKE_INSTALL_PREFIX=/usr
 RUN make -j8
 RUN make -j8 install
+# Clean up VTK source and build artifacts to free disk space (keep build/lib for symlink)
+RUN rm -rf /home/vtk-analysis-situs-master.zip \
+    && find /home/VTK-8.2.0/build -name '*.o' -delete \
+    && rm -rf /home/VTK-8.2.0/build/CMakeFiles /home/VTK-8.2.0/build/Rendering /home/VTK-8.2.0/build/Common \
+    && rm -rf /home/VTK-8.2.0/ThirdParty /home/VTK-8.2.0/Rendering /home/VTK-8.2.0/Common /home/VTK-8.2.0/Filters
 
 # Building OpenCascade
 # ====================
@@ -83,6 +88,8 @@ RUN cmake .. \
     -DUSE_FREEIMAGE=ON
 RUN make -j8
 RUN make -j8 install
+# Clean up OCCT source and build artifacts to free disk space
+RUN rm -rf /home/opencascade/V7_6_0.tar.gz /home/opencascade/OCCT-7_6_0/build /home/opencascade/OCCT-7_6_0/src
 
 # Installing Freetype
 # ===================
@@ -102,7 +109,7 @@ COPY asiExeServer.sh    /as
 COPY CMakeLists.txt     /as
 
 # Analysis Situs dependencies
-RUN apt-get -y install libeigen3-dev rapidjson-dev
+RUN apt-get update && apt-get -y install libeigen3-dev rapidjson-dev && apt-get clean && rm -rf /var/lib/apt/lists/*
 # Hack: symlink the VTK build/lib directory to /usr/lib/vtk-8.2, as the VTK installation doesn't seem to
 # copy its files to the /usr/lib directory
 RUN ln -s /home/VTK-8.2.0/build/lib /usr/lib/vtk-8.2
