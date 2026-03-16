@@ -51,6 +51,7 @@
 
 // asiUI includes
 #include <asiUI_ControlsPart.h>
+#include <asiUI_DialogAnnotation.h>
 #include <asiUI_DialogFindEdge.h>
 #include <asiUI_DialogFindFace.h>
 #include <asiUI_DialogFindVertex.h>
@@ -68,7 +69,10 @@
 #include <vtkDistanceRepresentation2D.h>
 #include <vtkProperty.h>
 #include <vtkProperty2D.h>
+#include <vtkTextActor.h>
 #include <vtkTextProperty.h>
+#include <vtkTextRepresentation.h>
+#include <vtkTextWidget.h>
 #include <vtkRenderWindow.h>
 #pragma warning(pop)
 
@@ -217,6 +221,22 @@ namespace
     p.drawLine(o, QPointF(7, 3));
     p.setPen(QPen(QColor(70, 120, 210), 1.5, Qt::SolidLine, Qt::RoundCap));
     p.drawLine(o, QPointF(2, 9));
+    return QIcon(pm);
+  }
+
+  //! Annotate: stroke-rendered "A".
+  QIcon MakeAnnotateIcon()
+  {
+    QPixmap pm = MakePm();
+    QPainter p(&pm);
+    p.setRenderHint(QPainter::Antialiasing);
+    p.setPen(QPen(QColor(190, 170, 150), 1.5, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    // Left leg.
+    p.drawLine(QPointF(6, 15), QPointF(10, 5));
+    // Right leg.
+    p.drawLine(QPointF(10, 5), QPointF(14, 15));
+    // Crossbar.
+    p.drawLine(QPointF(7.5, 11.5), QPointF(12.5, 11.5));
     return QIcon(pm);
   }
 
@@ -1529,6 +1549,7 @@ void asiUI_ViewerPart::createActions()
   QAction* pZoomInAction     = new QAction(MakeZoomIcon(true),                 "", this);
   QAction* pZoomOutAction    = new QAction(MakeZoomIcon(false),                "", this);
   QAction* pOrientAction     = new QAction(MakeAxesIcon(),                     "", this);
+  QAction* pAnnotateAction   = new QAction(MakeAnnotateIcon(),                 "", this);
 
   pFitAllAction->setToolTip("Fit All");
   pResetViewAction->setToolTip("Reset View");
@@ -1543,6 +1564,7 @@ void asiUI_ViewerPart::createActions()
   pOrientAction->setToolTip("Toggle Orientation Widget");
   pOrientAction->setCheckable(true);
   pOrientAction->setChecked(false);
+  pAnnotateAction->setToolTip("Add Annotation");
 
   connect( pFitAllAction,     SIGNAL( triggered()     ), this, SLOT( onFitAll              () ) );
   connect( pResetViewAction,  SIGNAL( triggered()     ), this, SLOT( onDefaultView         () ) );
@@ -1555,6 +1577,7 @@ void asiUI_ViewerPart::createActions()
   connect( pZoomInAction,     SIGNAL( triggered()     ), this, SLOT( onZoomIn              () ) );
   connect( pZoomOutAction,    SIGNAL( triggered()     ), this, SLOT( onZoomOut             () ) );
   connect( pOrientAction,     SIGNAL( toggled(bool)   ), this, SLOT( onToggleOrientation(bool) ) );
+  connect( pAnnotateAction,  SIGNAL( triggered()     ), this, SLOT( onAnnotate             () ) );
 
   m_toolBar->addAction(pFitAllAction);
   m_toolBar->addAction(pResetViewAction);
@@ -1570,6 +1593,7 @@ void asiUI_ViewerPart::createActions()
   m_toolBar->addAction(pZoomOutAction);
   m_toolBar->addSeparator();
   m_toolBar->addAction(pOrientAction);
+  m_toolBar->addAction(pAnnotateAction);
 }
 
 //-----------------------------------------------------------------------------
@@ -1585,6 +1609,53 @@ void asiUI_ViewerPart::onToggleOrientation(bool on)
 
     m_prs_mgr->GetRenderWindow()->Render();
   }
+}
+
+//-----------------------------------------------------------------------------
+
+void asiUI_ViewerPart::onAnnotate()
+{
+  asiUI_DialogAnnotation dlg(this);
+
+  if ( dlg.exec() != QDialog::Accepted )
+    return;
+
+  const QString text     = dlg.GetText();
+  const QColor  color    = dlg.GetColor();
+  const int     fontSize = dlg.GetFontSize();
+
+  // Create a movable text widget.
+  vtkSmartPointer<vtkTextWidget> textWidget = vtkSmartPointer<vtkTextWidget>::New();
+  textWidget->SelectableOff();
+  textWidget->ResizableOn();
+
+  vtkTextRepresentation* textRep = vtkTextRepresentation::SafeDownCast(textWidget->GetRepresentation());
+
+  vtkSmartPointer<vtkTextActor> textActor = vtkSmartPointer<vtkTextActor>::New();
+  textRep->SetTextActor(textActor);
+
+  textActor->SetInput(text.toUtf8().constData());
+  textActor->GetTextProperty()->SetFontSize(fontSize);
+  textActor->GetTextProperty()->SetColor(color.redF(), color.greenF(), color.blueF());
+  textActor->GetTextProperty()->SetJustificationToLeft();
+  textActor->GetTextProperty()->SetVerticalJustificationToBottom();
+  textActor->GetTextProperty()->SetFontFamilyToArial();
+  textActor->GetTextProperty()->BoldOn();
+
+  // Place in the center of the viewport.
+  textRep->GetPositionCoordinate()->SetValue(0.35, 0.5);
+  textRep->GetPosition2Coordinate()->SetValue(0.3, 0.1);
+
+  vtkRenderer* ren = m_prs_mgr->GetRenderer();
+  textWidget->SetInteractor(ren->GetRenderWindow()->GetInteractor());
+  textWidget->SetDefaultRenderer(ren);
+  textWidget->SetCurrentRenderer(ren);
+  textWidget->On();
+
+  // Keep alive — store in a list.
+  m_annotations.push_back(textWidget);
+
+  m_prs_mgr->GetRenderWindow()->Render();
 }
 
 //-----------------------------------------------------------------------------

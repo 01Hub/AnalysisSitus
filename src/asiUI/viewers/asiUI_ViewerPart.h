@@ -51,6 +51,7 @@
 // VTK includes
 #pragma warning(push, 0)
 #include <vtkOrientationMarkerWidget.h>
+#include <vtkTextWidget.h>
 #pragma warning(pop)
 
 // Qt includes
@@ -135,6 +136,7 @@ public slots:
   asiUI_EXPORT void onRepatch();
   asiUI_EXPORT void onRotationStarted();
   asiUI_EXPORT void onToggleOrientation(bool on);
+  asiUI_EXPORT void onAnnotate();
 
 signals:
 
@@ -177,6 +179,9 @@ protected:
 
   //! Selection commands.
   std::vector<Handle(asiUI_ICommand)> m_pickCommands;
+
+  //! Annotation text widgets.
+  std::vector<vtkSmartPointer<vtkTextWidget>> m_annotations;
 
 };
 
