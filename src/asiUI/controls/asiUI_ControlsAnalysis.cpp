@@ -405,42 +405,58 @@ void asiUI_ControlsAnalysis::onFindNonManifoldEdges()
   m_notifier.SendLogMessage( LogInfo(Normal) << "Number of non-manifold edges: %1."
                                              << nmEdges.Extent() );
 
+std::cout << "onFindNonManifoldEdges_1" << std::endl;
+
   // Prepare compound of edges.
   TopoDS_Compound nmEdgesComp;
   BRep_Builder BB;
   BB.MakeCompound(nmEdgesComp);
+  std::cout << "onFindNonManifoldEdges_2" << std::endl;
   //
   for ( int e = 1; e <= nmEdges.Extent(); ++e )
   {
     BB.Add( nmEdgesComp, nmEdges(e) );
   }
+  std::cout << "onFindNonManifoldEdges_3" << std::endl;
 
   // Save to model.
   Handle(asiData_BoundaryEdgesNode) BN = part_n->GetBoundaryEdgesRepresentation();
+  std::cout << "onFindNonManifoldEdges_4" << std::endl;
   //
   m_model->OpenCommand();
   {
+	  std::cout << "onFindNonManifoldEdges_5" << std::endl;
     ActParamTool::AsShape( BN->Parameter(asiData_BoundaryEdgesNode::PID_Red) )        ->SetShape( nmEdgesComp );
+	std::cout << "onFindNonManifoldEdges_6" << std::endl;
     ActParamTool::AsShape( BN->Parameter(asiData_BoundaryEdgesNode::PID_Green) )      ->SetShape( TopoDS_Shape() );
+	std::cout << "onFindNonManifoldEdges_7" << std::endl;
     ActParamTool::AsShape( BN->Parameter(asiData_BoundaryEdgesNode::PID_Ordinary)   ) ->SetShape( TopoDS_Shape() );
+	std::cout << "onFindNonManifoldEdges_8" << std::endl;
   }
   m_model->CommitCommand();
+  std::cout << "onFindNonManifoldEdges_9" << std::endl;
 
   // Update viewer.
   Handle(asiVisu_PartPrs)
     NPrs = Handle(asiVisu_PartPrs)::DownCast( m_partViewer->PrsMgr()->GetPresentation(part_n) );
+	std::cout << "onFindNonManifoldEdges_10" << std::endl;
   //
   if ( NPrs.IsNull() )
   {
+	  std::cout << "onFindNonManifoldEdges_11" << std::endl;
     m_notifier.SendLogMessage(LogErr(Normal) << "There is no available presentation for part.");
     return;
   }
   //
+  std::cout << "onFindNonManifoldEdges_12" << std::endl;
   NPrs->MainActor()->GetProperty()->SetOpacity(0.5);
+  std::cout << "onFindNonManifoldEdges_13" << std::endl;
   NPrs->GetPipeline(asiVisu_PartPrs::Pipeline_Contour)->Actor()->SetVisibility(0);
+  std::cout << "onFindNonManifoldEdges_14" << std::endl;
 
   // Actualize presentation of edges.
   m_partViewer->PrsMgr()->Actualize(BN);
+  std::cout << "onFindNonManifoldEdges_15" << std::endl;
 }
 
 //-----------------------------------------------------------------------------

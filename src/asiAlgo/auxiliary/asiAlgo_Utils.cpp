@@ -4567,30 +4567,46 @@ TopoDS_Shape asiAlgo_Utils::BooleanGeneralFuse(const TopTools_ListOfShape& objec
 {
   const bool bRunParallel = false;
 
+std::cout << "asiAlgo_Utils::BooleanGeneralFuse_1" << std::endl;
+
   BOPAlgo_PaveFiller DSFiller;
+  std::cout << "asiAlgo_Utils::BooleanGeneralFuse_2" << std::endl;
   DSFiller.SetArguments(objects);
+  std::cout << "asiAlgo_Utils::BooleanGeneralFuse_3" << std::endl;
   DSFiller.SetRunParallel(bRunParallel);
+  std::cout << "asiAlgo_Utils::BooleanGeneralFuse_4" << std::endl;
   DSFiller.SetFuzzyValue(fuzz);
+  std::cout << "asiAlgo_Utils::BooleanGeneralFuse_5" << std::endl;
   DSFiller.Perform();
+  std::cout << "asiAlgo_Utils::BooleanGeneralFuse_6" << std::endl;
   bool hasErr = DSFiller.HasErrors();
   //
+  std::cout << "asiAlgo_Utils::BooleanGeneralFuse_7" << std::endl;
   if ( hasErr )
   {
     return TopoDS_Shape();
   }
+  std::cout << "asiAlgo_Utils::BooleanGeneralFuse_8" << std::endl;
 
   if ( glue )
     API.SetGlue(BOPAlgo_GlueFull);
 
+std::cout << "asiAlgo_Utils::BooleanGeneralFuse_9" << std::endl;
   API.SetArguments(objects);
+  std::cout << "asiAlgo_Utils::BooleanGeneralFuse_10" << std::endl;
   API.SetRunParallel(bRunParallel);
+  std::cout << "asiAlgo_Utils::BooleanGeneralFuse_11" << std::endl;
   API.PerformWithFiller(DSFiller);
+  std::cout << "asiAlgo_Utils::BooleanGeneralFuse_12" << std::endl;
   hasErr = API.HasErrors();
+  std::cout << "asiAlgo_Utils::BooleanGeneralFuse_13" << std::endl;
   //
   if ( hasErr )
   {
     return TopoDS_Shape();
   }
+
+std::cout << "asiAlgo_Utils::BooleanGeneralFuse_14" << std::endl;
 
   return API.Shape();
 }
@@ -7019,37 +7035,48 @@ Handle(Image_AlienPixMap)
                                           const Graphic3d_TypeOfShadingModel dm,
                                           const std::optional<gp_Dir>&       viewDir)
 {
+	std::cout << "GeneratePixmap_1" << std::endl;
   Handle(Aspect_DisplayConnection)
     displayConnection = new Aspect_DisplayConnection();
-
+std::cout << "GeneratePixmap_2" << std::endl;
   // don't waste the time waiting for VSync when window is not displayed on the screen
   OpenGl_Caps caps;
   caps.buffersNoSwap = true;
-
+std::cout << "GeneratePixmap_3" << std::endl;
   Handle(OpenGl_GraphicDriver)
     graphicDriver = new OpenGl_GraphicDriver(displayConnection, false);
+	std::cout << "GeneratePixmap_4" << std::endl;
   //
   graphicDriver->ChangeOptions() = caps;
+  std::cout << "GeneratePixmap_5" << std::endl;
   graphicDriver->InitContext();
+  std::cout << "GeneratePixmap_6" << std::endl;
 
   //* Viewer setup
   Handle(V3d_Viewer) viewer = new V3d_Viewer(graphicDriver);
+  std::cout << "GeneratePixmap_7" << std::endl;
   //
   viewer->SetDefaultBackgroundColor(bgColor);
+  std::cout << "GeneratePixmap_8" << std::endl;
 
   // Lightning
   Handle(V3d_DirectionalLight) lightDir =
     new V3d_DirectionalLight(gp_Dir(0., 0., -1.),
                              Quantity_NOC_WHITE,
                              true);
+std::cout << "GeneratePixmap_9" << std::endl;
   //
   viewer->AddLight(lightDir);
+  std::cout << "GeneratePixmap_10" << std::endl;
   viewer->SetLightOn(lightDir);
+  std::cout << "GeneratePixmap_11" << std::endl;
 
   Handle(V3d_View)
     view = new V3d_View( viewer, viewer->DefaultTypeOfView() );
   //
+  std::cout << "GeneratePixmap_12" << std::endl;
   view->SetImmediateUpdate(false);
+  std::cout << "GeneratePixmap_13" << std::endl;
 
 #ifdef _WIN32
   /* Window - create a so called "virtual" WNT window that is a pure WNT window
@@ -7075,39 +7102,53 @@ Handle(Image_AlienPixMap)
                                         width, height);
                                         win->SetVirtual(true);
                                         view->SetWindow(win);
+std::cout << "GeneratePixmap_14" << std::endl;
 #endif
 
   //* View setup
   view->SetWindow(win);
+  std::cout << "GeneratePixmap_15" << std::endl;
   view->SetComputedMode(false);
+  std::cout << "GeneratePixmap_16" << std::endl;
   if ( viewDir.has_value() )
     view->SetProj(viewDir->X(), viewDir->Y(), viewDir->Z());
   else
     view->SetProj(V3d_XposYnegZpos);
+std::cout << "GeneratePixmap_17" << std::endl;
   view->AutoZFit();
+  std::cout << "GeneratePixmap_18" << std::endl;
 
   //* AIS context
   Handle(AIS_InteractiveContext) context = new AIS_InteractiveContext(viewer);
+  std::cout << "GeneratePixmap_19" << std::endl;
   context->SetDisplayMode(AIS_Shaded, false);
+  std::cout << "GeneratePixmap_20" << std::endl;
   context->DefaultDrawer()->SetFaceBoundaryDraw(true);
 
+std::cout << "GeneratePixmap_21" << std::endl;
   // Render immediate structures into back buffer rather than front.
   view->View()->SetImmediateModeDrawToFront(false);
 
+std::cout << "GeneratePixmap_22" << std::endl;
   //* Dump
   Handle(Image_AlienPixMap) pixmap = new Image_AlienPixMap;
 
+std::cout << "GeneratePixmap_23" << std::endl;
   // Configure local "aspects"
   Handle(AIS_Shape) shapePrs = new AIS_Shape(shape);
   //
+  std::cout << "GeneratePixmap_24" << std::endl;
   shapePrs->SetColor(shapeColor);
+  std::cout << "GeneratePixmap_25" << std::endl;
   shapePrs->Attributes()->ShadingAspect()->Aspect()->SetShadingModel(dm);
-
+std::cout << "GeneratePixmap_26" << std::endl;
   context->Display(shapePrs, false);
+  std::cout << "GeneratePixmap_27" << std::endl;
   view->FitAll(0.1, true);
+  std::cout << "GeneratePixmap_28" << std::endl;
 
   bool isOk = view->ToPixMap(*pixmap, width, height);
-
+std::cout << "GeneratePixmap_29" << std::endl;
   return isOk ? pixmap : nullptr;
 }
 
@@ -7122,12 +7163,14 @@ bool asiAlgo_Utils::Graphics::GeneratePicture(const TopoDS_Shape&               
                                               const Graphic3d_TypeOfShadingModel dm,
                                               const std::optional<gp_Dir>&       viewDir)
 {
+	 std::cout << "GeneratePicture_1" << std::endl;
   Handle(Image_AlienPixMap)
     pixmap = GeneratePixmap(shape, width, height, shapeColor, bgColor, dm, viewDir);
-
+std::cout << "GeneratePicture_2" << std::endl;
   if ( pixmap.IsNull() )
     return false;
 
+std::cout << "GeneratePicture_3" << std::endl;
   return pixmap->Save( filename.c_str() );
 }
 

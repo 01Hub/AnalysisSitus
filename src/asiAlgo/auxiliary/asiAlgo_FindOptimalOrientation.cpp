@@ -46,6 +46,8 @@
 #include <GCPnts_TangentialDeflection.hxx>
 #include <TopExp_Explorer.hxx>
 
+#include <BRepTools.hxx>
+
 // Standard includes
 #include <optional>
 
@@ -63,11 +65,13 @@ asiAlgo_FindOptimalOrientation::asiAlgo_FindOptimalOrientation(const TopoDS_Shap
 
 bool asiAlgo_FindOptimalOrientation::Perform()
 {
+	std::cout << "asiAlgo_FindOptimalOrientation::Perform_1" << std::endl;
   if ( !m_plotter.Access().IsNull() )
   {
     // Diagnose meshes used for projection.
     asiAlgo_MeshMerge::t_faceElems H;
     Handle(Poly_Triangulation) T = asiAlgo_MeshMerge::PutTogether(m_shape, H);
+	std::cout << "asiAlgo_FindOptimalOrientation::Perform_2" << std::endl;
     //
     m_plotter.REDRAW_TRIANGULATION( "T", T, Color_Default, 1. );
   }
@@ -83,13 +87,17 @@ bool asiAlgo_FindOptimalOrientation::Perform()
   gp_Trsf               zTrsf;
   bool                  isOrientedOk = false;
   //
+  std::cout << "asiAlgo_FindOptimalOrientation::Perform_3" << std::endl;
   if ( !m_bIsSetPresetAxis )
   {
+	  std::cout << "asiAlgo_FindOptimalOrientation::Perform_4" << std::endl;
     asiAlgo_OrientCnc orient( new asiAlgo_AAG(m_shape, true),
                               m_progress,
                               m_plotter );
     //
+	std::cout << "asiAlgo_FindOptimalOrientation::Perform_5" << std::endl;
     isOrientedOk = orient.Perform();
+	std::cout << "asiAlgo_FindOptimalOrientation::Perform_6" << std::endl;
     //
     if ( !isOrientedOk )
     {
@@ -99,6 +107,8 @@ bool asiAlgo_FindOptimalOrientation::Perform()
 
     ax    = orient.GetAxes();
     zTrsf = orient.GetTrsf();
+
+std::cout << "asiAlgo_FindOptimalOrientation::Perform_7" << std::endl;
 
     if ( !m_plotter.Access().IsNull() )
     {
@@ -110,9 +120,11 @@ bool asiAlgo_FindOptimalOrientation::Perform()
                               orient.GetExtents(),
                               nullptr );
     }
+	std::cout << "asiAlgo_FindOptimalOrientation::Perform_8" << std::endl;
   }
   else
   {
+	  std::cout << "asiAlgo_FindOptimalOrientation::Perform_9" << std::endl;
     ax           = gp_Ax3(m_presetAxis.Location(), m_presetAxis.Direction());
     isOrientedOk = true;
 
@@ -120,6 +132,7 @@ bool asiAlgo_FindOptimalOrientation::Perform()
     gp_Ax3 XOY(gp::Origin(), OZ);
     //
     zTrsf = asiAlgo_Utils::GetAlignmentTrsf(XOY, ax.value());
+	std::cout << "asiAlgo_FindOptimalOrientation::Perform_10" << std::endl;
   }
 
   // Initialize placement of the local reference frame.
@@ -129,6 +142,7 @@ bool asiAlgo_FindOptimalOrientation::Perform()
 
   if ( isOrientedOk )
   {
+	  std::cout << "asiAlgo_FindOptimalOrientation::Perform_11" << std::endl;
     /*
        We transform here without deep copying to maintain any existing triangulation
        on a part. Re-triangulating a part for the sake of performing DHLR would be a
@@ -138,6 +152,7 @@ bool asiAlgo_FindOptimalOrientation::Perform()
      */
 
     orientedShape = BRepBuilderAPI_Transform(m_shape, zTrsf, false);
+	std::cout << "asiAlgo_FindOptimalOrientation::Perform_12" << std::endl;
 
     m_trsf *= zTrsf;
   }
@@ -149,11 +164,14 @@ bool asiAlgo_FindOptimalOrientation::Perform()
   /* =========
    *  Stage 2.
    * ========= */
+   std::cout << "asiAlgo_FindOptimalOrientation::Perform_13" << std::endl;
 
   // Make sure the mesh exists before running DHLR.
   {
+	  std::cout << "asiAlgo_FindOptimalOrientation::Perform_14" << std::endl;
     asiAlgo_MeshInfo meshInfo = asiAlgo_MeshInfo::Extract(orientedShape);
 
+std::cout << "asiAlgo_FindOptimalOrientation::Perform_15" << std::endl;
     // The second condition is to force the remeshing of "gappy" shapes whose faces
     // are triangulated in a sparse manner, i.e., one face is meshed while another
     // is not. This can be the case if the caller code has, for example, visualized
@@ -161,8 +179,11 @@ bool asiAlgo_FindOptimalOrientation::Perform()
     // their triangulations, while the remaining ones did not.
     if ( !meshInfo.nFacets || (meshInfo.nFacetedFaces < meshInfo.nBrepFaces / 2) )
     {
+		std::cout << "asiAlgo_FindOptimalOrientation::Perform_16" << std::endl;
       const double linDefl = 10*asiAlgo_MeshGen::AutoSelectLinearDeflection  (orientedShape);
+	  std::cout << "asiAlgo_FindOptimalOrientation::Perform_17" << std::endl;
       const double angDefl = 10*asiAlgo_MeshGen::AutoSelectAngularDeflection (orientedShape);
+	  std::cout << "asiAlgo_FindOptimalOrientation::Perform_18" << std::endl;
 
       if ( !asiAlgo_MeshGen::DoNative(orientedShape,
                                       linDefl,
@@ -171,19 +192,25 @@ bool asiAlgo_FindOptimalOrientation::Perform()
       {
         return false;
       }
+	  std::cout << "asiAlgo_FindOptimalOrientation::Perform_19" << std::endl;
     }
   }
 
+std::cout << "asiAlgo_FindOptimalOrientation::Perform_20" << std::endl;
   // Project a part reoriented at the 1-st stage onto XOY plane with discrete HLR algorithm.
   asiAlgo_BuildHLR buildHLR(orientedShape);
+  std::cout << "asiAlgo_FindOptimalOrientation::Perform_21" << std::endl;
   //
   if ( !buildHLR.Perform(gp::DZ(), asiAlgo_BuildHLR::Mode::Mode_Discrete) )
   {
+	  std::cout << "asiAlgo_FindOptimalOrientation::Perform_22" << std::endl;
     m_progress.SendLogMessage(LogErr(Normal) << "Cannot build DHLR presentation.");
     return false;
   }
   //
+  std::cout << "asiAlgo_FindOptimalOrientation::Perform_23" << std::endl;
   TopoDS_Shape hlrResult = buildHLR.GetResult();
+  std::cout << "asiAlgo_FindOptimalOrientation::Perform_24" << std::endl;
 
   if ( !m_plotter.Access().IsNull() )
   {
@@ -196,7 +223,7 @@ bool asiAlgo_FindOptimalOrientation::Perform()
 
   // Build convex hull of the discrete projection obtained at the previous stage.
   // Rotate convex hull in 2D using "rotating calipers" method.
-
+std::cout << "asiAlgo_FindOptimalOrientation::Perform_25" << std::endl;
   const double linearTol  = 0.001;
   const double angularTol = 1.0 * M_PI / 180.0;
 
@@ -244,11 +271,13 @@ bool asiAlgo_FindOptimalOrientation::Perform()
       }
     }
   }
+  std::cout << "asiAlgo_FindOptimalOrientation::Perform_26" << std::endl;
 
   // Compute min rectangle.
   asiAlgo_BuildMinAreaRect::BoundingBox bbox;
   TopoDS_Wire                           bboxWire;
   //
+  std::cout << "asiAlgo_FindOptimalOrientation::Perform_27" << std::endl;
   if ( !asiAlgo_BuildMinAreaRect::Calculate(points,
                                             bbox,
                                             bboxWire,
@@ -259,10 +288,13 @@ bool asiAlgo_FindOptimalOrientation::Perform()
     m_progress.SendLogMessage(LogErr(Normal) << "Cannot construct a minimum-area rectangle.");
     return false;
   }
+  std::cout << "asiAlgo_FindOptimalOrientation::Perform_28" << std::endl;
 
   /* =========
    *  Stage 4.
    * ========= */
+
+BRepTools::Write(orientedShape, "/smru/data/sheet-metal/avn/orientedShape.brep");
 
   // Apply the obtained angle to the 3D part.
   {
@@ -272,6 +304,7 @@ bool asiAlgo_FindOptimalOrientation::Perform()
       transform.Perform( orientedShape.Located(TopLoc_Location() ), true);
       orientedShape = transform.Shape();
     }
+	std::cout << "asiAlgo_FindOptimalOrientation::Perform_29" << std::endl;
 
     // Apply last transformation.
     gp_Trsf R;
@@ -293,6 +326,7 @@ bool asiAlgo_FindOptimalOrientation::Perform()
     {
       m_history->AddModified( initFaces(fid), resultFaces(fid) );
     }
+	std::cout << "asiAlgo_FindOptimalOrientation::Perform_30" << std::endl;
   }
 
   return true;
