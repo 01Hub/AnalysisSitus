@@ -108,6 +108,7 @@
 <h1 id="toc-changelog-smru-dxf">SMRU, DXF</h1>
 
 <ul>
+  <li class="no_bullet commit-msg-i">[SMRU] #1347: Shells not recognized as sheet metal parts (auto-recover solids from closed shells).
   <li class="no_bullet commit-msg-wip">[SMRU] #1343: DXF output should generate detailed layers (countersinks, bend up/down, outer profile).
   <li class="no_bullet commit-msg">[SMRU] #1339: Compilation of OpenGeom fork fails on docker environment.
   <li class="no_bullet commit-msg">[SMRU] #1338: -noorient key in sm-perform should be -noOrient.
@@ -235,6 +236,29 @@
 <p>
   This feature enables web-based visualization of manufacturing directions using standard glTF viewers without specialized CAD software. The accompanying Three.js viewer demonstrates the capability by applying directional arrow textures that automatically orient according to the UV coordinates. For detailed technical documentation, see <a href="../features_smru-gltf-uv-mapping.html">UV mapping in glTF</a>.
 </p>
+
+<h2 id="toc-details-1347">Auto-recover solids from closed shells</h2>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1347</td>
+</tr>
+</table>
+
+<p>
+  Some CAD systems and STEP translators export sheet metal bodies as standalone shells rather than proper solids. Previously, SMRU skipped such shapes entirely because the recognition pipeline expected solid inputs. The inspector now automatically detects closed shells (shells with no free edges) and wraps them into solids on the fly before feeding them into the recognition pipeline. This recovery is applied recursively when expanding compounds, so assemblies containing a mix of true solids and closed shells are handled transparently. The fix significantly improves the recognition rate for real-world STEP files originating from translators that do not produce watertight solids.
+</p>
+
+<table align="center" cellpadding="4" cellspacing="0" width="100%">
+  <tr>
+    <td align="center" width="50%"><a href="../../imgs/versions/v2026.1/1347-shell.png"><img src="../../imgs/versions/v2026.1/1347-shell.png" width="100%"/></a></td>
+    <td align="center" width="50%"><a href="../../imgs/versions/v2026.1/1347-solid.png"><img src="../../imgs/versions/v2026.1/1347-solid.png" width="100%"/></a></td>
+  </tr>
+  <tr>
+    <td align="center"><i>Input: closed shell</i></td>
+    <td align="center"><i>Auto-recovered solid</i></td>
+  </tr>
+</table>
 
 <h2 id="toc-details-convert-brep-dxf">Convert BREP contours to DXF</h2>
 
