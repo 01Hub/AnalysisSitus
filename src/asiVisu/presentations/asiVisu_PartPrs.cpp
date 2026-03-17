@@ -43,10 +43,14 @@
 #include <asiVisu_ShapeBVHDataProvider.h>
 #include <asiVisu_ShapeDisplayMode.h>
 
+// asiAlgo includes
+#include <asiAlgo_Utils.h>
+
 // asiData includes
 #include <asiData_RootNode.h>
 
 // VTK includes
+#include <vtkCornerAnnotation.h>
 #include <vtkCellData.h>
 #include <vtkCellTreeLocator.h>
 #include <vtkIdTypeArray.h>
@@ -54,6 +58,7 @@
 #include <vtkPolyData.h>
 #include <vtkPolyDataMapper.h>
 #include <vtkProperty.h>
+#include <vtkTextProperty.h>
 
 // OCCT includes
 #include <TColStd_MapIteratorOfPackedMapOfInteger.hxx>
@@ -189,6 +194,15 @@ asiVisu_PartPrs::asiVisu_PartPrs(const Handle(ActAPI_INode)& N) : asiVisu_Prs(N)
   //
   this->addPipeline        ( Pipeline_Names, labels_pl );
   this->assignDataProvider ( Pipeline_Names, labels_dp );
+
+  /* ================================
+   *  Corner annotation (shape type).
+   * ================================ */
+
+  m_shapeTypeAnnotation = vtkSmartPointer<vtkCornerAnnotation>::New();
+  m_shapeTypeAnnotation->GetTextProperty()->SetColor(0.6, 0.6, 0.6);
+  m_shapeTypeAnnotation->GetTextProperty()->SetFontSize(13);
+  m_shapeTypeAnnotation->GetTextProperty()->SetFontFamilyToArial();
 }
 
 //-----------------------------------------------------------------------------
@@ -469,6 +483,8 @@ void asiVisu_PartPrs::afterUpdatePipelines() const
     this->VerticesOn();
   else
     this->VerticesOff();
+
+  this->updateShapeTypeAnnotation();
 }
 
 //-----------------------------------------------------------------------------
@@ -537,16 +553,36 @@ void asiVisu_PartPrs::unHighlight(vtkRenderer*                  asiVisu_NotUsed(
 
 //! Callback for rendering.
 //! \param[in] renderer renderer.
-void asiVisu_PartPrs::renderPipelines(vtkRenderer* asiVisu_NotUsed(renderer)) const
+void asiVisu_PartPrs::renderPipelines(vtkRenderer* renderer) const
 {
-  // Do nothing...
+  renderer->AddViewProp(m_shapeTypeAnnotation);
 }
 
 //-----------------------------------------------------------------------------
 
 //! Callback for de-rendering.
 //! \param[in] renderer renderer.
-void asiVisu_PartPrs::deRenderPipelines(vtkRenderer* asiVisu_NotUsed(renderer)) const
+void asiVisu_PartPrs::deRenderPipelines(vtkRenderer* renderer) const
 {
-  // Do nothing...
+  renderer->RemoveViewProp(m_shapeTypeAnnotation);
+}
+
+//-----------------------------------------------------------------------------
+
+//! Updates the corner annotation text with the top-level shape type.
+void asiVisu_PartPrs::updateShapeTypeAnnotation() const
+{
+  Handle(asiData_PartNode)
+    N = Handle(asiData_PartNode)::DownCast( this->GetNode() );
+
+  TopoDS_Shape shape = N->GetShape();
+
+  if ( shape.IsNull() )
+  {
+    m_shapeTypeAnnotation->SetText(vtkCornerAnnotation::UpperLeft, "");
+    return;
+  }
+
+  std::string typeStr = asiAlgo_Utils::ShapeTypeStr(shape);
+  m_shapeTypeAnnotation->SetText(vtkCornerAnnotation::UpperLeft, typeStr.c_str());
 }

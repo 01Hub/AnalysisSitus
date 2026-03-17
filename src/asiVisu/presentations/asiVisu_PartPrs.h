@@ -43,6 +43,7 @@
 #pragma warning(push, 0)
 #include <vtkActor.h>
 #include <vtkCellPicker.h>
+#include <vtkCornerAnnotation.h>
 #pragma warning(pop)
 
 //! Presentation class for Part Node.
@@ -132,6 +133,9 @@ private:
   //! Allocation is allowed only via Instance() method.
   asiVisu_PartPrs(const Handle(ActAPI_INode)& N);
 
+  //! Updates the corner annotation with the shape type.
+  void updateShapeTypeAnnotation() const;
+
 // Callbacks:
 private:
 
@@ -146,6 +150,11 @@ private:
                            const asiVisu_SelectionNature selNature) const;
   virtual void renderPipelines(vtkRenderer* renderer) const;
   virtual void deRenderPipelines(vtkRenderer* renderer) const;
+
+private:
+
+  //! Corner annotation for shape type.
+  vtkSmartPointer<vtkCornerAnnotation> m_shapeTypeAnnotation;
 
 };
 
