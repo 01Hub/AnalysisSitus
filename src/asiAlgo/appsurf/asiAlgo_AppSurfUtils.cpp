@@ -139,9 +139,9 @@ Handle(Geom_BSplineSurface)
 
   // Compute UV bounds of the points cloud on the plane.
   gp_Pln PlanInit(planeAx);
-  const gp_XYZ& O  = PlanInit.Location().XYZ();
-  const gp_XYZ& dX = PlanInit.XAxis().Direction().XYZ();
-  const gp_XYZ& dY = PlanInit.YAxis().Direction().XYZ();
+  const gp_XYZ O  = PlanInit.Location().XYZ();
+  const gp_XYZ dX = PlanInit.XAxis().Direction().XYZ();
+  const gp_XYZ dY = PlanInit.YAxis().Direction().XYZ();
   double U, V, UMax, UMin, VMax, VMin;
   UMax = VMax = RealFirst();
   UMin = VMin = RealLast();

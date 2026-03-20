@@ -131,8 +131,8 @@ void asiAlgo_MeshCheckTopology::Perform()
       int iF2 = aMapF.FindIndex(aFace2);
       int i1 = aNodes1.Lower();
       int i2 = aNodes2.Lower();
-      const gp_Trsf &aTrsf1 = aFace1.Location().Transformation();
-      const gp_Trsf &aTrsf2 = aFace2.Location().Transformation();
+      const gp_Trsf aTrsf1 = aFace1.Location().Transformation();
+      const gp_Trsf aTrsf2 = aFace2.Location().Transformation();
       for (; i1 <= aNodes1.Upper(); i1++, i2++) {
         const gp_Pnt aP1 = aPoints1->Value(aNodes1(i1)).Transformed(aTrsf1);
         const gp_Pnt aP2 = aPoints2->Value(aNodes2(i2)).Transformed(aTrsf2);

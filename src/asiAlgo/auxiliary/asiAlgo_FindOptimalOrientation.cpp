@@ -44,6 +44,7 @@
 #include <BRepBuilderAPI_Transform.hxx>
 #include <BRepLib.hxx>
 #include <GCPnts_TangentialDeflection.hxx>
+#include <Standard_Failure.hxx>
 #include <TopExp_Explorer.hxx>
 
 // Standard includes
@@ -137,7 +138,17 @@ bool asiAlgo_FindOptimalOrientation::Perform()
        resulting in the part having no location in its member fields.
      */
 
-    orientedShape = BRepBuilderAPI_Transform(m_shape, zTrsf, false);
+    try
+    {
+      OCC_CATCH_SIGNALS
+      orientedShape = BRepBuilderAPI_Transform(m_shape, zTrsf, false);
+    }
+    catch ( Standard_Failure const& e )
+    {
+      m_progress.SendLogMessage(LogWarn(Normal) << "Stage 1 alignment failed: %1."
+                                                << e.GetMessageString());
+      return false;
+    }
 
     m_trsf *= zTrsf;
   }
@@ -265,10 +276,18 @@ bool asiAlgo_FindOptimalOrientation::Perform()
    * ========= */
 
   // Apply the obtained angle to the 3D part.
+  try
   {
+    OCC_CATCH_SIGNALS
+
     // Apply self-transformation.
     {
-      auto transform = BRepBuilderAPI_Transform( orientedShape.Location().Transformation() );
+      // N.B.: Location() returns TopLoc_Location by value; Transformation()
+      // returns const gp_Trsf& into that temporary. Capture by value to
+      // avoid a dangling reference (see TotW #002).
+      gp_Trsf selfTrsf = orientedShape.Location().Transformation();
+      //
+      auto transform = BRepBuilderAPI_Transform(selfTrsf);
       transform.Perform( orientedShape.Located(TopLoc_Location() ), true);
       orientedShape = transform.Shape();
     }
@@ -293,6 +312,12 @@ bool asiAlgo_FindOptimalOrientation::Perform()
     {
       m_history->AddModified( initFaces(fid), resultFaces(fid) );
     }
+  }
+  catch ( Standard_Failure const& e )
+  {
+    m_progress.SendLogMessage(LogWarn(Normal) << "Stage 4 alignment failed: %1."
+                                              << e.GetMessageString());
+    return false;
   }
 
   return true;
