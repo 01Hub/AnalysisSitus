@@ -3660,10 +3660,41 @@
       "keywords": [
         "smru",
         "welding",
-        "paths"
+        "paths",
+        "-weldings",
+        "SetFindWeldings",
+        "sm-perform",
+        "weld",
+        "seam",
+        "assembly",
+        "contact",
+        "proximity",
+        "BVH",
+        "glTF"
       ],
-      "headings": [],
-      "content": "SMRU welding paths SMRU is capable of automatically detecting potential welding zones between CAD components. This analysis is entirely geometric, which means that SMRU finds assembly components that are in contact with each other with little to no proximity. It is the caller application's responsibility to further analyze the identified contact zones. One common use case is to present the reported contact zones to the end user for an interactive selection of welding pathways. How it works The welding path detection algorithm operates on a pair of solids. It identifies contact zones where the faces of two solids are in close proximity (within a specified tolerance). The algorithm: Iterates over faces of the first solid. For each face, finds candidate faces from the second solid using bounding box filtering. Computes the minimum distance between face pairs. If the distance is below the tolerance, extracts the contact region as a set of edges or curves. The result is a collection of curv"
+      "headings": [
+        {
+          "id": "",
+          "text": "SMRU welding paths",
+          "level": 1
+        },
+        {
+          "id": "",
+          "text": "Activation",
+          "level": 2
+        },
+        {
+          "id": "",
+          "text": "How it works",
+          "level": 2
+        },
+        {
+          "id": "",
+          "text": "Output",
+          "level": 2
+        }
+      ],
+      "content": "SMRU welding paths SMRU is capable of automatically detecting potential welding zones between CAD components. This analysis is entirely geometric, which means that SMRU finds assembly components that are in contact with each other with little to no proximity. It is the caller application's responsibility to further analyze the identified contact zones. One common use case is to present the reported contact zones to the end user for an interactive selection of welding pathways. Activation Welding detection is disabled by default and must be explicitly enabled. It requires an assembly with at least two solid parts to produce any results. The proximity threshold is currently fixed at 0.1 model units. CLI/Executable: -weldings. C++/C#: InspectFile::SetFindWeldings(true). Tcl: sm-perform ... -weldings. How it works The welding detection algorithm is a two-stage process that operates on the entire assembly at once. At the first stage, all leaf solid parts are extracted from the XDE assembly document. A BVH (Bounding Volume Hierarchy) is constructed for each solid using a deflection of 1.0 model units. The algorithm then performs pairwise distance checks between all solids, collecting pairs whose minimum distance falls below the proximity threshold. For each candidate pair, intersection operation is performed on the two solids with a fuzzy tolerance equal to the proximity threshold. Non-manifold edges are then extracted from the fused result: these edges correspond to the contact zones where the two solids meet. The welding path edges are meshed and exported to glTF format. Output The detected welding paths are returned as B-rep edges (curves in 3D space). Each candidate pair produces: assembly item identifiers of both participating solids, nearest points on each solid, a compound of welding path edges representing the weld seams, and total welding path length."
     },
     {
       "title": "working with sheet metal assemblies",

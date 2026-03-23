@@ -90,34 +90,99 @@
 
 <div align="center"><a href="../imgs/ext/smru-welding_01.png"><img src="../imgs/ext/smru-welding_01.png" width="60%"/></a></div>
 
+<h2>Activation</h2>
+
+<p>
+  Welding detection is disabled by default and must be explicitly enabled. It requires an assembly with at least two solid parts to produce any results. The proximity threshold is currently fixed at 0.1&nbsp;model&nbsp;units.
+</p>
+
+<table align="center" style="border: 1px solid rgb(220, 220, 220);" cellpadding="5" cellspacing="0" width="100%">
+  <tr>
+    <td align="center" class="table-content-header" width="40%">
+      Distribution
+    </td>
+    <td class="table-content-header">
+      Activation
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-block" width="40%">
+      CLI/Executable
+    </td>
+    <td class="table-content-block code">
+      -weldings
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-block" width="40%">
+      C++/C#
+    </td>
+    <td class="table-content-block code">
+      InspectFile::SetFindWeldings(true)
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-block" width="40%">
+      Tcl
+    </td>
+    <td class="table-content-block code">
+      sm-perform ... -weldings
+    </td>
+  </tr>
+</table>
+
 <h2>How it works</h2>
 
 <p>
-  The welding path detection algorithm operates on a pair of solids. It identifies contact zones where the faces of two solids are in close proximity (within a specified tolerance). The algorithm:
+  The welding detection algorithm is a two-stage process that operates on the entire assembly at once.
 </p>
 
-<ol>
-  <li>Iterates over faces of the first solid.</li>
-  <li>For each face, finds candidate faces from the second solid using bounding box filtering.</li>
-  <li>Computes the minimum distance between face pairs.</li>
-  <li>If the distance is below the tolerance, extracts the contact region as a set of edges or curves.</li>
-</ol>
+<p>
+  At the first stage, all leaf solid parts are extracted from the XDE assembly document. A BVH (Bounding Volume Hierarchy) is constructed for each solid using a deflection of 1.0 model units. The algorithm then performs pairwise distance checks between all solids, collecting pairs whose minimum distance falls below the proximity threshold. For each qualifying pair, the nearest points on both solids are recorded.
+</p>
 
 <p>
-  The result is a collection of curves representing potential weld seams. These curves can be exported for downstream processing, such as robot path planning or weld cost estimation.
+  For each candidate pair, intersection operation is performed on the two solids with a fuzzy tolerance equal to the proximity threshold. Non-manifold edges are then extracted from the fused result: these edges correspond to the contact zones where the two solids meet. The welding path edges are meshed and exported to glTF format.
 </p>
 
 <h2>Output</h2>
 
 <p>
-  The detected welding paths are returned as B-Rep edges (curves in 3D space). Each path corresponds to a contact zone between two assembly components. The output includes:
+  The detected welding paths are returned as B-rep edges (curves in 3D space). Each candidate pair produces the following data:
 </p>
 
 <ul>
-  <li class="fancy_ul_item">The geometric curve representing the weld seam.</li>
-  <li class="fancy_ul_item">References to the participating faces from both solids.</li>
-  <li class="fancy_ul_item">The computed proximity distance at the contact zone.</li>
+  <li class="fancy_ul_item">Assembly item identifiers of both participating solids.</li>
+  <li class="fancy_ul_item">Nearest points on each solid (from the BVH proximity check).</li>
+  <li class="fancy_ul_item">A compound of welding path edges representing the weld seams.</li>
+  <li class="fancy_ul_item">Total welding path length.</li>
 </ul>
+
+<p>
+  In JSON output, the results appear under the <span class="code-inline">"welding"</span> key with an array of <span class="code-inline">"candidates"</span>:
+</p>
+
+<pre><code class="json">{
+  "welding": {
+    "processingTime": 2.71,
+    "candidates": [
+      {
+        "i": 1,
+        "j": 2,
+        "iItem": "0:1:1:1/0:1:1:1:1",
+        "jItem": "0:1:1:1/0:1:1:1:2",
+        "iPoint": [10.77, 863.51, -91.0],
+        "jPoint": [10.77, 863.51, -91.0],
+        "pathLength": 215.9,
+        "pathFilename": ""
+      }
+    ]
+  }
+}</code></pre>
+
+<p>
+  Welding paths can also be exported as glTF line-strip primitives via the <span class="code-inline">DumpWeldingPaths()</span> method for 3D visualization.
+</p>
 
 <!-- Optional references to community resources -->
 <div class="mg">
