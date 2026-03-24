@@ -223,6 +223,7 @@ set (dialogs_H_UI_FILES
   dialogs/asiUI_DialogBreakDownAssembly.h
   dialogs/asiUI_DialogCommands.h
   dialogs/asiUI_DialogCommandsDelegate.h
+  dialogs/asiUI_DialogConvertToBezier.h
   dialogs/asiUI_DialogDump.h
   dialogs/asiUI_DialogEuler.h
   dialogs/asiUI_DialogFeatureComments.h
@@ -247,6 +248,7 @@ set (dialogs_CPP_FILES
   dialogs/asiUI_DialogBreakDownAssembly.cpp
   dialogs/asiUI_DialogCommands.cpp
   dialogs/asiUI_DialogCommandsCommandItem.cpp
+  dialogs/asiUI_DialogConvertToBezier.cpp
   dialogs/asiUI_DialogCommandsDelegate.cpp
   dialogs/asiUI_DialogCommandsPluginItem.cpp
   dialogs/asiUI_DialogCommandsRootItem.cpp

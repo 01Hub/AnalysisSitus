@@ -1439,8 +1439,7 @@ void asiUI_ViewerPartListener::executeAction(QAction* pAction)
     asiUI_ViewerPart* pViewer = dynamic_cast<asiUI_ViewerPart*>(m_pViewer);
 
     asiUI_DialogBuildGordon*
-      pDlgAppSurf = new asiUI_DialogBuildGordon(m_widgetFactory,
-                                                m_model,
+      pDlgAppSurf = new asiUI_DialogBuildGordon(m_model,
                                                 pViewer,
                                                 m_progress,
                                                 m_plotter,

@@ -34,8 +34,6 @@
 // asiUI includes
 #include <asiUI_LineEdit.h>
 #include <asiUI_ViewerPart.h>
-#include <asiUI_WidgetFactory.h>
-
 // asiEngine include
 #include <asiEngine_Model.h>
 
@@ -63,15 +61,13 @@ class asiUI_DialogBuildGordon : public QDialog
 public:
 
   //! Ctor.
-  //! \param[in] wf       the widget factory.
   //! \param[in] model    the data model instance.
   //! \param[in] pViewer  the connected viewer.
   //! \param[in] progress the progress notifier.
   //! \param[in] plotter  the imperative plotter.
   //! \param[in] parent   the parent widget.
   asiUI_EXPORT
-    asiUI_DialogBuildGordon(const Handle(asiUI_WidgetFactory)& wf,
-                            const Handle(asiEngine_Model)&     model,
+    asiUI_DialogBuildGordon(const Handle(asiEngine_Model)&     model,
                             asiUI_ViewerPart*                  pViewer,
                             ActAPI_ProgressEntry               progress,
                             ActAPI_PlotterEntry                plotter,
@@ -111,8 +107,6 @@ protected:
     QPushButton*      pChooseGuides;   //!< Choose guides.
     asiUI_LineEdit*   pProfiles;       //!< Indices of profile edges.
     asiUI_LineEdit*   pGuides;         //!< Indices of guide edges.
-    asiUI_Datum*      pUDegree;        //!< U degree.
-    asiUI_Datum*      pVDegree;        //!< V degree.
     asiUI_LineEdit*   pNumDiscrPoints; //!< Number of discretisated points.
     QCheckBox*        pDiagnostics;    //!< Visual diagnostics on/off.
 
@@ -123,8 +117,6 @@ protected:
                   pChooseGuides   (nullptr),
                   pProfiles       (nullptr),
                   pGuides         (nullptr),
-                  pUDegree        (nullptr),
-                  pVDegree        (nullptr),
                   pNumDiscrPoints (nullptr),
                   pDiagnostics    (nullptr)
     {}
@@ -137,8 +129,6 @@ protected:
       delete pChooseGuides;   pChooseGuides   = nullptr;
       delete pProfiles;       pProfiles       = nullptr;
       delete pGuides;         pGuides         = nullptr;
-      delete pUDegree;        pUDegree        = nullptr;
-      delete pVDegree;        pVDegree        = nullptr;
       delete pNumDiscrPoints; pNumDiscrPoints = nullptr;
       delete pDiagnostics;    pDiagnostics    = nullptr;
     }
