@@ -492,3 +492,359 @@ Handle(Geom_Surface)
   return nullptr;
 #endif
 }
+
+//-----------------------------------------------------------------------------
+
+namespace
+{
+  //! Builds knot status by comparing original knot values with the result.
+  void BuildKnotStatus(const TColStd_Array1OfReal&    origKnots,
+                       const TColStd_Array1OfInteger&  origMults,
+                       const Handle(Geom_BSplineCurve)& result,
+                       std::vector<asiAlgo_KnotStatus>& status)
+  {
+    status.clear();
+
+    for ( int ii = origKnots.Lower() + 1; ii < origKnots.Upper(); ++ii )
+    {
+      asiAlgo_KnotStatus ks;
+      ks.knotValue  = origKnots.Value(ii);
+      ks.origMult   = origMults.Value(ii);
+      ks.finalMult  = 0;
+      ks.isRemovable = true;
+
+      // Check if this knot still exists in the result.
+      for ( int jj = result->Knots().Lower(); jj <= result->Knots().Upper(); ++jj )
+      {
+        if ( Abs( result->Knot(jj) - ks.knotValue ) < Precision::PConfusion() )
+        {
+          ks.finalMult   = result->Multiplicity(jj);
+          ks.isRemovable = (ks.finalMult < ks.origMult);
+          break;
+        }
+      }
+
+      status.push_back(ks);
+    }
+  }
+
+  //! Builds knot status for one direction of a surface.
+  void BuildSurfKnotStatus(const TColStd_Array1OfReal&       origKnots,
+                           const TColStd_Array1OfInteger&     origMults,
+                           const TColStd_Array1OfReal&        resKnots,
+                           const TColStd_Array1OfInteger&     resMults,
+                           std::vector<asiAlgo_KnotStatus>&   status)
+  {
+    status.clear();
+
+    for ( int ii = origKnots.Lower() + 1; ii < origKnots.Upper(); ++ii )
+    {
+      asiAlgo_KnotStatus ks;
+      ks.knotValue   = origKnots.Value(ii);
+      ks.origMult    = origMults.Value(ii);
+      ks.finalMult   = 0;
+      ks.isRemovable = true;
+
+      for ( int jj = resKnots.Lower(); jj <= resKnots.Upper(); ++jj )
+      {
+        if ( Abs( resKnots.Value(jj) - ks.knotValue ) < Precision::PConfusion() )
+        {
+          ks.finalMult   = resMults.Value(jj);
+          ks.isRemovable = (ks.finalMult < ks.origMult);
+          break;
+        }
+      }
+
+      status.push_back(ks);
+    }
+  }
+}
+
+//-----------------------------------------------------------------------------
+
+Handle(Geom_BSplineCurve)
+  asiAlgo_ConvertToBezier::Simplify(const Handle(Geom_BSplineCurve)& curve,
+                                    const double                     tol)
+{
+  m_fMaxError      = 0.;
+  m_nbKnotsRemoved = 0;
+  m_knotStatus.clear();
+
+  if ( curve.IsNull() )
+  {
+    m_progress.SendLogMessage(LogErr(Normal) << "Null curve passed to Simplify.");
+    return nullptr;
+  }
+
+  // Store original knot structure before any modification.
+  TColStd_Array1OfReal    origKnots( 1, curve->NbKnots() );
+  TColStd_Array1OfInteger origMults( 1, curve->NbKnots() );
+  curve->Knots(origKnots);
+  curve->Multiplicities(origMults);
+
+  // Work on a copy.
+  Handle(Geom_BSplineCurve) result =
+    Handle(Geom_BSplineCurve)::DownCast( curve->Copy() );
+
+  // Iterate backward through interior knots.
+  // Each knot is either fully removed or kept with its original multiplicity.
+  for ( int ii = result->NbKnots() - 1; ii >= 2; --ii )
+  {
+    // Try to remove the knot completely.
+    if ( !result->RemoveKnot(ii, 0, tol) )
+    {
+      // Cannot remove: keep the knot with its original multiplicity.
+    }
+  }
+
+  // Count removed knots.
+  for ( int ii = origKnots.Lower() + 1; ii < origKnots.Upper(); ++ii )
+  {
+    bool found = false;
+    for ( int jj = result->Knots().Lower(); jj <= result->Knots().Upper(); ++jj )
+    {
+      if ( Abs( result->Knot(jj) - origKnots.Value(ii) ) < Precision::PConfusion() )
+      {
+        found = true;
+        break;
+      }
+    }
+    if ( !found )
+      m_nbKnotsRemoved++;
+  }
+
+  // Build per-knot status.
+  ::BuildKnotStatus(origKnots, origMults, result, m_knotStatus);
+
+  // Measure overall deviation.
+  asiAlgo_AppSurfUtils::MeasureDeviation(result, curve, m_fMaxError, m_plotter);
+
+  m_progress.SendLogMessage(LogInfo(Normal) << "Simplified curve: removed %1 knots out of %2 interior. Max deviation: %3."
+                                            << m_nbKnotsRemoved
+                                            << (origKnots.Length() - 2)
+                                            << m_fMaxError);
+
+  return result;
+}
+
+//-----------------------------------------------------------------------------
+
+Handle(Geom_BSplineSurface)
+  asiAlgo_ConvertToBezier::Simplify(const Handle(Geom_BSplineSurface)& surface,
+                                    const double                       tol)
+{
+  m_fMaxError      = 0.;
+  m_nbKnotsRemoved = 0;
+  m_uKnotStatus.clear();
+  m_vKnotStatus.clear();
+
+  if ( surface.IsNull() )
+  {
+    m_progress.SendLogMessage(LogErr(Normal) << "Null surface passed to Simplify.");
+    return nullptr;
+  }
+
+  // Store original knot structure.
+  TColStd_Array1OfReal    origUKnots( 1, surface->NbUKnots() );
+  TColStd_Array1OfInteger origUMults( 1, surface->NbUKnots() );
+  surface->UKnots(origUKnots);
+  surface->UMultiplicities(origUMults);
+
+  TColStd_Array1OfReal    origVKnots( 1, surface->NbVKnots() );
+  TColStd_Array1OfInteger origVMults( 1, surface->NbVKnots() );
+  surface->VKnots(origVKnots);
+  surface->VMultiplicities(origVMults);
+
+  // Work on a copy.
+  Handle(Geom_BSplineSurface) result =
+    Handle(Geom_BSplineSurface)::DownCast( surface->Copy() );
+
+  // Simplify U direction (backward).
+  // Each knot is either fully removed or kept with its original multiplicity.
+  for ( int ii = result->NbUKnots() - 1; ii >= 2; --ii )
+  {
+    result->RemoveUKnot(ii, 0, tol);
+  }
+
+  // Simplify V direction (backward).
+  // Each knot is either fully removed or kept with its original multiplicity.
+  for ( int ii = result->NbVKnots() - 1; ii >= 2; --ii )
+  {
+    result->RemoveVKnot(ii, 0, tol);
+  }
+
+  // Count removed knots (U).
+  int uRemoved = 0;
+  for ( int ii = origUKnots.Lower() + 1; ii < origUKnots.Upper(); ++ii )
+  {
+    bool found = false;
+    for ( int jj = 1; jj <= result->NbUKnots(); ++jj )
+    {
+      if ( Abs( result->UKnot(jj) - origUKnots.Value(ii) ) < Precision::PConfusion() )
+      {
+        found = true;
+        break;
+      }
+    }
+    if ( !found )
+      uRemoved++;
+  }
+
+  // Count removed knots (V).
+  int vRemoved = 0;
+  for ( int ii = origVKnots.Lower() + 1; ii < origVKnots.Upper(); ++ii )
+  {
+    bool found = false;
+    for ( int jj = 1; jj <= result->NbVKnots(); ++jj )
+    {
+      if ( Abs( result->VKnot(jj) - origVKnots.Value(ii) ) < Precision::PConfusion() )
+      {
+        found = true;
+        break;
+      }
+    }
+    if ( !found )
+      vRemoved++;
+  }
+
+  m_nbKnotsRemoved = uRemoved + vRemoved;
+
+  // Build per-knot status.
+  ::BuildSurfKnotStatus(origUKnots, origUMults,
+                         result->UKnots(), result->UMultiplicities(),
+                         m_uKnotStatus);
+  ::BuildSurfKnotStatus(origVKnots, origVMults,
+                         result->VKnots(), result->VMultiplicities(),
+                         m_vKnotStatus);
+
+  // Measure overall deviation.
+  asiAlgo_AppSurfUtils::MeasureDeviation(result, surface, m_fMaxError, m_plotter);
+
+  m_progress.SendLogMessage(LogInfo(Normal) << "Simplified surface: removed %1 U-knots, %2 V-knots. Max deviation: %3."
+                                            << uRemoved << vRemoved << m_fMaxError);
+
+  return result;
+}
+
+//-----------------------------------------------------------------------------
+
+std::vector<asiAlgo_KnotStatus>
+  asiAlgo_ConvertToBezier::Analyze(const Handle(Geom_BSplineCurve)& curve,
+                                   const double                     tol)
+{
+  std::vector<asiAlgo_KnotStatus> status;
+
+  if ( curve.IsNull() )
+  {
+    m_progress.SendLogMessage(LogErr(Normal) << "Null curve passed to Analyze.");
+    return status;
+  }
+
+  const int nbK = curve->NbKnots();
+
+  for ( int ii = 2; ii < nbK; ++ii )
+  {
+    asiAlgo_KnotStatus ks;
+    ks.knotValue   = curve->Knot(ii);
+    ks.origMult    = curve->Multiplicity(ii);
+    ks.finalMult   = ks.origMult;
+    ks.isRemovable = false;
+
+    // Test on a fresh copy.
+    Handle(Geom_BSplineCurve) copy =
+      Handle(Geom_BSplineCurve)::DownCast( curve->Copy() );
+
+    // Try incremental removal to see how far we can go.
+    int mult = ks.origMult;
+    bool ok = true;
+    while ( ok && mult > 0 )
+    {
+      ok = copy->RemoveKnot(ii, mult - 1, tol);
+      if ( ok )
+        mult--;
+    }
+
+    ks.finalMult   = mult;
+    ks.isRemovable = (mult < ks.origMult);
+
+    status.push_back(ks);
+  }
+
+  return status;
+}
+
+//-----------------------------------------------------------------------------
+
+void
+  asiAlgo_ConvertToBezier::Analyze(const Handle(Geom_BSplineSurface)& surface,
+                                   const double                       tol,
+                                   std::vector<asiAlgo_KnotStatus>&   uStatus,
+                                   std::vector<asiAlgo_KnotStatus>&   vStatus)
+{
+  uStatus.clear();
+  vStatus.clear();
+
+  if ( surface.IsNull() )
+  {
+    m_progress.SendLogMessage(LogErr(Normal) << "Null surface passed to Analyze.");
+    return;
+  }
+
+  // Analyze U knots.
+  const int nbUK = surface->NbUKnots();
+
+  for ( int ii = 2; ii < nbUK; ++ii )
+  {
+    asiAlgo_KnotStatus ks;
+    ks.knotValue   = surface->UKnot(ii);
+    ks.origMult    = surface->UMultiplicity(ii);
+    ks.finalMult   = ks.origMult;
+    ks.isRemovable = false;
+
+    Handle(Geom_BSplineSurface) copy =
+      Handle(Geom_BSplineSurface)::DownCast( surface->Copy() );
+
+    int mult = ks.origMult;
+    bool ok = true;
+    while ( ok && mult > 0 )
+    {
+      ok = copy->RemoveUKnot(ii, mult - 1, tol);
+      if ( ok )
+        mult--;
+    }
+
+    ks.finalMult   = mult;
+    ks.isRemovable = (mult < ks.origMult);
+
+    uStatus.push_back(ks);
+  }
+
+  // Analyze V knots.
+  const int nbVK = surface->NbVKnots();
+
+  for ( int ii = 2; ii < nbVK; ++ii )
+  {
+    asiAlgo_KnotStatus ks;
+    ks.knotValue   = surface->VKnot(ii);
+    ks.origMult    = surface->VMultiplicity(ii);
+    ks.finalMult   = ks.origMult;
+    ks.isRemovable = false;
+
+    Handle(Geom_BSplineSurface) copy =
+      Handle(Geom_BSplineSurface)::DownCast( surface->Copy() );
+
+    int mult = ks.origMult;
+    bool ok = true;
+    while ( ok && mult > 0 )
+    {
+      ok = copy->RemoveVKnot(ii, mult - 1, tol);
+      if ( ok )
+        mult--;
+    }
+
+    ks.finalMult   = mult;
+    ks.isRemovable = (mult < ks.origMult);
+
+    vStatus.push_back(ks);
+  }
+}

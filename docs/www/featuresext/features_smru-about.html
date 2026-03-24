@@ -436,6 +436,26 @@
       </p>
     </td>
   </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="200px">
+      <span class="code-inline">-forceOrient</span><br/>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Enforces OBB-based reorientation of a part. In this mode, the algorithm does not attempt to decide whether a part is already oriented and will always optimize its bounding box.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="200px">
+      <span class="code-inline">-milling</span><br/>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Enables the recognition of CNC milling features on sheet metal parts.
+      </p>
+    </td>
+  </tr>
 </table>
 
 <h1 id="smru-executable">Executable</h1>
@@ -461,9 +481,14 @@
    [-segments]
    [-expandCompounds]
    [-bentPipes]
+   [-milling]
    [-maxEngravingDepth &lt;value&gt;]
    [-weldings]
    [-onlyCuttingLines]
+   [-forceOrient]
+   [-naming]
+   [-noOrient]
+   [-simulate]
 </pre>
 
 <!-- [END] contents -->

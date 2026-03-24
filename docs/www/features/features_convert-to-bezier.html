@@ -116,6 +116,34 @@
   The conversion algorithm can process not only freeform surfaces but also analytical planes, conical surfaces, cylinders, and so on. The analytical surfaces are first converted to splines and then handled in the same way as any other spline entity.
 </p>
 
+<h2 id="toc-interactive-dialog">Interactive dialog</h2>
+
+<p>
+  When called without arguments, the <span class="code-inline">convert-to-bezier</span> command opens an interactive dialog. The dialog allows you to select faces and edges directly in the 3D viewer and convert their host surfaces and curves to Bézier form.
+</p>
+
+<div class="code">convert-to-bezier [name] [-toApprox]</div>
+
+<div align="center"><a href="../imgs/simplify-bezier.gif"><img src="../imgs/simplify-bezier.gif" width="60%"/></a></div>
+
+<p>
+  The dialog provides the following controls:
+</p>
+
+<ul>
+  <li><b>Faces</b>: indices of the selected faces whose host surfaces will be converted. The field is populated automatically when you pick faces in the viewer.</li>
+  <li><b>Edges</b>: indices of the selected edges whose 3D curves will be converted. The field is populated automatically when you pick edges in the viewer.</li>
+  <li><b>Approximate</b>: if checked, Bézier patches of degree higher than 3 are reapproximated to cubic degree. Otherwise, high-degree patches are kept at their original degree and prepared for forced degree reduction by knot insertion.</li>
+  <li><b>Simplify</b>: if checked (the default), redundant interior knots are removed from the converted geometry. Each knot is either fully removed or kept with its original multiplicity, so the result is always a clean piecewise Bézier without partially reduced knots.</li>
+  <li><b>Simplification tol[erance]</b>: the maximum allowed local deviation per knot removal during simplification. Only active when the "Simplify" checkbox is checked.</li>
+</ul>
+
+<h2 id="toc-simplification">Simplification</h2>
+
+<p>
+  After converting a B-spline to piecewise Bézier form (by raising all interior knot multiplicities to the curve/surface degree minus one), many of the resulting interior knots may be redundant. The simplification step iterates over these interior knots in reverse order and attempts to remove each one completely. If removal within the specified tolerance is not possible, the knot is kept at its original multiplicity. This all-or-nothing strategy ensures that the output always has clean Bézier segments without intermediate multiplicities.
+</p>
+
 <p class="note">
   You can read more about the implementation details behind the <span class="code-inline">convert-to-bezier</span> command on our <a href='https://quaoar.su/blog/page/convert-bspline-curves-surfaces-bezier'>blog</a>.
 </p>

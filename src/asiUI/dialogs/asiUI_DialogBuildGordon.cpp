@@ -190,8 +190,7 @@ static const char* const image1_data[] = {
 
 //-----------------------------------------------------------------------------
 
-asiUI_DialogBuildGordon::asiUI_DialogBuildGordon(const Handle(asiUI_WidgetFactory)& wf,
-                                                 const Handle(asiEngine_Model)&     model,
+asiUI_DialogBuildGordon::asiUI_DialogBuildGordon(const Handle(asiEngine_Model)&     model,
                                                  asiUI_ViewerPart*                  pViewer,
                                                  ActAPI_ProgressEntry               progress,
                                                  ActAPI_PlotterEntry                plotter,
@@ -231,10 +230,6 @@ asiUI_DialogBuildGordon::asiUI_DialogBuildGordon(const Handle(asiUI_WidgetFactor
   QValidator *validator     = new QIntValidator();
   m_widgets.pNumDiscrPoints = new asiUI_LineEdit();
   m_widgets.pNumDiscrPoints->setValidator(validator);
-
-  // UV degrees.
-  m_widgets.pUDegree = wf->CreateEditor("UDegree", this, asiUI_Datum::All | asiUI_Datum::UseMinMaxRange);
-  m_widgets.pVDegree = wf->CreateEditor("VDegree", this, asiUI_Datum::All | asiUI_Datum::UseMinMaxRange);
 
   // Diagnostics dumps.
   m_widgets.pDiagnostics = new QCheckBox;
@@ -300,7 +295,6 @@ asiUI_DialogBuildGordon::asiUI_DialogBuildGordon(const Handle(asiUI_WidgetFactor
   {
     QVBoxLayout* pAdvLayout     = new QVBoxLayout(pGroupAdvanced);
     QFrame*      pGridFrameTop  = new QFrame;
-    QFrame*      pGridFrameBot1 = new QFrame;
 
     pAdvLayout->setAlignment(Qt::AlignTop);
 
@@ -314,18 +308,7 @@ asiUI_DialogBuildGordon::asiUI_DialogBuildGordon(const Handle(asiUI_WidgetFactor
     pGridLayoutTop->addWidget(pNumPtsLbl,                0, 0);
     pGridLayoutTop->addWidget(m_widgets.pNumDiscrPoints, 0, 1);
 
-    // Layout with degrees.
-    QHBoxLayout* pGridLayoutBot1 = new QHBoxLayout(pGridFrameBot1);
-    pGridLayoutBot1->setSpacing(10);
-    pGridLayoutBot1->setContentsMargins(10, 0, 10, 0);
-    //
-    m_widgets.pUDegree->AddTo(pGridLayoutBot1);
-    m_widgets.pVDegree->AddTo(pGridLayoutBot1);
-    //
-    pGridLayoutBot1->setAlignment(Qt::AlignTop | Qt::AlignLeft);
-
     //pAdvLayout->addWidget(pGridFrameTop);
-    pAdvLayout->addWidget(pGridFrameBot1);
   }
 
   // Layout with diagnostics.
@@ -500,16 +483,6 @@ void asiUI_DialogBuildGordon::onApply()
 
   // Read num of discr points.
   const int numOfDiscrPnts = m_widgets.pNumDiscrPoints->text().toInt();
-
-  // U/V degrees.
-  const int UDegree = QVariant( m_widgets.pUDegree->GetString() ).toInt();
-  const int VDegree = QVariant( m_widgets.pVDegree->GetString() ).toInt();
-  //
-  if ( !UDegree || !VDegree )
-  {
-    m_progress.SendLogMessage(LogErr(Normal) << "Please, make sure to specify correct U and V surface degrees.");
-    return;
-  }
 
   /* ==========
    *  GORDON

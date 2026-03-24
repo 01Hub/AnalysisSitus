@@ -138,9 +138,11 @@
   In <a href="../references.html#inui-2016">[Inui et al, 2016]</a>, the authors propose a method of shrinking spheres, which can be implemented using the same algorithmic core as in the ray-based method. Both approaches start from a triangulation covering the boundary of a CAD model. To obtain accurate results, the initial mesh should be fine enough. The shrinking spheres method attempts to construct a series of MIS starting from the mean point of each triangle. From each mean point, the algorithm casts a ray in the direction opposite to the surface normal. The midpoint between the ray source and its closest intersection is taken as the initial center of a sphere. All triangles intersected by this sphere are collected, and the closest one is chosen to shrink the initial guess. The shrinking procedure stops when the radius of the newly generated sphere is stabilized at some value, which is taken as the result. For the ray-triangle and triangle-sphere intersection tests, the algorithms from the monograph <a href="../references.html#ericson-2005">[Ericson, 2005]</a> can be employed. In the broad-phase of the intersection, these algorithms use the bounding volume hierarchy structures (BVH) constructed on the axis-aligned bounding boxes (AABB) to which the initial CAD model is decomposed after the surface meshing.
 </p>
 
-<div class="alert">
-  Currently, Analysis Situs provides the ray-based method only.
-</div>
+<p>
+  Since version 2026.1, Analysis Situs provides both the ray-based and the sphere-based (shrinking spheres) methods. The method can be selected in the Thickness Node parameters in the Object Browser after running the <span class="code-inline">check-thickness</span> command. The sphere-based method implements the shrinking spheres algorithm described above: for each mesh element, it iteratively inscribes a sphere until convergence, yielding a thickness value consistent with the mechanical drawing definition.
+</p>
+
+<div align="center"><a href="../imgs/sphere-thickness.gif"><img src="../imgs/sphere-thickness.gif" width="60%"/></a></div>
 
 <h2 id="toc-thickness-run-analysis">Run thickness analysis</h2>
 
@@ -153,7 +155,7 @@
 </div>
 
 <p>
-  The thickness map can be computed for mesh Nodes as well as for the primary Part Node. In the latter case, the visualization facets available in the corresponding B-rep structures will be used. Since the visualization facets are essentially sparse, using them is not recommended as it badly affects the accuracy of the thickness map.
+  The thickness map can be computed for mesh Nodes as well as for the primary Part Node. In the latter case, the visualization facets available in the corresponding B-rep structures will be used. Since the visualization facets are essentially sparse, using them is not recommended as it badly affects the accuracy of the thickness map. The <a href="../featuresext.html">commercial extensions</a> of Analysis Situs provide a uniform quadtree-based faceter that generates dense meshes suitable for accurate thickness analysis. For more details on thickness checks in the context of manufacturability, see our paper <a href="../references.html#slyadnev-dfm-2022">[Slyadnev &amp; Voevodin, 2022]</a> and the <a href="../featuresext/features_dfm-thickness-analysis.html">DFM thickness analysis</a> extension.
 </p>
 
 <div class="code">

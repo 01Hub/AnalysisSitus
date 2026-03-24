@@ -123,7 +123,7 @@ function calculateScore(page, query) {
       score += 30;
     }
     // Keyword match
-    if (page.keywords.some(k => k.includes(word))) {
+    if (page.keywords.some(k => k.toLowerCase().includes(word))) {
       score += 20;
     }
     // Content contains word

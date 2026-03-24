@@ -78,7 +78,11 @@
 #include <asiData_TriangulationNode.h>
 
 // asiUI includes
+#include <asiUI_DialogConvertToBezier.h>
 #include <asiUI_HistoryGraph.h>
+
+// Qt includes
+#include <QMainWindow>
 
 // OCCT includes
 #include <BRep_Builder.hxx>
@@ -4392,6 +4396,18 @@ int ENGINE_ConvertToBezier(const Handle(asiTcl_Interp)& interp,
 {
   if ( argc < 2 )
   {
+    if ( cmdEngine::cf )
+    {
+      asiUI_DialogConvertToBezier*
+        pDlg = new asiUI_DialogConvertToBezier(cmdEngine::model,
+                                               cmdEngine::cf->ViewerPart,
+                                               interp->GetProgress(),
+                                               interp->GetPlotter(),
+                                               cmdEngine::cf->MainWindow);
+      pDlg->show();
+      return TCL_OK;
+    }
+
     return interp->ErrorOnWrongArgs(argv[0]);
   }
 
@@ -5085,8 +5101,9 @@ void cmdEngine::Commands_Editing(const Handle(asiTcl_Interp)&      interp,
   //-------------------------------------------------------------------------//
   interp->AddCommand("convert-to-bezier",
     //
-    "convert-to-bezier <name> [-toApprox]\n"
-    "\t Converts the curve or surface named <name> to Bezier representation.",
+    "convert-to-bezier [name] [-toApprox]\n"
+    "\t Converts the curve or surface named <name> to Bezier representation.\n"
+    "\t If called without arguments, opens an interactive dialog.",
     //
     __FILE__, group, ENGINE_ConvertToBezier);
 }

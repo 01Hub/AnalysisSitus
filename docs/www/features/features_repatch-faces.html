@@ -114,7 +114,7 @@
     To use this function, select the neighbor faces you'd like to merge and execute the <span class="code-inline">repatch</span> command from the <a href="./features_active-script.html">scripting window</a>:
 </p>
 
-<div class="command-syntax">repatch [-fids id1 id2 ...] [-lambda &lt;coeff&gt;]</div>
+<div class="code">repatch [-fids id1 id2 ...] [-lambda &lt;coeff&gt;]</div>
 
 <p>
     Face indices are 1-based and optional &mdash; if not provided, the currently highlighted faces are used. The <span class="code-inline">-lambda</span> parameter controls fairing: 0 means pure interpolation, while higher values (up to 1) produce smoother surfaces with reduced bending energy.

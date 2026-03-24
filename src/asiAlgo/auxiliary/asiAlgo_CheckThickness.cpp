@@ -489,12 +489,12 @@ bool asiAlgo_CheckThickness::Perform_SphereMethod()
     S.r = startDiameter / 2.;
 
     // Iteratively shrink the sphere.
-    const gp_Pnt gpC   = cascade::GetOpenCascadePnt(C);
+    const gp_Pnt gpC = cascade::GetOpenCascadePnt(C);
     const gp_Lin axisL(gpC, gpDir);
 
-    const int    MaxShrinkIters = 200;
-    int          shrinkIter     = 0;
-    bool         newSphereDetected = false;
+    const int MaxShrinkIters    = 200;
+    int       shrinkIter        = 0;
+    bool      newSphereDetected = false;
     //
     const opencascade::handle<BVH_Tree<double, 3>>& bvh = m_bvh->BVH();
     //
@@ -641,6 +641,13 @@ bool asiAlgo_CheckThickness::Perform_SphereMethod()
           //
           if ( Abs(denom) < Precision::Confusion() )
             continue; // Degenerate case.
+
+          // now we have 2 points on the circle and line passing through the center of this circle
+          // find out a center of circle using the following equations:
+          // X^2 + Y^2 + 2*Xc*X + 2YcY + c = 0 - equation of a circle
+          // aXc + bXc + c = 0                 - equation of a line,
+          // where coordinates with "c" notation stand for the circle center
+          // https://www.emathzone.com/tutorials/geometry/equation-of-circle-through-two-points-and-line-passes-through-its-center.html
 
           const double yc = ((pc1.X() * pc1.X() - pc2.X() * pc2.X()) +
                              (pc1.Y() * pc1.Y() - pc2.Y() * pc2.Y()) -

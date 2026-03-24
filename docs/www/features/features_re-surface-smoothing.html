@@ -104,7 +104,7 @@ The image above illustrates the unfaired (top) and faired (bottom) surface for a
 To use this operator, execute the <span class="code-inline">fair-surf</span> command from the <a href="./features_active-script.html">scripting window</a>:
 </p>
 
-<div class="command-syntax">fair-surf &lt;resName&gt; &lt;surfName&gt; &lt;fairingCoeff&gt; [-relax]</div>
+<div class="code">fair-surf &lt;resName&gt; &lt;surfName&gt; &lt;fairingCoeff&gt; [-relax]</div>
 
 <p>
 The command takes an existing B-spline surface named <span class="code-inline">&lt;surfName&gt;</span> and produces a faired version stored under <span class="code-inline">&lt;resName&gt;</span>. The <span class="code-inline">&lt;fairingCoeff&gt;</span> controls how aggressively the surface is smoothed. If the <span class="code-inline">-relax</span> flag is passed, the natural boundaries of the surface remain unconstrained, allowing them to move during fairing.
