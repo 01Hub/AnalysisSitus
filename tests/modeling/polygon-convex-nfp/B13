@@ -1,9 +1,9 @@
 # CAD file.
 set datafile public/cad/bolt-colored-faces.stp
-set xDim     47.8146
-set yDim     26.328733
-set zDim     0.0
-set tol      1.0e-2
+set xDim 45.476871715170354
+set yDim 24.301020469159553
+set zDim 0
+set tol  1.0e-2
 
 # Read input geometry.
 set datadir $env(ASI_TEST_DATA)

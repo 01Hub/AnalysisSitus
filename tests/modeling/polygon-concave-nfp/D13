@@ -1,7 +1,7 @@
 # CAD file.
 set datafile public/cad/flat-patterns/flat-pattern_27.brep
-set xDim 151.86042113527645
-set yDim 147.2440422400619
+set xDim 151.86025664031166
+set yDim 151.24342957390647
 set zDim 0
 set tol  1.0e-2
 

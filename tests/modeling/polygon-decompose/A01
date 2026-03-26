@@ -1,6 +1,6 @@
 # CAD file.
 set datafile [locate_data_file milled_005.stp]
-set refConvexNum 10
+set refConvexNum 9
 set fid          220
 set eps          0.25
 

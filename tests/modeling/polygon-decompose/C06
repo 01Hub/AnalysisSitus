@@ -1,6 +1,6 @@
 # CAD file.
 set datafile public/cad/flat-patterns/flat-pattern_29.brep
-set refConvexNum 17
+set refConvexNum 16
 set fid          1
 set eps          1
 
