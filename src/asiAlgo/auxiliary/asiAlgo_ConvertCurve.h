@@ -54,14 +54,20 @@ namespace asiAlgo_ConvertCurve
 
   asiAlgo_EXPORT void
     Convert2Polyline(const TopoDS_Wire&   wire,
-                     std::vector<gp_Pnt>& points);
+                     std::vector<gp_Pnt>& points,
+                     ActAPI_ProgressEntry progress = nullptr,
+                     ActAPI_PlotterEntry  plotter  = nullptr);
 
   asiAlgo_EXPORT void
-    Convert2Polyline(const TopoDS_Wire& wire,
-                     TopoDS_Wire&       polyWire);
+    Convert2Polyline(const TopoDS_Wire&   wire,
+                     TopoDS_Wire&         polyWire,
+                     ActAPI_ProgressEntry progress = nullptr,
+                     ActAPI_PlotterEntry  plotter  = nullptr);
 
   asiAlgo_EXPORT void
-    Convert2Polyline(TopoDS_Shape& shape);
+    Convert2Polyline(TopoDS_Shape&        shape,
+                     ActAPI_ProgressEntry progress = nullptr,
+                     ActAPI_PlotterEntry  plotter  = nullptr);
 
   asiAlgo_EXPORT double
     CheckMaxGap(const TopoDS_Shape&  shape,

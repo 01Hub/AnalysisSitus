@@ -1151,7 +1151,9 @@ void asiAlgo_ConvertCurve::Convert2ArcLines(TopoDS_Shape&        shape,
 //-----------------------------------------------------------------------------
 
 void asiAlgo_ConvertCurve::Convert2Polyline(const TopoDS_Wire&   wire,
-                                            std::vector<gp_Pnt>& points)
+                                            std::vector<gp_Pnt>& points,
+                                            ActAPI_ProgressEntry progress,
+                                            ActAPI_PlotterEntry  plotter)
 {
   double length    = 0.0;
   int    nbPoints  = 0;
@@ -1163,10 +1165,9 @@ void asiAlgo_ConvertCurve::Convert2Polyline(const TopoDS_Wire&   wire,
 
   bool isForward = true;
 
-  BRepTools_WireExplorer exp( wire );
-  for ( ; exp.More(); exp.Next() )
+  for ( TopoDS_Iterator it(wire); it.More(); it.Next() )
   {
-    const TopoDS_Edge& edge = TopoDS::Edge( exp.Current() );
+    const TopoDS_Edge& edge = TopoDS::Edge( it.Value() );
 
     if ( edge.IsNull() )
     {
@@ -1232,12 +1233,20 @@ void asiAlgo_ConvertCurve::Convert2Polyline(const TopoDS_Wire&   wire,
 
 //-----------------------------------------------------------------------------
 
-void asiAlgo_ConvertCurve::Convert2Polyline(const TopoDS_Wire& wire,
-                                            TopoDS_Wire&       polyWire)
+void asiAlgo_ConvertCurve::Convert2Polyline(const TopoDS_Wire&   wire,
+                                            TopoDS_Wire&         polyWire,
+                                            ActAPI_ProgressEntry progress,
+                                            ActAPI_PlotterEntry  plotter)
 {
   // Extract points.
   std::vector<gp_Pnt> points;
-  Convert2Polyline(wire, points);
+  Convert2Polyline( TopoDS::Wire( wire.Oriented(TopAbs_FORWARD) ),
+                    points,
+                    progress,
+                    plotter );
+  //
+  if ( points.empty() )
+    return;
 
   // Create a new polygonal wire.
   BRepBuilderAPI_MakePolygon mkPolygon;
@@ -1251,27 +1260,42 @@ void asiAlgo_ConvertCurve::Convert2Polyline(const TopoDS_Wire& wire,
     mkPolygon.Add( points[0] );
 
   polyWire = mkPolygon.Wire();
+  //
+  polyWire.Orientation( wire.Orientation() );
 }
 
 //-----------------------------------------------------------------------------
 
-void asiAlgo_ConvertCurve::Convert2Polyline(TopoDS_Shape& shape)
+void asiAlgo_ConvertCurve::Convert2Polyline(TopoDS_Shape&        shape,
+                                            ActAPI_ProgressEntry progress,
+                                            ActAPI_PlotterEntry  plotter)
 {
   Handle(ShapeBuild_ReShape) ctx = new ShapeBuild_ReShape;
 
-  for ( TopExp_Explorer exp(shape.Oriented(TopAbs_FORWARD), TopAbs_WIRE); exp.More(); exp.Next() )
+  int wireIdx = 0;
+  for ( TopExp_Explorer exp(shape.Oriented(TopAbs_FORWARD), TopAbs_WIRE);
+        exp.More(); exp.Next(), ++wireIdx )
   {
     const TopoDS_Wire& W = TopoDS::Wire( exp.Current() );
 
     TopoDS_Wire polyWire;
 
-    Convert2Polyline(W, polyWire);
+    Convert2Polyline(W, polyWire, progress, plotter);
+    //
+    plotter.DRAW_SHAPE(polyWire, Color_Green, 1.0, true, "polyWire");
     //
     if ( !polyWire.IsNull() )
       ctx->Replace(W, polyWire);
   }
 
   TopoDS_Shape newShape = ctx->Apply(shape);
+
+  // Draw the result face/shape for visual comparison.
+  if ( !plotter.Access().IsNull() )
+  {
+    plotter.DRAW_SHAPE(newShape, Color_Blue, 1.0, true, "polyResult");
+  }
+
   shape = newShape;
 }
 
