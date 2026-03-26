@@ -2903,6 +2903,8 @@ bool asiAlgo_UnifySameDomain::IntUnifyFaces(const TopoDS_Shape&                 
           BRepTools::UVBounds(aResult, ru1, ru2, rv1, rv2);
           if ( refVspan > Precision::PConfusion() && (rv2 - rv1) < refVspan*refVspanMagic )
           {
+            std::cout << "Skipping degenerate cylindrical face merge (UV extent shrank)." << std::endl;
+
             m_progress.SendLogMessage(LogWarn(Normal) << "Skipping degenerate cylindrical face merge (UV extent shrank).");
             for (Standard_Integer ii = 1; ii <= faces.Length(); ii++)
               m_plotter.DRAW_SHAPE(faces(ii), Color_Red, "blockedFace");
@@ -2930,6 +2932,8 @@ bool asiAlgo_UnifySameDomain::IntUnifyFaces(const TopoDS_Shape&                 
           BRepTools::UVBounds(TopoDS::Face(NewFaces(1)), ru1, ru2, rv1, rv2);
           if ( refVspan > Precision::PConfusion() && (rv2 - rv1) < refVspan*refVspanMagic )
           {
+            std::cout << "Skipping degenerate cylindrical face merge (UV extent shrank)." << std::endl;
+
             m_progress.SendLogMessage(LogWarn(Normal) << "Skipping degenerate cylindrical face merge (UV extent shrank).");
             for (Standard_Integer ii = 1; ii <= faces.Length(); ii++)
               m_plotter.DRAW_SHAPE(faces(ii), Color_Red, "blockedFace");
