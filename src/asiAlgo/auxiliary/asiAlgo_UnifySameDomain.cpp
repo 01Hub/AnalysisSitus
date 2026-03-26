@@ -2016,6 +2016,7 @@ asiAlgo_UnifySameDomain::asiAlgo_UnifySameDomain(ActAPI_ProgressEntry progress,
     myConcatBSplines (Standard_False),
     myAllowInternal (Standard_False),
     mySafeInputMode(Standard_True),
+    myProtectionMode(Standard_False),
     myFailed (Standard_False),
     myHistory(new BRepTools_History)
 {
@@ -2042,6 +2043,7 @@ asiAlgo_UnifySameDomain::asiAlgo_UnifySameDomain(const TopoDS_Shape&    aShape,
     myConcatBSplines (ConcatBSplines),
     myAllowInternal (Standard_False),
     mySafeInputMode (Standard_True),
+    myProtectionMode(Standard_False),
     myShape (aShape),
     myFailed (Standard_False),
     myHistory(new BRepTools_History)
@@ -2857,6 +2859,29 @@ bool asiAlgo_UnifySameDomain::IntUnifyFaces(const TopoDS_Shape&                 
         InternalWires.Append(anInternalWire);
       }
 
+      // For cylindrical surfaces, compute the combined UV extent of the
+      // original faces to validate the merge result post factum.
+      // Face maximization must not shrink geometry; a degenerate V range
+      // has been observed sporadically on Linux for cylinder pairs.
+      const Standard_Boolean isCylProtected = myProtectionMode &&
+        aBaseSurface->IsKind(STANDARD_TYPE(Geom_CylindricalSurface));
+      //
+      Standard_Real refVspan = 0.;
+      Standard_Real refVspanMagic = 0.9;
+      //
+      if (isCylProtected)
+      {
+        for (Standard_Integer ii = 1; ii <= faces.Length(); ii++)
+        {
+          Standard_Real u1, u2, v1, v2;
+          BRepTools::UVBounds(TopoDS::Face(faces(ii)), u1, u2, v1, v2);
+          //
+          Standard_Real vSpan = v2 - v1;
+
+          if (vSpan > refVspan) refVspan = vSpan;
+        }
+      }
+
       //Insert new faces instead of old ones
       if (NewFaces.IsEmpty())
       {
@@ -2870,6 +2895,24 @@ bool asiAlgo_UnifySameDomain::IntUnifyFaces(const TopoDS_Shape&                 
         for (Standard_Integer ii = 1; ii <= InternalWires.Length(); ii++)
           BB.Add(aResult, InternalWires(ii));
         aResult.Orientation(RefFaceOrientation);
+
+        // Validate cylindrical merges: the result must not shrink in UV.
+        if (isCylProtected)
+        {
+          Standard_Real ru1, ru2, rv1, rv2;
+          BRepTools::UVBounds(aResult, ru1, ru2, rv1, rv2);
+          if ( refVspan > Precision::PConfusion() && (rv2 - rv1) < refVspan*refVspanMagic )
+          {
+            m_progress.SendLogMessage(LogWarn(Normal) << "Skipping degenerate cylindrical face merge (UV extent shrank).");
+            for (Standard_Integer ii = 1; ii <= faces.Length(); ii++)
+              m_plotter.DRAW_SHAPE(faces(ii), Color_Red, "blockedFace");
+            //
+            m_plotter.DRAW_SHAPE(NewFaces(1), Color_Blue, "blockedFace_Image");
+
+            continue; // skip this merge, keep original faces
+          }
+        }
+
         myContext->Merge(faces, aResult);
       }
       else if (NewFaces.Length() == 1)
@@ -2879,6 +2922,24 @@ bool asiAlgo_UnifySameDomain::IntUnifyFaces(const TopoDS_Shape&                 
           BB.Add(aNewFace, NewWires(ii));
         for (Standard_Integer ii = 1; ii <= InternalWires.Length(); ii++)
           BB.Add(aNewFace, InternalWires(ii));
+
+        // Validate cylindrical merges: the result must not shrink in UV.
+        if (isCylProtected)
+        {
+          Standard_Real ru1, ru2, rv1, rv2;
+          BRepTools::UVBounds(TopoDS::Face(NewFaces(1)), ru1, ru2, rv1, rv2);
+          if ( refVspan > Precision::PConfusion() && (rv2 - rv1) < refVspan*refVspanMagic )
+          {
+            m_progress.SendLogMessage(LogWarn(Normal) << "Skipping degenerate cylindrical face merge (UV extent shrank).");
+            for (Standard_Integer ii = 1; ii <= faces.Length(); ii++)
+              m_plotter.DRAW_SHAPE(faces(ii), Color_Red, "blockedFace");
+            //
+            m_plotter.DRAW_SHAPE(NewFaces(1), Color_Blue, "blockedFace_Image");
+
+            continue; // skip this merge, keep original faces
+          }
+        }
+
         myContext->Merge(faces, NewFaces(1));
       }
       else
@@ -2886,7 +2947,7 @@ bool asiAlgo_UnifySameDomain::IntUnifyFaces(const TopoDS_Shape&                 
         //Insert new wires and internal wires into correspondent faces
         InsertWiresIntoFaces(NewWires, NewFaces, RefFace);
         InsertWiresIntoFaces(InternalWires, NewFaces, RefFace);
-        
+
         NCollection_Sequence<TopTools_MapOfShape> Emaps;
         for (Standard_Integer ii = 1; ii <= faces.Length(); ii++)
         {

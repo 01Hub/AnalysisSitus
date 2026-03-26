@@ -3523,6 +3523,9 @@ int ENGINE_MaximizeFaces(const Handle(asiTcl_Interp)& interp,
   //
   interp->GetKeyValue(argc, argv, "angTol", angToler);
 
+  // Check if protection mode is requested.
+  const bool protectionOn = interp->HasKeyword(argc, argv, "protectionOn");
+
   Handle(BRepTools_History) H;
 
   // Modify shape.
@@ -3530,7 +3533,9 @@ int ENGINE_MaximizeFaces(const Handle(asiTcl_Interp)& interp,
   {
     TopoDS_Shape initShape = shape;
     //
-    if ( !asiAlgo_Utils::MaximizeFaces(shape, H, linToler, angToler) )
+    if ( !asiAlgo_Utils::MaximizeFaces(shape, H, linToler, angToler, protectionOn,
+                                       protectionOn ? interp->GetProgress() : nullptr,
+                                       protectionOn ? interp->GetPlotter()  : nullptr) )
     {
       interp->GetProgress().SendLogMessage(LogErr(Normal) << "Face maximization failed.");
       //
@@ -4982,8 +4987,9 @@ void cmdEngine::Commands_Editing(const Handle(asiTcl_Interp)&      interp,
   //-------------------------------------------------------------------------//
   interp->AddCommand("maximize-faces",
     //
-    "maximize-faces [-linTol <l>] [-angTol <a>]\n"
-    "\t Maximizes canonical faces.",
+    "maximize-faces [-linTol <l>] [-angTol <a>] [-protectionOn]\n"
+    "\t Maximizes canonical faces.\n"
+    "\t Use -protectionOn to reject cylindrical face merges that shrink UV extent.",
     //
     __FILE__, group, ENGINE_MaximizeFaces);
 

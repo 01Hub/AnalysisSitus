@@ -3802,12 +3802,15 @@ bool asiAlgo_Utils::SewMaximize(const TopoDS_Shape&      nonmaximized,
 
 //-----------------------------------------------------------------------------
 
-bool asiAlgo_Utils::MaximizeFaces(TopoDS_Shape& shape,
-                                  const double  linToler,
-                                  const double  angToler)
+bool asiAlgo_Utils::MaximizeFaces(TopoDS_Shape&      shape,
+                                  const double       linToler,
+                                  const double       angToler,
+                                  const bool         protectionMode,
+                                  ActAPI_ProgressEntry progress,
+                                  ActAPI_PlotterEntry  plotter)
 {
   Handle(BRepTools_History) history;
-  return MaximizeFaces(shape, history, linToler, angToler);
+  return MaximizeFaces(shape, history, linToler, angToler, protectionMode, progress, plotter);
 }
 
 //-----------------------------------------------------------------------------
@@ -3815,14 +3818,19 @@ bool asiAlgo_Utils::MaximizeFaces(TopoDS_Shape& shape,
 bool asiAlgo_Utils::MaximizeFaces(TopoDS_Shape&              shape,
                                   Handle(BRepTools_History)& history,
                                   const double               linToler,
-                                  const double               angToler)
+                                  const double               angToler,
+                                  const bool                 protectionMode,
+                                  ActAPI_ProgressEntry        progress,
+                                  ActAPI_PlotterEntry         plotter)
 {
-  asiAlgo_UnifySameDomain Unify(shape);
+  asiAlgo_UnifySameDomain Unify(shape, Standard_True, Standard_True, Standard_False,
+                                progress, plotter);
   //
   try
   {
     Unify.SetLinearTolerance  (linToler);
     Unify.SetAngularTolerance (angToler);
+    Unify.SetProtectionMode   (protectionMode);
     //
     Unify.Build();
   }

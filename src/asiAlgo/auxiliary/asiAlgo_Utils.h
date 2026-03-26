@@ -1871,26 +1871,38 @@ namespace asiAlgo_Utils
                   Handle(asiAlgo_History)& history);
 
   //! Performs "same domain" expansion on faces and edges.
-  //! \param[in,out] shape    the shape to modify.
-  //! \param[in]     linToler the linear maximization tolerance.
-  //! \param[in]     angToler the angular maximization tolerance.
+  //! \param[in,out] shape          the shape to modify.
+  //! \param[in]     linToler       the linear maximization tolerance.
+  //! \param[in]     angToler       the angular maximization tolerance.
+  //! \param[in]     protectionMode enables post-merge UV extent check for cylinders.
+  //! \param[in]     progress       the progress notifier for diagnostics.
+  //! \param[in]     plotter        the imperative plotter for diagnostics.
   //! \return true in case of success, false -- otherwise.
   asiAlgo_EXPORT bool
-    MaximizeFaces(TopoDS_Shape& shape,
-                  const double  linToler = Precision::Confusion(),
-                  const double  angToler = 0.1);
+    MaximizeFaces(TopoDS_Shape&      shape,
+                  const double       linToler       = Precision::Confusion(),
+                  const double       angToler       = 0.1,
+                  const bool         protectionMode = false,
+                  ActAPI_ProgressEntry progress     = nullptr,
+                  ActAPI_PlotterEntry  plotter      = nullptr);
 
   //! Performs "same domain" expansion on faces and edges.
-  //! \param[in,out] shape    the shape to modify.
-  //! \param[out]    history  the modification history.
-  //! \param[in]     linToler the linear maximization tolerance.
-  //! \param[in]     angToler the angular maximization tolerance.
+  //! \param[in,out] shape          the shape to modify.
+  //! \param[out]    history        the modification history.
+  //! \param[in]     linToler       the linear maximization tolerance.
+  //! \param[in]     angToler       the angular maximization tolerance.
+  //! \param[in]     protectionMode enables post-merge UV extent check for cylinders.
+  //! \param[in]     progress       the progress notifier for diagnostics.
+  //! \param[in]     plotter        the imperative plotter for diagnostics.
   //! \return true in case of success, false -- otherwise.
   asiAlgo_EXPORT bool
     MaximizeFaces(TopoDS_Shape&              shape,
                   Handle(BRepTools_History)& history,
-                  const double               linToler = Precision::Confusion(),
-                  const double               angToler = 0.1);
+                  const double               linToler       = Precision::Confusion(),
+                  const double               angToler       = 0.1,
+                  const bool                 protectionMode = false,
+                  ActAPI_ProgressEntry        progress      = nullptr,
+                  ActAPI_PlotterEntry         plotter       = nullptr);
 
   //! Converts the passed shape to a canonical form.
   //! \param[in,out] shape         the shape to convert.

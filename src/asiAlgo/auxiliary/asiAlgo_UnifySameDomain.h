@@ -118,7 +118,16 @@ public:
   //! the method KeepShape.
   Standard_EXPORT void KeepShapes(const TopTools_MapOfShape& theShapes);
 
-  //! Sets the flag defining the behavior of the algorithm regarding 
+  //! Enables or disables the protection mode for post-merge checks.
+  //! E.g., when enabled, a post-merge check rejects merges that
+  //! would shrink a cylindrical face to less than half its original V span.
+  //! Default value is false (disabled).
+  void SetProtectionMode(const Standard_Boolean theValue)
+  {
+    myProtectionMode = theValue;
+  }
+
+  //! Sets the flag defining the behavior of the algorithm regarding
   //! modification of input shape.
   //! If this flag is equal to True then the input (original) shape can't be
   //! modified during modification process. Default value is true.
@@ -192,6 +201,7 @@ private:
   Standard_Boolean myConcatBSplines;
   Standard_Boolean myAllowInternal;
   Standard_Boolean mySafeInputMode;
+  Standard_Boolean myProtectionMode;
   TopoDS_Shape myShape;
   Handle(ShapeBuild_ReShape) myContext;
   TopTools_MapOfShape myKeepShapes;
