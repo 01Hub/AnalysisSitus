@@ -125,9 +125,6 @@ bool asiAlgo_SampleFace::Wire2Polygon(const TopoDS_Wire&  wire,
                                       const TopoDS_Face&  face,
                                       std::vector<gp_XY>& polygon)
 {
-  TopTools_IndexedMapOfShape edges;
-  TopExp::MapShapes(wire, TopAbs_EDGE, edges);
-
   for ( BRepTools_WireExplorer wexp(wire); wexp.More(); wexp.Next() )
   {
     const TopoDS_Edge& edge = wexp.Current();

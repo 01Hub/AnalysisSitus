@@ -571,7 +571,17 @@ void asiVisu_QVTKWidget::leaveEvent(QEvent* e)
 void asiVisu_QVTKWidget::mouseReleaseEvent(QMouseEvent* e)
 {
   if ( e->button() == Qt::RightButton )
+  {
+#ifdef Q_OS_LINUX
+    // On Linux, ContextMenu fires on RMB press before any drag is
+    // detected, so we suppress it there and emit the signal here
+    // only when the user did a clean click (no drag).
+    if ( !m_bRightDragged )
+      emit customContextMenuRequested( e->pos() );
+#endif
+
     m_bRightButtonDown = false;
+  }
 
   if(this->mRenWin)
   {
@@ -637,6 +647,14 @@ void asiVisu_QVTKWidget::focusOutEvent(QFocusEvent* e)
 
 void asiVisu_QVTKWidget::contextMenuEvent(QContextMenuEvent* e)
 {
+#ifdef Q_OS_LINUX
+  // On Linux, this event fires on RMB press (before drag detection),
+  // so we suppress it here. The context menu signal is emitted from
+  // mouseReleaseEvent() if no drag occurred.
+  e->accept();
+  return;
+#endif
+
   if(this->mRenWin)
   {
     mIrenAdapter->ProcessEvent(e, this->mRenWin->GetInteractor());
