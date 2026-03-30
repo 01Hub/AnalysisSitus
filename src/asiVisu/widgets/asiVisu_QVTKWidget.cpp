@@ -359,6 +359,17 @@ vtkImageData* asiVisu_QVTKWidget::cachedImage()
 */
 bool asiVisu_QVTKWidget::event(QEvent* e)
 {
+#ifdef Q_OS_LINUX
+  // On Linux, the ContextMenu event fires on RMB press (before any
+  // mouse movement), so the drag flag is never set in time. Suppress
+  // all context menu events here; the customContextMenuRequested
+  // signal is emitted manually from mouseReleaseEvent() for clean clicks.
+  if ( e->type() == QEvent::ContextMenu )
+  {
+    e->accept();
+    return true;
+  }
+#else
   // Suppress context menu after a right-button drag (pan or zoom).
   if ( e->type() == QEvent::ContextMenu && m_bRightDragged )
   {
@@ -366,6 +377,7 @@ bool asiVisu_QVTKWidget::event(QEvent* e)
     e->accept();
     return true;
   }
+#endif
 
   if(e->type() == QEvent::ParentAboutToChange)
   {
