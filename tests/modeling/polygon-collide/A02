@@ -16,9 +16,9 @@ set-as-part
 vdump -filename "${imagedir}/${test_image}_1.png" -top
 
 # Run collision check.
-set numIpts [poly-collide-polygons partA partB -draw]
+set collides [poly-collide-polygons partA partB -draw]
 vdump -filename "${imagedir}/${test_image}_1.png" -top
 
-if { $numIpts < 1 } {
-  error "Expected at least 1 intersection point but got ${numIpts}."
+if { $collides != 1 } {
+  error "Expected collision but got none."
 }

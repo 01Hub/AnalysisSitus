@@ -3430,8 +3430,8 @@ int MOBIUS_POLY_CollidePolygons(const Handle(asiTcl_Interp)& interp,
     }
   }
 
-  // Return the number of intersection points.
-  *interp << int( ipts.size() );
+  // Return 1 if collision detected, 0 otherwise.
+  *interp << (collides ? 1 : 0);
 
   return TCL_OK;
 #else
