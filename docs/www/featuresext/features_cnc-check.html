@@ -175,6 +175,235 @@
 
 <div align="center"><a href="../imgs/ext/ex-milling_02.png"><img src="../imgs/ext/ex-milling_02.png" width="40%"/></a></div>
 
+<h2 id="toc-cnc-parameters">Parameters</h2>
+
+<p>
+  The following table enumerates the options available for <span class="code-inline">cnc-check</span>, <span class="code-inline">cnc-perform</span>, and the <span class="code-inline">asiCncExe</span> executable.
+</p>
+
+<table align="center" style="border: 1px solid rgb(220, 220, 220);" cellpadding="5" cellspacing="0" width="100%">
+  <tr>
+    <td align="center" class="table-content-header" width="220px">
+      <span class="code-inline">-orient</span>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Invokes automatic part reorientation to align the part with the global coordinate axes before recognition. Equivalent to running <span class="code-inline">cnc-orient</span> as a preprocessing step.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="220px">
+      <span class="code-inline">-type {lathing|milling|default}</span>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Forces the recognition strategy. By default, the algorithm automatically decides whether a part is lathed or milled. Use <span class="code-inline">-type milling</span> to force milling recognition or <span class="code-inline">-type lathing</span> to force lathe recognition.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="220px">
+      <span class="code-inline">-blendRadius &lt;r&gt;</span>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Sets the maximum fillet/blend radius to recognize. Blends with a radius larger than this value are not reported as fillet features.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="220px">
+      <span class="code-inline">-holeRadius &lt;r&gt;</span>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Sets the maximum drilled hole radius to recognize. Cylindrical cavities with a radius larger than this value are not classified as drilled holes.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="220px">
+      <span class="code-inline">-engravingDepth &lt;d&gt;</span>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Sets the maximum depth for engraving recognition.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="220px">
+      <span class="code-inline">-slotWidth &lt;w&gt;</span>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Sets the maximum width for slot/keyway recognition.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="220px">
+      <span class="code-inline">-nv</span>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Computes negative volumes for the recognized turning features. The negative volume is the material that must be removed to produce the feature.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="220px">
+      <span class="code-inline">-allowSharp</span>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Allows walls with sharp (non-filleted) corners to be recognized as valid milling features.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="220px">
+      <span class="code-inline">-fx</span>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Activates face accessibility analysis. Each face is tested for tool accessibility along the specified inspection directions. Combine with <span class="code-inline">-dir</span> to specify custom directions.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="220px">
+      <span class="code-inline">-ex</span>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Activates edge accessibility analysis.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="220px">
+      <span class="code-inline">-dir &lt;directions&gt;</span>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Specifies inspection directions for the face accessibility tests as a sequence of direction vectors. For example, <span class="code-inline">-dir 0 0 1 0 1 0 1 0 0</span> tests accessibility along Z+, Y+, and X+ directions.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="220px">
+      <span class="code-inline">-tx &lt;minThickness&gt;</span>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Activates wall thickness analysis. Faces thinner than the specified minimum value are flagged.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="220px">
+      <span class="code-inline">-cx &lt;minClearance&gt;</span>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Activates wall clearance analysis. Face pairs closer than the specified minimum value are flagged.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="220px">
+      <span class="code-inline">-aag</span>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Includes the serialized Attributed Adjacency Graph (AAG) in the output JSON.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="220px">
+      <span class="code-inline">-naming</span>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Enables persistent naming in the output.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="220px">
+      <span class="code-inline">-outline</span>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Computes the HLR (Hidden Line Removal) outline for the entire part and for prismatic features.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="220px">
+      <span class="code-inline">-gltf</span> / <span class="code-inline">-gltfWithColors</span>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Exports the analyzed geometry as glTF meshes with one submesh per CAD face. The <span class="code-inline">-gltfWithColors</span> variant colorizes faces according to the recognized feature types. Available for <span class="code-inline">cnc-perform</span> and <span class="code-inline">asiCncExe</span>.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="220px">
+      <span class="code-inline">-step</span> / <span class="code-inline">-stepWithColors</span>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Exports the treated geometry as a STEP file. The <span class="code-inline">-stepWithColors</span> variant preserves feature colors in the STEP file. Available for <span class="code-inline">cnc-perform</span> and <span class="code-inline">asiCncExe</span>.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="220px">
+      <span class="code-inline">-image</span>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Generates a PNG thumbnail image of the part. Rendering is done in software (no GPU required), suitable for headless environments. Available for <span class="code-inline">cnc-perform</span> and <span class="code-inline">asiCncExe</span>.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="220px">
+      <span class="code-inline">-draw</span>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Renders diagnostic visuals in the interactive viewer, such as pointwise depths, supplementary axes, and feature highlights. Available for <span class="code-inline">cnc-check</span> only.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="220px">
+      <span class="code-inline">-genref</span>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Generates a reference data file alongside the CAD file for regression testing. Available for <span class="code-inline">cnc-check</span> only.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="220px">
+      <span class="code-inline">-probe</span>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Samples each face at a random point and includes the probe points in the output JSON. Available for <span class="code-inline">asiCncExe</span> only.
+      </p>
+    </td>
+  </tr>
+</table>
+
 <h2 id="toc-steps">Recognition steps</h2>
 
 <p>

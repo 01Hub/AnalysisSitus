@@ -312,6 +312,16 @@
       </p>
     </td>
   </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="200px">
+      <span class="code-inline">-skipBrep</span>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Suppresses the export of <span class="code-inline">Contour_*.brep</span> files. By default, the executable exports each recognized contour as a separate BREP file. Use this option to skip the BREP export when only JSON, SVG, or glTF outputs are needed.
+      </p>
+    </td>
+  </tr>
 </table>
 
 <h2 id="dxf-about-output">JSON output structure</h2>
@@ -362,11 +372,12 @@
    [-gapTol &lt;value&gt;]
    [-maxEdges &lt;number&gt;]
    [-skipText]
+   [-skipBrep]
    [-layers &lt;layer1&gt; &lt;layer2&gt; ...]
 </pre>
 
 <p>
-  The executable reads the input DXF file, performs contour recognition, and writes the results to a JSON file. Additionally, each recognized contour is exported as a separate BREP file, and a glTF file is generated for visualization.
+  The executable reads the input DXF file, performs contour recognition, and writes the results to a JSON file. By default, each recognized contour is also exported as a separate BREP file; pass <span class="code-inline">-skipBrep</span> to suppress this. A glTF file is generated for visualization.
 </p>
 
 <div align="center"><a href="../imgs/ext/inspect-dxf_02.png"><img src="../imgs/ext/inspect-dxf_02.png" width="60%"/></a></div>
