@@ -36,7 +36,7 @@
 
 // Qt-VTK includes
 #pragma warning(push, 0)
-#include <QVTKOpenGLNativeWidget.h>
+#include <QVTKOpenGLWidget.h>
 #pragma warning(pop)
 
 // Qt includes
@@ -74,7 +74,7 @@ asiUI_ViewerCurve2d::asiUI_ViewerCurve2d(vtkSmartPointer<asiVisu_PrsManager>& pr
   m_prs_mgr->SetSelectionMode(SelectionMode_Workpiece);
 
   // Widgets and layouts
-  QVTKOpenGLNativeWidget* pViewer     = m_prs_mgr->GetQVTKWidget();
+  QVTKOpenGLWidget* pViewer     = m_prs_mgr->GetQVTKWidget();
   QVBoxLayout*            pBaseLayout = new QVBoxLayout();
 
   // Configure layout

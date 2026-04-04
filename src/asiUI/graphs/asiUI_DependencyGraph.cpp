@@ -52,6 +52,7 @@
 #include <vtkGraphToPolyData.h>
 #include <vtkMutableDirectedGraph.h>
 #include <vtkPolyDataMapper.h>
+#include <vtkRenderWindowInteractor.h>
 #include <vtkSimple2DLayoutStrategy.h>
 #pragma warning(pop)
 

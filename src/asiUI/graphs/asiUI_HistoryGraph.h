@@ -33,7 +33,7 @@
 
 // asiUI includes
 #include <asiUI_ViewerPart.h>
-#include <QVTKOpenGLNativeWidget.h>
+#include <QVTKOpenGLWidget.h>
 
 // asiAlgo includes
 #include <asiAlgo_Naming.h>
@@ -89,7 +89,7 @@ protected slots:
 
 protected:
 
-  QVTKOpenGLNativeWidget* m_pWidget;    //!< Widget.
+  QVTKOpenGLWidget* m_pWidget;    //!< Widget.
   vtkTextWidget*          m_textWidget; //!< Text.
   //
   Handle(asiEngine_Model) m_model;    //!< Data Model instance.

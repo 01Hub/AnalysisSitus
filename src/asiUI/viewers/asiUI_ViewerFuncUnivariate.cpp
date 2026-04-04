@@ -36,7 +36,7 @@
 
 // Qt-VTK includes
 #pragma warning(push, 0)
-#include <QVTKOpenGLNativeWidget.h>
+#include <QVTKOpenGLWidget.h>
 #pragma warning(pop)
 
 // Qt includes
@@ -74,7 +74,7 @@ asiUI_ViewerFuncUnivariate::asiUI_ViewerFuncUnivariate(ActAPI_ProgressEntry prog
   m_prs_mgr->GetRenderer()->SetBackground2(0.1, 0.1, 0.1);
 
   // Widgets and layouts
-  QVTKOpenGLNativeWidget* pViewer     = m_prs_mgr->GetQVTKWidget();
+  QVTKOpenGLWidget* pViewer     = m_prs_mgr->GetQVTKWidget();
   QVBoxLayout*            pBaseLayout = new QVBoxLayout();
 
   // Configure layout

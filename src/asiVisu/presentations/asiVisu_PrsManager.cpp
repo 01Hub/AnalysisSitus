@@ -52,7 +52,6 @@
 #include <vtkPolyData.h>
 #include <vtkPolyDataMapper.h>
 #include <vtkProperty.h>
-#include <vtkRenderWindow.h>
 #include <vtkWidgetRepresentation.h>
 #include <vtkWindowToImageFilter.h>
 #pragma warning(pop)
@@ -64,7 +63,7 @@
 
 // QVTK includes
 #pragma warning(push, 0)
-#include <QVTKOpenGLNativeWidget.h>
+#include <QVTKOpenGLWidget.h>
 #pragma warning(pop)
 
 #undef COUT_DEBUG
@@ -674,6 +673,10 @@ bool
    *  Perform actual pick
    * ===================== */
 
+  // Suppress buffer swaps during picking to avoid VSync stalls.
+  // Only the final highlight render (below) needs to be displayed.
+  m_renderWindow->SwapBuffersOff();
+
   // Use try-catch as sometimes VTK 7.1 crashes if cell locators are used.
   try
   {
@@ -750,6 +753,9 @@ bool
 
   // Push selection to renderer.
   m_currentSelection.PushToRender(prs3D, m_renderer, selNature);
+
+  // Re-enable buffer swaps for the final visible render.
+  m_renderWindow->SwapBuffersOn();
 
   // Update view window.
   m_renderWindow->Render();
@@ -1069,8 +1075,9 @@ void asiVisu_PrsManager::Initialize(QWidget* pWidget, const bool isOffscreen)
 {
   if ( !isOffscreen )
   {
-    // Initialize widget.
-    m_widget = new QVTKOpenGLNativeWidget(pWidget);
+    // Initialize widget using QVTKOpenGLWidget which inherits
+    // QOpenGLWidget and properly manages the OpenGL context.
+    m_widget = new QVTKOpenGLWidget(pWidget);
 
     // Initialize render window.
     m_renderWindow = vtkSmartPointer<vtkGenericOpenGLRenderWindow>::New();
@@ -1127,7 +1134,7 @@ void asiVisu_PrsManager::Initialize(QWidget* pWidget, const bool isOffscreen)
     m_renderer->SetBackground(1, 1, 1);
 
     // Render window.
-    m_renderWindow = vtkSmartPointer<vtkRenderWindow>::New();
+    m_renderWindow = vtkSmartPointer<vtkGenericOpenGLRenderWindow>::New();
     m_renderWindow->SetOffScreenRendering(1);
     m_renderWindow->SetMultiSamples(16);
     m_renderWindow->SetLineSmoothing(true);
@@ -1158,7 +1165,7 @@ void asiVisu_PrsManager::InitializePickers(const Handle(ActAPI_INode)& node)
 
 //! Returns QVTK widget handled by Presentation Manager.
 //! \return QVTK widget.
-QVTKOpenGLNativeWidget* asiVisu_PrsManager::GetQVTKWidget() const
+QVTKOpenGLWidget* asiVisu_PrsManager::GetQVTKWidget() const
 {
   return m_widget;
 }
@@ -1321,7 +1328,6 @@ bool
 #if defined COUT_DEBUG
     std::cout << "No picked actor" << std::endl;
 #endif
-    m_renderWindow->Render();
     return false; // Nothing has been picked.
   }
 
@@ -1387,7 +1393,6 @@ bool
   //
   if ( !pickedActor )
   {
-    m_renderWindow->Render();
     return false; // Nothing has been picked.
   }
 

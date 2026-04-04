@@ -34,7 +34,7 @@
   #define RuntimePathVar "LD_LIBRARY_PATH"
 #endif
 
-#undef VTK_TEST
+//#define VTK_TEST
 #ifndef VTK_TEST
 
 // exe includes
@@ -122,7 +122,7 @@
 #include <QTimer>
 #pragma warning(pop)
 
-#include <QVTKOpenGLNativeWidget.h>
+#include <QVTKOpenGLWidget.h>
 
 // Activate object factories
 VTK_MODULE_INIT(vtkRenderingContextOpenGL2)
@@ -294,7 +294,9 @@ int main(int argc, char** argv)
   if ( !isBatch )
   {
     // Needed to ensure appropriate OpenGL context is created for VTK rendering.
-    QSurfaceFormat::setDefaultFormat( QVTKOpenGLNativeWidget::defaultFormat() );
+    QSurfaceFormat fmt = QVTKOpenGLWidget::defaultFormat();
+    fmt.setSamples(0); // Disable multisampling for performance
+    QSurfaceFormat::setDefaultFormat(fmt);
 
     // Prepare application.
     QApplication app(argc, argv);
@@ -494,154 +496,138 @@ int main(int argc, char** argv)
 
 #else
 
-#include <QVTKOpenGLNativeWidget.h>
-#include <vtkActor.h>
-#include <vtkDataSetMapper.h>
-#include <vtkDoubleArray.h>
-#include <vtkGenericOpenGLRenderWindow.h>
-#include <vtkPointData.h>
-#include <vtkProperty.h>
-#include <vtkRenderer.h>
-#include <vtkSphereSource.h>
+/*=========================================================================
 
-#include <QApplication>
-#include <QDockWidget>
-#include <QGridLayout>
-#include <QLabel>
-#include <QMainWindow>
-#include <QPointer>
-#include <QPushButton>
-#include <QVBoxLayout>
+  Program:   Visualization Toolkit
+  Module:    TestGLUTRenderWindow.cxx
 
-#include <cmath>
-#include <cstdlib>
-#include <random>
+  Copyright (c) Ken Martin, Will Schroeder, Bill Lorensen
+  All rights reserved.
+  See Copyright.txt or http://www.kitware.com/Copyright.htm for details.
 
-namespace {
-/**
- * Deform the sphere source using a random amplitude and modes and render it in
- * the window
- *
- * @param sphere the original sphere source
- * @param mapper the mapper for the scene
- * @param window the window to render to
- * @param randEng the random number generator engine
+     This software is distributed WITHOUT ANY WARRANTY; without even
+     the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+     PURPOSE.  See the above copyright notice for more information.
+
+=========================================================================*/
+// This example tests the vtkRenderingExternal module by drawing a GLUT window
+// and rendering a VTK cube in it. It uses an ExternalVTKWidget and sets a
+// vtkExternalOpenGLRenderWindow to it.
+//
+// The test also demonstrates the use of
+// PreserveColorBuffer and PreserveDepthBuffer flags on the
+// vtkExternalOpenGLRenderer by drawing a GL_TRIANGLE in the scene before
+// drawing the vtk sphere.
+
+#include <vtk_glew.h>
+// GLUT includes
+#if defined(__APPLE__)
+# include <AvailabilityMacros.h>
+#if MAC_OS_X_VERSION_MIN_REQUIRED > 1090
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#endif
+# include <GLUT/glut.h> // Include GLUT API.
+#else
+# if defined(_WIN32)
+# include "vtkWindows.h" // Needed to include OpenGL header on Windows.
+# endif // _WIN32
+# include <GL/glut.h> // Include GLUT API.
+#endif
+/*
+ * Copyright 2007 Sandia Corporation.
+ * Under the terms of Contract DE-AC04-94AL85000, there is a non-exclusive
+ * license for use of this work by or on behalf of the
+ * U.S. Government. Redistribution and use in source and binary forms, with
+ * or without modification, are permitted provided that this Notice and any
+ * statement of authorship are reproduced on all copies.
  */
-void Randomize(vtkSphereSource* sphere, vtkDataSetMapper* mapper,
-               vtkGenericOpenGLRenderWindow* window, std::mt19937& randEng);
-} // namespace
 
-int main(int argc, char* argv[])
+
+#include "ui_SimpleView.h"
+#include "SimpleView.h"
+
+#include <vtkDataObjectToTable.h>
+#include <vtkElevationFilter.h>
+#include "vtkGenericOpenGLRenderWindow.h"
+#include <vtkNew.h>
+#include <vtkPolyDataMapper.h>
+#include <vtkQtTableView.h>
+#include <vtkRenderer.h>
+#include <vtkRenderWindow.h>
+#include "vtkSmartPointer.h"
+#include <vtkVectorText.h>
+
+
+
+// Constructor
+SimpleView::SimpleView()
 {
-  QSurfaceFormat::setDefaultFormat(QVTKOpenGLNativeWidget::defaultFormat());
+  this->ui = new Ui_SimpleView;
+  this->ui->setupUi(this);
 
-  QApplication app(argc, argv);
+  // Qt Table View
+  this->TableView = vtkSmartPointer<vtkQtTableView>::New();
 
-  // Main window.
-  QMainWindow mainWindow;
-  mainWindow.resize(1200, 900);
+  // Place the table view in the designer form
+  this->ui->tableFrame->layout()->addWidget(this->TableView->GetWidget());
 
-  // Control area.
-  QDockWidget controlDock;
-  mainWindow.addDockWidget(Qt::LeftDockWidgetArea, &controlDock);
+  // Geometry
+  vtkNew<vtkVectorText> text;
+  text->SetText("VTK and Qt!");
+  vtkNew<vtkElevationFilter> elevation;
+  elevation->SetInputConnection(text->GetOutputPort());
+  elevation->SetLowPoint(0,0,0);
+  elevation->SetHighPoint(10,0,0);
 
-  QLabel controlDockTitle("Control Dock");
-  controlDockTitle.setMargin(20);
-  controlDock.setTitleBarWidget(&controlDockTitle);
+  // Mapper
+  vtkNew<vtkPolyDataMapper> mapper;
+  mapper->SetInputConnection(elevation->GetOutputPort());
 
-  QPointer<QVBoxLayout> dockLayout = new QVBoxLayout();
-  QWidget layoutContainer;
-  layoutContainer.setLayout(dockLayout);
-  controlDock.setWidget(&layoutContainer);
-
-  QPushButton randomizeButton;
-  randomizeButton.setText("Randomize");
-  dockLayout->addWidget(&randomizeButton);
-
-  // Render area.
-  QPointer<QVTKOpenGLNativeWidget> vtkRenderWidget =
-      new QVTKOpenGLNativeWidget();
-  mainWindow.setCentralWidget(vtkRenderWidget);
-
-  // VTK part.
-  vtkNew<vtkGenericOpenGLRenderWindow> window;
-  vtkRenderWidget->setRenderWindow(window.Get());
-
-  vtkNew<vtkSphereSource> sphere;
-  sphere->SetRadius(1.0);
-  sphere->SetThetaResolution(100);
-  sphere->SetPhiResolution(100);
-
-  vtkNew<vtkDataSetMapper> mapper;
-  mapper->SetInputConnection(sphere->GetOutputPort());
-
+  // Actor in scene
   vtkNew<vtkActor> actor;
   actor->SetMapper(mapper);
-  actor->GetProperty()->SetEdgeVisibility(true);
-  actor->GetProperty()->SetRepresentationToSurface();
 
-  vtkNew<vtkRenderer> renderer;
-  renderer->AddActor(actor);
+  // VTK Renderer
+  vtkNew<vtkRenderer> ren;
 
-  window->AddRenderer(renderer);
+  // Add Actor to renderer
+  ren->AddActor(actor);
 
-  // Setup initial status.
-  std::mt19937 randEng(0);
-  ::Randomize(sphere, mapper, window, randEng);
+  // VTK/Qt wedded
+  vtkNew<vtkGenericOpenGLRenderWindow> renderWindow;
+  this->ui->qvtkWidget->SetRenderWindow(renderWindow);
+  this->ui->qvtkWidget->GetRenderWindow()->AddRenderer(ren);
 
-  // connect the buttons
-  QObject::connect(&randomizeButton, &QPushButton::released,
-                   [&]() { ::Randomize(sphere, mapper, window, randEng); });
+  // Just a bit of Qt interest: Culling off the
+  // point data and handing it to a vtkQtTableView
+  vtkNew<vtkDataObjectToTable> toTable;
+  toTable->SetInputConnection(elevation->GetOutputPort());
+  toTable->SetFieldType(vtkDataObjectToTable::POINT_DATA);
 
-  mainWindow.show();
+  // Here we take the end of the VTK pipeline and give it to a Qt View
+  this->TableView->SetRepresentationFromInputConnection(toTable->GetOutputPort());
 
-  return app.exec();
-}
+  // Set up action signals and slots
+  connect(this->ui->actionOpenFile, SIGNAL(triggered()), this, SLOT(slotOpenFile()));
+  connect(this->ui->actionExit, SIGNAL(triggered()), this, SLOT(slotExit()));
 
-namespace {
-void Randomize(vtkSphereSource* sphere, vtkDataSetMapper* mapper,
-               vtkGenericOpenGLRenderWindow* window, std::mt19937& randEng)
+};
+
+SimpleView::~SimpleView()
 {
-  // Generate randomness.
-  double randAmp = 0.2 + ((randEng() % 1000) / 1000.0) * 0.2;
-  double randThetaFreq = 1.0 + (randEng() % 9);
-  double randPhiFreq = 1.0 + (randEng() % 9);
+  // The smart pointers should clean up for up
 
-  // Extract and prepare data.
-  sphere->Update();
-  vtkSmartPointer<vtkPolyData> newSphere;
-  newSphere.TakeReference(sphere->GetOutput()->NewInstance());
-  newSphere->DeepCopy(sphere->GetOutput());
-  vtkNew<vtkDoubleArray> height;
-  height->SetName("Height");
-  height->SetNumberOfComponents(1);
-  height->SetNumberOfTuples(newSphere->GetNumberOfPoints());
-  newSphere->GetPointData()->AddArray(height);
-
-  // Deform the sphere.
-  for (int iP = 0; iP < newSphere->GetNumberOfPoints(); iP++)
-  {
-    double pt[3] = {0.0};
-    newSphere->GetPoint(iP, pt);
-    double theta = std::atan2(pt[1], pt[0]);
-    double phi =
-        std::atan2(pt[2], std::sqrt(std::pow(pt[0], 2) + std::pow(pt[1], 2)));
-    double thisAmp =
-        randAmp * std::cos(randThetaFreq * theta) * std::sin(randPhiFreq * phi);
-    height->SetValue(iP, thisAmp);
-    pt[0] += thisAmp * std::cos(theta) * std::cos(phi);
-    pt[1] += thisAmp * std::sin(theta) * std::cos(phi);
-    pt[2] += thisAmp * std::sin(phi);
-    newSphere->GetPoints()->SetPoint(iP, pt);
-  }
-  newSphere->GetPointData()->SetScalars(height);
-
-  // Reconfigure the pipeline to take the new deformed sphere.
-  mapper->SetInputDataObject(newSphere);
-  mapper->SetScalarModeToUsePointData();
-  mapper->ColorByArrayComponent("Height", 0);
-  window->Render();
 }
-} // namespace
+
+// Action to be taken upon file open
+void SimpleView::slotOpenFile()
+{
+
+}
+
+void SimpleView::slotExit() {
+  qApp->exit();
+}
+
 
 #endif

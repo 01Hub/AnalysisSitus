@@ -45,6 +45,7 @@
 #include <vtkFloatArray.h>
 #include <vtkPlot.h>
 #include <vtkTable.h>
+#include <vtkRenderWindowInteractor.h>
 #include <vtkTextProperty.h>
 
 // Qt includes
@@ -201,7 +202,7 @@ void asiUI_Plot2d::Render(const std::vector<double>&                x,
 
   // Create Qt window. NOTICE that interactor should be already given to
   // the render window at this stage.
-  m_pViewer = new QVTKOpenGLNativeWidget();
+  m_pViewer = new QVTKOpenGLWidget();
   m_contextView->SetRenderWindow( m_pViewer->GetRenderWindow() );
 
   vtkSmartPointer<vtkChartXY> chart = vtkSmartPointer<vtkChartXY>::New();

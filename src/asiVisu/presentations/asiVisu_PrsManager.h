@@ -56,14 +56,17 @@
 #include <vtkRenderer.h>
 #include <vtkRenderWindowInteractor.h>
 #include <vtkSmartPointer.h>
+#include <vtkGenericOpenGLRenderWindow.h>
 #pragma warning(pop)
+
+#include <QVTKOpenGLWidget.h>
 
 // OCCT includes
 #include <NCollection_DataMap.hxx>
 
 class QWidget;
-class asiVisu_QVTKWidget;
-class QVTKOpenGLNativeWidget;
+class QVTKOpenGLWidget;
+class QVTKOpenGLWidget;
 
 //-----------------------------------------------------------------------------
 
@@ -423,7 +426,7 @@ public:
 
 //-----------------------------------------------------------------------------
 
-  asiVisu_EXPORT QVTKOpenGLNativeWidget*
+  asiVisu_EXPORT QVTKOpenGLWidget*
     GetQVTKWidget() const;
 
   asiVisu_EXPORT const vtkSmartPointer<asiVisu_InteractorStylePick>&
@@ -527,13 +530,13 @@ private:
 private:
 
   //! QVTK widget.
-  QVTKOpenGLNativeWidget* m_widget;
+  QVTKOpenGLWidget* m_widget;
 
   //! Active renderer.
   vtkSmartPointer<vtkRenderer> m_renderer;
 
   //! Render Window.
-  vtkSmartPointer<vtkRenderWindow> m_renderWindow;
+  vtkSmartPointer<vtkGenericOpenGLRenderWindow> m_renderWindow;
 
   //! Render Window Interactor.
   vtkSmartPointer<vtkRenderWindowInteractor> m_renderWindowInteractor;

@@ -56,6 +56,7 @@
 #include <vtkRendererCollection.h>
 #include <vtkRenderWindow.h>
 #include <vtkRenderWindowInteractor.h>
+#include <QVTKInteractor.h>
 #include <vtkSimple2DLayoutStrategy.h>
 #include <vtkSmartPointer.h>
 #include <vtkStringArray.h>
@@ -179,7 +180,7 @@ void asiUI_HistoryGraph::Render()
 
   // Create Qt window. NOTICE that interactor should be already given to
   // the render window at this stage
-  m_pWidget = new QVTKOpenGLNativeWidget();
+  m_pWidget = new QVTKOpenGLWidget();
   m_pWidget->setAttribute( Qt::WA_DeleteOnClose );
   m_pWidget->SetRenderWindow( renderWindow.GetPointer() );
 

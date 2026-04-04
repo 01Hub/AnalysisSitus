@@ -35,7 +35,7 @@
 #include <asiUI_Common.h>
 
 // asiVisu includes
-#include <QVTKOpenGLNativeWidget.h>
+#include <QVTKOpenGLWidget.h>
 
 // Qt includes
 #pragma warning(push, 0)

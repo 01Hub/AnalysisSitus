@@ -33,7 +33,7 @@
 
 // asiUI includes
 #include <asiUI.h>
-#include <QVTKOpenGLNativeWidget.h>
+#include <QVTKOpenGLWidget.h>
 
 // asiEngine includes
 #include <asiEngine_Model.h>
@@ -92,7 +92,7 @@ protected:
 
   bool                            m_bLogScale;   //!< Whether log scale is used.
   vtkSmartPointer<vtkContextView> m_contextView; //!< VTK context view.
-  QVTKOpenGLNativeWidget*         m_pViewer;     //!< Viewer widget.
+  QVTKOpenGLWidget*         m_pViewer;     //!< Viewer widget.
   ActAPI_ProgressEntry            m_progress;    //!< Progress notifier.
   ActAPI_PlotterEntry             m_plotter;     //!< Imperative plotter.
 

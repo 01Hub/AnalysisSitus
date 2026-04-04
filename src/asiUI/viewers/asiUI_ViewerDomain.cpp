@@ -55,7 +55,7 @@
 #pragma warning(pop)
 
 // Qt-VTK includes
-#include <QVTKOpenGLNativeWidget.h>
+#include <QVTKOpenGLWidget.h>
 
 // Qt includes
 #pragma warning(push, 0)
@@ -99,7 +99,7 @@ asiUI_ViewerDomain::asiUI_ViewerDomain(const Handle(asiEngine_Model)& model,
     m_prs_mgr->GetCellPicker()->SetTolerance(0.005);
 
   // Widgets and layouts
-  QVTKOpenGLNativeWidget* pViewer     = m_prs_mgr->GetQVTKWidget();
+  QVTKOpenGLWidget* pViewer     = m_prs_mgr->GetQVTKWidget();
   QHBoxLayout*            pBaseLayout = new QHBoxLayout(this);
 
   pBaseLayout->addWidget(pViewer);
@@ -468,7 +468,7 @@ void asiUI_ViewerDomain::onScaleV()
 
 void asiUI_ViewerDomain::onContextMenu(const QPoint& pos)
 {
-  QVTKOpenGLNativeWidget* pViewer   = m_prs_mgr->GetQVTKWidget();
+  QVTKOpenGLWidget* pViewer   = m_prs_mgr->GetQVTKWidget();
   QPoint                  globalPos = pViewer->mapToGlobal(pos);
 
   emit contextMenu(globalPos);

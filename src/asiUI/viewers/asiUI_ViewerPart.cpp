@@ -62,7 +62,7 @@
 
 // Qt-VTK includes
 #pragma warning(push, 0)
-#include <QVTKOpenGLNativeWidget.h>
+#include <QVTKOpenGLWidget.h>
 #pragma warning(pop)
 
 // Qt includes
@@ -404,7 +404,7 @@ asiUI_ViewerPart::asiUI_ViewerPart(const Handle(asiEngine_Model)& model,
   m_prs_mgr->SetSelectionMode(SelectionMode_Face);
 
   // Widgets and layouts
-  QVTKOpenGLNativeWidget* pViewer     = m_prs_mgr->GetQVTKWidget();
+  QVTKOpenGLWidget* pViewer     = m_prs_mgr->GetQVTKWidget();
   QVBoxLayout*            pBaseLayout = new QVBoxLayout(this);
 
   // Create toolbar
@@ -555,9 +555,9 @@ asiUI_ViewerPart::asiUI_ViewerPart(const Handle(asiEngine_Model)& model,
   //
   m_axesWidget->SetCurrentRenderer( m_prs_mgr->GetRenderer() );
   m_axesWidget->SetInteractor( m_prs_mgr->GetRenderWindow()->GetInteractor() );
-  m_axesWidget->SetEnabled(1);
-  m_axesWidget->SetInteractive(0);
-  m_axesWidget->SetViewport(0, 0, 0.25, 0.25);
+  //m_axesWidget->SetEnabled(1);
+  //m_axesWidget->SetInteractive(0);
+  //m_axesWidget->SetViewport(0, 0, 0.25, 0.25);
 
   /* =====================================
    *  Finalize initial state of the scene
@@ -953,7 +953,7 @@ void asiUI_ViewerPart::onBuildHLRDiscrOutline()
 
 void asiUI_ViewerPart::onContextMenu(const QPoint& pos)
 {
-  QVTKOpenGLNativeWidget* pViewer   = m_prs_mgr->GetQVTKWidget();
+  QVTKOpenGLWidget* pViewer   = m_prs_mgr->GetQVTKWidget();
   QPoint                  globalPos = pViewer->mapToGlobal(pos);
 
   emit contextMenu(globalPos);

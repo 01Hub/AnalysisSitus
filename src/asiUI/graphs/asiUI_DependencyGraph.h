@@ -35,7 +35,7 @@
 #include <asiEngine_Model.h>
 
 // asiUI includes
-#include <QVTKOpenGLNativeWidget.h>
+#include <QVTKOpenGLWidget.h>
 
 // VTK includes
 #pragma warning(push, 0)
