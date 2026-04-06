@@ -149,6 +149,12 @@
     <description>Force-accept SA iteration (0 = no restriction)</description>
   </datum>
 
+  <datum id="Stage" format="" label="Stage">
+    <domain type="Integer" min="0" max="1000000" />
+    <ui widget="SpinBox" widgetParams="step=1" />
+    <description>Diagnostic stage (0-based instance index for BLF visualization)</description>
+  </datum>
+
   <datum id="POI_X" format="%5.3x" label="x">
     <dimensions>
       <dimension name="extra" value="mm" />
