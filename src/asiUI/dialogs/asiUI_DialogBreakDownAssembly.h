@@ -141,15 +141,15 @@ private:
 
   /* User's data */
 
+  ActAPI_ProgressEntry m_progress; //!< Progress notifier.
+  ActAPI_PlotterEntry  m_plotter;  //!< Imperative plotter.
+
+  /* User's data */
+
   bool                 m_bExpand;    //!< Expand compounds on/off.
   bool                 m_bUsePrefix; //!< Whether to use the original filename as a prefix.
   QString              m_fileName;   //!< The target filename defined by an user.
   QString              m_outputDir;  //!< The target output directory defined by an user.
-
-  /* Diagnostics */
-
-  ActAPI_ProgressEntry m_progress; //!< Progress notifier.
-  ActAPI_PlotterEntry  m_plotter;  //!< Imperative plotter.
 
   Handle(asiUI_ProgressNotifier) m_localProgress; //!< Local progress notifier.
 };

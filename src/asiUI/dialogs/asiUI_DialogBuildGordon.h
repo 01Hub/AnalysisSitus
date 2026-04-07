@@ -212,9 +212,9 @@ protected:
 
   Handle(asiEngine_Model)  m_model;       //!< Data model instance.
   t_widgets                m_widgets;     //!< UI controls.
+  asiUI_DialogBuildGordon* m_mainDialog;  //!< Main dialog for surface constructing.
   asiUI_ViewerPart*        m_pViewer;     //!< External reference to viewer.
   QVBoxLayout*             m_pMainLayout; //!< Layout of the widget.
-  asiUI_DialogBuildGordon* m_mainDialog;  //!< Main dialog for surface constructing.
   bool                     m_isProfile;   //!< Boolean flag for correct edge ids transportation.
 
 };

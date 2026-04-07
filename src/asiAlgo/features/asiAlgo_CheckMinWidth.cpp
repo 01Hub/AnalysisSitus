@@ -69,6 +69,7 @@ namespace
   //! \param[out] t            parameter along ray (intersection = rayOrigin + t*rayDir).
   //! \param[out] hitPoint     intersection point in 2D.
   //! \return true if intersection exists (t >= 0 and within segment), false otherwise.
+  [[maybe_unused]]
   bool IntersectRaySegment2d(const gp_Pnt2d& rayOrigin,
                              const gp_Vec2d& rayDir,
                              const gp_Pnt2d& segA,

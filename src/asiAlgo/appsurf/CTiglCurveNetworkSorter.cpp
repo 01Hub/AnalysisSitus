@@ -124,10 +124,10 @@ CTiglCurveNetworkSorter::CTiglCurveNetworkSorter(const std::vector<Handle (Geom_
         throw Standard_ProgramError("Invalid col size of parmsIntersGuides matrix.");
     }
 
-    assert(m_parmsIntersGuides.UpperRow() == n_profiles - 1);
-    assert(m_parmsIntersProfiles.UpperRow() == n_profiles - 1);
-    assert(m_parmsIntersGuides.UpperCol() == n_guides - 1);
-    assert(m_parmsIntersProfiles.UpperCol() == n_guides - 1);
+    assert(m_parmsIntersGuides.UpperRow() == (int) n_profiles - 1);
+    assert(m_parmsIntersProfiles.UpperRow() == (int) n_profiles - 1);
+    assert(m_parmsIntersGuides.UpperCol() == (int) n_guides - 1);
+    assert(m_parmsIntersProfiles.UpperCol() == (int) n_guides - 1);
 
     // create helper vectors with indices
     for (size_t i = 0; i < n_profiles; ++i) {

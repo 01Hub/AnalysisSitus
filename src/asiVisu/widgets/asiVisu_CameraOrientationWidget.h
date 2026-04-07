@@ -60,7 +60,7 @@ class asiVisu_EXPORT asiVisu_CameraOrientationWidget
 {
 public:
   static asiVisu_CameraOrientationWidget* New();
-  vtkTypeMacro(asiVisu_CameraOrientationWidget, vtkAbstractWidget);
+  vtkTypeMacro(asiVisu_CameraOrientationWidget, vtkAbstractWidget)
   void PrintSelf(ostream& os, vtkIndent indent) override;
 
   ///@{

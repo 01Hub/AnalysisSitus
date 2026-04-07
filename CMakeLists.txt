@@ -231,6 +231,11 @@ elseif (CMAKE_COMPILER_IS_GNUCXX)
   add_definitions (-Wall -pedantic -Wno-unknown-pragmas)
   set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=gnu++0x")
   add_definitions(-DUSE_GCC)
+
+  # Suppress -Wdeprecated-declarations for GCC: OpenCascade's
+  # NCollection_StlIterator.hxx inherits from std::iterator which
+  # is deprecated in C++17. This mirrors the /wd4996 flag for MSVC above.
+  add_definitions(-Wno-deprecated-declarations)
 else()
   message ("Unknown compiler")
 endif()

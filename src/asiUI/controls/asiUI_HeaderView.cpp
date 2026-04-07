@@ -47,10 +47,10 @@ asiUI_HeaderView::asiUI_HeaderView(Qt::Orientation theHeaderType,
                                      QAbstractItemView* theParent)
 : QHeaderView(theHeaderType, theParent),
   m_bandItemStyle(HeaderItemStyle_Value),
-  m_bHideIfEmpty(true),
-  m_dTextAngle(0.0),
+  m_bSelectSectionWithBands(true),
   m_bWordWrap(false),
-  m_bSelectSectionWithBands(true)
+  m_dTextAngle(0.0),
+  m_bHideIfEmpty(true)
 {
   setStyle( new asiUI_HeaderStyle(NULL) );
   setSectionsClickable(true);
@@ -238,7 +238,6 @@ void asiUI_HeaderView::mousePressEvent(QMouseEvent* theEvent)
       aUpdateSet.insert(aSectionIt);
     }
 
-    asiUI_HeaderIndexList::Iterator anIter = aHeaderSelection.begin();
     foreach( asiUI_HeaderIndex aPrevSelectionIndex, aHeaderSelection )
     {
       for ( int aSectionIt = aPrevSelectionIndex.GetFirstSection(); aSectionIt <= aPrevSelectionIndex.GetLastSection(); ++aSectionIt )

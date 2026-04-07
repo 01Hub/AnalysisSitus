@@ -87,9 +87,7 @@ TopoDS_Vertex Face_AddInternalVertex(TopoDS_Face aFace, TopoDS_Vertex iVertex)
   GeomAPI_ProjectPointOnSurf aProjection(vPnt, aSurf);
   if (!aProjection.IsDone())
     return TopoDS_Vertex();
-  double minDist = aProjection.LowerDistance();
   BRepClass_FaceClassifier pOnFaceClassifier(aFace, vPnt, 1E-4, false);
-  int                      pState = pOnFaceClassifier.State();
   if (aProjection.IsDone())
   {
     if (aProjection.NbPoints() > 0)

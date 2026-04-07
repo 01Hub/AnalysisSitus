@@ -156,7 +156,7 @@ namespace
 
   void printJsonBlocks(const asiUI_JsonBlocks& markers)
   {
-    markers;
+    (void) markers;
 #ifdef DEBUG_IN_INSPECTOR
     TCollection_AsciiString info = TCollection_AsciiString("printJsonBlocks:") +
                                     "[" + (int)markers.size() + "]";
@@ -188,7 +188,7 @@ namespace
 
   void printBlockParents(const asiUI_MapOfListOfInt& blockParents)
   {
-    blockParents;
+    (void) blockParents;
 #ifdef DEBUG_IN_INSPECTOR
     TCollection_AsciiString info = TCollection_AsciiString("printBlockParents: ") +
                                     "[" + (int)blockParents.size() + "]";
@@ -212,7 +212,7 @@ namespace
 
   void printCollapsed(const asiUI_JsonBlocks& collapsedBlocks)
   {
-    collapsedBlocks;
+    (void) collapsedBlocks;
 #ifdef DEBUG_IN_INSPECTOR
     TCollection_AsciiString info = TCollection_AsciiString("printCollapsed: ") +
                                     "[" + (int)collapsedBlocks.size() + "]";
@@ -230,7 +230,7 @@ namespace
 
   void printPositions(const asiUI_MapIntToInt& positions)
    {
-    positions;
+    (void) positions;
 #ifdef DEBUG_IN_INSPECTOR
     TCollection_AsciiString info = TCollection_AsciiString("printPositions: ") +
                                     "[" + (int)positions.size() + "]";
@@ -248,7 +248,7 @@ namespace
 
   void printCouples(const std::list <SymbolCouple>& couples)
   {
-    couples;
+    (void) couples;
 #ifdef DEBUG_IN_INSPECTOR
     TCollection_AsciiString info = TCollection_AsciiString("printCouples: ") +
                                     "[" + (int)couples.size() + "]";
@@ -1084,10 +1084,8 @@ void asiUI_JsonEditor::calculateMarkers(const asiUI_JsonBlocks& collapsedBlocks,
     int blockNumber = block.blockNumber();
     int textLength = blockText.length();
 
-    int filledBlockNumber = -1;
     if (blockParents.find(blockNumber) == blockParents.end())
     {
-      filledBlockNumber = blockNumber;
       blockParents[blockNumber] = listOfParents;
     }
 #ifdef DEBUG_IN_INSPECTOR

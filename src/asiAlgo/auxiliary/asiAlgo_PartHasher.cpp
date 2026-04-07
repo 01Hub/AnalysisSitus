@@ -144,8 +144,7 @@ t_asciiString
   // Find local axes. Notice: inertia axes surprisingly depend on the
   // spatial position of a part: see `azv_clamp.stp` vs `azv_clamp_tilted.stp` as
   // an example.
-  gp_Vec partPrincipalX = volProps.PrincipalProperties().ThirdAxisOfInertia();;
-  gp_Vec partPrincipalY = volProps.PrincipalProperties().SecondAxisOfInertia();
+  gp_Vec partPrincipalX = volProps.PrincipalProperties().ThirdAxisOfInertia();
   gp_Vec partPrincipalZ = volProps.PrincipalProperties().FirstAxisOfInertia();
   //
   gp_Pnt O  = volProps.CentreOfMass();

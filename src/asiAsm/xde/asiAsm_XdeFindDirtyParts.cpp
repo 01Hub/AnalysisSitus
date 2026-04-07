@@ -91,7 +91,6 @@ bool FindDirtyParts::Perform(PartIds& dirtyParts)
     // Get next part.
     const PartId& pid       = parts[i];
     TopoDS_Shape  partShape = m_doc->GetShape(pid);
-    TDF_Label     partLabel = m_doc->GetLabel(pid);
     //
     if ( partShape.IsNull() )
       continue;

@@ -42,7 +42,7 @@ class asiVisu_CameraOrientationRepresentation
 {
 public:
   static asiVisu_CameraOrientationRepresentation* New();
-  vtkTypeMacro(asiVisu_CameraOrientationRepresentation, vtkWidgetRepresentation);
+  vtkTypeMacro(asiVisu_CameraOrientationRepresentation, vtkWidgetRepresentation)
   void PrintSelf(ostream& os, vtkIndent indent) override;
 
   enum class InteractionStateType : int

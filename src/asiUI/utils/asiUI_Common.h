@@ -54,6 +54,7 @@
 //-----------------------------------------------------------------------------
 
 // Invalid resource pixmap.
+[[maybe_unused]]
 static const char* asiUI_PixmapNotFound[] = {
 "16 16 3 1",
 "       c None",
@@ -76,6 +77,7 @@ static const char* asiUI_PixmapNotFound[] = {
 "                ",
 "                "};
 
+[[maybe_unused]]
 static const char* asiUI_BrowsePixmap[] = {
 "16 16 4 1",
 "  c None",

@@ -133,7 +133,7 @@ namespace
       selected.Add(selectedFid);
     }
 
-    if ( !selected.Extent() == 1 )
+    if ( !(selected.Extent() == 1) )
     {
       return TopoDS_Face();
     }
@@ -2695,7 +2695,7 @@ int MOBIUS_POLY_DecimatePolygon(const Handle(asiTcl_Interp)& interp,
     selected.Add(fid);
   }
 
-  if ( !selected.Extent() == 1 )
+  if ( !(selected.Extent() == 1) )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "Please, select exactly one face to proceed with this command.");
     return TCL_ERROR;
@@ -2833,7 +2833,7 @@ int MOBIUS_POLY_DecomposePolygon(const Handle(asiTcl_Interp)& interp,
     selected.Add(fid);
   }
 
-  if ( !selected.Extent() == 1 )
+  if ( !(selected.Extent() == 1) )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "Please, select exactly one face to proceed with this command.");
     return TCL_ERROR;

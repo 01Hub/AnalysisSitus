@@ -784,6 +784,7 @@ namespace
 
   //-----------------------------------------------------------------------------
 
+#ifdef DRAW_DEBUG
   void drawEdges(const std::vector< Handle(edgeInfo) >& edges,
                  const std::string&                     name,
                  ActAPI_PlotterEntry                    plotter,
@@ -879,6 +880,7 @@ namespace
 
     plotter.REDRAW_VECTORS( name.c_str(), coords, vecs, color, tips, rescale );
   }
+#endif
 
   //-----------------------------------------------------------------------------
 
@@ -888,8 +890,8 @@ namespace
 
       Selector_FindIntersections(std::vector< Handle(edgeInfo) >& edges,
                                  ActAPI_PlotterEntry              plotter)
-        : m_targetEdgeInfo ( nullptr ),
-          m_data ( edges ),
+        : m_data ( edges ),
+          m_targetEdgeInfo ( nullptr ),
           m_plotter ( plotter ),
           m_paramTol( Precision::Confusion() )
       {
@@ -2290,7 +2292,7 @@ bool asiAlgo_ComputeOutline::Perform(const gp_Dir&    _dir,
     std::vector< std::set< int > > verticesSets( openPnts.size() );
     std::set< int > processedIndices;
 
-    for ( int vi = 0; vi < openPnts.size(); ++vi )
+    for ( size_t vi = 0; vi < openPnts.size(); ++vi )
     {
       if ( processedIndices.count( vi ) )
       {
@@ -2299,7 +2301,7 @@ bool asiAlgo_ComputeOutline::Perform(const gp_Dir&    _dir,
 
       const gp_Pnt& Pi = openPnts[vi].P;
 
-      for ( int vj = 0; vj < openPnts.size(); ++vj )
+      for ( size_t vj = 0; vj < openPnts.size(); ++vj )
       {
         if ( vi == vj )
         {

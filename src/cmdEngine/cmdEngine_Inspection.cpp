@@ -5066,7 +5066,7 @@ int ENGINE_CheckVertexVexity(const Handle(asiTcl_Interp)& interp,
   interp->GetPlotter().REDRAW_SHAPE  ("convex",  compConvex,     Color_Green,     1., true);
   interp->GetPlotter().REDRAW_LABELS ("angles",  coords, labels, Color_White);
 
-  if ( !isFidPassed && (argc == 4) || isFidPassed && (argc == 6) )
+  if ( (!isFidPassed && (argc == 4)) || (isFidPassed && (argc == 6)) )
   {
     // Set Tcl variables.
     int varIdx = isFidPassed ? 2 : 0;
@@ -5624,7 +5624,7 @@ int ENGINE_GetDominatingPlane(const Handle(asiTcl_Interp)& interp,
   Handle(asiAlgo_AAG) G = partNode->GetAAG();
 
   // Iterate over all faces.
-  int    resFid  = 0;
+  [[maybe_unused]] int resFid = 0;
   double maxArea = 0;
   gp_Dir norm    = gp::DZ();
   //

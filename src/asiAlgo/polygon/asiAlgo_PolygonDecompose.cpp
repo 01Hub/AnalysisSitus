@@ -95,7 +95,6 @@ bool Decompose::operator()(const t_ptr<geom_Polygon>&          pgon,
                            std::vector< t_ptr<geom_Polygon> >& res,
                            const bool                          idle) const
 {
-  int failures = 0;
   TPPLPartition pp;
 
   std::list<TPPLPoly> testpolys, result, expectedResult;

@@ -288,7 +288,7 @@ void asiUI_DialogCommands::setConsole(asiUI_Console* console)
 void asiUI_DialogCommands::doubleClickedTableView(QModelIndex index)
 {
   asiUI_TreeItem* item = (asiUI_TreeItem*)index.internalPointer();
-  QString command = item->data(QModelIndex((index.row(), 0, index.parent()))).toString();
+  QString command = item->data(index.sibling(index.row(), 0)).toString();
   m_console->addCommand(command);
 }
 

@@ -482,8 +482,6 @@ void asiUI_DialogBuildGordon::onApply()
   }
 
   // Read num of discr points.
-  const int numOfDiscrPnts = m_widgets.pNumDiscrPoints->text().toInt();
-
   /* ==========
    *  GORDON
    * ========== */

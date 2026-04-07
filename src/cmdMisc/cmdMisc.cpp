@@ -3866,7 +3866,7 @@ int MISC_ConvertFacePoly(const Handle(asiTcl_Interp)& interp,
     selected.Add(fid);
   }
 
-  if ( !selected.Extent() == 1 )
+  if ( !(selected.Extent() == 1) )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "Please, select exactly one face to proceed with this command.");
     return TCL_ERROR;

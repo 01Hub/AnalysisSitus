@@ -529,11 +529,13 @@ static unsigned int __stdcall CpuFunc (void * /*param*/)
   }
 }
 #else
+[[maybe_unused]]
 static void cpulimitSignalHandler (int)
 {
   std::cout << "Process killed by CPU limit  (" << CPU_LIMIT << " sec)" << std::endl;
   exit(2);
 }
+[[maybe_unused]]
 static void *CpuFunc(void* /*threadarg*/)
 {
   clock_t anElapCurrent;
@@ -553,6 +555,7 @@ static void *CpuFunc(void* /*threadarg*/)
 // Returns time in seconds defined by the argument string,
 // multiplied by factor defined in environment variable
 // CSF_CPULIMIT_FACTOR (if it exists, 1 otherwise)
+[[maybe_unused]]
 static clock_t GetCpuLimit (const Standard_CString theParam)
 {
   clock_t aValue = atoi (theParam);

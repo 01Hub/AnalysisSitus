@@ -204,8 +204,8 @@ bool ConvexNFP::computeEdgeOrdering(const t_ptr<geom_Polygon>& a,
 
   //t_uv SHIFT(-10., -20.);
 
-  const size_t A_refIdx = A->GetMaxUPoleIdx();
-  const size_t B_refIdx = B->GetMinUPoleIdx();
+  (void) A->GetMaxUPoleIdx();
+  (void) B->GetMinUPoleIdx();
 
   //B->ChangeRefPoint() = B->GetPoles()[ B->GetMinUPoleIdx() ] + SHIFT;
 
@@ -228,10 +228,10 @@ bool ConvexNFP::computeEdgeOrdering(const t_ptr<geom_Polygon>& a,
   //B->GetEdgesAsVectors(B_vec);
 
   ///
-  for ( int k = 1; k <= (int) B->GetPoles().size(); ++k )
+  for ( size_t k = 1; k <= B->GetPoles().size(); ++k )
   {
-    int prev = k - 1;
-    int curr = ( k == B->GetPoles().size() ) ? 0 : k;
+    size_t prev = k - 1;
+    size_t curr = ( k == B->GetPoles().size() ) ? 0 : k;
 
     t_uv coord = B->GetPoles()[curr] - B->GetPoles()[prev];
     //
@@ -337,8 +337,6 @@ bool ConvexNFP::computeMinkowski(const t_ptr<geom_Polygon>& a,
   Handle(asiAlgo_BaseCloud<double>)
     Mi_pts = new asiAlgo_BaseCloud<double>;
 #endif
-
-  const double tol = 1000.0;
 
   // Direct summation.
   // TODO: reserve the size of `Mi`.

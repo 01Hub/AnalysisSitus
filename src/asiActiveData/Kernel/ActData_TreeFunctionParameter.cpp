@@ -417,7 +417,7 @@ void ActData_TreeFunctionParameter::setFromDTO(const Handle(ActData_ParameterDTO
 
   // Populate GUID
   Standard_UUID UUID = MyDTO->DriverGUID.ToUUID();
-  if ( UUID.Data1 && UUID.Data2 && UUID.Data3 && UUID.Data4 )
+  if ( UUID.Data1 && UUID.Data2 && UUID.Data3 && UUID.Data4[0] )
     this->SetDriverGUID(MyDTO->DriverGUID);
 }
 

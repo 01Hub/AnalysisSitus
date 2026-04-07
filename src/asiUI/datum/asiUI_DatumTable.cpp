@@ -484,16 +484,12 @@ void asiUI_DatumTable::updateGeometries()
     int aWidth  = verticalHeader()->width();
     int aHeight = horizontalHeader()->height();
 
-    int aDx = 0;
-    int aDy = 0;
     if ( aSizeHint.width() > aWidth )
     {
-      aDx = aSizeHint.width() - aWidth;
       aWidth = aSizeHint.width();
     }
     if ( aSizeHint.height() > aHeight )
     {
-      aDy = aSizeHint.height() - aHeight;
       aHeight = aSizeHint.height();
     }
 
@@ -634,9 +630,6 @@ void asiUI_DatumTable::PasteClipboardData()
   if ( !aSelectionRect.isValid() )
     return;
 
-  QModelIndex aTopLeft  = anArrangedIndexes.first();
-  QModelIndex aBotRight = anArrangedIndexes.last();
-
   // get paste rectangle in accordance
   // with selection made and Excel rules
   QRect aRuledRect = asiUI_DatumClipboardTool::GetPasteRuleRegion(aSelectionRect);
@@ -663,7 +656,7 @@ void asiUI_DatumTable::PasteClipboardData()
   // Let operation to decide whether the tables can be re-sized
   int aCanExpandRows = 0;
   int aCanExpandCols = 0;
-  if ( QTableView* aTableView = qobject_cast<QTableView*>( this ) )
+  if ( qobject_cast<QTableView*>( this ) )
   {
     // only row expansion is allowed
     aCanExpandRows = m_CanExpandOnPaste[Qt::Vertical]   ? aMissingRows : 0;
