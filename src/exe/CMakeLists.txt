@@ -224,76 +224,38 @@ vtk_module_autoinit(TARGETS ${PROJECT_NAME} MODULES ${VTK_LIBRARIES})
 #------------------------------------------------------------------------------
 
 if (WIN32)
-  install (TARGETS asiExe CONFIGURATIONS Release        RUNTIME DESTINATION bin  LIBRARY DESTINATION bin  COMPONENT Runtime)
-  install (TARGETS asiExe CONFIGURATIONS RelWithDebInfo RUNTIME DESTINATION bini LIBRARY DESTINATION bini COMPONENT Runtime)
-  install (TARGETS asiExe CONFIGURATIONS Debug          RUNTIME DESTINATION bind LIBRARY DESTINATION bind COMPONENT Runtime)
+  install(TARGETS ${PROJECT_NAME}
+          RUNTIME DESTINATION "bin$<$<CONFIG:Debug>:d>$<$<CONFIG:RelWithDebInfo>:i>"
+          LIBRARY DESTINATION "bin$<$<CONFIG:Debug>:d>$<$<CONFIG:RelWithDebInfo>:i>"
+          COMPONENT Runtime)
 else()
-  install (FILES ${CMAKE_BINARY_DIR}/${OS_WITH_BIT}/${COMPILER}/bin/asiExe DESTINATION bin
-           CONFIGURATIONS Release
-           PERMISSIONS OWNER_EXECUTE OWNER_WRITE OWNER_READ
-                       GROUP_EXECUTE GROUP_READ
-                       WORLD_EXECUTE WORLD_READ)
-
-  install (FILES ${CMAKE_BINARY_DIR}/${OS_WITH_BIT}/${COMPILER}/bind/asiExe DESTINATION bind
-           CONFIGURATIONS Debug
-           PERMISSIONS OWNER_EXECUTE OWNER_WRITE OWNER_READ
-                       GROUP_EXECUTE GROUP_READ
-                       WORLD_EXECUTE WORLD_READ)
-
-  install (FILES ${CMAKE_BINARY_DIR}/${OS_WITH_BIT}/${COMPILER}/bini/asiExe DESTINATION bini
-           CONFIGURATIONS RelWithDebInfo
-           PERMISSIONS OWNER_EXECUTE OWNER_WRITE OWNER_READ
-                       GROUP_EXECUTE GROUP_READ
-                       WORLD_EXECUTE WORLD_READ)
-
-  install (FILES ${CMAKE_SOURCE_DIR}/asiExe.sh DESTINATION bin
-           CONFIGURATIONS Release
-           PERMISSIONS OWNER_EXECUTE OWNER_WRITE OWNER_READ
-                       GROUP_EXECUTE GROUP_READ
-                       WORLD_EXECUTE WORLD_READ)
-
-  install (FILES ${CMAKE_SOURCE_DIR}/asiExe.sh DESTINATION bini
-          CONFIGURATIONS RelWithDebInfo
+  install(FILES "${CMAKE_BINARY_DIR}/${OS_WITH_BIT}/${COMPILER}/bin$<$<CONFIG:Debug>:d>$<$<CONFIG:RelWithDebInfo>:i>/asiExe"
+          DESTINATION "bin$<$<CONFIG:Debug>:d>$<$<CONFIG:RelWithDebInfo>:i>"
           PERMISSIONS OWNER_EXECUTE OWNER_WRITE OWNER_READ
-          GROUP_EXECUTE GROUP_READ
-          WORLD_EXECUTE WORLD_READ)
+                      GROUP_EXECUTE GROUP_READ
+                      WORLD_EXECUTE WORLD_READ)
 
-  install (FILES ${CMAKE_SOURCE_DIR}/asiExe.sh DESTINATION bind
-          CONFIGURATIONS Debug
-          PERMISSIONS OWNER_EXECUTE OWNER_WRITE OWNER_READ
-          GROUP_EXECUTE GROUP_READ
-          WORLD_EXECUTE WORLD_READ)
+  install(FILES "${CMAKE_SOURCE_DIR}/asiExe.sh"
+          DESTINATION "bin$<$<CONFIG:Debug>:d>$<$<CONFIG:RelWithDebInfo>:i>"
+          PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE
+                      GROUP_READ GROUP_EXECUTE
+                      WORLD_READ WORLD_EXECUTE)
 
-  install (FILES ${CMAKE_SOURCE_DIR}/asiExeOffscreen.sh DESTINATION bin
-           CONFIGURATIONS Release
-           PERMISSIONS OWNER_EXECUTE OWNER_WRITE OWNER_READ
-                       GROUP_EXECUTE GROUP_READ
-                       WORLD_EXECUTE WORLD_READ)
-
-  install (FILES ${CMAKE_SOURCE_DIR}/asiExeOffscreen.sh DESTINATION bini
-          CONFIGURATIONS RelWithDebInfo
-          PERMISSIONS OWNER_EXECUTE OWNER_WRITE OWNER_READ
-          GROUP_EXECUTE GROUP_READ
-          WORLD_EXECUTE WORLD_READ)
-
-  install (FILES ${CMAKE_SOURCE_DIR}/asiExeOffscreen.sh DESTINATION bind
-          CONFIGURATIONS Debug
-          PERMISSIONS OWNER_EXECUTE OWNER_WRITE OWNER_READ
-          GROUP_EXECUTE GROUP_READ
-          WORLD_EXECUTE WORLD_READ)
+  install(FILES "${CMAKE_SOURCE_DIR}/asiExeOffscreen.sh"
+          DESTINATION "bin$<$<CONFIG:Debug>:d>$<$<CONFIG:RelWithDebInfo>:i>"
+          PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE
+                      GROUP_READ GROUP_EXECUTE
+                      WORLD_READ WORLD_EXECUTE)
 endif()
 
-install (FILES resources/asitus/icon.ico CONFIGURATIONS Release DESTINATION bin)
-install (FILES resources/asitus/icon64.ico CONFIGURATIONS Release DESTINATION bin)
-install (FILES resources/asiExeDictionary.xml CONFIGURATIONS Release DESTINATION bin/resources)
+install(FILES "resources/asitus/icon.ico"
+        DESTINATION "bin$<$<CONFIG:Debug>:d>$<$<CONFIG:RelWithDebInfo>:i>")
 
-install (FILES resources/asitus/icon.ico CONFIGURATIONS RelWithDebInfo DESTINATION bini)
-install (FILES resources/asitus/icon64.ico CONFIGURATIONS RelWithDebInfo DESTINATION bini)
-install (FILES resources/asiExeDictionary.xml CONFIGURATIONS RelWithDebInfo DESTINATION bini/resources)
+install(FILES "resources/asitus/icon64.ico"
+        DESTINATION "bin$<$<CONFIG:Debug>:d>$<$<CONFIG:RelWithDebInfo>:i>")
 
-install (FILES resources/asitus/icon.ico CONFIGURATIONS Debug DESTINATION bind)
-install (FILES resources/asitus/icon64.ico CONFIGURATIONS Debug DESTINATION bind)
-install (FILES resources/asiExeDictionary.xml CONFIGURATIONS Debug DESTINATION bind/resources)
+install(FILES "resources/asiExeDictionary.xml"
+        DESTINATION "bin$<$<CONFIG:Debug>:d>$<$<CONFIG:RelWithDebInfo>:i>/resources")
 
 # Linux desktop integration: .desktop file and icon for taskbar/launcher.
 # Configure the Exec path to point to the actual install location.
