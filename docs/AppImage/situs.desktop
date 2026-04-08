@@ -1,11 +1,12 @@
 [Desktop Entry]
 Version=1.1
 Type=Application
-Name=AnalysisSitus
+Name=Analysis Situs
 Comment=open-source application for CAD feature recognition and more
-Exec=asiExe.sh
-Icon=logobird
+Exec=asiExe
+Icon=analysissitus
 Terminal=false
 Categories=Graphics;3DGraphics;
+StartupWMClass=asiExe
 
-Name[ru_RU]=AnalysisSitus.desktop
+Name[ru_RU]=Analysis Situs

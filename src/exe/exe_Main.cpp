@@ -322,11 +322,19 @@ int main(int argc, char** argv)
     // Prepare application.
     QApplication app(argc, argv);
     //
-#ifdef _DEBUG
-    QApplication::setWindowIcon( QIcon(":icons/asitus/asitus-debug_icon_16x16.png") );
-#else
-    QApplication::setWindowIcon( QIcon(":icons/asitus/asitus_icon_16x16.png") );
+#ifndef _WIN32
+    app.setDesktopFileName("analysissitus");
 #endif
+    //
+    {
+      QIcon appIcon;
+      appIcon.addFile(":icons/asitus/asitus_icon_256x256.png", QSize(256, 256));
+      appIcon.addFile(":icons/asitus/asitus_icon_16x16.png",   QSize(16, 16));
+#ifdef _DEBUG
+      appIcon.addFile(":icons/asitus/asitus-debug_icon_16x16.png", QSize(16, 16));
+#endif
+      QApplication::setWindowIcon(appIcon);
+    }
 
     // Splash screen.
     QSplashScreen* pSplash = nullptr;
@@ -476,7 +484,7 @@ int main(int argc, char** argv)
     std::cout << "Looking for plugins at "
               << pluginDirStr.ToCString() << "..." << std::endl;
     //
-    QStringList cmdLibs = pluginDir.entryList(QStringList() << "*.dll", QDir::Files);
+    QStringList cmdLibs = pluginDir.entryList(QStringList() << "*.dll" << "*.so", QDir::Files);
     //
     foreach ( QString cmdLib, cmdLibs )
     {

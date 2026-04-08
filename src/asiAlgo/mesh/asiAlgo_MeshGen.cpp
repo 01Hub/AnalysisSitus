@@ -81,6 +81,8 @@ double asiAlgo_MeshGen::AutoSelectLinearDeflection(const TopoDS_Shape& shape)
   //
   if ( linDefl < asiAlgo_LINDEFL_MIN )
     linDefl = asiAlgo_LINDEFL_MIN;
+  else if ( linDefl > asiAlgo_LINDEFL_MAX )
+    linDefl = asiAlgo_LINDEFL_MAX;
 
   return linDefl;
 }
@@ -99,6 +101,14 @@ bool asiAlgo_MeshGen::DoNative(const TopoDS_Shape& shape,
                                const double        angularDeflection_deg,
                                asiAlgo_MeshInfo&   info)
 {
+  // Refuse to mesh shapes with degenerate bounding boxes that would
+  // crash OCCT's mesher (e.g., coordinates near 1e+100).
+  if ( linearDeflection >= asiAlgo_LINDEFL_MAX )
+  {
+    std::cout << "B-Rep mesh skipped: deflection too large (" << linearDeflection << ")" << std::endl;
+    return false;
+  }
+
   // Clean up polygonal data.
   BRepTools::Clean(shape);
 

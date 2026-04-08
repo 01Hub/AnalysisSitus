@@ -167,11 +167,11 @@ class asiAlgo_ComputeOutline : public ActAPI_IAlgorithm
 
   protected:
 
-    Handle(asiAlgo_AAG)       m_aag;
-    double                    m_linearTolerance;
     Mode                      m_mode;
+    Handle(asiAlgo_AAG)       m_aag;
     asiAlgo_Feature           m_domain;          //!< Universum.
     asiAlgo_Feature           m_facesToExclude;  //!< Faces ids to exclude their projections from the outline.
+    double                    m_linearTolerance;
     Handle(BRepTools_History) m_history;
     bool                      m_includeDanglingEdges;
     bool                      m_fillGaps;

@@ -323,3 +323,19 @@ install (FILES resources/asiExeDictionary.xml CONFIGURATIONS RelWithDebInfo DEST
 install (FILES resources/asitus/icon.ico CONFIGURATIONS Debug DESTINATION bind)
 install (FILES resources/asitus/icon64.ico CONFIGURATIONS Debug DESTINATION bind)
 install (FILES resources/asiExeDictionary.xml CONFIGURATIONS Debug DESTINATION bind/resources)
+
+# Linux desktop integration: .desktop file and icon for taskbar/launcher.
+# Configure the Exec path to point to the actual install location.
+if (NOT WIN32)
+  set (ASITUS_DESKTOP_EXEC "${INSTALL_DIR}/bin/asiExe.sh")
+  configure_file (${CMAKE_SOURCE_DIR}/docs/AppImage/situs.desktop.in
+                  ${CMAKE_BINARY_DIR}/analysissitus.desktop
+                  @ONLY)
+
+  install (FILES ${CMAKE_BINARY_DIR}/analysissitus.desktop
+           DESTINATION share/applications)
+
+  install (FILES resources/asitus/asitus_icon_256x256.png
+           RENAME analysissitus.png
+           DESTINATION share/icons/hicolor/256x256/apps)
+endif()

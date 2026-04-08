@@ -35,6 +35,7 @@
 #include <unordered_map>
 
 #define asiAlgo_LINDEFL_MIN 1.0e-6
+#define asiAlgo_LINDEFL_MAX 1000.0
 #define asiAlgo_ANGDEFL_MIN 0.1
 
 #define FQ_Name_VeryRough "very-rough"

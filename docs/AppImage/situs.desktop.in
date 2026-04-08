@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Analysis Situs
+Comment=open-source application for CAD feature recognition and more
+Exec=@ASITUS_DESKTOP_EXEC@
+Icon=analysissitus
+Terminal=false
+Categories=Graphics;3DGraphics;
+StartupWMClass=asiExe
