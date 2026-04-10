@@ -12,6 +12,8 @@
     <file>asitus/asitus-debug_icon_256x256.png</file>
     <file>asitus/icon.ico</file>
     <file>asitus/icon-debug.ico</file>
+    <file>asitus/asitus_large_icon.svg</file>
+    <file>asitus/asitus_large_icon_debug.svg</file>
     <file>asitus/asitus_clear_icon_16x16.png</file>
     <file>asitus/asitus_undo_icon_16x16.png</file>
     <file>asitus/asitus_redo_icon_16x16.png</file>

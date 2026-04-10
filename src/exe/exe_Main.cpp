@@ -333,12 +333,11 @@ int main(int argc, char** argv)
     QApplication::setWindowIcon( QIcon(":icons/asitus/icon.ico") );
 #endif
 #else
-    {
-      QIcon appIcon;
-      appIcon.addFile(":icons/asitus/asitus_icon_256x256.png", QSize(256, 256));
-      appIcon.addFile(":icons/asitus/asitus_icon_16x16.png",   QSize(16, 16));
-      QApplication::setWindowIcon(appIcon);
-    }
+#ifndef NDEBUG
+    QApplication::setWindowIcon( QIcon(":icons/asitus/asitus_large_icon_debug.svg") );
+#else
+    QApplication::setWindowIcon( QIcon(":icons/asitus/asitus_large_icon.svg") );
+#endif
 #endif
 
     // Splash screen.

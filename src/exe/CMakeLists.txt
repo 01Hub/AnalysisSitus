@@ -337,7 +337,19 @@ if (NOT WIN32)
   install (FILES ${CMAKE_BINARY_DIR}/analysissitus.desktop
            DESTINATION share/applications)
 
-  install (FILES resources/asitus/asitus_icon_256x256.png
-           RENAME analysissitus.png
-           DESTINATION share/icons/hicolor/256x256/apps)
+  if (CMAKE_BUILD_TYPE STREQUAL "Debug")
+    install (FILES resources/asitus/asitus_large_icon_debug.svg
+             RENAME analysissitus.svg
+             DESTINATION share/icons/hicolor/scalable/apps)
+    install (FILES resources/asitus/asitus-debug_icon_256x256.png
+             RENAME analysissitus.png
+             DESTINATION share/icons/hicolor/256x256/apps)
+  else()
+    install (FILES resources/asitus/asitus_large_icon.svg
+             RENAME analysissitus.svg
+             DESTINATION share/icons/hicolor/scalable/apps)
+    install (FILES resources/asitus/asitus_icon_256x256.png
+             RENAME analysissitus.png
+             DESTINATION share/icons/hicolor/256x256/apps)
+  endif()
 endif()
