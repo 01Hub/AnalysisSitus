@@ -326,15 +326,20 @@ int main(int argc, char** argv)
     app.setDesktopFileName("analysissitus");
 #endif
     //
+#ifdef _WIN32
+#ifdef _DEBUG
+    QApplication::setWindowIcon( QIcon(":icons/asitus/icon-debug.ico") );
+#else
+    QApplication::setWindowIcon( QIcon(":icons/asitus/icon.ico") );
+#endif
+#else
     {
       QIcon appIcon;
       appIcon.addFile(":icons/asitus/asitus_icon_256x256.png", QSize(256, 256));
       appIcon.addFile(":icons/asitus/asitus_icon_16x16.png",   QSize(16, 16));
-#ifdef _DEBUG
-      appIcon.addFile(":icons/asitus/asitus-debug_icon_16x16.png", QSize(16, 16));
-#endif
       QApplication::setWindowIcon(appIcon);
     }
+#endif
 
     // Splash screen.
     QSplashScreen* pSplash = nullptr;

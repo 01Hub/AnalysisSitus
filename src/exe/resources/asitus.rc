@@ -1,0 +1,2 @@
+// Windows application icon embedded in the executable.
+IDI_ICON1 ICON "asitus/icon.ico"

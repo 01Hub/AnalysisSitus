@@ -184,7 +184,12 @@ source_group ("Generated" FILES "${RCC_FILE}")
 # Create executable
 #------------------------------------------------------------------------------
 
-add_executable(asiExe ${ui_moc_files} ${src_files} ${RCC_FILE} resources/asiExeDictionary.xml)
+if (WIN32)
+  set (ASITUS_RC_FILE ${CMAKE_CURRENT_SOURCE_DIR}/resources/asitus.rc)
+  add_executable(asiExe ${ui_moc_files} ${src_files} ${RCC_FILE} resources/asiExeDictionary.xml ${ASITUS_RC_FILE})
+else()
+  add_executable(asiExe ${ui_moc_files} ${src_files} ${RCC_FILE} resources/asiExeDictionary.xml)
+endif()
 
 set (USE_CONSOLE OFF CACHE BOOL "Using of debug console")
 if (WIN32 AND MSVC)
@@ -313,15 +318,12 @@ else()
 endif()
 
 install (FILES resources/asitus/icon.ico CONFIGURATIONS Release DESTINATION bin)
-install (FILES resources/asitus/icon64.ico CONFIGURATIONS Release DESTINATION bin)
 install (FILES resources/asiExeDictionary.xml CONFIGURATIONS Release DESTINATION bin/resources)
 
 install (FILES resources/asitus/icon.ico CONFIGURATIONS RelWithDebInfo DESTINATION bini)
-install (FILES resources/asitus/icon64.ico CONFIGURATIONS RelWithDebInfo DESTINATION bini)
 install (FILES resources/asiExeDictionary.xml CONFIGURATIONS RelWithDebInfo DESTINATION bini/resources)
 
-install (FILES resources/asitus/icon.ico CONFIGURATIONS Debug DESTINATION bind)
-install (FILES resources/asitus/icon64.ico CONFIGURATIONS Debug DESTINATION bind)
+install (FILES resources/asitus/icon-debug.ico RENAME icon.ico CONFIGURATIONS Debug DESTINATION bind)
 install (FILES resources/asiExeDictionary.xml CONFIGURATIONS Debug DESTINATION bind/resources)
 
 # Linux desktop integration: .desktop file and icon for taskbar/launcher.

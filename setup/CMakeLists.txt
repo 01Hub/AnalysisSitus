@@ -8,7 +8,6 @@ endif()
 configure_file(config.iss.in ${setup_BINARY_DIR}/config.iss @ONLY)
 configure_file(setup.iss ${setup_BINARY_DIR}/setup.iss COPYONLY)
 configure_file(${CMAKE_SOURCE_DIR}/src/exe/resources/asitus/icon.ico ${setup_BINARY_DIR}/imgs/icon.ico COPYONLY)
-configure_file(${CMAKE_SOURCE_DIR}/src/exe/resources/asitus/icon64.ico ${setup_BINARY_DIR}/imgs/icon64.ico COPYONLY)
 configure_file(imgs/setup_image.bmp ${setup_BINARY_DIR}/imgs/setup_image.bmp COPYONLY)
 configure_file(imgs/setup_image_small.bmp ${setup_BINARY_DIR}/imgs/setup_image_small.bmp COPYONLY)
 

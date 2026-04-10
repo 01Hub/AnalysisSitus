@@ -2,7 +2,7 @@
 #define MyAppInstName "asitus_@VERSION_YEAR@.@VERSION_NUM@
 #define MyAppExeName "asiExe.exe"
 #define MyAppIcoName "icon.ico"
-#define MyAppDesktopIcoName "icon64.ico"
+#define MyAppDesktopIcoName "icon.ico"
 #define BIN_INPUT "@SETUP_BIN_INPUT@"
 #define DOC_INPUT "@SETUP_DOC_INPUT@"
 #define SETUP_OUTPUT "@SETUP_OUTPUT@"
