@@ -991,7 +991,7 @@ bool
   {
     straightIso = Handle(Geom_Line)::DownCast(umidiso);
 
-    const gp_Dir& refDir = straightIso->Lin().Direction();
+    gp_Dir refDir = straightIso->Lin().Direction();
 
     // Add more isolines in this parametric direction.
     const double uStep = (U2 - U1) / MAGIC;
@@ -1031,7 +1031,7 @@ bool
       Handle(Geom_Line)
         probeIsoLine = Handle(Geom_Line)::DownCast(probeIsoConverted);
 
-      const gp_Dir& nextDir = probeIsoLine->Lin().Direction();
+      gp_Dir nextDir = probeIsoLine->Lin().Direction();
 
       if ( !nextDir.IsParallel(refDir, 1.*M_PI/180.) )
         return false;
@@ -1046,7 +1046,7 @@ bool
   {
     straightIso = Handle(Geom_Line)::DownCast(vmidiso);
 
-    const gp_Dir& refDir = straightIso->Lin().Direction();
+    gp_Dir refDir = straightIso->Lin().Direction();
 
     // Add more isolines in this parametric direction.
     const double vStep = (V2 - V1) / MAGIC;
@@ -1086,7 +1086,7 @@ bool
       Handle(Geom_Line)
         probeIsoLine = Handle(Geom_Line)::DownCast(probeIsoConverted);
 
-      const gp_Dir& nextDir = probeIsoLine->Lin().Direction();
+      gp_Dir nextDir = probeIsoLine->Lin().Direction();
 
       if ( !nextDir.IsParallel(refDir, 1.*M_PI/180.) )
         return false;
