@@ -303,6 +303,16 @@ void asiUI_ViewerDomain::onDomainPicked()
       TITLE += ")";
     }
 
+    if ( BRep_Tool::IsClosed(itEdges->second, m_selectedFaceCache) )
+    {
+      TITLE += "\nSeam: yes";
+    }
+
+    if ( BRep_Tool::Degenerated(itEdges->second) )
+    {
+      TITLE += "\nDegenerated: yes";
+    }
+
     TITLE += "\nLocation: ";
     TITLE += asiAlgo_Utils::LocationToString(itEdges->second.Location());
     TITLE += "\n";
