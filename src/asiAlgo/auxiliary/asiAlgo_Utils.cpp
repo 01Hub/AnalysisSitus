@@ -1827,25 +1827,56 @@ std::string asiAlgo_Utils::CurveName(const Handle(Geom_Curve)& curve)
 
 //-----------------------------------------------------------------------------
 
+std::string asiAlgo_Utils::SurfaceName(const Handle(Standard_Type)& surfType)
+{
+  if ( surfType.IsNull() )
+    return "unknown";
+  //
+  if ( surfType == STANDARD_TYPE(Geom_Plane) )
+    return "plane";
+  //
+  if ( surfType == STANDARD_TYPE(Geom_CylindricalSurface) )
+    return "cylinder";
+  //
+  if ( surfType == STANDARD_TYPE(Geom_BezierSurface) )
+    return "bezier";
+  //
+  if ( surfType == STANDARD_TYPE(Geom_BSplineSurface) )
+    return "b-surface";
+  //
+  if ( surfType == STANDARD_TYPE(Geom_ConicalSurface) )
+    return "cone";
+  //
+  if ( surfType == STANDARD_TYPE(Geom_OffsetSurface) )
+    return "offset";
+  //
+  if ( surfType == STANDARD_TYPE(Geom_RectangularTrimmedSurface) )
+    return "rect trimmed";
+  //
+  if ( surfType == STANDARD_TYPE(Geom_SphericalSurface) )
+    return "sphere";
+  //
+  if ( surfType == STANDARD_TYPE(Geom_SurfaceOfLinearExtrusion) )
+    return "extrusion";
+  //
+  if ( surfType == STANDARD_TYPE(Geom_SurfaceOfRevolution) )
+    return "revolution";
+  //
+  if ( surfType == STANDARD_TYPE(Geom_SweptSurface) )
+    return "sweep";
+  //
+  if ( surfType == STANDARD_TYPE(Geom_ToroidalSurface) )
+    return "torus";
+
+  return "unknown";
+}
+
+//-----------------------------------------------------------------------------
+
 std::string asiAlgo_Utils::SurfaceName(const Handle(Geom_Surface)& surf)
 {
   if ( surf.IsNull() )
     return "unknown";
-  //
-  if ( surf->IsInstance( STANDARD_TYPE(Geom_Plane) ) )
-    return "plane";
-  //
-  if ( surf->IsInstance( STANDARD_TYPE(Geom_CylindricalSurface) ) )
-    return "cylinder";
-  //
-  if ( surf->IsInstance( STANDARD_TYPE(Geom_BezierSurface) ) )
-    return "bezier";
-  //
-  if ( surf->IsInstance( STANDARD_TYPE(Geom_BSplineSurface) ) )
-    return "b-surface";
-  //
-  if ( surf->IsInstance( STANDARD_TYPE(Geom_ConicalSurface) ) )
-    return "cone";
   //
   if ( surf->IsInstance( STANDARD_TYPE(Geom_OffsetSurface) ) )
   {
@@ -1859,22 +1890,7 @@ std::string asiAlgo_Utils::SurfaceName(const Handle(Geom_Surface)& surf)
     return std::string("rect trimmed on ") + SurfaceName( ts->BasisSurface() );
   }
   //
-  if ( surf->IsInstance( STANDARD_TYPE(Geom_SphericalSurface) ) )
-    return "sphere";
-  //
-  if ( surf->IsInstance( STANDARD_TYPE(Geom_SurfaceOfLinearExtrusion) ) )
-    return "extrusion";
-  //
-  if ( surf->IsInstance( STANDARD_TYPE(Geom_SurfaceOfRevolution) ) )
-    return "revolution";
-  //
-  if ( surf->IsInstance( STANDARD_TYPE(Geom_SweptSurface) ) )
-    return "sweep";
-  //
-  if ( surf->IsInstance( STANDARD_TYPE(Geom_ToroidalSurface) ) )
-    return "torus";
-
-  return "unknown";
+  return SurfaceName( surf->DynamicType() );
 }
 
 //-----------------------------------------------------------------------------

@@ -881,8 +881,14 @@ namespace asiAlgo_Utils
   asiAlgo_EXPORT std::string
     CurveName(const Handle(Geom_Curve)& curve);
 
+  //! Returns human-readable surface name for the given surface type.
+  //! \param[in] surfType surface type to inspect.
+  //! \return surface name.
+  asiAlgo_EXPORT std::string
+    SurfaceName(const Handle(Standard_Type)& surfType);
+
   //! Returns human-readable surface name.
-  //! \param surf [in] surface to inspect.
+  //! \param[in] surf surface to inspect.
   //! \return surface name.
   asiAlgo_EXPORT std::string
     SurfaceName(const Handle(Geom_Surface)& surf);
