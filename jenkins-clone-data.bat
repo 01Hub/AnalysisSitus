@@ -27,7 +27,7 @@ set ATTEMPTS=0
 :clone_retry
 set /a ATTEMPTS+=1
 echo "*** Clone attempt %ATTEMPTS%..."
-git clone --depth=1 --single-branch git@gitlab.com:ssv/analysissitus_data.git ./confidential-data
+git clone --depth=1 --single-branch https://gitlab.com/ssv/analysissitus_data.git ./confidential-data
 if %ERRORLEVEL% EQU 0 goto clone_ok
 if %ATTEMPTS% LSS 3 (
     echo "*** Clone attempt %ATTEMPTS% failed, cleaning up and retrying..."
