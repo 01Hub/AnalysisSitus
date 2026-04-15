@@ -9,38 +9,30 @@ REM ===========================================================================
 call "%~dp0"jenkins-custom.bat
 
 REM ===========================================================================
-REM Clone repo with data
+REM Source test data from a locally maintained working copy of the
+REM analysissitus_data repo instead of cloning it over the network.
 REM
-REM Notes:
-REM   - shallow + single-branch: history is not needed by tests, and full
-REM     clones are prone to TCP resets on this link.
-REM   - retry loop: one reset should not fail the whole build.
-REM   - errors propagate: previously an empty data dir silently ran all tests
-REM     to failure; now the build aborts fast if data is unavailable.
+REM The layout expected at %ASI_DATA_LOCAL% is the same as a fresh clone
+REM of git@gitlab.com:ssv/analysissitus_data.git, i.e. it must contain a
+REM top-level "data" directory.
+REM
+REM Keeping the local copy up to date is a manual responsibility of the
+REM machine owner. This script does not pull or fetch.
 REM ===========================================================================
 
-if exist confidential-data rmdir /s /q confidential-data
+if "%ASI_DATA_LOCAL%"=="" set ASI_DATA_LOCAL=D:\Work\AnalysisSitusData
+
+if not exist "%ASI_DATA_LOCAL%\data" (
+    echo "*** ERROR: expected test data directory not found: %ASI_DATA_LOCAL%\data"
+    echo "*** Set ASI_DATA_LOCAL to the local analysissitus_data checkout."
+    exit /b 1
+)
+
 if exist data\private rmdir /s /q data\private
 mkdir data\private
 
-set ATTEMPTS=0
-:clone_retry
-set /a ATTEMPTS+=1
-echo "*** Clone attempt %ATTEMPTS%..."
-git clone --depth=1 --single-branch https://gitlab.com/ssv/analysissitus_data.git ./confidential-data
-if %ERRORLEVEL% EQU 0 goto clone_ok
-if %ATTEMPTS% LSS 3 (
-    echo "*** Clone attempt %ATTEMPTS% failed, cleaning up and retrying..."
-    if exist confidential-data rmdir /s /q confidential-data
-    ping -n 11 127.0.0.1 >nul
-    goto clone_retry
-)
-echo "*** ERROR: failed to clone data repo after %ATTEMPTS% attempts"
-exit /b 1
-
-:clone_ok
-xcopy /s /e /i /q confidential-data\data data\private
+xcopy /s /e /i /q "%ASI_DATA_LOCAL%\data" data\private
 if %ERRORLEVEL% NEQ 0 (
-    echo "*** ERROR: xcopy failed to copy data into data\private"
+    echo "*** ERROR: xcopy failed to copy %ASI_DATA_LOCAL%\data into data\private"
     exit /b 1
 )
