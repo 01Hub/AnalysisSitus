@@ -27,6 +27,11 @@ FROM ubuntu:20.04
 
 ENV DEBIAN_FRONTEND=noninteractive
 
+# Route apt through a Russian mirror and retry flaky downloads. The default
+# archive.ubuntu.com endpoint is unreliable from this CI host's network.
+RUN sed -i 's|http://archive.ubuntu.com/ubuntu|http://mirror.yandex.ru/ubuntu|g; s|http://security.ubuntu.com/ubuntu|http://mirror.yandex.ru/ubuntu|g' /etc/apt/sources.list \
+    && echo 'Acquire::Retries "5";' > /etc/apt/apt.conf.d/80-retries
+
 RUN apt-get update
 RUN apt-get -y install build-essential git cmake wget
 
