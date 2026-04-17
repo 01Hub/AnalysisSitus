@@ -187,7 +187,7 @@
 </table>
 
 <p>
-  SMRU now reports the material name declared in the input STEP file as a per-part <span class="code-inline">"originalMaterial"</span> property in the JSON response. The value is read from the standard STEP material property pattern. The field is omitted when no material is attached.
+  SMRU now reports the material name declared in the input STEP file as a per-part <span class="code-inline">originalMaterial</span> property in the JSON response. The value is read from the standard STEP material property pattern. The field is omitted when no material is attached.
 </p>
 
 <pre class="code">"parts": [
@@ -199,6 +199,12 @@
     "bodies": [ ... ]
   }
 ]</pre>
+
+<p>
+  It appears that the decision on the part's material is sometimes taken in the originating CAD system. This choice can then be carried along the STEP file down to the manufacturing stage. Until now, SMRU silently discarded this information. Across our sheet-metal test databade, roughly 20% of the test cases declare a material that SMRU was ignoring. By exposing the new <span class="code-inline">originalMaterial</span> property, a client application can now propagate the originally selected material specification directly into the downstream logic, e.g., by pre-filling the material selection in a MaaS platform's UI.
+</p>
+
+<div align="center"><a href="../../imgs/versions/v2026.1/1391.png"><img src="../../imgs/versions/v2026.1/1391.png" width="80%"/></a></div>
 
 <h2 id="toc-details-smru-milling">Sheet metal parts with machined edges</h2>
 
