@@ -68,6 +68,12 @@
     <description>Indicates whether to unite this part in clusters.</description>
   </datum>
 
+  <datum id="Part_AutoOrient" format="" label="Auto-orient">
+    <domain type="Bool" default="true"/>
+    <ui widget="CheckBox" />
+    <description>Indicates whether to auto-orient this part to its minimum-area rectangle before nesting.</description>
+  </datum>
+
   <datum id="Dx" format="%5.3x" label="Dx">
     <dimensions>
       <dimension name="extra" value="mm" />

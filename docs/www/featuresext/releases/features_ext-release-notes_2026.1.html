@@ -108,6 +108,10 @@
 <h1 id="toc-changelog-smru-dxf">SMRU, DXF</h1>
 
 <ul>
+  <li class="no_bullet commit-msg-wip">[SMRU] #1392: -expandCompounds does not expand composite parts in customer STEP file.
+  <li class="no_bullet commit-msg">[SMRU] #1391: Return material name from STEP file in SMRU response.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1390: Wrong bounding box for tubes blocks shipping.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1389: Engravings not detected on customer part.
   <li class="no_bullet commit-msg-wip">[SMRU] #1381: Generate DXF outline of recognized profiles instead of bitmap slice.
   <li class="no_bullet commit-msg-wip">[SMRU] #1380: Oval/elliptical tube profiles recognized as TUBE_OTHER instead of profiles.
   <li class="no_bullet commit-msg-wip">[SMRU] #1379: IPN profiles misrecognized as faulty sheet metal parts.
@@ -173,6 +177,28 @@
   <li class="no_bullet commit-msg-wip">[SMRU] #1205: Distinguish blind holes from through holes to report that the former ones cannot be done with a laser.
   <li class="no_bullet commit-msg-wip">[SMRU] #1213: Introduce warning code for the presence of nonmanifold edges.
 </ul>
+
+<h2 id="toc-details-smru-1391">Original material from STEP</h2>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1391</td>
+</tr>
+</table>
+
+<p>
+  SMRU now reports the material name declared in the input STEP file as a per-part <span class="code-inline">"originalMaterial"</span> property in the JSON response. The value is read from the standard STEP material property pattern. The field is omitted when no material is attached.
+</p>
+
+<pre class="code">"parts": [
+  {
+    "id": "0:1:1:1",
+    "name": "part A",
+    "originalMaterial": "Steel A36",
+    "numOccurrences": 1,
+    "bodies": [ ... ]
+  }
+]</pre>
 
 <h2 id="toc-details-smru-milling">Sheet metal parts with machined edges</h2>
 

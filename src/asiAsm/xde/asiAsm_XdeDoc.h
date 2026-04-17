@@ -804,6 +804,34 @@ public:
     GetColor(const TDF_Label&    label,
              Quantity_ColorRGBA& color) const;
 
+  //! Returns the original material attached to the given label. Reads the
+  //! STEP material property pattern exposed via XCAFDoc_MaterialTool
+  //! (auto-populated by STEPCAFControl_Reader).
+  //! \param[in]  label       label in question (typically a part label).
+  //! \param[out] name        material name (empty if none).
+  //! \param[out] description optional material description (may be empty).
+  //! \param[out] density     material density (0 if not declared).
+  //! \param[out] densName    density name (e.g. "DENSITY"), may be empty.
+  //! \param[out] densValType density value type name, may be empty.
+  //! \return true if a non-empty material name is attached; false otherwise.
+  asiAsm_EXPORT bool
+    GetOriginalMaterial(const TDF_Label& label,
+                        std::string&     name,
+                        std::string&     description,
+                        double&          density,
+                        std::string&     densName,
+                        std::string&     densValType) const;
+
+  //! Convenience overload returning only the material name by label.
+  asiAsm_EXPORT bool
+    GetOriginalMaterial(const TDF_Label& label,
+                        std::string&     name) const;
+
+  //! Convenience overload returning only the material name by part id.
+  asiAsm_EXPORT bool
+    GetOriginalMaterial(const PartId& partId,
+                        std::string&  name) const;
+
   //! Returns the alpha color component associated with the given part.
   //! \param[in]  partId the part in question.
   //! \param[out] alpha  the associated alpha color component.

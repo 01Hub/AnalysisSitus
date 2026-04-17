@@ -73,6 +73,7 @@
 #define asiPropName_Parts                                 "parts"
 #define asiPropName_Id                                    "id"
 #define asiPropName_Name                                  "name"
+#define asiPropName_OriginalMaterial                      "originalMaterial"
 #define asiPropName_Quantity                              "numOccurrences"
 #define asiPropName_Bodies                                "bodies"
 #define asiPropName_Type                                  "type"

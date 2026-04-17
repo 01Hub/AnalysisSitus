@@ -1853,6 +1853,80 @@ bool Doc::GetColor(const TDF_Label&    label,
 
 //-----------------------------------------------------------------------------
 
+bool Doc::GetOriginalMaterial(const TDF_Label& label,
+                              std::string&     name,
+                              std::string&     description,
+                              double&          density,
+                              std::string&     densName,
+                              std::string&     densValType) const
+{
+  name.clear();
+  description.clear();
+  density = 0.0;
+  densName.clear();
+  densValType.clear();
+
+  if ( label.IsNull() )
+    return false;
+
+  Handle(XCAFDoc_ShapeTool) shapeTool = this->GetShapeTool();
+
+  // Dereference to the prototype if we're on an assembly component.
+  TDF_Label refLabel = label;
+  //
+  if ( !shapeTool.IsNull() && shapeTool->IsReference(label) )
+    shapeTool->GetReferredShape(label, refLabel);
+
+  // Follow the material ref tree node to the material label.
+  Handle(TDataStd_TreeNode) matNode;
+  //
+  if ( !refLabel.FindAttribute(XCAFDoc::MaterialRefGUID(), matNode) )
+    return false;
+  //
+  if ( !matNode->HasFather() )
+    return false;
+
+  TDF_Label matL = matNode->Father()->Label();
+
+  Handle(XCAFDoc_MaterialTool) matTool = XCAFDoc_DocumentTool::MaterialTool(refLabel);
+  //
+  if ( matTool.IsNull() )
+    return false;
+
+  Handle(TCollection_HAsciiString) nameH, descH, densNameH, densValTypeH;
+  //
+  if ( !matTool->GetMaterial(matL, nameH, descH, density, densNameH, densValTypeH) )
+    return false;
+
+  if ( !nameH.IsNull() )        name        = nameH->ToCString();
+  if ( !descH.IsNull() )        description = descH->ToCString();
+  if ( !densNameH.IsNull() )    densName    = densNameH->ToCString();
+  if ( !densValTypeH.IsNull() ) densValType = densValTypeH->ToCString();
+
+  return !name.empty();
+}
+
+//-----------------------------------------------------------------------------
+
+bool Doc::GetOriginalMaterial(const TDF_Label& label,
+                              std::string&     name) const
+{
+  std::string description, densName, densValType;
+  double      density;
+
+  return this->GetOriginalMaterial(label, name, description, density, densName, densValType);
+}
+
+//-----------------------------------------------------------------------------
+
+bool Doc::GetOriginalMaterial(const PartId& partId,
+                              std::string&  name) const
+{
+  return this->GetOriginalMaterial(this->GetLabel(partId), name);
+}
+
+//-----------------------------------------------------------------------------
+
 bool Doc::GetColorAlpha(const PartId& partId,
                         double&       alpha)
 {
