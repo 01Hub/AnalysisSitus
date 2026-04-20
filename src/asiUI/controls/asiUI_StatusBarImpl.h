@@ -80,7 +80,7 @@ public:
   virtual const TCollection_AsciiString
     CurrentState() const
   {
-    return "Select a face, edge or vertex";
+    return asiUI_StatusHint_Default;
   }
 
 private:

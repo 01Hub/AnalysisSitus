@@ -37,6 +37,10 @@
 // OCCT includes
 #include <TCollection_AsciiString.hxx>
 
+//! Default hint shown in the status bar when no specific selection or state
+//! requires a different message.
+#define asiUI_StatusHint_Default "Select a face, edge or vertex"
+
 //! Interface for status bar.
 class asiUI_IStatusBar : public Standard_Transient
 {

@@ -38,6 +38,7 @@
 #include <asiUI_DialogDump.h>
 #include <asiUI_DialogOCAFDump.h>
 #include <asiUI_DialogPipelines.h>
+#include <asiUI_IStatusBar.h>
 #include <asiUI_ShapeBrowser.h>
 #include <asiUI_ViewerPart.h>
 
@@ -84,7 +85,9 @@
 #include <QClipboard>
 #include <QHeaderView>
 #include <QKeyEvent>
+#include <QMainWindow>
 #include <QMenu>
+#include <QStatusBar>
 #include <QTreeWidgetItemIterator>
 #pragma warning(pop)
 
@@ -498,6 +501,21 @@ void asiUI_ObjectBrowser::onSelectionChanged()
         selIds.Append( nit.Value()->GetId() );
   }
 
+  // Update the main window status bar: show "N items selected" on multi-
+  // selection, and restore the default hint otherwise.
+  if ( QMainWindow* mw = qobject_cast<QMainWindow*>( this->window() ) )
+  {
+    if ( QStatusBar* sb = mw->statusBar() )
+    {
+      const int numSelected = selIds.Length();
+      //
+      if ( numSelected > 1 )
+        sb->showMessage( QString("%1 items selected").arg(numSelected) );
+      else
+        sb->showMessage( asiUI_StatusHint_Default );
+    }
+  }
+
   emit nodesSelected(selIds);
 }
 
@@ -875,48 +893,91 @@ void asiUI_ObjectBrowser::onSaveToBREP()
 
 void asiUI_ObjectBrowser::onSetAsPart()
 {
-  Handle(ActAPI_INode) selected_n;
-  if ( !this->selectedNode(selected_n) ) return;
+  Handle(ActAPI_HNodeList) selectedNodes = this->GetSelectedNodes();
+  //
+  if ( selectedNodes.IsNull() || selectedNodes->IsEmpty() )
+    return;
 
-  // Convert to the supported type.
-  Handle(asiData_IVTopoItemNode)
-    topoNode = Handle(asiData_IVTopoItemNode)::DownCast(selected_n);
-
-  TopoDS_Shape shapeToSet;
-  double       linDefl = 0., angDefl = 0.;
-
-  if ( !topoNode.IsNull() )
+  // Extract a TopoDS_Shape from a supported node type. Returns a null shape
+  // for unsupported types. Deflections are written through when the source
+  // node is a topological item; otherwise they stay at their input values.
+  auto shapeFromNode = [](const Handle(ActAPI_INode)& node,
+                          double&                     linDefl,
+                          double&                     angDefl) -> TopoDS_Shape
   {
-    // Get shape to convert.
-    shapeToSet = topoNode->GetShape();
-    linDefl    = topoNode->GetLinearDeflection();
-    angDefl    = topoNode->GetAngularDeflection();
-  }
-  else
-  {
+    Handle(asiData_IVTopoItemNode)
+      topoNode = Handle(asiData_IVTopoItemNode)::DownCast(node);
+    //
+    if ( !topoNode.IsNull() )
+    {
+      linDefl = topoNode->GetLinearDeflection();
+      angDefl = topoNode->GetAngularDeflection();
+      return topoNode->GetShape();
+    }
+
     Handle(asiData_IVCurveNode)
-      curveNode = Handle(asiData_IVCurveNode)::DownCast(selected_n);
+      curveNode = Handle(asiData_IVCurveNode)::DownCast(node);
     //
     if ( !curveNode.IsNull() )
     {
       double f, l;
       Handle(Geom_Curve) C = curveNode->GetCurve(f, l);
-
-      shapeToSet = BRepBuilderAPI_MakeEdge(C, f, l);
+      return BRepBuilderAPI_MakeEdge(C, f, l);
     }
-    else
-    {
-      Handle(asiData_IVSurfaceNode)
-        surfNode = Handle(asiData_IVSurfaceNode)::DownCast(selected_n);
-      //
-      if ( !surfNode.IsNull() )
-      {
-        Handle(Geom_Surface) S = surfNode->GetSurface();
 
-        shapeToSet = BRepBuilderAPI_MakeFace(S, Precision::Confusion());
+    Handle(asiData_IVSurfaceNode)
+      surfNode = Handle(asiData_IVSurfaceNode)::DownCast(node);
+    //
+    if ( !surfNode.IsNull() )
+    {
+      Handle(Geom_Surface) S = surfNode->GetSurface();
+      return BRepBuilderAPI_MakeFace(S, Precision::Confusion());
+    }
+
+    return TopoDS_Shape();
+  };
+
+  // Build the shape to set.
+  TopoDS_Shape shapeToSet;
+  double       linDefl = 0., angDefl = 0.;
+
+  if ( selectedNodes->Length() == 1 )
+  {
+    shapeToSet = shapeFromNode( selectedNodes->First(), linDefl, angDefl );
+  }
+  else
+  {
+    // Multi-selection: wrap all extracted shapes into a compound.
+    TopoDS_Compound compound;
+    BRep_Builder    B;
+    B.MakeCompound(compound);
+
+    bool firstDeflTaken = false;
+    //
+    for ( ActAPI_HNodeList::Iterator nit(*selectedNodes); nit.More(); nit.Next() )
+    {
+      double       nodeLin = 0., nodeAng = 0.;
+      TopoDS_Shape subShape = shapeFromNode( nit.Value(), nodeLin, nodeAng );
+      //
+      if ( subShape.IsNull() )
+        continue;
+
+      B.Add(compound, subShape);
+
+      // Take deflection values from the first contributing node.
+      if ( !firstDeflTaken )
+      {
+        linDefl        = nodeLin;
+        angDefl        = nodeAng;
+        firstDeflTaken = true;
       }
     }
+
+    shapeToSet = compound;
   }
+
+  if ( shapeToSet.IsNull() )
+    return;
 
   // Modify Data Model.
   Handle(asiData_PartNode) part_n;
@@ -940,24 +1001,26 @@ void asiUI_ObjectBrowser::onSetAsPart()
       pPartItem->setCheckState(1, Qt::Checked);
   }
 
-  // Uncheck the topo item.
-  QTreeWidgetItem*
-    pTargetItem = ::GetItem( this, selected_n->GetId() );
-  //
-  if ( pTargetItem )
+  // Uncheck every source item and de-render its presentation.
+  for ( ActAPI_HNodeList::Iterator nit(*selectedNodes); nit.More(); nit.Next() )
   {
-    if ( pTargetItem->flags() & Qt::ItemIsUserCheckable )
+    const Handle(ActAPI_INode)& src_n = nit.Value();
+
+    QTreeWidgetItem* pTargetItem = ::GetItem( this, src_n->GetId() );
+    //
+    if ( pTargetItem && (pTargetItem->flags() & Qt::ItemIsUserCheckable) )
       pTargetItem->setCheckState(1, Qt::Unchecked);
+
+    for ( size_t k = 0; k < m_viewers.size(); ++k )
+    {
+      if ( m_viewers[k] && m_viewers[k]->PrsMgr()->IsPresented(src_n) )
+        m_viewers[k]->PrsMgr()->DeRenderPresentation(src_n);
+    }
   }
 
-  // Update UI.
+  // Actualize part in the part viewer.
   for ( size_t k = 0; k < m_viewers.size(); ++k )
   {
-    // Clear topological item.
-    if ( m_viewers[k] && m_viewers[k]->PrsMgr()->IsPresented(selected_n) )
-      m_viewers[k]->PrsMgr()->DeRenderPresentation(selected_n);
-
-    // Actualize part.
     if ( dynamic_cast<asiUI_ViewerPart*>(m_viewers[k]) )
       m_viewers[k]->PrsMgr()->Actualize(part_n);
   }
@@ -1694,6 +1757,16 @@ void asiUI_ObjectBrowser::populateContextMenu(const Handle(ActAPI_HNodeList)& ac
     pMenu->addAction( "Show only", this, SLOT( onShowOnly () ) );
     pMenu->addAction( "Hide",      this, SLOT( onHide     () ) );
 
+    // "Set as part" works for both single and multi selection (multiple items
+    // are wrapped into a compound). Offer it outside the single-selection guard.
+    if ( node->IsKind( STANDARD_TYPE(asiData_IVSurfaceNode)  ) ||
+         node->IsKind( STANDARD_TYPE(asiData_IVCurveNode)    ) ||
+         node->IsKind( STANDARD_TYPE(asiData_IVTopoItemNode) ) )
+    {
+      pMenu->addSeparator();
+      pMenu->addAction( "Set as part", this, SLOT( onSetAsPart () ) );
+    }
+
     if ( numSelected == 1 )
     {
       pMenu->addAction( "Manage pipelines...", this, SLOT( onManagePipelines () ) );
@@ -1712,7 +1785,6 @@ void asiUI_ObjectBrowser::populateContextMenu(const Handle(ActAPI_HNodeList)& ac
       {
         pMenu->addSeparator();
         pMenu->addAction( "Copy as JSON",   this, SLOT( onCopyAsJSON () ) );
-        pMenu->addAction( "Set as part",    this, SLOT( onSetAsPart  () ) );
 
         if ( node->IsKind( STANDARD_TYPE(asiData_IVSurfaceNode) ) )
         {
@@ -1731,7 +1803,6 @@ void asiUI_ObjectBrowser::populateContextMenu(const Handle(ActAPI_HNodeList)& ac
       {
         pMenu->addSeparator();
         pMenu->addAction( "Save to BREP...", this, SLOT( onSaveToBREP   () ) );
-        pMenu->addAction( "Set as part",     this, SLOT( onSetAsPart    () ) );
         pMenu->addAction( "Explore...",      this, SLOT( onExploreShape () ) );
         pMenu->addSeparator();
         pMenu->addAction( "Make partition",  this, SLOT( onPartition    () ) );
