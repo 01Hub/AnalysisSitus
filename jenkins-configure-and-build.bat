@@ -89,7 +89,7 @@ REM ===========================================================================
 echo "*** Archiving docs/www..."
 
 if exist docs-www.zip del docs-www.zip
-powershell -Command "Compress-Archive -Path 'docs\www\*' -DestinationPath 'docs-www.zip' -Force"
+powershell -Command "Compress-Archive -Path (Get-ChildItem 'docs\www\*' -Exclude 'imgs') -DestinationPath 'docs-www.zip' -Force"
 
 echo "*** Uploading and unpacking docs on server..."
 
@@ -98,7 +98,7 @@ if "%DOCS_UNPACK_URL%"=="" (
     goto :skip_docs
 )
 
-curl -f -F "file=@docs-www.zip" "%DOCS_UNPACK_URL%?token=%DOCS_UNPACK_TOKEN%" --connect-timeout 30 --max-time 300
+curl -f -F "file=@docs-www.zip" "%DOCS_UNPACK_URL%?token=%DOCS_UNPACK_TOKEN%" --connect-timeout 30 --max-time 600
 
 if %ERRORLEVEL% NEQ 0 (
     echo "*** WARNING: Docs upload failed, skipping."
