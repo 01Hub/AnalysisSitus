@@ -2,6 +2,7 @@ products
 3rd-parties-arc
 3rd-parties
 custom.bat
+jenkins-secrets.bat
 win64
 win32
 tmp
