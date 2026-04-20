@@ -83,29 +83,22 @@ asiExe.exe /gendoc
 cd ../..
 
 REM ===========================================================================
-REM Publish docs to analysissitus.org via FTP
+REM Publish docs to analysissitus.org
 REM ===========================================================================
-
-echo "*** Archiving docs/www..."
-
-if exist docs-www.zip del docs-www.zip
-powershell -Command "Compress-Archive -Path (Get-ChildItem 'docs\www\*' -Exclude 'imgs') -DestinationPath 'docs-www.zip' -Force"
-
-echo "*** Uploading and unpacking docs on server..."
 
 if "%DOCS_UNPACK_URL%"=="" (
     echo "*** WARNING: DOCS_UNPACK_URL not configured, skipping docs publish."
     goto :skip_docs
 )
 
-curl -f -F "file=@docs-www.zip" "%DOCS_UNPACK_URL%?token=%DOCS_UNPACK_TOKEN%" --connect-timeout 30 --max-time 600
+echo "*** Uploading docs/www in chunks..."
+
+powershell -ExecutionPolicy Bypass -File "%~dp0jenkins-upload-docs.ps1" -SourceDir "docs\www" -UploadUrl "%DOCS_UNPACK_URL%" -Token "%DOCS_UNPACK_TOKEN%"
 
 if %ERRORLEVEL% NEQ 0 (
-    echo "*** WARNING: Docs upload failed, skipping."
+    echo "*** WARNING: Docs upload failed."
     goto :skip_docs
 )
-
-echo "*** Docs published successfully."
 
 :skip_docs
 
