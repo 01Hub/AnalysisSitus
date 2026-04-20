@@ -59,6 +59,7 @@
 #include <asiUI_DialogBreakDownAssembly.h>
 #include <asiUI_DialogDump.h>
 #include <asiUI_DialogXdeSummary.h>
+#include <asiUI_SearchLine.h>
 #include <asiUI_XdeBrowser.h>
 
 // DF Browser includes
@@ -388,6 +389,18 @@ int ASMXDE_Browse(const Handle(asiTcl_Interp)& interp,
   //
   pBrowser->Populate();
 
+  // Search panel for lookup by persistent ID.
+  asiUI_SearchLine* pSearch = new asiUI_SearchLine("Persistent ID (e.g. 0:1:1:7)");
+  //
+  QObject::connect( pSearch,  SIGNAL( searchChanged(const QString&) ),
+                    pBrowser, SLOT  ( onSearchChanged(const QString&) ) );
+  //
+  QObject::connect( pSearch,  SIGNAL( searchEntered() ),
+                    pBrowser, SLOT  ( onSearchEntered() ) );
+  //
+  QObject::connect( pSearch,  SIGNAL( searchDeactivated() ),
+                    pBrowser, SLOT  ( onSearchDeactivated() ) );
+
   // Open UI dialog.
   QWidget* pDlg = new QDialog(cmdAsm::cf->MainWindow);
   //
@@ -398,6 +411,7 @@ int ASMXDE_Browse(const Handle(asiTcl_Interp)& interp,
   pDlgLayout->setContentsMargins(10, 10, 10, 10);
   //
   pDlgLayout->addWidget(pBrowser);
+  pDlgLayout->addWidget(pSearch);
   pDlg->setLayout(pDlgLayout);
   //
   pDlg->show();
@@ -1750,8 +1764,12 @@ int ASMXDE_DumpJson(const Handle(asiTcl_Interp)& interp,
     return TCL_ERROR;
   }
 
-  // Get model name.
+  // Whether to embed B-rep shapes.
   bool doDumpShapes = interp->HasKeyword(argc, argv, "shapes");
+
+  // Optional output filename (headless-friendly).
+  std::string filename;
+  interp->GetKeyValue(argc, argv, "filename", filename);
 
   // Get the XDE document.
   Handle(asiTcl_Variable) var = interp->GetVar(name);
@@ -1773,10 +1791,89 @@ int ASMXDE_DumpJson(const Handle(asiTcl_Interp)& interp,
   // Dump to JSON.
   std::stringstream sstream;
   asiAsm_SceneTree::ToJSON(SceneTree, 0, true, sstream);
+
+  // If a filename is given, write to file; otherwise show in a dialog.
+  if ( !filename.empty() )
+  {
+    std::ofstream out(filename.c_str(), std::ios::out | std::ios::trunc);
+    //
+    if ( !out.is_open() )
+    {
+      interp->GetProgress().SendLogMessage(LogErr(Normal) << "Cannot open output file '%1' for writing."
+                                                          << filename.c_str());
+      return TCL_ERROR;
+    }
+    //
+    out << sstream.str();
+    out.close();
+  }
+  else
+  {
+    asiUI_DialogDump* pDumpDlg = new asiUI_DialogDump( "Scene Tree" );
+    pDumpDlg->Populate( sstream.str() );
+    pDumpDlg->show();
+  }
+
+  return TCL_OK;
+}
+
+//-----------------------------------------------------------------------------
+
+int ASMXDE_VerifyJson(const Handle(asiTcl_Interp)& interp,
+                      int                          argc,
+                      const char**                 argv)
+{
+  // Get model name.
+  std::string modelName;
   //
-  asiUI_DialogDump* pDumpDlg = new asiUI_DialogDump( "Scene Tree" );
-  pDumpDlg->Populate( sstream.str() );
-  pDumpDlg->show();
+  if ( !interp->GetKeyValue(argc, argv, "model", modelName) )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "Model name is not specified.");
+    return TCL_ERROR;
+  }
+
+  // Get reference filename.
+  std::string filename;
+  //
+  if ( !interp->GetKeyValue(argc, argv, "filename", filename) )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "Reference filename is not specified.");
+    return TCL_ERROR;
+  }
+
+  // Get the XDE document.
+  Handle(asiTcl_Variable) var = interp->GetVar(modelName);
+  //
+  if ( var.IsNull() || !var->IsKind( STANDARD_TYPE(cmdAsm_XdeModel) ) )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "There is no XDE model named '%1'."
+                                                        << modelName);
+    return TCL_ERROR;
+  }
+  //
+  Handle(Doc) xdeDoc = Handle(cmdAsm_XdeModel)::DownCast(var)->GetDocument();
+
+  // Build the actual scene tree from the current XDE document.
+  asiAsm_SceneTree actualTree;
+  actualTree.Build(xdeDoc, false);
+
+  // Load the reference scene tree from JSON.
+  std::ifstream stream;
+  OSD_OpenStream(stream, filename.c_str(), std::ios::in);
+  //
+  if ( !stream.is_open() || stream.fail() )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "Cannot open reference file '%1'."
+                                                        << filename.c_str());
+    return TCL_ERROR;
+  }
+
+  asiAsm_SceneTree refTree;
+  asiAsm_SceneTree::FromJSON(stream, refTree);
+
+  // Structural comparison via the existing Match machinery.
+  if ( !asiAsm_SceneTree::Match(actualTree, refTree, interp->GetProgress()) )
+    return TCL_ERROR;
 
   return TCL_OK;
 }
@@ -2266,11 +2363,13 @@ void cmdAsm::Commands_XDE(const Handle(asiTcl_Interp)&      interp,
   //-------------------------------------------------------------------------//
   interp->AddCommand("asm-xde-dump-json",
     //
-    "asm-xde-dump-json -model <M> [-shapes]\n"
+    "asm-xde-dump-json -model <M> [-shapes] [-filename <path>]\n"
     "\t Dumps the passed model to JSON as a scene tree. If the '-shapes' flag\n"
     "\t is passed, the B-rep geometry of unique parts will be added as base64-encoded\n"
     "\t BLOBs in the extra 'shape' properties. This would make the dumped JSON file\n"
-    "\t self-contained.",
+    "\t self-contained. If '-filename' is passed, the JSON is written to the given\n"
+    "\t file (headless-friendly for scripting/tests); otherwise it is shown in a\n"
+    "\t dialog.",
     //
     __FILE__, group, ASMXDE_DumpJson);
 
@@ -2281,6 +2380,16 @@ void cmdAsm::Commands_XDE(const Handle(asiTcl_Interp)&      interp,
     "\t Displays shapes out of JSON representing a scene tree.",
     //
     __FILE__, group, ASMXDE_DisplayJson);
+
+  //-------------------------------------------------------------------------//
+  interp->AddCommand("asm-xde-verify-json",
+    //
+    "asm-xde-verify-json -model <M> -filename <path>\n"
+    "\t Compares the scene tree of the passed model against a reference scene\n"
+    "\t tree loaded from the given JSON file. Reports any structural mismatch\n"
+    "\t via the progress logger and returns an error on failure.",
+    //
+    __FILE__, group, ASMXDE_VerifyJson);
 
   //-------------------------------------------------------------------------//
   interp->AddCommand("asm-xde-unload",

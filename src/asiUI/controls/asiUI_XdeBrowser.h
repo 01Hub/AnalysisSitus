@@ -85,6 +85,13 @@ public:
   //! \return ID of the selected node in the graph.
   int GetSelectedNodeId() const;
 
+  //! Highlights all tree items whose persistent ID (column 1 text) matches
+  //! the given query. Clears selection if the query is empty. Expands ancestors
+  //! of each match so that the matching rows are visible, and scrolls to the
+  //! first match.
+  //! \param[in] persistentId persistent ID to match (e.g., "0:1:1:7").
+  void HighlightByPersistentId(const QString& persistentId);
+
 protected:
 
   //! Adds all child items under the given root.
@@ -92,6 +99,13 @@ protected:
   //! \param[in] rootUi root item in a tree view.
   void addChildren(const int        rootId,
                    QTreeWidgetItem* rootUi);
+
+  //! Computes the assembly item ID for the given tree item by walking up the
+  //! parents (same logic as GetSelectedAssemblyItemId but for an arbitrary item).
+  //! \param[in] item tree item to process.
+  //! \return computed assembly item ID.
+  asiAsm::xde::AssemblyItemId
+    assemblyItemIdForItem(const QTreeWidgetItem* item) const;
 
 //-----------------------------------------------------------------------------
 signals:
@@ -125,6 +139,18 @@ protected slots:
 
   //! Sets active part.
   void onSetActivePart();
+
+  //! Live search: highlights tree items whose persistent ID equals the text.
+  //! Empty text clears the selection.
+  //! \param[in] text current search text.
+  void onSearchChanged(const QString& text);
+
+  //! Search commit (Enter pressed): logs assembly item IDs of currently
+  //! selected items to the progress logger.
+  void onSearchEntered();
+
+  //! Search deactivated (text cleared or Escape pressed): clears selection.
+  void onSearchDeactivated();
 
 protected:
 

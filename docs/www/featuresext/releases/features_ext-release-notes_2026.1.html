@@ -108,6 +108,7 @@
 <h1 id="toc-changelog-smru-dxf">SMRU, DXF</h1>
 
 <ul>
+  <li class="no_bullet commit-msg-wip">[SMRU] #1393: Non-unique assemblyItemId for instances across nested sub-assemblies.
   <li class="no_bullet commit-msg-wip">[SMRU] #1392: -expandCompounds does not expand composite parts in customer STEP file.
   <li class="no_bullet commit-msg">[SMRU] #1391: Return material name from STEP file in SMRU response.
   <li class="no_bullet commit-msg-wip">[SMRU] #1390: Wrong bounding box for tubes blocks shipping.
@@ -507,6 +508,7 @@
 <h1 id="toc-changelog-common">Common</h1>
 
 <ul>
+  <li class="no_bullet commit-msg">[Common] ASITUS #424: Scene tree drops instance paths when a subassembly prototype is shared between multiple parents.
   <li class="no_bullet commit-msg-wip">[Common] ASITUS #422: STEP file imported incorrectly with OpenCascade 7.6 (OpenGeom) but works in 7.7.
   <li class="no_bullet commit-msg-wip">[Common] ASITUS #421: Sphere-based thickness analysis.
   <li class="no_bullet commit-msg-wip">[Common] Enable parallel face discretization in Faceter.
@@ -516,6 +518,29 @@
   <li class="no_bullet commit-msg-wip">[Common] #1184: Remove Get/SetShape methods.
   <li class="no_bullet commit-msg-wip">[Common] #1185: FeatureUtils misses names for some features.
 </ul>
+
+<h2 id="toc-details-asitus-424">Scene tree serialization for shared subassemblies</h2>
+
+<table>
+<tr>
+  <td class="code-cell commercial">ASITUS #424</td>
+</tr>
+</table>
+
+<p>
+  When the same subassembly appears under several parent instances (for example, two top-level brackets that both embed the same bolt pattern), the serialized scene tree was losing every instance path that went through the shared subassembly except the first. As a consequence, client applications saw fewer instances than the assembly actually contains, and per-instance logic (face highlighting, material assignment, transformation lookups) misbehaved on assemblies that reuse subassemblies.
+</p>
+
+<div align="center"><a href="../../imgs/versions/v2026.1/asitus-424.png"><img src="../../imgs/versions/v2026.1/asitus-424.png" width="70%"/></a></div>
+
+<p>
+  The cause was a de-duplication check during scene tree construction that suppressed not only the creation of duplicate prototype records (which is intentional), but also the recursion into a shared subassembly's children, so instance paths under subsequent parents were never enumerated. The fix separates prototype de-duplication from path enumeration: each subassembly is still stored once, but the walk now descends into its children under every parent context, yielding the complete set of instance paths.
+</p>
+
+<p>
+  The fix entirely belongs to the open source Analysis Situs framework.
+</p>
+
 
 <h1 id="toc-changelog-simpl">Simplification</h1>
 

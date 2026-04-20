@@ -1,0 +1,33 @@
+puts "asm/A2: entire scene tree of as1-oc-214.stp must match the committed reference (ASITUS #424)."
+
+# -----------------------------------------------------------------------------
+# Full scene-tree regression against a golden reference.
+#
+# To (re)generate the reference JSON after a deliberate schema change:
+#
+#   asm-xde-load      -model M -filename $datadir/public/cad/as1-oc-214.stp
+#   asm-xde-dump-json -model M -filename $datadir/public/cad/as1-oc-214.scene-tree.ref
+#
+# The reference file must be committed alongside the STEP.
+# -----------------------------------------------------------------------------
+
+clear
+
+set datadir $env(ASI_TEST_DATA)
+set datafile "public/cad/as1-oc-214.stp"
+set reffile  "public/cad/as1-oc-214.scene-tree.ref"
+
+set fullpath "$datadir/$datafile"
+set refpath  "$datadir/$reffile"
+
+if { ![file exists $fullpath] } {
+  return -code error "Input STEP file is missing: $fullpath"
+}
+if { ![file exists $refpath] } {
+  return -code error "Reference scene tree is missing: $refpath (regenerate via asm-xde-dump-json -filename)"
+}
+
+asm-xde-load        -model M -filename $fullpath
+asm-xde-verify-json -model M -filename $refpath
+
+asm-xde-release -model M

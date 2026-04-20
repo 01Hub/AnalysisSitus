@@ -190,28 +190,39 @@ asiAsm::xde::AssemblyItemId asiUI_XdeBrowser::GetSelectedAssemblyItemId() const
   if ( !items.length() || items.length() > 1 )
     return asiAsm::xde::AssemblyItemId();
 
-  QTreeWidgetItem* item = items.at(0);
+  return this->assemblyItemIdForItem( items.at(0) );
+}
+
+//-----------------------------------------------------------------------------
+
+asiAsm::xde::AssemblyItemId
+  asiUI_XdeBrowser::assemblyItemIdForItem(const QTreeWidgetItem* item) const
+{
+  if ( !item )
+    return asiAsm::xde::AssemblyItemId();
 
   // Loop over the parents to gather all persistent IDs.
   asiAsm::xde::AssemblyItemId result;
+  const QTreeWidgetItem*      cur = item;
+  //
   do
   {
     // Get ID and type of the node in the assembly graph.
-    const int                    nid  = item->data(0, BrowserRoleNodeId).toInt();
+    const int                    nid  = cur->data(0, BrowserRoleNodeId).toInt();
     asiAsm::xde::Graph::NodeType type = m_asmGraph->GetNodeType(nid);
 
     // The assembly item ID does not contain prototypes' IDs except
     // the root one by convention.
     if ( ( (type != asiAsm::xde::Graph::NodeType_Part) &&
-           (type != asiAsm::xde::Graph::NodeType_Subassembly) ) || !item->parent() )
+           (type != asiAsm::xde::Graph::NodeType_Subassembly) ) || !cur->parent() )
     {
-      result.Prepend( QStr2AsciiStr( item->text(1) ) );
+      result.Prepend( QStr2AsciiStr( cur->text(1) ) );
     }
 
     // Go upper in the hierarchy.
-    item = item->parent();
+    cur = cur->parent();
   }
-  while ( item );
+  while ( cur );
 
   // Return the collected path as an assembly item ID.
   return result;
@@ -462,4 +473,77 @@ void asiUI_XdeBrowser::onSetActivePart()
 
   // Actualize.
   m_cf->ViewerPart->PrsMgr()->Actualize(m_cf->Model->GetPartNode(), false, true);
+}
+
+//-----------------------------------------------------------------------------
+
+void asiUI_XdeBrowser::HighlightByPersistentId(const QString& persistentId)
+{
+  this->clearSelection();
+
+  if ( persistentId.isEmpty() )
+    return;
+
+  QTreeWidgetItem* firstMatch = nullptr;
+
+  for ( QTreeWidgetItemIterator it(this); *it; ++it )
+  {
+    if ( (*it)->text(1) == persistentId )
+    {
+      (*it)->setSelected(true);
+
+      // Expand ancestors so the match is visible.
+      QTreeWidgetItem* parent = (*it)->parent();
+      while ( parent )
+      {
+        parent->setExpanded(true);
+        parent = parent->parent();
+      }
+
+      if ( !firstMatch )
+        firstMatch = *it;
+    }
+  }
+
+  if ( firstMatch )
+    this->scrollToItem(firstMatch);
+}
+
+//-----------------------------------------------------------------------------
+
+void asiUI_XdeBrowser::onSearchChanged(const QString& text)
+{
+  this->HighlightByPersistentId(text);
+}
+
+//-----------------------------------------------------------------------------
+
+void asiUI_XdeBrowser::onSearchEntered()
+{
+  const QList<QTreeWidgetItem*> items = this->selectedItems();
+
+  if ( items.isEmpty() )
+  {
+    m_cf->Progress.SendLogMessage(LogNotice(Normal)
+      << "No tree items match the search query.");
+    return;
+  }
+
+  m_cf->Progress.SendLogMessage(LogInfo(Normal)
+    << "Found %1 match(es) for the persistent ID; assembly item IDs:"
+    << items.length());
+
+  for ( int i = 0; i < items.length(); ++i )
+  {
+    const asiAsm::xde::AssemblyItemId aiid = this->assemblyItemIdForItem( items.at(i) );
+
+    m_cf->Progress.SendLogMessage(LogInfo(Normal) << "  %1" << aiid.ToString());
+  }
+}
+
+//-----------------------------------------------------------------------------
+
+void asiUI_XdeBrowser::onSearchDeactivated()
+{
+  this->HighlightByPersistentId(QString());
 }

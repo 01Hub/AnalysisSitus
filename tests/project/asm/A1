@@ -1,0 +1,65 @@
+puts "asm/A1: scene tree must emit every instance path even when a subassembly prototype is shared between multiple parent instances (ASITUS #424)."
+
+# -----------------------------------------------------------------------------
+# Test data.
+#
+# The input STEP file is an assembly with a subassembly that is instanced twice under
+# the root, each instance containing three occurrences of the same part
+# prototype (persistent ID 0:1:1:15). A correctly serialized scene tree must
+# contain six instances of that prototype: three under each parent. Prior to
+# ASITUS #424 only the first three were emitted.
+# -----------------------------------------------------------------------------
+
+clear
+
+set datadir  $env(ASI_TEST_DATA)
+set datafile "private/ox/original - 100248040-A.step"
+set fullpath "$datadir/$datafile"
+
+if { ![file exists $fullpath] } {
+  return -code error "Input STEP file is missing: $fullpath"
+}
+
+# -----------------------------------------------------------------------------
+# Load the assembly into an XDE model and dump its scene tree to JSON.
+# -----------------------------------------------------------------------------
+
+asm-xde-load -model M -filename $fullpath
+
+set dumpdir $env(ASI_TEST_DUMPING)
+set tmpDir  "$dumpdir/asm_A1_scene_tree"
+if { ![file isdirectory $tmpDir] } {
+  file mkdir $tmpDir
+}
+
+set jsonFile "$tmpDir/scene-tree.json"
+asm-xde-dump-json -model M -filename $jsonFile
+
+# -----------------------------------------------------------------------------
+# Verify that every expected assembly item ID for the shared part prototype
+# appears in the serialized scene tree. Three paths go through the first
+# subassembly occurrence (NAUO1) and three go through the second (NAUO2).
+# -----------------------------------------------------------------------------
+
+set fp [open $jsonFile r]
+set content [read $fp]
+close $fp
+
+set expectedPaths {
+  "0:1:1:1/0:1:1:1:1/0:1:1:2:21"
+  "0:1:1:1/0:1:1:1:1/0:1:1:2:22"
+  "0:1:1:1/0:1:1:1:1/0:1:1:2:23"
+  "0:1:1:1/0:1:1:1:2/0:1:1:2:21"
+  "0:1:1:1/0:1:1:1:2/0:1:1:2:22"
+  "0:1:1:1/0:1:1:1:2/0:1:1:2:23"
+}
+
+foreach aiid $expectedPaths {
+  if { [string first $aiid $content] < 0 } {
+    return -code error "Expected assembly item ID missing from serialized scene tree: $aiid"
+  }
+}
+
+# Clean up on success.
+asm-xde-release -model M
+file delete -force $tmpDir

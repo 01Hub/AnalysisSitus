@@ -777,52 +777,73 @@ void asiAsm_SceneTree::populate(const Handle(asiAsm::xde::Doc)&   doc,
         return c->id == childId;
       };
 
-      if ( std::find_if( m_assemblies.begin(), m_assemblies.end(), comparator ) == m_assemblies.end() &&
-           std::find_if( m_parts.begin(),      m_parts.end(),      comparator ) == m_parts.end() )
+      const asiAsm::xde::Graph::NodeType nodeType = graph->GetNodeType( childId );
+      const auto                         name     = graph->GetPersistentId( childId ).ToCString();
+
+      // Prototype records (Assembly, Part) are deduplicated by graph node id,
+      // but the recursion into their children is performed unconditionally so
+      // that every instance path is enumerated correctly even when a prototype
+      // is referenced from multiple parent instances.
+      if ( nodeType == asiAsm::xde::Graph::NodeType_Subassembly )
       {
-        asiAsm::xde::Graph::NodeType nodeType = graph->GetNodeType( childId );
-
-        auto name = graph->GetPersistentId( childId ).ToCString();
-
-        // Check node type -- assembly, instance or part.
-        if ( nodeType == asiAsm::xde::Graph::NodeType_Subassembly )
+        auto existing = std::find_if( m_assemblies.begin(), m_assemblies.end(), comparator );
+        Handle(asiAsm_SceneTree_Assembly) assembly;
+        //
+        if ( existing == m_assemblies.end() )
         {
-          Handle(asiAsm_SceneTree_Assembly) assembly = new asiAsm_SceneTree_Assembly;
-
+          assembly = new asiAsm_SceneTree_Assembly;
           getChildInfo( doc, graph, assembly, childId, path/* + "/" + name*/ );
-
           m_assemblies.push_back( assembly );
-
-          populate( doc, graph, childId, assembly, path/* + "/" + name*/, doDumpShapes);
+        }
+        else
+        {
+          assembly = Handle(asiAsm_SceneTree_Assembly)::DownCast( *existing );
         }
         //
-        if ( ( nodeType == asiAsm::xde::Graph::NodeType_PartOccurrence ) ||
-             ( nodeType == asiAsm::xde::Graph::NodeType_SubassemblyOccurrence ) )
-        {
-          Handle(asiAsm_SceneTree_Instance) instance = new asiAsm_SceneTree_Instance;
-
-          getChildInfo( doc, graph, instance, childId, path + "/" + name );
-
-          m_instances.push_back( instance );
-
-          populate( doc, graph, childId, instance, path + "/" + name, doDumpShapes);
-        }
-        //
-        if ( nodeType == asiAsm::xde::Graph::NodeType_Part )
-        {
-          Handle(asiAsm_SceneTree_Part) part = new asiAsm_SceneTree_Part;
-
-          getChildInfo( doc, graph, part, childId, path/* + "/" + name*/ );
-
-          m_parts.push_back( part );
-
-          populate( doc, graph, childId, part, path/* + "/" + name*/, doDumpShapes);
-        }
+        populate( doc, graph, childId, assembly, path/* + "/" + name*/, doDumpShapes );
       }
-      // If parent is an assembly, collect its child id.
+      //
+      else if ( ( nodeType == asiAsm::xde::Graph::NodeType_PartOccurrence ) ||
+                ( nodeType == asiAsm::xde::Graph::NodeType_SubassemblyOccurrence ) )
+      {
+        // Occurrences have a unique graph node id per occurrence, so no dedup.
+        Handle(asiAsm_SceneTree_Instance) instance = new asiAsm_SceneTree_Instance;
+
+        getChildInfo( doc, graph, instance, childId, path + "/" + name );
+
+        m_instances.push_back( instance );
+
+        populate( doc, graph, childId, instance, path + "/" + name, doDumpShapes );
+      }
+      //
+      else if ( nodeType == asiAsm::xde::Graph::NodeType_Part )
+      {
+        auto existing = std::find_if( m_parts.begin(), m_parts.end(), comparator );
+        Handle(asiAsm_SceneTree_Part) part;
+        //
+        if ( existing == m_parts.end() )
+        {
+          part = new asiAsm_SceneTree_Part;
+          getChildInfo( doc, graph, part, childId, path/* + "/" + name*/ );
+          m_parts.push_back( part );
+        }
+        else
+        {
+          part = Handle(asiAsm_SceneTree_Part)::DownCast( *existing );
+        }
+        //
+        populate( doc, graph, childId, part, path/* + "/" + name*/, doDumpShapes );
+      }
+
+      // If parent is an assembly, collect its child id (with dedup, since a
+      // shared subassembly may be revisited under multiple parent instances
+      // and its children list is a prototype-level record populated once).
       if ( parent->DynamicType() == STANDARD_TYPE( asiAsm_SceneTree_Assembly ) )
       {
-        Handle(asiAsm_SceneTree_Assembly)::DownCast( parent )->children.push_back( childId );
+        auto& childrenList = Handle(asiAsm_SceneTree_Assembly)::DownCast( parent )->children;
+        //
+        if ( std::find( childrenList.begin(), childrenList.end(), childId ) == childrenList.end() )
+          childrenList.push_back( childId );
       }
       else if ( parent->DynamicType() == STANDARD_TYPE( asiAsm_SceneTree_Instance ) )
       {
