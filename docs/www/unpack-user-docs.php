@@ -7,16 +7,22 @@ if (!isset($_GET['token']) || $_GET['token'] !== $token) {
     exit;
 }
 
-$zip_file = __DIR__ . '/docs-www.zip';
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !isset($_FILES['file'])) {
+    http_response_code(400);
+    echo 'POST a file field named "file"';
+    exit;
+}
 
-if (!file_exists($zip_file)) {
-    http_response_code(404);
-    echo 'No archive found';
+$upload = $_FILES['file'];
+
+if ($upload['error'] !== UPLOAD_ERR_OK) {
+    http_response_code(500);
+    echo 'Upload error: ' . $upload['error'];
     exit;
 }
 
 $zip = new ZipArchive;
-if ($zip->open($zip_file) !== true) {
+if ($zip->open($upload['tmp_name']) !== true) {
     http_response_code(500);
     echo 'Failed to open archive';
     exit;
@@ -24,6 +30,5 @@ if ($zip->open($zip_file) !== true) {
 
 $zip->extractTo(__DIR__);
 $zip->close();
-unlink($zip_file);
 
-echo 'OK: extracted and cleaned up';
+echo 'OK: ' . $upload['size'] . ' bytes extracted';

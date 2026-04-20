@@ -91,23 +91,21 @@ echo "*** Archiving docs/www..."
 if exist docs-www.zip del docs-www.zip
 powershell -Command "Compress-Archive -Path 'docs\www\*' -DestinationPath 'docs-www.zip' -Force"
 
-echo "*** Uploading docs-www.zip via FTP..."
+echo "*** Uploading and unpacking docs on server..."
 
-if "%FTP_HOST%"=="" (
-    echo "*** WARNING: FTP credentials not configured, skipping docs publish."
+if "%DOCS_UNPACK_URL%"=="" (
+    echo "*** WARNING: DOCS_UNPACK_URL not configured, skipping docs publish."
     goto :skip_docs
 )
 
-curl --ftp-create-dirs -T docs-www.zip ftp://%FTP_HOST%%FTP_REMOTE_DIR%/docs-www.zip --user %FTP_USER%:%FTP_PASS% --connect-timeout 30 --max-time 300
+curl -f -F "file=@docs-www.zip" "%DOCS_UNPACK_URL%?token=%DOCS_UNPACK_TOKEN%" --connect-timeout 30 --max-time 300
 
 if %ERRORLEVEL% NEQ 0 (
-    echo "*** WARNING: FTP upload failed, skipping docs publish."
+    echo "*** WARNING: Docs upload failed, skipping."
     goto :skip_docs
 )
 
-echo "*** Triggering unpack on server..."
-
-curl -s -o nul -w "HTTP %%{http_code}" "%DOCS_UNPACK_URL%?token=%DOCS_UNPACK_TOKEN%" --connect-timeout 15 --max-time 60
+echo "*** Docs published successfully."
 
 :skip_docs
 
