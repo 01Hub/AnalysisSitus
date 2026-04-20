@@ -28,7 +28,7 @@ function Upload-Chunk($chunkNum, $fileList) {
     Write-Host "*** Uploading chunk $chunkNum ($size MB, $($fileList.Count) files)..."
 
     $url = "$UploadUrl`?token=$Token"
-    & curl -f -F "file=@$zipPath" $url --connect-timeout 30 --max-time 300 2>&1
+    & curl.exe -f -F "file=@$zipPath" $url --connect-timeout 30 --max-time 300 2>&1
     $ok = $LASTEXITCODE -eq 0
     Remove-Item $zipPath
     Write-Host ""
