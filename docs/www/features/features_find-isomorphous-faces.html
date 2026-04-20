@@ -1,4 +1,4 @@
-<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+﻿<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
 <html>
  <head>
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
@@ -121,23 +121,23 @@
 </p>
 
 <pre><code class="cpp">// Build the problem graph G from the CAD part.
-Handle(asiAlgo_AAG) G = new asiAlgo_AAG(partShape);
+Handle(%%asiAlgo_AAG) G = new %%asiAlgo_AAG(partShape);
 
 // Build the pattern graph P from the feature descriptor.
-Handle(asiAlgo_AAG) P = new asiAlgo_AAG(patternShape);
+Handle(%%asiAlgo_AAG) P = new %%asiAlgo_AAG(patternShape);
 
 // Initialize the isomorphism solver.
-asiAlgo_Isomorphism solver;
+%%asiAlgo_Isomorphism solver;
 solver.InitGraph(G);
 
 // Find all subgraph isomorphisms.
 if (solver.Perform(P))
 {
   // Get the feature faces found.
-  asiAlgo_Feature featureFaces = solver.GetAllFeatures();
+  %%asiAlgo_Feature featureFaces = solver.GetAllFeatures();
 
   // Iterate over matched face IDs.
-  for (asiAlgo_Feature::Iterator it(featureFaces); it.More(); it.Next())
+  for (%%asiAlgo_Feature::Iterator it(featureFaces); it.More(); it.Next())
   {
     int faceId = it.Key();
     // Process matched face...

@@ -1,4 +1,4 @@
-<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+﻿<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
 <html>
  <head>
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
@@ -92,19 +92,19 @@
 <h2>Motivation</h2>
 
 <p>
-  Analysis Situs implements history of modifications as a graph. The history data structure of Analysis Situs <a href="https://gitlab.com/ssv/AnalysisSitus/-/blob/master/src/asiAlgo/editing/asiAlgo_History.h?ref_type=heads"><span class="code-inline">asiAlgo_History</span></a> is bidirectionally compatible with OpenCascade's native <a href="https://gitlab.com/ssv/opencascade-analysis-situs/-/blob/main/src/BRepTools/BRepTools_History.hxx?ref_type=heads"><span class="code-inline">BRepTools_History</span></a>. Our data structure is inspired by the paper of J. Kripac [<a href="../references.html#kripac-1997">Kripac, 1997</a>]. One issue with the history of modifications that motivated our implementation of an explicit graph-based data structure is the difficulty to debug and maintain such data structures throughout the modeling process. It is known from practice that history chains may easily break if one or another modeling algorithm in a raw fails to track shape evolution consistently. Unlike shapes, history data structures are not visual, so it is not immediately evident if something is wrong with the accumulated history of subshapes.
+  Analysis Situs implements history of modifications as a graph. The history data structure of Analysis Situs <a href="https://gitlab.com/ssv/AnalysisSitus/-/blob/master/src/asiAlgo/editing/%%asiAlgo_History.h?ref_type=heads"><span class="code-inline">asiAlgo_History</span></a> is bidirectionally compatible with OpenCascade's native <a href="https://gitlab.com/ssv/opencascade-analysis-situs/-/blob/main/src/BRepTools/BRepTools_History.hxx?ref_type=heads"><span class="code-inline">BRepTools_History</span></a>. Our data structure is inspired by the paper of J. Kripac [<a href="../references.html#kripac-1997">Kripac, 1997</a>]. One issue with the history of modifications that motivated our implementation of an explicit graph-based data structure is the difficulty to debug and maintain such data structures throughout the modeling process. It is known from practice that history chains may easily break if one or another modeling algorithm in a raw fails to track shape evolution consistently. Unlike shapes, history data structures are not visual, so it is not immediately evident if something is wrong with the accumulated history of subshapes.
 </p>
 
 <p>
-  <a href="https://gitlab.com/ssv/AnalysisSitus/-/blob/master/src/asiAlgo/editing/asiAlgo_History.h?ref_type=heads"><span class="code-inline">asiAlgo_History</span></a> is exposed (through the <a href="./features_naming.html">naming service</a>) in the <a href="./features_part-node.html">Part Node</a> and is also available in the <a href="./features_imperative-plotter.html">imperative viewer</a> for immediate draw calls. Here is an example of working with the history programmatically:
+  <a href="https://gitlab.com/ssv/AnalysisSitus/-/blob/master/src/asiAlgo/editing/%%asiAlgo_History.h?ref_type=heads"><span class="code-inline">asiAlgo_History</span></a> is exposed (through the <a href="./features_naming.html">naming service</a>) in the <a href="./features_part-node.html">Part Node</a> and is also available in the <a href="./features_imperative-plotter.html">imperative viewer</a> for immediate draw calls. Here is an example of working with the history programmatically:
 </p>
 
 <pre class="code">
-Handle(<a href='https://analysissitus.org/refdoc/classasi_algo___history.html'>asiAlgo_History</a>)
+Handle(%%asiAlgo_History)
   BuildSewingHistory(const TopoDS_Shape&          shape,
                      const BRepBuilderAPI_Sewing& tool)
 {
-  Handle(<a href='https://analysissitus.org/refdoc/classasi_algo___history.html'>asiAlgo_History</a>) history = new <a href='https://analysissitus.org/refdoc/classasi_algo___history.html'>asiAlgo_History</a>();
+  Handle(%%asiAlgo_History) history = new %%asiAlgo_History();
 
   // Add faces.
   for ( TopExp_Explorer faceIt(shape, TopAbs_FACE); faceIt.More(); faceIt.Next() )

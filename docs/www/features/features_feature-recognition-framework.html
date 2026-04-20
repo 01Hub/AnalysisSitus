@@ -1,4 +1,4 @@
-<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+﻿<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
 <html>
  <head>
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
@@ -274,11 +274,11 @@
 <h2 id="toc-graphbased-aag-api">AAG API</h2>
 
 <p>
-  To construct AAG, use the ctor of <span class="code-inline"><a href='https://analysissitus.org/refdoc/classasi_algo___a_a_g.html'>asiAlgo_AAG</a></span> class passing there the <span class="code-inline">TopoDS_Shape</span> data structure as an argument. At construction time, the AAG will index your topology to assign a unique 1-based index with each face. Other exploration maps can be requested by explicit invocations, such as of <span class="code-inline"><a href='https://analysissitus.org/refdoc/classasi_algo___a_a_g.html'>asiAlgo_AAG</a>::RequestMapOf*()</span>. At construction time, the graph is build and the dihedral angle attributes are associated with the graph arcs.
+  To construct AAG, use the ctor of <span class="code-inline">%%asiAlgo_AAG</span> class passing there the <span class="code-inline">TopoDS_Shape</span> data structure as an argument. At construction time, the AAG will index your topology to assign a unique 1-based index with each face. Other exploration maps can be requested by explicit invocations, such as of <span class="code-inline">%%asiAlgo_AAG::RequestMapOf*()</span>. At construction time, the graph is build and the dihedral angle attributes are associated with the graph arcs.
 </p>
 
 <div class="code">
-  Handle(<a href='https://analysissitus.org/refdoc/classasi_algo___a_a_g.html'>asiAlgo_AAG</a>) aag = new <a href='https://analysissitus.org/refdoc/classasi_algo___a_a_g.html'>asiAlgo_AAG</a>(shape);
+  Handle(%%asiAlgo_AAG) aag = new %%asiAlgo_AAG(shape);
 </div>
 
 <p>
@@ -294,7 +294,7 @@
 </p>
 
 <p>
-  To access the initial shape from AAG, use its <span class="code-inline"><a href='https://analysissitus.org/refdoc/classasi_algo___a_a_g.html'>asiAlgo_AAG</a>::GetMasterShape()</span> method. You can always dump the contents of your AAG to a text stream calling its <span class="code-inline"><a href='https://analysissitus.org/refdoc/classasi_algo___a_a_g.html'>asiAlgo_AAG</a>::DumpJSON()</span> method.
+  To access the initial shape from AAG, use its <span class="code-inline">%%asiAlgo_AAG::GetMasterShape()</span> method. You can always dump the contents of your AAG to a text stream calling its <span class="code-inline">%%asiAlgo_AAG::DumpJSON()</span> method.
 </p>
 
 <pre class="code">
@@ -319,7 +319,7 @@ filestream.close();
 </p>
 
 <pre class="code">
-<a href='https://analysissitus.org/refdoc/group___a_s_i___a_f_r.html#gad7c43d5647b6c43cb716c21c97147e2f'>asiAlgo_Feature</a> feature;
+%%asiAlgo_Feature feature;
 //
 feature.Add(10);
 feature.Add(20);
@@ -328,7 +328,7 @@ feature.Add(13);
   
 aag-><a href='https://analysissitus.org/refdoc/classasi_algo___a_a_g.html#a97f8eedd15ee9b4e072b87ce949acb1e'>PushSubgraph</a>(feature);
 {
-  std::vector&lt;asiAlgo_Feature&gt; ccomps;
+  std::vector&lt;%%asiAlgo_Feature&gt; ccomps;
   aag->GetConnectedComponents(ccomps);
 
   // Iterate the connected components.
@@ -341,24 +341,24 @@ aag-><a href='https://analysissitus.org/refdoc/classasi_algo___a_a_g.html#a83167
 </pre>
 
 <p>
-  The <span class="code-inline"><a href='https://analysissitus.org/refdoc/classasi_algo___a_a_g.html'>asiAlgo_AAG</a>::<a href='https://analysissitus.org/refdoc/classasi_algo___a_a_g.html#a83167be261ef2eea0afada57622e4c84'>PopSubgraph</a>()</span> invocation restores the previous state of the graph available on the stack. This push/pop pair of functions is pretty instrumental as it allows to capture only the faces of interest and then undo the modification.
+  The <span class="code-inline">%%asiAlgo_AAG::<a href='https://analysissitus.org/refdoc/classasi_algo___a_a_g.html#a83167be261ef2eea0afada57622e4c84'>PopSubgraph</a>()</span> invocation restores the previous state of the graph available on the stack. This push/pop pair of functions is pretty instrumental as it allows to capture only the faces of interest and then undo the modification.
 </p>
 
 <p>
-  To iterate over AAG, you can use one of the available subclasses of <span class="code-inline"><a href='https://analysissitus.org/refdoc/classasi_algo___a_a_g_iterator.html'>asiAlgo_AAGIterator</a></span>. The following code illustrates how to iterate all the faces in the graph. For each face, we also check its neighbors in the loop using the <span class="code-inline"><a href='https://analysissitus.org/refdoc/classasi_algo___a_a_g.html'>asiAlgo_AAG</a>::GetNeighbors()</span> function.
+  To iterate over AAG, you can use one of the available subclasses of <span class="code-inline">%%asiAlgo_AAGIterator</span>. The following code illustrates how to iterate all the faces in the graph. For each face, we also check its neighbors in the loop using the <span class="code-inline">%%asiAlgo_AAG::GetNeighbors()</span> function.
 </p>
 
 <pre class="code">
-for ( <a href='https://analysissitus.org/refdoc/classasi_algo___a_a_g_random_iterator.html'>asiAlgo_AAGRandomIterator</a> it(aag); it.More(); it.Next() )
+for ( %%asiAlgo_AAGRandomIterator it(aag); it.More(); it.Next() )
 {
   const int              fid  = it.GetFaceId();
-  const <a href='https://analysissitus.org/refdoc/group___a_s_i___a_f_r.html#gad7c43d5647b6c43cb716c21c97147e2f'>asiAlgo_Feature</a>& nids = aag->GetNeighbors(fid);
+  const %%asiAlgo_Feature& nids = aag->GetNeighbors(fid);
   // ...
 }
 </pre>
 
 <p>
-  If you want to virtually suppress some faces in the AAG while keeping the incident arcs stitched, use <span class="code-inline"><a href='https://analysissitus.org/refdoc/classasi_algo___a_a_g.html'>asiAlgo_AAG</a>::Collapse()</span> function. This function is useful if, for example, you want to check the neighbor faces across blends and chamfers while ignoring the latter (see the image below).
+  If you want to virtually suppress some faces in the AAG while keeping the incident arcs stitched, use <span class="code-inline">%%asiAlgo_AAG::Collapse()</span> function. This function is useful if, for example, you want to check the neighbor faces across blends and chamfers while ignoring the latter (see the image below).
 </p>
 
 <div align="center"><img src="../imgs/collapsed-blends.png"/></div>

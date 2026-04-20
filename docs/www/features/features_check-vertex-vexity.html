@@ -1,4 +1,4 @@
-<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+﻿<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
 <html>
  <head>
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
@@ -140,21 +140,21 @@ puts "Smooth vertices: $numSmooth"
 </p>
 
 <pre><code class="cpp">// Build the AAG from the CAD shape.
-Handle(asiAlgo_AAG) aag = new asiAlgo_AAG(shape);
+Handle(%%asiAlgo_AAG) aag = new %%asiAlgo_AAG(shape);
 
 // Initialize the vertex vexity checker.
-asiAlgo_CheckVertexVexity checker(aag);
+%%asiAlgo_CheckVertexVexity checker(aag);
 
 // Check all contours in face with ID 1.
-asiAlgo_CheckVertexVexity::t_vexityMap vexity;
+%%asiAlgo_CheckVertexVexity::t_vexityMap vexity;
 checker.CheckContours(1, vexity);
 
 // Iterate over vertices and their vexity info.
-for (asiAlgo_CheckVertexVexity::t_vexityMap::Iterator it(vexity);
+for (%%asiAlgo_CheckVertexVexity::t_vexityMap::Iterator it(vexity);
      it.More(); it.Next())
 {
   const TopoDS_Vertex&amp; V = it.Key();
-  asiAlgo_FeatureAngleType angType = it.Value().angType;
+  %%asiAlgo_FeatureAngleType angType = it.Value().angType;
   double angleDeg = it.Value().angRad * 180.0 / M_PI;
 
   // Process vertex vexity...

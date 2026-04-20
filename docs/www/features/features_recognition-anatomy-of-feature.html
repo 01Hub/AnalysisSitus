@@ -1,4 +1,4 @@
-<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+﻿<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
 <html>
  <head>
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
@@ -148,7 +148,7 @@
 </p>
 
 <p class="note">
-    In what follows, asiAlgo_Feature is the type definition alias for TColStd_PackedMapOfInteger.
+    In what follows, %%asiAlgo_Feature is the type definition alias for TColStd_PackedMapOfInteger.
 </p>
 
 <p>
@@ -162,9 +162,9 @@
 <pre class="code">
 class asiAlgo
 {
-  inline void Dump(const asiAlgo_Feature& feature)
+  inline void Dump(const %%asiAlgo_Feature& feature)
   {
-    for ( asiAlgo_Feature::Iterator fit(feature); fit.More(); fit.Next() )
+    for ( %%asiAlgo_Feature::Iterator fit(feature); fit.More(); fit.Next() )
       std::cout << fit.Key() << " ";
     std::cout << std::endl;
   }
@@ -176,11 +176,11 @@ class asiAlgo
 </p>
 
 <pre class="code">
-void asiAlgo::Dump(const asiAlgo_Feature& feature)
+void asiAlgo::Dump(const %%asiAlgo_Feature& feature)
 {
   std::wostringstream sstream;
   
-  for ( asiAlgo_Feature::Iterator fit(feature); fit.More(); fit.Next() )
+  for ( %%asiAlgo_Feature::Iterator fit(feature); fit.More(); fit.Next() )
     sstream << fit.Key() << " ";
   
   sstream << std::endl;

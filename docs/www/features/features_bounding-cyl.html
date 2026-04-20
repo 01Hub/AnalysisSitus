@@ -1,4 +1,4 @@
-<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+﻿<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
 <html>
  <head>
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
@@ -164,11 +164,11 @@ orient-part -apply</pre>
 <h2>C++ usage</h2>
 
 <pre class="code">// Build optimal bounding cylinder from AAG.
-asiAlgo_BuildOptBoundingCyl mkBndCyl(progress, plotter);
+%%asiAlgo_BuildOptBoundingCyl mkBndCyl(progress, plotter);
 
 if ( mkBndCyl.Perform(aag) )
 {
-  const asiAlgo_BuildOptBoundingCyl::t_optBnd&amp; result = mkBndCyl.GetResult();
+  const %%asiAlgo_BuildOptBoundingCyl::t_optBnd&amp; result = mkBndCyl.GetResult();
 
   // Access cylinder properties.
   TopoDS_Shape cylShape = result.shape;
@@ -184,7 +184,7 @@ if ( mkBndCyl.Perform(aag) )
 </p>
 
 <pre class="code">// Detect machining axis orientation.
-asiAlgo_OrientCnc orient(aag, progress, plotter);
+%%asiAlgo_OrientCnc orient(aag, progress, plotter);
 
 if ( orient.Perform() )
 {

@@ -1,4 +1,4 @@
-<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+﻿<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
 <html>
  <head>
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
@@ -139,7 +139,7 @@ build-face-grid -norms -discr</pre>
 Handle(asiAlgo_BaseCloud&lt;double&gt;) points, vectors;
 gp_Vec averageNorm;
 
-if ( asiAlgo_Utils::CalculateFaceNormals(face, 0.1, points, vectors, averageNorm) )
+if ( %%asiAlgo_Utils::CalculateFaceNormals(face, 0.1, points, vectors, averageNorm) )
 {
   // Iterate over sampled points and their normals.
   for ( int i = 0; i &lt; points-&gt;GetNumberOfElements(); ++i )
@@ -159,7 +159,7 @@ The <span class="code-inline">asiAlgo_SampleFace</span> class provides more cont
 </p>
 
 <pre class="code">asiAlgo_SampleFace sampleFace(face);
-sampleFace.SetPmcAlgo(asiAlgo_SampleFace::PmcAlgo_Precise);
+sampleFace.SetPmcAlgo(%%asiAlgo_SampleFace::PmcAlgo_Precise);
 
 if ( sampleFace.Perform(numBinsU, numBinsV, true, true) )
 {

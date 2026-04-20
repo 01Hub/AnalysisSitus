@@ -1,4 +1,4 @@
-<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+﻿<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
 <html>
  <head>
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
@@ -252,7 +252,7 @@ An AAG is constructed from a shape. The <span class="code-inline">allowSmooth</s
 TopoDS_Shape shape = ...;
 
 // Construct AAG. The second argument enables smooth edge detection.
-Handle(asiAlgo_AAG) aag = new asiAlgo_AAG(shape, true);
+Handle(%%asiAlgo_AAG) aag = new %%asiAlgo_AAG(shape, true);
 
 // Get number of faces (graph nodes).
 int numFaces = aag->GetNumberOfNodes();
@@ -271,9 +271,9 @@ for ( int fid = 1; fid <= aag->GetNumberOfNodes(); ++fid )
   const TopoDS_Face& face = aag->GetFace(fid);
 
   // Get neighbor face indices.
-  const asiAlgo_Feature& neighbors = aag->GetNeighbors(fid);
+  const %%asiAlgo_Feature& neighbors = aag->GetNeighbors(fid);
 
-  for ( asiAlgo_Feature::Iterator nit(neighbors); nit.More(); nit.Next() )
+  for ( %%asiAlgo_Feature::Iterator nit(neighbors); nit.More(); nit.Next() )
   {
     int neighborId = nit.Key();
     // Process neighbor...
@@ -291,20 +291,20 @@ Arc attributes store information about the adjacency between two faces, includin
 #include &lt;asiAlgo_FeatureAttrAngle.h&gt;
 
 // Define an arc between two faces.
-asiAlgo_AAG::t_arc arc(faceId1, faceId2);
+%%asiAlgo_AAG::t_arc arc(faceId1, faceId2);
 
 // Check if this arc exists (faces are adjacent).
 if ( aag->HasArc(arc) )
 {
   // Get the adjacency attribute.
-  Handle(asiAlgo_FeatureAttr) attr = aag->GetArcAttribute(arc);
+  Handle(%%asiAlgo_FeatureAttr) attr = aag->GetArcAttribute(arc);
 
-  Handle(asiAlgo_FeatureAttrAngle) angleAttr =
-    Handle(asiAlgo_FeatureAttrAngle)::DownCast(attr);
+  Handle(%%asiAlgo_FeatureAttrAngle) angleAttr =
+    Handle(%%asiAlgo_FeatureAttrAngle)::DownCast(attr);
 
   if ( !angleAttr.IsNull() )
   {
-    asiAlgo_FeatureAngleType angleType = angleAttr->GetAngleType();
+    %%asiAlgo_FeatureAngleType angleType = angleAttr->GetAngleType();
     // FeatureAngleType_Convex, FeatureAngleType_Concave, FeatureAngleType_Smooth, etc.
   }
 }
@@ -317,7 +317,7 @@ AAG provides methods to find faces where all incident arcs have the same vexity.
 </p>
 
 <div class="code"><pre>
-asiAlgo_Feature convexFaces, concaveFaces;
+%%asiAlgo_Feature convexFaces, concaveFaces;
 
 // Find faces with all convex neighbors.
 aag->FindConvexOnly(convexFaces);
@@ -334,7 +334,7 @@ AAG supports subgraph operations for limiting the scope of graph traversals. Thi
 
 <div class="code"><pre>
 // Define faces to keep in the subgraph.
-asiAlgo_Feature facesToKeep;
+%%asiAlgo_Feature facesToKeep;
 facesToKeep.Add(1);
 facesToKeep.Add(2);
 facesToKeep.Add(5);
@@ -356,12 +356,12 @@ To iterate over all arcs and their attributes:
 </p>
 
 <div class="code"><pre>
-const asiAlgo_AAG::t_arc_attributes& arcAttrs = aag->GetArcAttributes();
+const %%asiAlgo_AAG::t_arc_attributes& arcAttrs = aag->GetArcAttributes();
 
-for ( asiAlgo_AAG::t_arc_attributes::Iterator ait(arcAttrs); ait.More(); ait.Next() )
+for ( %%asiAlgo_AAG::t_arc_attributes::Iterator ait(arcAttrs); ait.More(); ait.Next() )
 {
-  const asiAlgo_AAG::t_arc&          arc     = ait.Key();
-  const asiAlgo_AAG::t_arc_attr_set& attrSet = ait.Value();
+  const %%asiAlgo_AAG::t_arc&          arc     = ait.Key();
+  const %%asiAlgo_AAG::t_arc_attr_set& attrSet = ait.Value();
 
   int f1 = arc.F1; // First face ID.
   int f2 = arc.F2; // Second face ID.
@@ -369,8 +369,8 @@ for ( asiAlgo_AAG::t_arc_attributes::Iterator ait(arcAttrs); ait.More(); ait.Nex
   // Access the angle attribute directly (optimized access).
   if ( !attrSet.AngleAttr.IsNull() )
   {
-    Handle(asiAlgo_FeatureAttrAngle) angleAttr =
-      Handle(asiAlgo_FeatureAttrAngle)::DownCast(attrSet.AngleAttr);
+    Handle(%%asiAlgo_FeatureAttrAngle) angleAttr =
+      Handle(%%asiAlgo_FeatureAttrAngle)::DownCast(attrSet.AngleAttr);
     // ...
   }
 }

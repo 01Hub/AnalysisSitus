@@ -1,4 +1,4 @@
-<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+﻿<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
 <html>
  <head>
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
@@ -125,22 +125,22 @@
 </p>
 
 <pre><code class="cpp">// Build AAG from the part shape.
-Handle(asiAlgo_AAG) aag = new asiAlgo_AAG(partShape);
+Handle(%%asiAlgo_AAG) aag = new %%asiAlgo_AAG(partShape);
 
 // Define the seed (capping) faces by their 1-based IDs.
-asiAlgo_Feature seeds;
+%%asiAlgo_Feature seeds;
 seeds.Add(10); // Add face ID 10
 seeds.Add(15); // Add face ID 15
 
 // Create the recognizer and perform detection.
-asiAlgo_RecognizeIsolated recognizer(aag);
+%%asiAlgo_RecognizeIsolated recognizer(aag);
 if (recognizer.Perform(seeds))
 {
   // Get the result: all faces belonging to isolated features.
-  asiAlgo_Feature isolatedFaces = recognizer.GetResultIndices();
+  %%asiAlgo_Feature isolatedFaces = recognizer.GetResultIndices();
 
   // Iterate over found faces.
-  for (asiAlgo_Feature::Iterator it(isolatedFaces); it.More(); it.Next())
+  for (%%asiAlgo_Feature::Iterator it(isolatedFaces); it.More(); it.Next())
   {
     int faceId = it.Key();
     // Process isolated face...

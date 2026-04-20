@@ -1,4 +1,4 @@
-<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+﻿<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
 <html>
  <head>
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
@@ -136,13 +136,13 @@ attributes for constructing an <a href="./features_aag.html">Attributed Adjacenc
 <pre class="code">
 // Check angle between the two faces named F and G.
 TopTools_IndexedMapOfShape commonEdges;
-<a href='https://analysissitus.org/refdoc/classasi_algo___check_dihedral_angle.html'>asiAlgo_CheckDihedralAngle</a> dihAngle;
+%%asiAlgo_CheckDihedralAngle dihAngle;
 //
 double angRad = 0.0;
 const bool allowSmooth = false; // Precise "smooth" angles to "convex" and "concave".
 const double smoothAngularTol = 0.001; // Smoothness detection tolerance.
 
-<a href='https://analysissitus.org/refdoc/group___a_s_i___a_f_r.html#ga2b059f3fe527493a0e28bf432a302f56'>asiAlgo_FeatureAngleType</a>
+%%asiAlgo_FeatureAngleType
   angleType = dihAngle.<a href='https://analysissitus.org/refdoc/classasi_algo___check_dihedral_angle.html#a8b9bfec15b23df26e248484996206761'>AngleBetweenFaces</a>(F,
                                          G,
                                          allowSmooth,

@@ -1,4 +1,4 @@
-<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+﻿<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
 <html>
  <head>
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
@@ -126,7 +126,7 @@ The following code snippet illustrates how to run the recognizer programmaticall
 </p>
 
 <pre><code>// Recognize shafts.
-asiAlgo_RecognizeShafts recShafts(G);
+%%asiAlgo_RecognizeShafts recShafts(G);
 //
 if ( !recShafts.Perform(r) ) // `r` is the max radius.
 {
@@ -135,11 +135,11 @@ if ( !recShafts.Perform(r) ) // `r` is the max radius.
 }
 
 // Get the extracted face indices.
-const asiAlgo_Feature& resIndices = recShafts.GetResultIndices();
+const %%asiAlgo_Feature& resIndices = recShafts.GetResultIndices();
 
 // Get the recognized shafts.
 int idx = 0;
-std::vector<Handle(asiAlgo_Shaft)> shafts = recShafts.GetShafts();
+std::vector<Handle(%%asiAlgo_Shaft)> shafts = recShafts.GetShafts();
 //
 for ( const auto& shaft : shafts )
 {

@@ -1,4 +1,4 @@
-<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+﻿<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
 <html>
  <head>
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
@@ -95,37 +95,37 @@
 #include &lt;asiAlgo_AAGRandomIterator.h&gt;
 #include &lt;asiAlgo_FeatureAttrAngle.h&gt;
 
-// Given: AAG as Handle(asiAlgo_AAG), fid as int (face of interest).
+// Given: AAG as Handle(%%asiAlgo_AAG), fid as int (face of interest).
 // Get all neighbor face IDs.
-const asiAlgo_Feature&amp; nids = aag-&gt;GetNeighbors(fid);
+const %%asiAlgo_Feature&amp; nids = aag-&gt;GetNeighbors(fid);
 
 // Loop over neighbors.
-for ( asiAlgo_Feature::Iterator nit(nids); nit.More(); nit.Next() )
+for ( %%asiAlgo_Feature::Iterator nit(nids); nit.More(); nit.Next() )
 {
   const int nid = nit.Key();
 
   // Get the dihedral angle on the shared edge.
-  asiAlgo_AAG::t_arc arc(fid, nid);
+  %%asiAlgo_AAG::t_arc arc(fid, nid);
   //
-  Handle(asiAlgo_FeatureAttrAngle)
-    DA = aag-&gt;ATTR_ARC&lt;asiAlgo_FeatureAttrAngle&gt;(arc);
+  Handle(%%asiAlgo_FeatureAttrAngle)
+    DA = aag-&gt;ATTR_ARC&lt;%%asiAlgo_FeatureAttrAngle&gt;(arc);
   //
   if ( !DA.IsNull() )
   {
     double                   angleDeg  = DA-&gt;GetAngleDeg();
-    asiAlgo_FeatureAngleType angleType = DA-&gt;GetAngleType();
+    %%asiAlgo_FeatureAngleType angleType = DA-&gt;GetAngleType();
     //
     // Use typed checks:
-    //   asiAlgo_FeatureAngle::IsConcave(angleType)
-    //   asiAlgo_FeatureAngle::IsConvex(angleType)
-    //   asiAlgo_FeatureAngle::IsSmooth(angleType)
+    //   %%asiAlgo_FeatureAngle::IsConcave(angleType)
+    //   %%asiAlgo_FeatureAngle::IsConvex(angleType)
+    //   %%asiAlgo_FeatureAngle::IsSmooth(angleType)
   }
 
   // Access the neighbor's geometry.
   const TopoDS_Face&amp; neighborFace = aag-&gt;GetFace(nid);
 
   // Check nodal attributes (e.g., recognized feature type).
-  const asiAlgo_AAG::t_attr_set&amp; attrs = aag-&gt;GetNodeAttributes(nid);
+  const %%asiAlgo_AAG::t_attr_set&amp; attrs = aag-&gt;GetNodeAttributes(nid);
 }
 </code></pre>
       <p>
