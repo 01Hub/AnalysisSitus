@@ -1,0 +1,23 @@
+# Set working variables.
+set datafile [locate_data_file ship.igs]
+
+set refLength 10826692.338244069
+
+# Read input geometry.
+clear; load-part $datafile; fit
+fit
+
+# Dump image.
+vdump -filename "${imagedir}/${test_image}_1.png"
+
+outline resZ -dir 0 0 1
+
+set-as-part resZ
+fit
+set length [check-length]
+vdump -filename "${imagedir}/${test_image}_2.png" -top
+
+if { [expr abs($length - $refLength)] > 1e-2 } {
+  error "Expected ${refLength} outline length but returned ${length}."
+}
+
