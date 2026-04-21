@@ -83,8 +83,8 @@ public:
   static std::string GetVariable(const char* VarName)
   {
 #ifdef _WIN32
-    TCHAR chNewEnv[BUFSIZE];
-    GetEnvironmentVariable(VarName, chNewEnv, BUFSIZE);
+    char chNewEnv[BUFSIZE];
+    GetEnvironmentVariableA(VarName, chNewEnv, BUFSIZE);
 #else
     char* chNewEnv = getenv(VarName);
 #endif

@@ -85,7 +85,7 @@ bool asiTestEngine_Launcher::Launch(std::ostream* out) const
 #ifdef _WIN32
   // TODO: for Windows only (!!!)
   // Create directory
-  if ( !CreateDirectory(fullDirName.c_str(), nullptr) )
+  if ( !CreateDirectoryA(fullDirName.c_str(), nullptr) )
   {
     if ( out )
       *out << "\tFailed to create directory: " << fullDirName.c_str() << "\n";
@@ -96,7 +96,7 @@ bool asiTestEngine_Launcher::Launch(std::ostream* out) const
   // TODO: for Windows only (!!!)
   // Create temporary directory for files
 #if _WIN32
-  if ( !CreateDirectory(current_temp_dir_files().c_str(), NULL) )
+  if ( !CreateDirectoryA(current_temp_dir_files().c_str(), NULL) )
   {
     if ( out )
       *out << "\tFailed to create directory: " << current_temp_dir_files().c_str() << "\n";

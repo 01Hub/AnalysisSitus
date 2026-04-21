@@ -28,6 +28,8 @@
 // SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //-----------------------------------------------------------------------------
 
+#define NOMINMAX
+
 // Win-specific, goes first
 #include <WinCheckOpenGlVersion.h>
 
