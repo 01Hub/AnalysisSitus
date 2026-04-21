@@ -1,0 +1,27 @@
+clear
+set datafile public/cad/V-SW-03.STEP
+
+# Read input geometry.
+set datadir $env(ASI_TEST_DATA)
+clear
+load-step $datadir/$datafile
+
+# Check model.
+set nbVertices 12
+set nbEdges 18
+set nbWires 8
+set nbFaces 7
+set nbShells 1
+set nbsolids 1
+set nbCompsolids 0
+set nbCompound 0
+
+set xDim 136
+set yDim 136
+set zDim 136
+set tolerance 1.0e-4
+
+test-check-number-shape-entities -vertex $nbVertices -edge $nbEdges -wire $nbWires -face $nbFaces -shell $nbShells -solid $nbsolids -compsolid $nbCompsolids -compound $nbCompound
+test-check-shape-aabb-dim -xDim $xDim -yDim $yDim -zDim $zDim -tol $tolerance
+
+clear
