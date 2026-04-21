@@ -331,7 +331,7 @@ An SVO sub-hierarchy can be found in the octree by specifying its address as a s
   It is worth mentioning that the functional modeling techniques per se do not require any polygonising, even for visualization (to render the F-rep model one can apply ray tracing techniques). Still, to communicate the modeling results to the downstream engineering applications, there is a need to convert the functional representation of a shape to something more conventional. Here we might want to switch from the Eulerian representation to Lagrangian one.
 </p>
 
-<div align="center"><img src="../imgs/geometry-in-fields-offsets.gif"/></div>
+<div align="center"><img loading="lazy" src="../imgs/geometry-in-fields-offsets.gif"/></div>
 
 <p>
   The most popular and simple algorithm for polygonising scalar fields is marching cubes dated at 1987 <a href="../references.html#lorensen-1987">[Lorensen et al, 1987]</a>. A review of some other techniques, including spatial decomposition, surface tracking, and shrink-wrapping can be found in <a href="../references.html#araujo-2015">[De Araujo et al, 2015]</a>.
@@ -420,7 +420,7 @@ An SVO sub-hierarchy can be found in the octree by specifying its address as a s
 <li>Filling parts with lattices <a href="../references.html#pasko-2011">[Pasko et al, 2011]</a>.</li>
 </ol>
 
-<div align="center"><img src="../imgs/geometry-in-fields-bops.gif"/></div>
+<div align="center"><img loading="lazy" src="../imgs/geometry-in-fields-bops.gif"/></div>
 
 <p>
   Computing Boolean operations on implicit surfaces corresponds to an appropriate application of min/max operations on the input distance fields. The authors of <a href="../references.html#pavic-2010">[Pavic et al, 2010]</a> use the adaptive octrees to gain finer resolution in the spatial zones where the operands of a Boolean algorithm interfere. Therefore, the voxelization in this context is driven not by the distance function but by another property of the input (the customization of the DDF framework is related to the implicit function $f$).

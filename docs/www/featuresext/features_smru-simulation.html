@@ -222,7 +222,7 @@
   The following animation shows how the first group of feasible bends is populated. All bends except for the 5 and 6 can be regarded as final ones. The bends 5 and 6 require the first group to be done first as otherwise they cannot be approached without collisions. Therefore, the bends 5 and 6 are reported in the second group.
 </p>
 
-<div align="center"><a href="../imgs/ext/sm-simulation_find-seq.gif"><img src="../imgs/ext/sm-simulation_find-seq.gif" width="60%"/></a></div>
+<div align="center"><a href="../imgs/ext/sm-simulation_find-seq.gif"><img loading="lazy" src="../imgs/ext/sm-simulation_find-seq.gif" width="60%"/></a></div>
 
 <p>
   Once the sequence is found, it is possible to replay it by using <span class="code-inline">sm-fold-seq</span> command.
@@ -238,13 +238,13 @@
   Among the arguments of the <span class="code-inline">sm-fold-seq</span> command, you may want to configure the simulation angle and a couple of options to turn on and off the provided collision checkers: with punches and with the part itself. Use the <span class="code-inline">-seq</span> key to pass the IDs of the bends to unfold. Normally, you should use the IDs reported by the sequence finder but you are also free to experiment with different sequences if you will.
 </p>
 
-<div align="center"><a href="../imgs/ext/sm-simulation_fold-seq.gif"><img src="../imgs/ext/sm-simulation_fold-seq.gif" width="60%"/></a></div>
+<div align="center"><a href="../imgs/ext/sm-simulation_fold-seq.gif"><img loading="lazy" src="../imgs/ext/sm-simulation_fold-seq.gif" width="60%"/></a></div>
 
 <p>
   To fold and unfold a selected bend, use <span class="code-inline">sm-fold</span> command followed by the angle increment. This command is mostly useful for maintenance but it also allows you to check closely punch positioning with respect to a bend line in a certain folded state of geometry.
 </p>
 
-<div align="center"><a href="../imgs/ext/sm-simulation_fold.gif"><img src="../imgs/ext/sm-simulation_fold.gif" width="60%"/></a></div>
+<div align="center"><a href="../imgs/ext/sm-simulation_fold.gif"><img loading="lazy" src="../imgs/ext/sm-simulation_fold.gif" width="60%"/></a></div>
 
 <p>
   Punches store the detected collision zones making it possible to consult the detected interferences later one. Here is an example illustrating why bend 5 cannot be unfolded in the first group of bends. The punch profile has been loaded from filesystem and extruded along the bend line. On simulation, it has been posed at a bend line's <a href="https://quaoar.su/blog/page/on-sheet-metal-unfolding-part-4-1">border trihedron</a> and tested for collisions.

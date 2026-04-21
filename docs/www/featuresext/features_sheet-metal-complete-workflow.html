@@ -128,7 +128,7 @@
   You may also want to configure input settings for the STEP translator. To do so, use the "STEP" button from the "Load from" menu.
 </p>
 
-<div align="center"><a href="../imgs/smm/smm_02.gif"><img src="../imgs/smm/smm_02.gif" width="70%"/></a></div>
+<div align="center"><a href="../imgs/smm/smm_02.gif"><img loading="lazy" src="../imgs/smm/smm_02.gif" width="70%"/></a></div>
 
 <p>
   The dialog that shows up on your screen allows setting up a bunch of advanced parameters of the translator. In most situations, you will prefer using the default parameters here.
@@ -149,13 +149,13 @@
   The second command <span class="code-inline"><a href="../commands.html#smm-make-edge-flange">smm-make-edge-flange</a></span> opens up a dialog for flange definition.
 </p>
 
-<div align="center"><a href="../imgs/smm/smm_01.gif"><img src="../imgs/smm/smm_01.gif" width="70%"/></a></div>
+<div align="center"><a href="../imgs/smm/smm_01.gif"><img loading="lazy" src="../imgs/smm/smm_01.gif" width="70%"/></a></div>
 
 <p>
   It should be noted that modeling is done in a direct manner, i.e., no feature tree or a history of operations is being memorized during the modeling process. Each time you click at an edge to construct another flange, Analysis Situs makes a local feature recognition attempt to decide on material thickness and the bend direction (UP or DOWN).
 </p>
 
-<div align="center"><a href="../imgs/smm/smm_03.gif"><img src="../imgs/smm/smm_03.gif" width="70%"/></a></div>
+<div align="center"><a href="../imgs/smm/smm_03.gif"><img loading="lazy" src="../imgs/smm/smm_03.gif" width="70%"/></a></div>
 
 <p>
   Other modeling operations are perfectly allowed. E.g., you may want to apply miters (chamfers) or round the flange corners.
@@ -173,7 +173,7 @@
   Once your sheet metal part is ready (either imported or designed from scratch), you can recognize it and build a flat pattern. For that, use the <span class="code-inline">sm-perform</span> Active Script command.
 </p>
 
-<div align="center"><a href="../imgs/smm/smm_04.gif"><img src="../imgs/smm/smm_04.gif" width="70%"/></a></div>
+<div align="center"><a href="../imgs/smm/smm_04.gif"><img loading="lazy" src="../imgs/smm/smm_04.gif" width="70%"/></a></div>
 
 <p>
   This is where <a href="../featuresext.html#ext-smru">SMRU</a> (Sheet Metal Recognition and Unfolding) algorithms come into play. The part is automatically oriented and unwrapped with the configurable k-factor at bends. Upon completion of processing, you will be given the JSON outcome with all shape properties serialized.
@@ -217,13 +217,13 @@
   You can read the DXF file of a flat pattern with the <span class="code-inline">dxf-read</span> command of Analysis Situs. This command turns all layers of the input drawing into their corresponding geometric primitives. It is useful mostly for consulting the geometry of a drawing because this command does not perform contour recognition. 
 </p>
 
-<div align="center"><a href="../imgs/smm/dxf-read.gif"><img src="../imgs/smm/dxf-read.gif" width="70%"/></a></div>
+<div align="center"><a href="../imgs/smm/dxf-read.gif"><img loading="lazy" src="../imgs/smm/dxf-read.gif" width="70%"/></a></div>
 
 <p>
   To extract all cutting contours of a drawing, use another command named <span class="code-inline">dxf-peform</span>. This command performs 2D feature recognition at the level of the geometric primitives. This is where the commercial <a href="../featuresext.html#ext-dxf">DXF</a> SDK comes into play.
 </p>
 
-<div align="center"><a href="../imgs/smm/dxf-perform.gif"><img src="../imgs/smm/dxf-perform.gif" width="70%"/></a></div>
+<div align="center"><a href="../imgs/smm/dxf-perform.gif"><img loading="lazy" src="../imgs/smm/dxf-perform.gif" width="70%"/></a></div>
 
 <h2 id="toc-sm-dxf">Extrude DXF into solid</h2>
 

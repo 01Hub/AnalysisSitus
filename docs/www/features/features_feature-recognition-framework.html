@@ -141,7 +141,7 @@
   By "naive" approach we mean the technique of iterating CAD model's faces and grouping them together to compose the features. Such scanning approach is not completely desperate, and, if implemented wisely, it can end up with a workable solution.
 </p>
 
-<div align="center"><img src="../imgs/situ_featrec-scanning.gif"/></div>
+<div align="center"><img loading="lazy" src="../imgs/situ_featrec-scanning.gif"/></div>
 
 <p>
   At the same time, such a naive approach is fundamentally "blind" as here we do not employ any formalism to ground our recognition algorithm upon. What we do here is just visiting all the CAD faces and analyzing their analytical properties to deduce if they "look like a feature" or not. The following subsections uncover the principal complexities of the recognition process.
@@ -159,7 +159,7 @@
   Looking at the image above, you can picture some more combinations of countersinks and counterbores, including variations of blind and through holes. The number of possible feature patterns is vast even for such a simple thing as a drilled hole. Now imagine that these holes penetrate into each other:
 </p>
 
-<div align="center"><img src="../imgs/situ_featrec-interacting-holes.gif"/></div>
+<div align="center"><img loading="lazy" src="../imgs/situ_featrec-interacting-holes.gif"/></div>
 
 <p>
   Even without interactions, some holes could not easily be classified as they correspond to a sequence of milling operations, such as boring a compound of holes:

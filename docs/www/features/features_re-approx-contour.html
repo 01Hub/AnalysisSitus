@@ -98,9 +98,9 @@ This functionality was first developed as a part of "<a href='https://quaoar.su/
 Contour reapproximation is a multi-stage process. First, the input contour is segmented based on the accumulated angle criterion. As a result, straight segments are kept at their maximum possible length, and a new segment is only started when the contour locally changes its direction. The second stage is approximation as such. All accumulated segments are turned into non-rational spline curves.  
 </p>
 
-<div align="center"><img src="../imgs/re-approx-contour-before.gif"/></div>
+<div align="center"><img loading="lazy" src="../imgs/re-approx-contour-before.gif"/></div>
 
-<div align="center"><img src="../imgs/re-approx-contour-after.gif"/></div>
+<div align="center"><img loading="lazy" src="../imgs/re-approx-contour-after.gif"/></div>
 
 <p>
 To reapproximate a contour, make sure it is loaded into the active part of Analysis Situs. Once there, perform <span class="code-inline"><a href="../commands.html#re-approx-contour">re-approx-contour</a></span> Tcl command.

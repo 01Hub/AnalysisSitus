@@ -111,7 +111,7 @@
   <li class="no_bullet commit-msg-wip">[SMRU] #1393: Non-unique assemblyItemId for instances across nested sub-assemblies.
   <li class="no_bullet commit-msg-wip">[SMRU] #1392: -expandCompounds does not expand composite parts in customer STEP file.
   <li class="no_bullet commit-msg">[SMRU] #1391: Return material name from STEP file in SMRU response.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1390: Wrong bounding box for tubes blocks shipping.
+  <li class="no_bullet commit-msg">[SMRU] #1390: Wrong bounding box for tubes blocks shipping.
   <li class="no_bullet commit-msg-wip">[SMRU] #1389: Engravings not detected on customer part.
   <li class="no_bullet commit-msg-wip">[SMRU] #1381: Generate DXF outline of recognized profiles instead of bitmap slice.
   <li class="no_bullet commit-msg-wip">[SMRU] #1380: Oval/elliptical tube profiles recognized as TUBE_OTHER instead of profiles.
@@ -207,6 +207,22 @@
 
 <div align="center"><a href="../../imgs/versions/v2026.1/1391.png"><img src="../../imgs/versions/v2026.1/1391.png" width="80%"/></a></div>
 
+<h2 id="toc-details-smru-1390">Correct bounding box for tubes and profiles in -forceOrient mode</h2>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1390</td>
+</tr>
+</table>
+
+<p>
+  In the <span class="code-inline">-forceOrient</span> mode, SMRU was computing the orientation of tubes (round, rectangular, and custom) and profiles with a generic shape-alignment algorithm that does not consume the recognized tube axis or profile axis. For bodies with near-rotationally-symmetric cross-sections, this algorithm can pick an arbitrary rotation around the part's long axis, and the axis-aligned bounding box measured afterwards then reports wrong width and height. The issue was surfaced by a customer whose tube parts were blocked for shipping because the package-sizing pipeline received nonsensical dimensions.
+</p>
+
+<p>
+  For tubes and profiles, <span class="code-inline">-forceOrient</span> no longer switches to the generic algorithm. The orientation is always driven by the recognized tube/profile axis together with a transversal direction taken from the largest sheet face of the part, so the reported bounding box is stable and geometry-faithful regardless of the flag. Other body types (flat shapes, folded sheet metal, unrecognized bodies) keep the previous behavior.
+</p>
+
 <h2 id="toc-details-smru-milling">Sheet metal parts with machined edges</h2>
 
 <table>
@@ -276,7 +292,7 @@
   SMRU now supports advanced visualization of manufacturing directions (such as grinding) through glTF texture mapping. The implementation uses UV coordinates derived from the unfolded flat pattern to apply directional textures to the 3D folded geometry. Each mesh vertex is mapped from the folded state to a common UV space defined by the maximized pattern, enabling consistent texture alignment across all faces.
 </p>
 
-<div align="center"><a href="../../imgs/ext/smru-uv-mapping.gif"><img src="../../imgs/ext/smru-uv-mapping.gif" width="70%"/></a></div>
+<div align="center"><a href="../../imgs/ext/smru-uv-mapping.gif"><img loading="lazy" src="../../imgs/ext/smru-uv-mapping.gif" width="70%"/></a></div>
 
 <p>
   This feature enables web-based visualization of manufacturing directions using standard glTF viewers without specialized CAD software. The accompanying Three.js viewer demonstrates the capability by applying directional arrow textures that automatically orient according to the UV coordinates. For detailed technical documentation, see <a href="../features_smru-gltf-uv-mapping.html">UV mapping in glTF</a>.

@@ -200,13 +200,13 @@
   To run 3D nesting in the batch mode, use <span class="code-inline">asiNestingExe</span> executable followed by the path to the JSON input file.
 </p>
 
-<div align="center"><a href="../imgs/ext/3dnesting-batch.gif"><img src="../imgs/ext/3dnesting-batch.gif" width="70%"/></a></div>
+<div align="center"><a href="../imgs/ext/3dnesting-batch.gif"><img loading="lazy" src="../imgs/ext/3dnesting-batch.gif" width="70%"/></a></div>
 
 <p>
   3D nesting adds containers incrementally. For example, if the next part cannot be placed in the current container, it is tagged as "pending" and skipped along with all of its instances. The algorithm continues with other parts, checking if the existing container may still be utilized for accommodating smaller parts. Upon completion, a new container is allocated and all "pending" parts are reiterated.
 </p>
 
-<div align="center"><a href="../imgs/ext/3dnesting-incremental-containers.gif"><img src="../imgs/ext/3dnesting-incremental-containers.gif" width="70%"/></a></div>
+<div align="center"><a href="../imgs/ext/3dnesting-incremental-containers.gif"><img loading="lazy" src="../imgs/ext/3dnesting-incremental-containers.gif" width="70%"/></a></div>
 
 <p>
   The algorithm does not really shift containers with respect to one another when it performs packing. However, for visual study, the allocated containers are arranged in "lexicographical" order, allowing the user to look closer at the nesting results. It should be noted that rendering large numbers of meshes can be memory intensive. To deal with this, consider passing the <span class="code-inline">-drawOpt</span> key to the algorithm. This mode renders optimized (decimated) versions of parts.

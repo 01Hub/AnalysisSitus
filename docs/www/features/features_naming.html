@@ -93,13 +93,13 @@
   During model editing in Analysis Situs, you may need to ensure that the CAD face IDs remain intact. This is not the case with serial face IDs, which correspond to the order of topology graph visits. For attaching "stronger" IDs with CAD faces, one approach is to use the inline naming service. The following animation demonstrates how defeaturing works without the naming service enabled (pay attention to what happens to face indices):
 </p>
 
-<div align="center"><a href="../imgs/naming_01-anim.gif"><img src="../imgs/naming_01-anim.gif" width="60%"/></a></div>
+<div align="center"><a href="../imgs/naming_01-anim.gif"><img loading="lazy" src="../imgs/naming_01-anim.gif" width="60%"/></a></div>
 
 <p>
   The naming service is a wrapper for modification history recorded in the <a href="./features_part-node.html">Part Node</a>. This service is valid for a single application run, and the history is lost when a Part is reinitialized (for example, reloaded from a file). With the naming service enabled, you can keep track of faces by their associated names instead of using the volatile indices:
 </p>
 
-<div align="center"><a href="../imgs/naming_02-anim.gif"><img src="../imgs/naming_02-anim.gif" width="60%"/></a></div>
+<div align="center"><a href="../imgs/naming_02-anim.gif"><img loading="lazy" src="../imgs/naming_02-anim.gif" width="60%"/></a></div>
 
 <p>
   With the naming service turned on, faces are updated from the stored history graph and inherit the names of their preimages. This allows you to continue working on the updated model while retaining the previously initialized face names. Use the <a href="../commands.html#init-naming"><span class="code-inline">init-naming</span></a> command to initialize the naming service for the active part.

@@ -221,7 +221,7 @@
   The provided <span class="code-inline">flatPatternWireIndex</span> should be read with reference to the flat pattern's maximum face (MFACE). This index is a 1-based serial index for the associated flat wire.
 </p>
 
-<div align="center"><a href="../../imgs/ext/v2025.2/svg-wires.gif"><img src="../../imgs/ext/v2025.2/svg-wires.gif" width="90%"/></a></div>
+<div align="center"><a href="../../imgs/ext/v2025.2/svg-wires.gif"><img loading="lazy" src="../../imgs/ext/v2025.2/svg-wires.gif" width="90%"/></a></div>
 
 <p>
   The identified indices are not only included in the JSON output, but they are also used to group the corresponding primitives in SVG images for flat patterns. All wires on a maximum face are reported as distinct groups, while everything else is ungrouped.
@@ -261,13 +261,13 @@
   It should be stressed that "as-designed" position does not imply "meaningful." The reason for this is that parts are frequently modeled in the context of bigger assemblies, with part bodies being repositioned to ensure good alignment with each other. SMRU must reverse these assembly constraints and bring back the analyzed parts to their local referentials.
 </p>
 
-<div align="center"><a href="../../imgs/ext/v2025.2/1138.gif"><img src="../../imgs/ext/v2025.2/1138.gif" width="60%"/></a></div>
+<div align="center"><a href="../../imgs/ext/v2025.2/1138.gif"><img loading="lazy" src="../../imgs/ext/v2025.2/1138.gif" width="60%"/></a></div>
 
 <p>
   The animation above shows new interactive handlers that we added to the basic Analysis Situs workbench. By selecting the local reference frame of a part and clicking the "Align with global axes" action, you can see the effect of smart orientation algorithm. It is this small interactive reference frame whose axes and origin point are dumped to the JSON file.
 </p>
 
-<div align="center"><a href="../../imgs/ext/v2025.2/1138_2.gif"><img src="../../imgs/ext/v2025.2/1138_2.gif" width="60%"/></a></div>
+<div align="center"><a href="../../imgs/ext/v2025.2/1138_2.gif"><img loading="lazy" src="../../imgs/ext/v2025.2/1138_2.gif" width="60%"/></a></div>
 
 <p>
   The newly dumped information can be used in several contexts:
@@ -339,7 +339,7 @@
   SMRU now reports the sheet metal side faces, i.e., the shells separated by the thickness faces. You may want to watch our conference talk, where those faces are denoted as $\sigma_1$ and $\sigma_2$: <a href="https://www.youtube.com/watch?v=T3b2WvjHCv0">Bending simulation framework for rapid feasibility checks of sheet metal parts (CAD Conference 2025)</a>.
 </p>
 
-<div align="center"><a href="../../imgs/ext/v2025.2/1170.gif"><img src="../../imgs/ext/v2025.2/1170.gif" width="40%"/></a></div>
+<div align="center"><a href="../../imgs/ext/v2025.2/1170.gif"><img loading="lazy" src="../../imgs/ext/v2025.2/1170.gif" width="40%"/></a></div>
 
 <p>
   The format of reporting is the array of plain arrays as shown in the following example:
@@ -387,7 +387,7 @@ $$
   In the animation below, the reference side $\sigma_{r}$ has a larger area than the opposite side. In this case, this makes the reported cutting lengths closer to the manufacturing reality as we do not take into account the perimeters of machined edges.
 </p>
 
-<div align="center"><a href="../../imgs/ext/v2025.2/1171.gif"><img src="../../imgs/ext/v2025.2/1171.gif" width="40%"/></a></div>
+<div align="center"><a href="../../imgs/ext/v2025.2/1171.gif"><img loading="lazy" src="../../imgs/ext/v2025.2/1171.gif" width="40%"/></a></div>
 
 <p>
   Together with this modification, the <span class="code-inline">sm-perform</span> command was enriched with the following new flags:
