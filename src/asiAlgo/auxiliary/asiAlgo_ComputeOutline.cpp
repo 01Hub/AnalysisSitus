@@ -677,6 +677,7 @@ namespace
       // Information about intersection points of this edge and others.
       std::vector< intersectionInfo > intersected2DParams;
 
+      double rayCastDist;
 
     public:
 
@@ -692,7 +693,12 @@ namespace
         {
           BRepBndLib::AddOptimal( E, box, false, false );
 
-          box.SetGap( BBGap );
+          box.SetGap( Max( BBGap, BRep_Tool::Tolerance( E ) ) );
+
+          double xMin, yMin, zMin, xMax, yMax, zMax;
+          box.Get( xMin, yMin, zMin, xMax, yMax, zMax );
+
+          rayCastDist = Max( 0.05 * gp_Pnt( xMin, yMin, zMin ).Distance( gp_Pnt( xMax, yMax, zMax ) ), 0.5 );
         }
 
         // Get edges's parameters in 3D.
@@ -1014,7 +1020,7 @@ namespace
         otherEdge->C2d->D0( otherT, otherP );
 
         const bool isEdgeEnd1 = ownerP.IsEqual( tOwnerEdge->fP2d, Precision::Confusion() ) || ownerP.IsEqual( tOwnerEdge->lP2d, Precision::Confusion() );
-        const bool isEdgeEnd2 = otherP.IsEqual( otherEdge->fP2d, Precision::Confusion() ) || otherP.IsEqual( otherEdge->lP2d, Precision::Confusion() );
+        const bool isEdgeEnd2 = otherP.IsEqual(  otherEdge->fP2d, Precision::Confusion() ) || otherP.IsEqual(  otherEdge->lP2d, Precision::Confusion() );
 
         if ( ( isOnEdge1 && isOnEdge2 ) && !( isEdgeEnd1 && isEdgeEnd2 ) )
         {
@@ -1297,7 +1303,9 @@ void checkSide(asiAlgo_HitFacet&           hitFacets,
   }
   else
   {
-    raycastDist = 0.5;
+    raycastDist = edgeData->rayCastDist * 0.5; // 0.5 of edgeData->rayCastDist because aux intersection edge
+                                               // has length of 1.0 * edgeData->rayCastDist.
+                                               // So, we take a mid point of this edge to cast a ray.
   }
 
   if ( checkingMode != checkingModes::checkingModes_NoRayTracingForIntersectedCases &&
@@ -1473,7 +1481,7 @@ void findRayPosition(boxBndTree&                 bbTree,
                                               treeSelector,
                                               edgeData,
                                               thisSideInfo.shiftP,
-                                              thisSideInfo.shiftV,
+                                              thisSideInfo.shiftV.Scaled( edgeData->rayCastDist ),
                                               plane,
                                               thisSideInfo );
 
@@ -1518,7 +1526,7 @@ void findRayPosition(boxBndTree&                 bbTree,
       continue;
     }
 
-    V = V.Rotated( gp_Ax1( P, plane->Axis().Direction() ), M_PI / 2. ).Normalized();
+    V = V.Rotated( gp_Ax1( P, plane->Axis().Direction() ), M_PI / 2. ).Normalized().Scaled( edgeData->rayCastDist );
 
     if ( !isLeft )
     {
@@ -2165,7 +2173,7 @@ bool asiAlgo_ComputeOutline::Perform(const gp_Dir&    _dir,
     Selector_FindEdgesConnectedToVertex treeSelectorV( v2eMap );
 
     // Fill the tree.
-    gp_Vec trsl( 1., 1., 1. );
+    gp_Vec trsl( Precision::Confusion(), Precision::Confusion(), Precision::Confusion() );
 
     {
       TopTools_IndexedDataMapOfShapeListOfShape::Iterator vIter( v2eMap );
@@ -2357,8 +2365,12 @@ bool asiAlgo_ComputeOutline::Perform(const gp_Dir&    _dir,
       // Build new edge to fill the gap.
       //
       // Avoid cases when we have zero tangent vectors.
-      if ( openPnts[v0].V.Magnitude() < gp::Resolution() ||
-           openPnts[v1].V.Magnitude() < gp::Resolution() )
+      const bool areZeroVectors = openPnts[v0].V.Magnitude() < gp::Resolution() ||
+                                  openPnts[v1].V.Magnitude() < gp::Resolution();
+
+      const bool isDiscrete = mode == Mode_Discrete;
+
+      if ( areZeroVectors || isDiscrete )
       {
 #ifdef DRAW_DEBUG
         std::cout << " connecting by line from " << openPnts[v0].I << " to " << openPnts[v1].I << std::endl;

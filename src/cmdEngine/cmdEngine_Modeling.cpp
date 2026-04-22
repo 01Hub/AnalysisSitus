@@ -45,6 +45,7 @@
 #include <asiAlgo_BuildHLR.h>
 #include <asiAlgo_BuildOBB.h>
 #include <asiAlgo_BuildOptBoundingCyl.h>
+#include <asiAlgo_ComputeOutline.h>
 #include <asiAlgo_JoinSurf.h>
 #include <asiAlgo_MeshOBB.h>
 #include <asiAlgo_MeshOffset.h>
@@ -98,6 +99,8 @@
 #pragma warning(push, 0)
 #include <vtkCamera.h>
 #pragma warning(pop)
+
+#define DISCRETE_LINES_COLOR ActAPI_Color(40./255., 190./255., 255./255., Quantity_TOC_RGB)
 
 //-----------------------------------------------------------------------------
 
@@ -1635,6 +1638,205 @@ int ENGINE_HLR(const Handle(asiTcl_Interp)& interp,
 
 //-----------------------------------------------------------------------------
 
+int ENGINE_OUTLINE(const Handle(asiTcl_Interp)& interp,
+                   int                          argc,
+                   const char**                 argv)
+{
+  /* ====================
+   *  Parse arguments.
+   * ==================== */
+
+  if ( argc < 2 )
+  {
+    return interp->ErrorOnWrongArgs( argv[0] );
+  }
+
+  TCollection_AsciiString resName = argv[1];
+
+  // Parse optional flags.
+  bool   dirDefined = false;
+  gp_Dir dir( 0, 0, 1 );
+  asiAlgo_Feature domain, exclude;
+  bool            discrete        = false;
+  double          linearTol       = 0.0; // 0 means use default.
+  bool            includeDangling = false;
+  bool            fillGaps        = false;
+  double          fillGapsTol     = 1.0; // Default as in asiAlgo_ComputeOutline.
+
+  for ( int i = 2; i < argc; ++i )
+  {
+    if ( interp->IsKeyword( argv[i], "dir" ) )
+    {
+      if ( i + 3 < argc )
+      {
+        dir = { Atof( argv[ i+1 ] ),
+                Atof( argv[ i+2 ] ),
+                Atof( argv[ i+3 ] ) };
+        i += 3;
+
+        dirDefined = true;
+      }
+    }
+    else if ( interp->IsKeyword( argv[i], "domain" ) )
+    {
+      ++i;
+      while ( i < argc && !interp->IsKeyword( argv[i] ) )
+      {
+        int fid = atoi( argv[i] );
+
+        if ( fid > 0 )
+        {
+          domain.Add( fid );
+        }
+
+        ++i;
+      }
+      --i;
+    }
+    else if ( interp->IsKeyword( argv[i], "exclude" ) )
+    {
+      ++i;
+      while ( i < argc && !interp->IsKeyword( argv[i] ) )
+      {
+        int fid = atoi( argv[i] );
+
+        if ( fid > 0 )
+        {
+          exclude.Add( fid );
+        }
+
+        ++i;
+      }
+      --i;
+    }
+    else if ( interp->IsKeyword( argv[i], "discrete" ) )
+    {
+      discrete = true;
+    }
+    else if ( interp->IsKeyword( argv[i], "tol" ) )
+    {
+      if ( i + 1 < argc )
+      {
+        linearTol = atof( argv[++i] );
+      }
+    }
+    else if ( interp->IsKeyword( argv[i], "includeDangling" ) )
+    {
+      includeDangling = true;
+    }
+    else if ( interp->IsKeyword( argv[i], "fillGaps" ) )
+    {
+      fillGaps = true;
+    }
+    else if ( interp->IsKeyword( argv[i], "fillGapsTol" ) )
+    {
+      if ( i + 1 < argc )
+      {
+        fillGapsTol = atof( argv[++i] );
+      }
+    }
+    else
+    {
+      interp->GetProgress().SendLogMessage( LogWarn(Normal) << "Unknown option: " << argv[i] );
+    }
+  }
+
+  /* ========================
+   *  Get part and AAG.
+   * ======================== */
+
+  Handle(asiData_PartNode) partNode = cmdEngine::model->GetPartNode();
+
+  if ( partNode.IsNull() || !partNode->IsWellFormed() )
+  {
+    interp->GetProgress().SendLogMessage( LogErr(Normal) << "Part Node is null or ill-defined." );
+
+    return TCL_ERROR;
+  }
+
+  TopoDS_Shape        partShape = partNode->GetShape();
+  Handle(asiAlgo_AAG) aag       = partNode->GetAAG();
+
+  if ( aag.IsNull() )
+  {
+    interp->GetProgress().SendLogMessage( LogErr(Normal) << "AAG is null." );
+
+    return TCL_ERROR;
+  }
+
+  /* ==========================
+   *  Determine view direction.
+   * ========================== */
+
+  if ( !dirDefined )
+  {
+    if ( cmdEngine::cf.IsNull() || !cmdEngine::cf->ViewerPart )
+    {
+      interp->GetProgress().SendLogMessage( LogErr(Normal)
+        << "Visualization facilities are not available. Please specify projection direction explicitly." );
+
+      return TCL_ERROR;
+    }
+
+    double dX, dY, dZ;
+    cmdEngine::cf->ViewerPart->PrsMgr()->GetRenderer()->GetActiveCamera()->GetViewPlaneNormal( dX, dY, dZ );
+
+    dir = { dX, dY, dZ };
+  }
+
+  /* =======================
+   *  Compute outline wires.
+   * ======================= */
+
+  asiAlgo_ComputeOutline outlineAlgo( aag, interp->GetProgress(), interp->GetPlotter() );
+
+  // Configure algorithm.
+  if ( linearTol > 0.0 )
+  {
+    outlineAlgo.SetLinearTolerance( linearTol );
+  }
+
+  outlineAlgo.SetIncludeDanglingEdges( includeDangling );
+  outlineAlgo.SetFillGaps( fillGaps );
+
+  if ( fillGaps )
+  {
+    outlineAlgo.SetFillGapsTolerance( fillGapsTol );
+  }
+
+  if ( !domain.IsEmpty() )
+  {
+    outlineAlgo.SetDomain( domain );
+  }
+
+  if ( !exclude.IsEmpty() )
+  {
+    outlineAlgo.ExcludeFaces( exclude );
+  }
+
+  asiAlgo_ComputeOutline::Mode mode = discrete ? asiAlgo_ComputeOutline::Mode_Discrete
+                                               : asiAlgo_ComputeOutline::Mode_Precise;
+
+  TopoDS_Compound outlineWires;
+  if ( !outlineAlgo.Perform( dir, outlineWires, mode ) )
+  {
+    interp->GetProgress().SendLogMessage( LogErr(Normal) << "Outline computation failed." );
+    return TCL_ERROR;
+  }
+
+  /* ================
+   *  Draw result.
+   * ================ */
+
+  interp->GetPlotter().REDRAW_SHAPE( resName, outlineWires,
+                                     discrete ? DISCRETE_LINES_COLOR : Color_White,
+                                     1.0, true );
+
+  return TCL_OK;
+}
+
+//-----------------------------------------------------------------------------
+
 int ENGINE_MakeFillet(const Handle(asiTcl_Interp)& interp,
                       int                          argc,
                       const char**                 argv)
@@ -2936,6 +3138,31 @@ void cmdEngine::Commands_Modeling(const Handle(asiTcl_Interp)&      interp,
     "\t projection plane with <nX>, <nY>, <nZ> as its normal direction.",
     //
     __FILE__, group, ENGINE_HLR);
+
+  //-------------------------------------------------------------------------//
+  interp->AddCommand("outline",
+  //
+  "outline <res> [-dir <nx> <ny> <nz>] [-domain <f1> ...] [-exclude <f1> ...] [-discrete] [-tol <tol>] [-includeDangling] [-fillGaps [-fillGapsTol <gapTol>]]\n"
+  "\t Computes the outline (silhouette) of the active part from the given viewpoint.\n"
+  "\n"
+  "\t If no direction is specified, the current camera direction is used.\n"
+  "\n"
+  "\t The resulting outline is drawn as a set of wires and stored as a topological\n"
+  "\t variable with name <res>.\n"
+  "\n"
+  "\t Arguments:\n"
+  "\n"
+  "\t   <res>                    – name for the resulting outline shape.\n"
+  "\t   -dir <nx> <ny> <nz>      – optional projection direction.\n"
+  "\t   -domain <f1> [<f2> ...]  – restrict outline to the specified faces (1‑based IDs).\n"
+  "\t   -exclude <f1> [<f2> ...] – exclude the specified faces from outline.\n"
+  "\t   -discrete                – use discrete (faceted) HLR algorithm (faster, less accurate).\n"
+  "\t   -tol <tol>               – linear tolerance for edge connection (default 0.1).\n"
+  "\t   -includeDangling         – include dangling edges (edges with no material on both sides).\n"
+  "\t   -fillGaps                – fill gaps between contour ends.\n"
+  "\t   -fillGapsTol <gapTol>    – max possible size of gap to fill (default 1.0).",
+  //
+    __FILE__, group, ENGINE_OUTLINE);
 
   //-------------------------------------------------------------------------//
   interp->AddCommand("make-fillet",
