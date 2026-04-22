@@ -37,6 +37,9 @@
 // Active Data includes
 #include <ActAPI_IAlgorithm.h>
 
+// OCCT includes
+#include <BRepTools_History.hxx>
+
 //-----------------------------------------------------------------------------
 
 //! \ingroup ASI_MODELING
@@ -70,6 +73,12 @@ public:
     return m_result;
   }
 
+  //! \return history.
+  const Handle(BRepTools_History)& GetHistory() const
+  {
+    return m_history;
+  }
+
 protected:
 
   //! Recursive routine which builds a new topological graph in bottom-up
@@ -86,8 +95,9 @@ protected:
 
 protected:
 
-  TopoDS_Shape m_shape;  //!< Input shape.
-  TopoDS_Shape m_result; //!< Result model.
+  TopoDS_Shape              m_shape;   //!< Input shape.
+  TopoDS_Shape              m_result;  //!< Result model.
+  Handle(BRepTools_History) m_history; //!< History.
 
 };
 
