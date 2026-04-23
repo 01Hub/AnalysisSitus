@@ -271,9 +271,9 @@ for ( int fid = 1; fid <= aag->GetNumberOfNodes(); ++fid )
   const TopoDS_Face& face = aag->GetFace(fid);
 
   // Get neighbor face indices.
-  const %%asiAlgo_Feature& neighbors = aag->GetNeighbors(fid);
+  const !!asiAlgo_Feature& neighbors = aag->GetNeighbors(fid);
 
-  for ( %%asiAlgo_Feature::Iterator nit(neighbors); nit.More(); nit.Next() )
+  for ( !!asiAlgo_Feature::Iterator nit(neighbors); nit.More(); nit.Next() )
   {
     int neighborId = nit.Key();
     // Process neighbor...
@@ -304,7 +304,7 @@ if ( aag->HasArc(arc) )
 
   if ( !angleAttr.IsNull() )
   {
-    %%asiAlgo_FeatureAngleType angleType = angleAttr->GetAngleType();
+    !!asiAlgo_FeatureAngleType angleType = angleAttr->GetAngleType();
     // FeatureAngleType_Convex, FeatureAngleType_Concave, FeatureAngleType_Smooth, etc.
   }
 }
@@ -317,7 +317,7 @@ AAG provides methods to find faces where all incident arcs have the same vexity.
 </p>
 
 <div class="code"><pre>
-%%asiAlgo_Feature convexFaces, concaveFaces;
+!!asiAlgo_Feature convexFaces, concaveFaces;
 
 // Find faces with all convex neighbors.
 aag->FindConvexOnly(convexFaces);
@@ -334,7 +334,7 @@ AAG supports subgraph operations for limiting the scope of graph traversals. Thi
 
 <div class="code"><pre>
 // Define faces to keep in the subgraph.
-%%asiAlgo_Feature facesToKeep;
+!!asiAlgo_Feature facesToKeep;
 facesToKeep.Add(1);
 facesToKeep.Add(2);
 facesToKeep.Add(5);

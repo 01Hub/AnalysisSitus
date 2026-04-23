@@ -154,7 +154,7 @@ for (%%asiAlgo_CheckVertexVexity::t_vexityMap::Iterator it(vexity);
      it.More(); it.Next())
 {
   const TopoDS_Vertex&amp; V = it.Key();
-  %%asiAlgo_FeatureAngleType angType = it.Value().angType;
+  !!asiAlgo_FeatureAngleType angType = it.Value().angType;
   double angleDeg = it.Value().angRad * 180.0 / M_PI;
 
   // Process vertex vexity...

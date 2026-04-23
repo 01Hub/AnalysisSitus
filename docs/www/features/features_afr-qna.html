@@ -97,10 +97,10 @@
 
 // Given: AAG as Handle(%%asiAlgo_AAG), fid as int (face of interest).
 // Get all neighbor face IDs.
-const %%asiAlgo_Feature&amp; nids = aag-&gt;GetNeighbors(fid);
+const !!asiAlgo_Feature&amp; nids = aag-&gt;GetNeighbors(fid);
 
 // Loop over neighbors.
-for ( %%asiAlgo_Feature::Iterator nit(nids); nit.More(); nit.Next() )
+for ( !!asiAlgo_Feature::Iterator nit(nids); nit.More(); nit.Next() )
 {
   const int nid = nit.Key();
 
@@ -113,12 +113,12 @@ for ( %%asiAlgo_Feature::Iterator nit(nids); nit.More(); nit.Next() )
   if ( !DA.IsNull() )
   {
     double                   angleDeg  = DA-&gt;GetAngleDeg();
-    %%asiAlgo_FeatureAngleType angleType = DA-&gt;GetAngleType();
+    !!asiAlgo_FeatureAngleType angleType = DA-&gt;GetAngleType();
     //
     // Use typed checks:
-    //   %%asiAlgo_FeatureAngle::IsConcave(angleType)
-    //   %%asiAlgo_FeatureAngle::IsConvex(angleType)
-    //   %%asiAlgo_FeatureAngle::IsSmooth(angleType)
+    //   %%n:asiAlgo_FeatureAngle::IsConcave(angleType)
+    //   %%n:asiAlgo_FeatureAngle::IsConvex(angleType)
+    //   %%n:asiAlgo_FeatureAngle::IsSmooth(angleType)
   }
 
   // Access the neighbor's geometry.

@@ -117,28 +117,47 @@ bool exe_InjectLinks::Perform()
 
     while ( std::getline(buffer, readout) )
     {
-      /* Class names */
+      /* Class / struct / namespace names.
+       * Syntax:
+       *   %%Foo       — class (legacy form, equivalent to %%c:Foo)
+       *   %%c:Foo     — class
+       *   %%s:Foo     — struct
+       *   %%n:Foo     — namespace
+       * Each kind picks the correct doxygen URL prefix (class/struct/namespace),
+       * then runs the same name-mangling as before to build the file stem.
+       */
       {
-        QRegularExpression pattern("\\%\\%(\\w+)");
+        QRegularExpression pattern("\\%\\%(?:([cns]):)?(\\w+)");
         QRegularExpressionMatchIterator i = pattern.globalMatch( readout.c_str() );
         //
         while ( i.hasNext() )
         {
           QRegularExpressionMatch match = i.next();
-          std::string var = match.captured(1).toLocal8Bit().constData();
+          std::string kind = match.captured(1).toLocal8Bit().constData(); // "c" / "s" / "n" or empty
+          std::string var  = match.captured(2).toLocal8Bit().constData();
           //
-          std::cout << "Substituting " << var;
+          std::string urlPrefix = "class";
+          if      ( kind == "s" ) urlPrefix = "struct";
+          else if ( kind == "n" ) urlPrefix = "namespace";
+          // empty or "c" => "class"
+          //
+          std::string matched = VARMARK;
+          if ( !kind.empty() ) { matched += kind; matched += ":"; }
+          matched += var;
+          //
+          std::cout << "Substituting " << matched;
           //
           std::string linkname = exe_InjectLinksDict::ClassLink(var);
-          std::string link     = "<a href='https://analysissitus.org/refdoc/class";
+          std::string link     = "<a href='https://analysissitus.org/refdoc/";
+                      link    += urlPrefix;
                       link    += linkname;
                       link    += ".html'>";
-                      link    += var.substr( 0, var.size() );
+                      link    += var;
                       link    += "</a>";
           //
           std::cout << " with " << link << "..." << std::endl;
           //
-          asiAlgo_Utils::Str::ReplaceAll(readout, VARMARK + var, link);
+          asiAlgo_Utils::Str::ReplaceAll(readout, matched, link);
         }
       }
 

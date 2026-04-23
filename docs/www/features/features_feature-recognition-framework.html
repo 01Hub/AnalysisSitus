@@ -319,7 +319,7 @@ filestream.close();
 </p>
 
 <pre class="code">
-%%asiAlgo_Feature feature;
+!!asiAlgo_Feature feature;
 //
 feature.Add(10);
 feature.Add(20);
@@ -328,7 +328,7 @@ feature.Add(13);
   
 aag-><a href='https://analysissitus.org/refdoc/classasi_algo___a_a_g.html#a97f8eedd15ee9b4e072b87ce949acb1e'>PushSubgraph</a>(feature);
 {
-  std::vector&lt;%%asiAlgo_Feature&gt; ccomps;
+  std::vector&lt;!!asiAlgo_Feature&gt; ccomps;
   aag->GetConnectedComponents(ccomps);
 
   // Iterate the connected components.
@@ -352,7 +352,7 @@ aag-><a href='https://analysissitus.org/refdoc/classasi_algo___a_a_g.html#a83167
 for ( %%asiAlgo_AAGRandomIterator it(aag); it.More(); it.Next() )
 {
   const int              fid  = it.GetFaceId();
-  const %%asiAlgo_Feature& nids = aag->GetNeighbors(fid);
+  const !!asiAlgo_Feature& nids = aag->GetNeighbors(fid);
   // ...
 }
 </pre>

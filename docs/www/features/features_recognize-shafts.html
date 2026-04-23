@@ -135,11 +135,11 @@ if ( !recShafts.Perform(r) ) // `r` is the max radius.
 }
 
 // Get the extracted face indices.
-const %%asiAlgo_Feature& resIndices = recShafts.GetResultIndices();
+const !!asiAlgo_Feature& resIndices = recShafts.GetResultIndices();
 
 // Get the recognized shafts.
 int idx = 0;
-std::vector<Handle(%%asiAlgo_Shaft)> shafts = recShafts.GetShafts();
+std::vector<Handle(%%s:asiAlgo_Shaft)> shafts = recShafts.GetShafts();
 //
 for ( const auto& shaft : shafts )
 {

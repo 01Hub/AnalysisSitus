@@ -197,15 +197,15 @@ recognizer.SetMaxSize(50.0); // Optional: limit cavity size.
 if ( recognizer.Perform() )
 {
   // Get all recognized cavity face IDs.
-  const %%asiAlgo_Feature& cavityIds = recognizer.GetResultIds();
+  const !!asiAlgo_Feature& cavityIds = recognizer.GetResultIds();
 
   // Get cavities with their base faces.
   const %%asiAlgo_RecognizeCavities::t_cavities& cavities = recognizer.GetCavities();
 
   for ( const auto& cavity : cavities )
   {
-    const %%asiAlgo_Feature& featureFaces = cavity.first;
-    const %%asiAlgo_Feature& baseFaces    = cavity.second;
+    const !!asiAlgo_Feature& featureFaces = cavity.first;
+    const !!asiAlgo_Feature& baseFaces    = cavity.second;
     // Process each cavity...
   }
 }

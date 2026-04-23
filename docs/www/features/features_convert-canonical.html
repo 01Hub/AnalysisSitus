@@ -140,7 +140,7 @@ asiAlgo_ConvertCanonical converter;
 TopoDS_Shape result = converter.Perform(inputShape, 0.01);
 
 // Get conversion summary showing before/after counts.
-const %%asiAlgo_ConvertCanonicalSummary&amp; summary = converter.GetSummary();
+const %%s:asiAlgo_ConvertCanonicalSummary&amp; summary = converter.GetSummary();
 
 // Access modification history if needed.
 const Handle(BRepTools_History)&amp; history = converter.GetHistory();

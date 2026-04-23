@@ -134,10 +134,10 @@ solver.InitGraph(G);
 if (solver.Perform(P))
 {
   // Get the feature faces found.
-  %%asiAlgo_Feature featureFaces = solver.GetAllFeatures();
+  !!asiAlgo_Feature featureFaces = solver.GetAllFeatures();
 
   // Iterate over matched face IDs.
-  for (%%asiAlgo_Feature::Iterator it(featureFaces); it.More(); it.Next())
+  for (!!asiAlgo_Feature::Iterator it(featureFaces); it.More(); it.Next())
   {
     int faceId = it.Key();
     // Process matched face...

@@ -128,7 +128,7 @@
 Handle(%%asiAlgo_AAG) aag = new %%asiAlgo_AAG(partShape);
 
 // Define the seed (capping) faces by their 1-based IDs.
-%%asiAlgo_Feature seeds;
+!!asiAlgo_Feature seeds;
 seeds.Add(10); // Add face ID 10
 seeds.Add(15); // Add face ID 15
 
@@ -137,10 +137,10 @@ seeds.Add(15); // Add face ID 15
 if (recognizer.Perform(seeds))
 {
   // Get the result: all faces belonging to isolated features.
-  %%asiAlgo_Feature isolatedFaces = recognizer.GetResultIndices();
+  !!asiAlgo_Feature isolatedFaces = recognizer.GetResultIndices();
 
   // Iterate over found faces.
-  for (%%asiAlgo_Feature::Iterator it(isolatedFaces); it.More(); it.Next())
+  for (!!asiAlgo_Feature::Iterator it(isolatedFaces); it.More(); it.Next())
   {
     int faceId = it.Key();
     // Process isolated face...
