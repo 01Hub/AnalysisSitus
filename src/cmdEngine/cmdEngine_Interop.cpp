@@ -76,6 +76,9 @@
 // asiUI includes
 #include <asiUI_XdeBrowser.h>
 
+// asiVisu includes
+#include <asiVisu_WriteDomainSVG.h>
+
 // glTF includes
 #include <asiAsm_GLTFWriter.h>
 #include <asiAsm_GLTFXdeDataSourceProvider.h>
@@ -628,7 +631,39 @@ int ENGINE_SaveSVG(const Handle(asiTcl_Interp)& interp,
                    int                          argc,
                    const char**                 argv)
 {
-  // Get shape to export.
+  // Get the output filename.
+  std::string filename;
+  //
+  if ( !interp->GetKeyValue(argc, argv, "filename", filename) )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "Filename is not provided.");
+    return TCL_ERROR;
+  }
+
+  // `-domain` dumps whatever is currently rendered in the Domain viewer
+  // straight from VTK polydata, preserving per-actor colors and line widths.
+  if ( interp->HasKeyword(argc, argv, "domain") )
+  {
+    if ( cmdEngine::cf.IsNull() || !cmdEngine::cf->ViewerDomain )
+    {
+      interp->GetProgress().SendLogMessage(LogErr(Normal) << "Domain viewer is not available.");
+      return TCL_ERROR;
+    }
+
+    asiVisu_WriteDomainSVG writer( cmdEngine::cf->ViewerDomain->PrsMgr(),
+                                   interp->GetProgress(),
+                                   interp->GetPlotter() );
+    //
+    if ( !writer.Perform( filename.c_str() ) )
+    {
+      interp->GetProgress().SendLogMessage(LogErr(Normal) << "Failed to save SVG of the Domain viewer.");
+      return TCL_ERROR;
+    }
+
+    return TCL_OK;
+  }
+
+  // Get shape to export (Part viewer path).
   TopoDS_Shape shape;
   std::string  varName;
   const bool   isVar = interp->GetKeyValue(argc, argv, "var", varName);
@@ -659,15 +694,6 @@ int ENGINE_SaveSVG(const Handle(asiTcl_Interp)& interp,
     }
     //
     shape = topoItem->GetShape();
-  }
-
-  // Get the output filename.
-  std::string filename;
-  //
-  if ( !interp->GetKeyValue(argc, argv, "filename", filename) )
-  {
-    interp->GetProgress().SendLogMessage(LogErr(Normal) << "Filename is not provided.");
-    return TCL_ERROR;
   }
 
   // Get the direction of projection.
@@ -1846,8 +1872,10 @@ void cmdEngine::Commands_Interop(const Handle(asiTcl_Interp)&      interp,
   //-------------------------------------------------------------------------//
   interp->AddCommand("save-svg",
     //
-    "save-svg [-var <var-name>] -filename <filename>\n"
-    "\t Exports the part shape or the specified variable to SVG file <filename>.",
+    "save-svg [-var <var-name>] [-domain] -filename <filename>\n"
+    "\t Exports the part shape or the specified variable to SVG file <filename>.\n"
+    "\t With '-domain', dumps the parametric domain currently shown in the\n"
+    "\t Domain viewer instead (colors and line widths preserved).",
     //
     __FILE__, group, ENGINE_SaveSVG);
 

@@ -451,6 +451,7 @@ set (utils_H_FILES
   utils/asiVisu_MeshResultUtils.h
   utils/asiVisu_MeshUtils.h
   utils/asiVisu_Utils.h
+  utils/asiVisu_WriteDomainSVG.h
   utils/WinCheckOpenGlVersion.h
 )
 set (utils_CPP_FILES
@@ -459,6 +460,7 @@ set (utils_CPP_FILES
   utils/asiVisu_MeshResultUtils.cpp
   utils/asiVisu_MeshUtils.cpp
   utils/asiVisu_Utils.cpp
+  utils/asiVisu_WriteDomainSVG.cpp
   utils/WinCheckOpenGlVersion.cpp
 )
 
