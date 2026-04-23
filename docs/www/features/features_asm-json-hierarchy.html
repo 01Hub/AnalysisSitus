@@ -21,7 +21,6 @@
      Quick navigation script. Use a div with "toc-panel" class having a
      nested div with "toc" id to place the navigation panel.
     -->
-  <script src="../js/jquery-3.5.1.min.js"></script>
   <script src="../js/toc.js"></script>
 
 
@@ -29,11 +28,6 @@
   <link rel="stylesheet" type="text/css" href="../css/search.css">
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
-
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
 
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
@@ -110,10 +104,10 @@
 </p>
 
 <div class="code">
-<pre>
+<div class="code"><pre>
 > asm-xde-load -model M -filename as1-oc-214.stp
 > asm-xde-browse -model M
-</pre>
+</pre></div>
 </div>
 
 <p>
@@ -134,7 +128,7 @@
   Below is an example of JSON serialization of an assembly tree:
 </p>
 
-<pre><code>{
+<div class="code"><pre>{
   "sceneTree": {
     "roots": [1],
     "prototypes": {
@@ -412,7 +406,7 @@
     ]
   }
 }
-</code></pre>
+</pre></div>
 
 <p>
   The following key notions are used in this structure:
@@ -469,7 +463,7 @@
   An example of an assembly item ID is given below:
 </p>
 
-<pre class="code"> 0:1:1:1/0:1:1:1:2/0:1:1:5:1/0:1:1:6:2</pre>
+<div class="code"><pre> 0:1:1:1/0:1:1:1:2/0:1:1:5:1/0:1:1:6:2</pre></div>
 
 <p>
   Only the root node <span class="code-inline">0:1:1:1</span> represents a prototype while all others correspond to instances.
@@ -487,7 +481,6 @@
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

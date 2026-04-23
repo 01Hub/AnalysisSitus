@@ -23,11 +23,6 @@
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
 
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
-
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
           integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
@@ -114,11 +109,11 @@ The command takes an existing B-spline surface named <span class="code-inline">&
 Here is an example demonstrating basic usage:
 </p>
 
-<div class="code"><pre><code class="language-tcl"># Load a B-spline surface.
+<div class="code"><pre># Load a B-spline surface.
 set surfName "mySurface"
 
 # Fair the surface with coefficient 0.5.
-fair-surf fairResult $surfName 0.5</code></pre></div>
+fair-surf fairResult $surfName 0.5</pre></div>
 
 <p>
 The fairing operator reports the initial and resulting bending energy values in the log, allowing you to verify that the energy has decreased. This operator is also used internally by the <a href="./features_repatch-faces.html">repatch faces</a> tool when a nonzero lambda coefficient is specified.
@@ -136,7 +131,6 @@ The fairing operator reports the initial and resulting bending energy values in 
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

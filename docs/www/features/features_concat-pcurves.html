@@ -21,18 +21,12 @@
      Quick navigation script. Use a div with "toc-panel" class having a
      nested div with "toc" id to place the navigation panel.
     -->
-    <script src="../js/jquery-3.5.1.min.js"></script>
     <script src="../js/toc.js"></script>
 
   <!-- [begin] Search -->
   <link rel="stylesheet" type="text/css" href="../css/search.css">
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
-
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
 
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
@@ -138,7 +132,7 @@
   The <span class="code-inline">concat-pcurves</span> command can also be used in scripts for batch processing:
 </p>
 
-<div class="code"><pre><code class="language-tcl"># Load a STEP file
+<div class="code"><pre># Load a STEP file
 load-part "model.stp"
 
 # Concatenate edges 3 and 4 on face 6
@@ -156,7 +150,7 @@ if { [check-validity] != 1 } {
 }
 if { [check-contours] != 1 } {
   error "Some faces have open contours."
-}</code></pre></div>
+}</pre></div>
 
 <p>
   See the regression test <a href="https://analysissitus.org/results/modeling/pconcat/A3.html">modeling/pconcat/A3</a> for a complete example.
@@ -182,7 +176,6 @@ if { [check-contours] != 1 } {
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

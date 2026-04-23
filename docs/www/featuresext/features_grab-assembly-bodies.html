@@ -23,11 +23,6 @@
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
 
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
-
 </head>
 <body>
 
@@ -76,9 +71,9 @@
   The <span class="code-inline">grabBodiesExe</span> utility extracts individual parts from STEP assembly files and saves each part as a separate STEP file. This is useful for batch processing assemblies, analyzing individual components, or preparing parts for manufacturing analysis.
 </p>
 
-<pre>
+<div class="code"><pre>
   grabBodiesExe &lt;input.step&gt; &lt;output-directory&gt;
-</pre>
+</pre></div>
 
 <p>
   The utility reads the input assembly file, expands all compound shapes, and iterates through all parts to extract solid bodies. Each part is saved to a separate numbered STEP file in a subdirectory named after the input file.
@@ -88,7 +83,7 @@
   Output files are saved to <span class="code-inline">&lt;output-directory&gt;/&lt;input-filename-base&gt;/</span> with sequential numbering (1.stp, 2.stp, 3.stp, etc.). The utility automatically creates the output directory if it doesn't exist.
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 # Extract all bodies from an assembly
 grabBodiesExe assembly.step ./output
 
@@ -97,7 +92,7 @@ grabBodiesExe assembly.step ./output
 # ./output/assembly/2.stp
 # ./output/assembly/3.stp
 # ...
-</pre>
+</pre></div>
 
 <p>
   The utility processes only solid and shell bodies. Open shells (shells with free edges) are skipped with a warning message. Closed shells without free edges are automatically converted to solid bodies before export.
@@ -126,7 +121,6 @@ grabBodiesExe assembly.step ./output
 </table>
 
 <script>
-hljs.highlightAll();
 </script>
 
 </body>

@@ -23,11 +23,6 @@
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
 
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
-
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
           integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
@@ -94,8 +89,8 @@
   Inaccessible edges are detected for milling features by analysis of concavity and also by raycasting the part's geometry in the directions of neighboring faces. To enable this test, pass the optional <span class="code-inline">-ex</span> argument to <span class="code-inline">cnc-check</span> or <span class="code-inline">cnc-perform</span> command in the <a href="../features/features_active-script.html">Active Script</a> session:
 </p>
   
-<pre><code>> clear; load-part ex-milling_01.stp
-> cnc-check -ex</code></pre>
+<div class="code"><pre>> clear; load-part ex-milling_01.stp
+> cnc-check -ex</pre></div>
 
 <div align="center"><a href="../imgs/ext/dfm-ex_03.png"><img src="../imgs/ext/dfm-ex_03.png" width="40%"/></a></div>
 
@@ -127,7 +122,6 @@
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

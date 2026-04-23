@@ -21,13 +21,7 @@
     Quick navigation script. Use a div with "toc-panel" class having a
     nested div with "toc" id to place the navigation panel.
   -->
-  <script src="../../js/jquery-3.5.1.min.js"></script>
   <script src="../../js/toc.js"></script>
-
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../../css/highlight.min.css">
-  <script src="../../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
 
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
@@ -189,7 +183,7 @@
   SMRU now reports the material name declared in the input STEP file as a per-part <span class="code-inline">originalMaterial</span> property in the JSON response. The value is read from the standard STEP material property pattern. The field is omitted when no material is attached.
 </p>
 
-<pre class="code">"parts": [
+<div class="code"><pre>"parts": [
   {
     "id": "0:1:1:1",
     "name": "part A",
@@ -197,7 +191,7 @@
     "numOccurrences": 1,
     "bodies": [ ... ]
   }
-]</pre>
+]</pre></div>
 
 <p>
   It appears that the decision on the part's material is sometimes taken in the originating CAD system. This choice can then be carried along the STEP file down to the manufacturing stage. Until now, SMRU silently discarded this information. Across our sheet-metal test databade, roughly 20% of the test cases declare a material that SMRU was ignoring. By exposing the new <span class="code-inline">originalMaterial</span> property, a client application can now propagate the originally selected material specification directly into the downstream logic, e.g., by pre-filling the material selection in a MaaS platform's UI.
@@ -233,7 +227,7 @@
   For the users of both CNC and SMRU development kits, there is a new feature available: recognition of machined edges (beveled cuts). The CNC recognition algorithms are employed to identify chamfers and fillets. The extracted information is injected into the baseline SMRU workflow as the following diagram explains:
 </p>
 
-<pre class="code">Input Shape
+<div class="code"><pre>Input Shape
     ↓
 1. Milling Feature Recognition (if enabled)
     - Detect blends (fillets/rounds)
@@ -245,7 +239,7 @@
     - Bend recognition
     - Thickness determination (with improved heuristic for thickness faces detection)
     ↓
-3. Unfolding & Export Artifacts</pre>
+3. Unfolding & Export Artifacts</pre></div>
 
 <p>
   Machined edges are not uncommon in sheet metal cutting industry, especially, for thick materials. This addition also improves the overall recognition rate for normal parts without intentional bevels but having angled cuts or countersinks touching the blank's edges.
@@ -575,7 +569,6 @@
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

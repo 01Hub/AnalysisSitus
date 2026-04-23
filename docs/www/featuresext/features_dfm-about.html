@@ -21,18 +21,12 @@
     Quick navigation script. Use a div with "toc-panel" class having a
     nested div with "toc" id to place the navigation panel.
   -->
-  <script src="../js/jquery-3.5.1.min.js"></script>
   <script src="../js/toc.js"></script>
 
   <!-- [begin] Search -->
   <link rel="stylesheet" type="text/css" href="../css/search.css">
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
-
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
 
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
@@ -187,7 +181,7 @@
         Activates face accessibility check. This flag may optionally be followed with the <span class="code-inline">-dir</span> keyword enumerating all inspection directions. E.g., the following key combination activates accessibility tests in Z+, Y+ and X+ directions.
       </p>
 
-      <pre><code>-fx -dir 0 0 1 0 1 0 1 0 0</code></pre>
+      <div class="code"><pre>-fx -dir 0 0 1 0 1 0 1 0 0</pre>
     </td>
   </tr>
   <tr>
@@ -209,7 +203,7 @@
         Activates wall thickness check. This flag must be followed with the value of minimal allowed thickness.
       </p>
 
-      <pre><code>-tx &lt;minThickness&gt;</code></pre>
+      <div class="code"><pre>-tx &lt;minThickness&gt;</pre></div>
     </td>
   </tr>
   <tr>
@@ -221,7 +215,7 @@
         Activates clearance check. This flag must be followed with the value of minimal allowed clearance.
       </p>
 
-      <pre><code>-cx &lt;minClearance&gt;</code></pre>
+      <div class="code"><pre>-cx &lt;minClearance&gt;</pre></div>
     </td>
   </tr>
 </table>
@@ -232,7 +226,7 @@
   Full CAD model inspection including CNC recognition and DFM checks can be launched via the <span class="code-inline">asiCncExe</span> executable with the following signature:
 </p>
 
-<pre>
+<div class="code"><pre>
 &lt;input-filename&gt; &lt;output-filename&gt;
    [-nv]
    [-blendRadius <r>]
@@ -246,7 +240,7 @@
    [-ex]
    [-tx &lt;minThickness&gt;]
    [-cx &lt;minClearance&gt;]
-</pre>
+</pre></div></div>
 
 <table align="center" style="border: 1px solid rgb(220, 220, 220);" cellpadding="5" cellspacing="0" width="100%">
   <tr>
@@ -392,7 +386,7 @@
   The executable prints all the passed parameters at the beginning of processing. This execution log can be shared with us if something goes wrong on inspection:
 </p>
 
-<pre class="code">
+<div class="code"><pre>
   ...      info: File to process:          '../NX-Mill-1.stp'.
   ...      info: Output JSON filename:     '../outcome.json'.
   ...      info: Max hole radius:           2e+100.
@@ -407,7 +401,7 @@
   ...      info: Min thickness:             2.
   ...      info: Clearance analysis:        true.
   ...      info: Min clearance:             2.
-</pre>
+</pre></div>
 
 <!-- [END] contents -->
 </div>
@@ -421,7 +415,6 @@
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

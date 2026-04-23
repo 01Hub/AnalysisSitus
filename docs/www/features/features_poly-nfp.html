@@ -21,18 +21,12 @@
      Quick navigation script. Use a div with "toc-panel" class having a
      nested div with "toc" id to place the navigation panel.
     -->
-    <script src="../js/jquery-3.5.1.min.js"></script>
     <script src="../js/toc.js"></script>
 
   <!-- [begin] Search -->
   <link rel="stylesheet" type="text/css" href="../css/search.css">
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
-
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
 
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
@@ -197,17 +191,17 @@
 
 <p>Compute the NFP for two concave polygons:</p>
 
-<pre><code># Create two sample polygons
+<div class="code"><pre># Create two sample polygons
 set polyA [create-sample-polygon-A]
 set polyB [create-sample-polygon-B]
 
 # Compute NFP using default settings
-poly-concave-nfp $polyA $polyB -fuse clipper</code></pre>
+poly-concave-nfp $polyA $polyB -fuse clipper</pre></div>
 
 <p>Visualize the NFP computation process with animation:</p>
 
-        <pre><code># Enable animation with 100ms pause between frames
-poly-concave-nfp $polyA $polyB -animate 1 -sleep 100</code></pre>
+        <div class="code"><pre># Enable animation with 100ms pause between frames
+poly-concave-nfp $polyA $polyB -animate 1 -sleep 100</pre></div>
 
 <p>
   This will show how polygon B orbits around polygon A.
@@ -221,13 +215,13 @@ poly-concave-nfp $polyA $polyB -animate 1 -sleep 100</code></pre>
     The no-fit polygon is mathematically defined as the <strong>Minkowski difference</strong> of two polygons:
 </p>
 
-<pre><code>NFP(A, B) = A ⊖ B = {a - b | a ∈ A, b ∈ B}</code></pre>
+<div class="code"><pre>NFP(A, B) = A ⊖ B = {a - b | a ∈ A, b ∈ B}</pre>
 
 <p>
     Equivalently, this can be computed as:
 </p>
 
-<pre><code>NFP(A, B) = A ⊕ (-B)</code></pre>
+<pre>NFP(A, B) = A ⊕ (-B)</pre></div>
 
 <p>
     where ⊕ denotes the Minkowski sum and -B is polygon B reflected through the origin.
@@ -271,7 +265,6 @@ poly-concave-nfp $polyA $polyB -animate 1 -sleep 100</code></pre>
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

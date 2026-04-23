@@ -21,18 +21,12 @@
     Quick navigation script. Use a div with "toc-panel" class having a
     nested div with "toc" id to place the navigation panel.
   -->
-  <script src="../js/jquery-3.5.1.min.js"></script>
   <script src="../js/toc.js"></script>
 
   <!-- [begin] Search -->
   <link rel="stylesheet" type="text/css" href="../css/search.css">
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
-
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
 
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
@@ -110,8 +104,8 @@
   CNC recognition SDK implements ray-based thickness analysis. We adopt the convention that the thickness value at any point $\textbf{P}$ is measured by shooting a ray from this point ($d_2$). To perform thickness analysis together with CNC recognition, pass additional <span class="code-inline">-tx</span> argument followed by the minimal allowed value of thickness. E.g., the following example sets 2 [mm] as the minimal allowed thickness:
 </p>
 
-<pre><code>> clear; load-part ex-milling_04.stp
-> cnc-check -tx 2</code></pre>
+<div class="code"><pre>> clear; load-part ex-milling_04.stp
+> cnc-check -tx 2</pre></div>
 
 <p>
   The algorithm generates a quasi-uniform surface mesh for the part with reasonably small element sizes. The fineness of the mesh is chosen automatically based on the part's bounding box.
@@ -137,8 +131,8 @@
   It is possible to run thickness check independently from CNC recognition. For that, use the <span class="code-inline">dfm-check-thickness</span> command. This command also dumps the thin regions that are considered "false-positives" and therefore filtered out from the reported results.
 </p>
 
-<pre><code>> clear; load-part ex-milling_04.stp
-> dfm-check-thickness -t 2</code></pre>
+<div class="code"><pre>> clear; load-part ex-milling_04.stp
+> dfm-check-thickness -t 2</pre></div>
 
 <div align="center"><a href="../imgs/ext/thickness-analysis_06.png"><img src="../imgs/ext/thickness-analysis_06.png" width="80%"/></a></div>
 
@@ -193,7 +187,6 @@
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

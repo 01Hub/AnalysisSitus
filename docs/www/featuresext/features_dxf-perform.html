@@ -21,18 +21,12 @@
     Quick navigation script. Use a div with "toc-panel" class having a
     nested div with "toc" id to place the navigation panel.
   -->
-  <script src="../js/jquery-3.5.1.min.js"></script>
   <script src="../js/toc.js"></script>
 
   <!-- [begin] Search -->
   <link rel="stylesheet" type="text/css" href="../css/search.css">
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
-
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
 
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
@@ -108,9 +102,9 @@
   The complete pipeline can be summarized as:
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 DXF → Read & Parse → Recognize Contours → Detect Hierarchy → Outputs
-</pre>
+</pre></div>
 
 <h2 id="toc-dxf-processing-pipeline">Processing pipeline</h2>
 
@@ -244,9 +238,9 @@ DXF → Read & Parse → Recognize Contours → Detect Hierarchy → Outputs
   Specific layers can be selected for processing using the <span class="code-inline">-layers</span> parameter. Only entities on the specified layers will be imported; all other layers are ignored. Layer names are matched case-insensitively.
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 inspectDxfExe input.dxf output.json -layers CUTTING OUTLINE
-</pre>
+</pre></div>
 
 <p>
   This is useful when drawings contain multiple types of information (cutting lines, bend lines, dimensions, notes) on separate layers and only certain layers are relevant for manufacturing.
@@ -315,7 +309,6 @@ inspectDxfExe input.dxf output.json -layers CUTTING OUTLINE
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

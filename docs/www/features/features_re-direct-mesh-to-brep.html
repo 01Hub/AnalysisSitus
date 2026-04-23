@@ -23,11 +23,6 @@
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
 
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
-
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
           integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
@@ -121,10 +116,10 @@ Besides unlocking the data translation workflow (some applications could not wor
   Use the following sequence of Tcl commands to turn facets to faces and maximize them into larger planar regions:
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 > convert-to-brep
 > maximize-faces
-</pre>
+</pre></div>
 
 <p>
 The <span class="code-inline">convert-to-brep</span> command brings you a conventional CAD model that you can export to a STEP file and continue using in your downstream workflows.
@@ -144,7 +139,6 @@ The <span class="code-inline">convert-to-brep</span> command brings you a conven
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

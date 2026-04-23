@@ -21,7 +21,6 @@
      Quick navigation script. Use a div with "toc-panel" class having a
      nested div with "toc" id to place the navigation panel.
     -->
-  <script src="../js/jquery-3.5.1.min.js"></script>
   <script src="../js/toc.js"></script>
 
 
@@ -29,11 +28,6 @@
   <link rel="stylesheet" type="text/css" href="../css/search.css">
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
-
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
 
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
@@ -101,7 +95,7 @@
 
 <p>Active Data offers two transaction engines. The simple <span class="code-inline">ActData_TransactionEngine</span> is a thin wrapper around OCAF's native transactions. The extended <span class="code-inline">ActData_ExtTransactionEngine</span> adds the ability to attach custom metadata to each transaction, such as human-readable names for display in a GUI's Edit menu. When working with Tree Functions, the framework ensures that undoing or redoing operations maintains data model validity through proper LogBook management.</p>
 
-<div class="code"><pre><code class="language-cpp">// Wrap modifications in a transaction
+<div class="code"><pre>// Wrap modifications in a transaction
 model-&gt;OpenCommand();
 {
   myNode-&gt;SetName("New Name");
@@ -111,7 +105,7 @@ model-&gt;CommitCommand();
 
 // Later: undo/redo
 model-&gt;Undo(); // Reverts both changes
-model-&gt;Redo(); // Reapplies them</code></pre></div>
+model-&gt;Redo(); // Reapplies them</pre></div>
 
 <p><b>Previous</b>: <a href="features_ad-mesh.html">&larr; Mesh Support</a> | <b>Next</b>: <a href="features_ad-backward-compatibility.html">Backward Compatibility &rarr;</a></p>
 
@@ -127,7 +121,6 @@ model-&gt;Redo(); // Reapplies them</code></pre></div>
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

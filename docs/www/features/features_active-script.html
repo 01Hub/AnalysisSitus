@@ -21,7 +21,6 @@
      Quick navigation script. Use a div with "toc-panel" class having a
      nested div with "toc" id to place the navigation panel.
     -->
-  <script src="../js/jquery-3.5.1.min.js"></script>
   <script src="../js/toc.js"></script>
 
 
@@ -29,11 +28,6 @@
   <link rel="stylesheet" type="text/css" href="../css/search.css">
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
-
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
 
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
@@ -217,7 +211,7 @@ You can also execute Tcl scripts in the <a href="./features_batch-mode.html">bat
 The following procedure creates a prismatic block.
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 proc build-block {L0 B0 a1Deg a2Deg} {
   set Pi 3.1415926535897931
 
@@ -253,7 +247,7 @@ proc build-block {L0 B0 a1Deg a2Deg} {
   set-as-part f
   offset-shell -$d -simple -solid
 }
-</pre>
+</pre></div>
 
 <div align="center"><img src="../imgs/active_script_03.png"/></div>
 
@@ -269,7 +263,6 @@ proc build-block {L0 B0 a1Deg a2Deg} {
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

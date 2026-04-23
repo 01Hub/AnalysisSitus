@@ -23,11 +23,6 @@
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
 
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
-
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
           integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
@@ -94,9 +89,9 @@
   To render a two-dimensional plot filled with one or more functions, use the <span class="code-inline">draw-plot</span> Tcl command. With this command, we can prepare graphs for further analysis and also for scientific publication (as they can be dumped to SVG format). Example of command usage:
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 draw-plot -values 1 0.083579 2 0.143794 3 2.306677 4 5.008208 6 3.694496 7 4.674164
-</pre>
+</pre></div>
 
 <p>
   This command generates the following chart:
@@ -108,7 +103,7 @@ draw-plot -values 1 0.083579 2 0.143794 3 2.306677 4 5.008208 6 3.694496 7 4.674
   We frequently collect execution time measurements during heavy algorithm runs and provide the results as a graphic for additional analysis. To capture execution time measurements, the following C++ code is quite useful:
 </p>
 
-<pre><code>// Example code snippet from www.analysissitus.org
+<div class="code"><pre>// Example code snippet from www.analysissitus.org
 TIMER_NEW
 TIMER_GO
   
@@ -121,13 +116,13 @@ TIMER_COUT_RESULT_NOTIFIER(progress, "Algorithm")
 const double elapsedTime = __aux_debug_Seconds
                          + 60*__aux_debug_Minutes
                          + 60*60*__aux_debug_Hours;
-</code></pre>
+</pre></div>
 
 <p>
   The collected <span class="code-inline">elapsedTime</span> values can be dumped to a text file like the following code snippet shows:
 </p>
 
-<pre><code>// Example code snippet from www.analysissitus.org
+<div class="code"><pre>// Example code snippet from www.analysissitus.org
 static int __caseId = 0; __caseId++;
 {
   FILE* __pFile;
@@ -139,7 +134,7 @@ static int __caseId = 0; __caseId++;
     fclose(__pFile);
   }
 }
-</code></pre>
+</pre></div>
 
 <p>
   The contents of the <span class="code-inline">timelog.txt</span> file can then be rendered as a plot.
@@ -157,9 +152,9 @@ static int __caseId = 0; __caseId++;
   Example:
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 draw-plot -values 1 0.08 0.9 2 0.14 0.16 3 2.3 4.2 4 5.0 3.0 -numFunc 2
-</pre>
+</pre></div>
 
 <p>
   It should be noted that the <span class="code-inline">-numFunc &lt;numFunc&gt;</span> parameter should be specified at the very end of the list of command's arguments.
@@ -169,10 +164,10 @@ draw-plot -values 1 0.08 0.9 2 0.14 0.16 3 2.3 4.2 4 5.0 3.0 -numFunc 2
   You may also add more functions to an existing plot if the target plot is named via the <span class="code-inline">-name</span> keyword. Consider the following example:
 </p>
 
-<pre class="code">
+<div class="code"><pre>
   draw-plot -values 1 0.08 0.9 2 0.14 0.16 3 2.3 4.2 4 5.0 3.0 -numFunc 2 -name test
   draw-plot -values 1 1.08 2.9 2 4.14 1.16 3 1.3 4.4 4 1.0 2.0 -numFunc 2 -name test
-</pre>
+</pre></div>
 
 <p>
   This command creates a plot named "test" and stores its data in the corresponding Tcl variable. When we run the <span class="code-inline">draw-plot</span> command once again with the same name, a new plotting area is created where former data from the "test" plot is restored.
@@ -196,7 +191,6 @@ draw-plot -values 1 0.08 0.9 2 0.14 0.16 3 2.3 4.2 4 5.0 3.0 -numFunc 2
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

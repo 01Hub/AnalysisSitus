@@ -21,18 +21,12 @@
     Quick navigation script. Use a div with "toc-panel" class having a
     nested div with "toc" id to place the navigation panel.
   -->
-  <script src="../js/jquery-3.5.1.min.js"></script>
   <script src="../js/toc.js"></script>
 
   <!-- [begin] Search -->
   <link rel="stylesheet" type="text/css" href="../css/search.css">
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
-
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
 
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
@@ -204,19 +198,19 @@
   To find a bend sequence (and this way to test the part for feasibility), use <span class="code-inline">sm-find-seq</span> command. The outcome groups of bends will be reported in the Logger:
 </p>
 
-<pre>
+<div class="code"><pre>
   0: (1 2 3 4)
   1: (5 6)
-</pre>
+</pre></div>
 
 <p>
   This output means that the bends from the group "0" should be unfolded before the bends from the group "1". The simulator does not know which order to use in both groups, but it assumes that the reported orders are fine as long as they do not result in any collisions. You may want to trace the convergence of sequence finder visually. For that, pass the <span class="code-inline">-draw</span> flag to the <span class="code-inline">sm-find-seq</span> command:
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 > sm-begin-simulation
 > sm-find-seq -draw
-</pre>
+</pre></div>
 
 <p>
   The following animation shows how the first group of feasible bends is populated. All bends except for the 5 and 6 can be regarded as final ones. The bends 5 and 6 require the first group to be done first as otherwise they cannot be approached without collisions. Therefore, the bends 5 and 6 are reported in the second group.
@@ -228,11 +222,11 @@
   Once the sequence is found, it is possible to replay it by using <span class="code-inline">sm-fold-seq</span> command.
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 > sm-begin-simulation
 > sm-find-seq -draw
 > sm-fold-seq -step 5 -draw -collideSelf -collidePunches -seq 1 2 3 4
-</pre>
+</pre></div>
 
 <p>
   Among the arguments of the <span class="code-inline">sm-fold-seq</span> command, you may want to configure the simulation angle and a couple of options to turn on and off the provided collision checkers: with punches and with the part itself. Use the <span class="code-inline">-seq</span> key to pass the IDs of the bends to unfold. Normally, you should use the IDs reported by the sequence finder but you are also free to experiment with different sequences if you will.
@@ -283,7 +277,6 @@
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

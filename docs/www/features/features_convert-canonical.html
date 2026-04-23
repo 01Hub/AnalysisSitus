@@ -104,7 +104,7 @@ The algorithm converts freeform surfaces to planes, cylinders, cones, spheres, t
 Analysis Situs is capable of converting freeform geometries to analytical form with a prescribed tolerance. To perform conversion, use the <span class="code-inline"><a href="../commands.html#convert-to-canonical">convert-to-canonical</a></span> Tcl command for the active part.
 </p>
 
-<pre class="code"># Convert all freeform geometry with default tolerance.
+<div class="code"><pre># Convert all freeform geometry with default tolerance.
 convert-to-canonical
 
 # Convert with a specific tolerance (e.g., 0.001 mm).
@@ -112,7 +112,7 @@ convert-to-canonical -tol 0.001
 
 # Convert only planar surfaces (faster for specific use cases).
 convert-to-canonical -planeOnly
-</pre>
+</pre></div>
 
 <div align="center"><a href="../imgs/canrec_02.png"><img src="../imgs/canrec_02.png" width="60%"/></a></div>
 
@@ -130,7 +130,7 @@ convert-to-canonical -planeOnly
   <b>C++ usage example:</b>
 </p>
 
-<pre class="code">// Create the canonical converter.
+<div class="code"><pre>// Create the canonical converter.
 asiAlgo_ConvertCanonical converter;
 
 // Optionally enable plane-only mode for faster processing.
@@ -144,7 +144,7 @@ const %%s:asiAlgo_ConvertCanonicalSummary&amp; summary = converter.GetSummary();
 
 // Access modification history if needed.
 const Handle(BRepTools_History)&amp; history = converter.GetHistory();
-</pre>
+</pre></div>
 
 <p>
   The conversion process involves two main classes:

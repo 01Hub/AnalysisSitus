@@ -21,17 +21,12 @@
      Quick navigation script. Use a div with "toc-panel" class having a
      nested div with "toc" id to place the navigation panel.
     -->
-    <script src="../js/jquery-3.5.1.min.js"></script>
     <script src="../js/toc.js"></script>
 
   <!-- [begin] Search -->
   <link rel="stylesheet" type="text/css" href="../css/search.css">
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
-
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/prism.css">
-  <!-- [end] Code highlight -->
 
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
@@ -54,9 +49,6 @@
 </head>
 
 <body>
-
-<script src="https://prismjs.com/prism.js"></script>
-<script src="https://prismjs.com/plugins/autolinker/prism-autolinker.js"></script>
 
 <a name="top"></a> <!-- anchor for 'back to top' link -->
 <table width="100%"><tr><td>
@@ -297,7 +289,7 @@
   To access the initial shape from AAG, use its <span class="code-inline">%%asiAlgo_AAG::GetMasterShape()</span> method. You can always dump the contents of your AAG to a text stream calling its <span class="code-inline">%%asiAlgo_AAG::DumpJSON()</span> method.
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 std::string filename = "C:/tmp/dump.json";
 std::ofstream filestream(filename);
 //
@@ -306,7 +298,7 @@ if ( !filestream.is_open() )
   
 aag->DumpJSON(filestream);
 filestream.close();
-</pre>
+</pre></div>
 
 <p>
   The AAG data structure stores a stack of adjacency matrices representing its states. This stack allows for temporary reducing the entire graph to subgraphs. For example, if you want to keep only specific nodes in the graph, you can use the push/pop API provided by AAG.
@@ -318,7 +310,7 @@ filestream.close();
   The following code demonstrates how one can extract all connected components in a subgraph represented by <span class="code-inline">feature</span> variable. In the code below, the feature indices are selected arbitrarily. In reality, these indices could come from some other recognition algorithms or even be selected by the user interactively.
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 !!asiAlgo_Feature feature;
 //
 feature.Add(10);
@@ -338,7 +330,7 @@ aag-><a href='https://analysissitus.org/refdoc/classasi_algo___a_a_g.html#a97f8e
   }
 }
 aag-><a href='https://analysissitus.org/refdoc/classasi_algo___a_a_g.html#a83167be261ef2eea0afada57622e4c84'>PopSubgraph</a>();
-</pre>
+</pre></div>
 
 <p>
   The <span class="code-inline">%%asiAlgo_AAG::<a href='https://analysissitus.org/refdoc/classasi_algo___a_a_g.html#a83167be261ef2eea0afada57622e4c84'>PopSubgraph</a>()</span> invocation restores the previous state of the graph available on the stack. This push/pop pair of functions is pretty instrumental as it allows to capture only the faces of interest and then undo the modification.
@@ -348,14 +340,14 @@ aag-><a href='https://analysissitus.org/refdoc/classasi_algo___a_a_g.html#a83167
   To iterate over AAG, you can use one of the available subclasses of <span class="code-inline">%%asiAlgo_AAGIterator</span>. The following code illustrates how to iterate all the faces in the graph. For each face, we also check its neighbors in the loop using the <span class="code-inline">%%asiAlgo_AAG::GetNeighbors()</span> function.
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 for ( %%asiAlgo_AAGRandomIterator it(aag); it.More(); it.Next() )
 {
   const int              fid  = it.GetFaceId();
   const !!asiAlgo_Feature& nids = aag->GetNeighbors(fid);
   // ...
 }
-</pre>
+</pre></div>
 
 <p>
   If you want to virtually suppress some faces in the AAG while keeping the incident arcs stitched, use <span class="code-inline">%%asiAlgo_AAG::Collapse()</span> function. This function is useful if, for example, you want to check the neighbor faces across blends and chamfers while ignoring the latter (see the image below).

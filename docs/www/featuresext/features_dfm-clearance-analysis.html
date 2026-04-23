@@ -23,11 +23,6 @@
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
 
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
-
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
           integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
@@ -94,8 +89,8 @@
   Clearance analysis aims at detecting narrow features that can be hard to machine. The algorithm behind clearance analysis is similar to that of the <a href="./features_dfm-thickness-analysis.html">thickness check</a>. To perform clearance analysis together with CNC recognition, pass additional <span class="code-inline">-cx</span> argument followed by the minimal allowed value of clearance. E.g., the following example sets 2 [mm] as the minimal allowed clearance:
 </p>
 
-<pre><code>> clear; load-part ex-milling_04.stp
-> cnc-check -cx 2</code></pre>
+<div class="code"><pre>> clear; load-part ex-milling_04.stp
+> cnc-check -cx 2</pre></div>
 </p>
 
 <div align="center"><a href="../imgs/ext/clearance-check_01.png"><img src="../imgs/ext/clearance-check_01.png" width="80%"/></a></div>
@@ -113,7 +108,6 @@
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

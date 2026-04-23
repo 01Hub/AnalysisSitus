@@ -23,11 +23,6 @@
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
 
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
-
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
           integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
@@ -94,7 +89,7 @@
   The code below recursively finds all files with the "SLDPRT" extension in the directory <span class="code-inline">$workdir</span>. It then converts all the collected files to STEP format and saves them in the <span class="code-inline">$targetdir</span> output directory. It should be emphasized that Analysis Situs is unable to read native CAD formats, therefore this example is only demonstrative. However, using commercial data exchange bridges (such as Datakit), you can override the <span class="code-inline">load-part</span> command to make it work with more file formats.
 </p>
 
-<pre><code># Example code snippet from www.analysissitus.org
+<div class="code"><pre># Example code snippet from www.analysissitus.org
 set workdir   ...
 set targetdir ...
 set targetExt SLDPRT
@@ -144,7 +139,7 @@ foreach inFilename $filenames {
 }
   
 notifier -finish
-</code></pre>
+</pre></div>
 
 <!-- [END] contents -->
 </div>
@@ -158,7 +153,6 @@ notifier -finish
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

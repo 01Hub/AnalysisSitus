@@ -22,11 +22,6 @@
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
 
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
-
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
           integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
@@ -177,14 +172,14 @@ save-gltf -filename &lt;filename&gt;
 
 <h2>Examples</h2>
 
-<pre class="code">
+<div class="code"><pre>
 # Export the active part to glTF JSON format
 load-step model.stp
 save-gltf -filename model.gltf
 
 # Export to binary glTF format
 save-gltf -filename model.glb
-</pre>
+</pre></div>
 
 <h1>asm-xde-save-gltf</h1>
 
@@ -241,43 +236,43 @@ asm-xde-save-gltf -model &lt;M&gt; -filename &lt;filename&gt; [-part &lt;partId&
 
 <h3>Export entire assembly</h3>
 
-<pre class="code">
+<div class="code"><pre>
 # Load an assembly and export to glTF
 asm-xde-load-step -model myAsm -filename assembly.stp
 asm-xde-save-gltf -model myAsm -filename assembly.glb
-</pre>
+</pre></div>
 
 <h3>Export a specific part</h3>
 
-<pre class="code">
+<div class="code"><pre>
 # Export only a specific part from the assembly
 asm-xde-save-gltf -model myAsm -filename part.glb -part 0:1:1:1
-</pre>
+</pre></div>
 
 <h3>Export with scaling</h3>
 
-<pre class="code">
+<div class="code"><pre>
 # Export with millimeter to meter conversion (scale by 0.001)
 asm-xde-save-gltf -model myAsm -filename assembly.glb -scale 0.001
-</pre>
+</pre></div>
 
 <h2>Typical workflows</h2>
 
 <h3>CAD to web visualization</h3>
 
-<pre class="code">
+<div class="code"><pre>
 # Convert STEP file to web-ready glTF
 load-step product.stp
 save-gltf -filename product.glb
-</pre>
+</pre></div>
 
 <h3>Assembly export with colors</h3>
 
-<pre class="code">
+<div class="code"><pre>
 # Load assembly with colors and export
 asm-xde-load-step -model asm -filename colored_assembly.stp
 asm-xde-save-gltf -model asm -filename colored_assembly.glb
-</pre>
+</pre></div>
 
 <h2>Technical details</h2>
 
@@ -328,7 +323,6 @@ asm-xde-save-gltf -model asm -filename colored_assembly.glb
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

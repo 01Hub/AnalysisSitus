@@ -21,7 +21,6 @@
      Quick navigation script. Use a div with "toc-panel" class having a
      nested div with "toc" id to place the navigation panel.
     -->
-  <script src="../js/jquery-3.5.1.min.js"></script>
   <script src="../js/toc.js"></script>
 
 
@@ -29,11 +28,6 @@
   <link rel="stylesheet" type="text/css" href="../css/search.css">
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
-
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
 
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
@@ -101,7 +95,7 @@
 
 <p>Conversions are chained incrementally (v1→v2→v3→v4), so opening a v1 file in a v4 environment runs all intermediate conversions in sequence. The main tool for implementing conversions is <span class="code-inline">ActData_CAFConversionContext</span>, which lets you record Parameter insertions, modifications, and removals, then apply them atomically. When Parameters are shifted or removed, the context automatically normalizes all affected references, ensuring data integrity.</p>
 
-<div class="code"><pre><code class="language-cpp">// Define conversion routines in your Model class
+<div class="code"><pre>// Define conversion routines in your Model class
 Handle(ActData_CAFConverter) MyModel::converterApp()
 {
   return new ActData_CAFConverter(
@@ -118,7 +112,7 @@ void v2_to_v3(Handle(ActAPI_IModel)&amp; model)
   ctx.RemoveParameter(nodeID, PID_Obsolete);
   ctx.InsertParameter(nodeID, PID_BeforeThis, newParamDTO);
   ctx.Apply(model);
-}</code></pre></div>
+}</pre></div>
 
 <p><b>Previous</b>: <a href="features_ad-undo-redo.html">&larr; Undo &amp; Redo</a> | <b>Next</b>: <a href="features_ad-comparison-tobj.html">Comparison with TObj &rarr;</a></p>
 
@@ -134,7 +128,6 @@ void v2_to_v3(Handle(ActAPI_IModel)&amp; model)
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

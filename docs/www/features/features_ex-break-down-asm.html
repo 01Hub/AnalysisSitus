@@ -23,11 +23,6 @@
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
 
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
-
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
           integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
@@ -100,7 +95,7 @@ Analysis Situs is meant for use with individual parts rather than assemblies, bu
   To break down an assembly to a plain list of parts with BOM (bill of materials), use the following script:
 </p>
 
-<pre><code># Example code snippet from www.analysissitus.org
+<div class="code"><pre># Example code snippet from www.analysissitus.org
 # Set working directory to the current one (where app is launched)
 set workdir [pwd]
 
@@ -121,7 +116,7 @@ file mkdir "$workdir/$basename"
 
 # Finally, unload all unique parts.
 asm-xde-unload -model M -path "$workdir/$basename"
-</code></pre>
+</pre></div>
 
 <p>
   Alternatively, if you run the command <span class="code-inline">asm-xde-unload</span> without any arguments, it will display a dialog box where you can control the assembly breakdown process. In this window, you have to enter the assembly's input filename and the destination location where all individual parts will be dumped as STEP files. The "expand compound parts" checkbox allows you to turn on and off automatic conversion of compound-type parts into subassemblies. The "use filename prefix" checkbox instructs the algorithm to automatically add the input file's "base name" as a prefix to each result filename.
@@ -147,7 +142,6 @@ asm-xde-unload -model M -path "$workdir/$basename"
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

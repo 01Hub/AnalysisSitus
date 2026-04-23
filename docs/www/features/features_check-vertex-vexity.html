@@ -23,11 +23,6 @@
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
 
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
-
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
           integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
@@ -123,7 +118,7 @@
   <b>Tcl usage example:</b>
 </p>
 
-<pre><code class="tcl"># Load a CAD model.
+<div class="code"><pre># Load a CAD model.
 load-brep model.brep
 
 # Check vertex vexity for face 1, storing counts in variables.
@@ -133,13 +128,13 @@ check-vertex-vexity -fid 1 numConvex numConcave numSmooth
 puts "Convex vertices: $numConvex"
 puts "Concave vertices: $numConcave"
 puts "Smooth vertices: $numSmooth"
-</code></pre>
+</pre></div>
 
 <p>
   <b>C++ usage example:</b>
 </p>
 
-<pre><code class="cpp">// Build the AAG from the CAD shape.
+<div class="code"><pre>// Build the AAG from the CAD shape.
 Handle(%%asiAlgo_AAG) aag = new %%asiAlgo_AAG(shape);
 
 // Initialize the vertex vexity checker.
@@ -159,7 +154,7 @@ for (%%asiAlgo_CheckVertexVexity::t_vexityMap::Iterator it(vexity);
 
   // Process vertex vexity...
 }
-</code></pre>
+</pre></div>
 
 <p>
   The command returns three counts: the number of convex, concave, and smooth vertices found in the specified face. These metrics can serve as feature descriptors for machine learning approaches or as heuristics in rule-based feature recognition systems.
@@ -179,7 +174,6 @@ for (%%asiAlgo_CheckVertexVexity::t_vexityMap::Iterator it(vexity);
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

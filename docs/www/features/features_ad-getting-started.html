@@ -21,7 +21,6 @@
      Quick navigation script. Use a div with "toc-panel" class having a
      nested div with "toc" id to place the navigation panel.
     -->
-  <script src="../js/jquery-3.5.1.min.js"></script>
   <script src="../js/toc.js"></script>
 
 
@@ -29,11 +28,6 @@
   <link rel="stylesheet" type="text/css" href="../css/search.css">
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
-
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
 
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
@@ -326,7 +320,7 @@ Cartesian Coord Node
   It is a single point in a three-dimensional space with Cartesian coordinates. In this simple scenario, we will look at how to construct the necessary data object with Active Data.
 </p>
 
-<div class="code"><pre><code class="language-cpp">class ABCData_XYZNode : public ActData_BaseNode
+<div class="code"><pre>class ABCData_XYZNode : public ActData_BaseNode
 {
 public:
   // Parameter IDs
@@ -353,7 +347,7 @@ public:
 
 private:
   ABCData_XYZNode();
-};</code></pre></div>
+};</pre></div>
 
 <p>
   In this header file, we define <span class="code-inline">ABCData_XYZNode</span> as a subclass of <span class="code-inline">ActData_BaseNode</span>. People who are familiar with OpenCascade will not be surprised to find the <span class="code-inline">DEFINE_STANDARD_HANDLE_INLINE</span> declaration, which injects runtime type information (RTTI) to our Data Node. In theory, using smart pointers for Data Cursors is optional. However, we do so since the fundamental <span class="code-inline">ActAPI_IDataCursor<span class="code-inline"> class inherits <span class="code-inline">Standard_Transient</span>, which is built for reference counting.
@@ -363,13 +357,13 @@ private:
   The <span class="code-inline">ParamId</span> enumeration declares the integer tags that will be used as the root labels for the relevant Parameters. If you don't care about internal OCAF details, think of these numbers as unique IDs for your atomic Parameters. However, this enumeration alone is insufficient to fully characterize your Data Node. To complete the Parameters definition, implement the <span class="code-inline">ABCData_XYZNode()</span> constructor using the following magic macro:
 </p>
 
-<div class="code"><pre><code class="language-cpp">ABCData_XYZNode::ABCData_XYZNode() : ActData_BaseNode()
+<div class="code"><pre>ABCData_XYZNode::ABCData_XYZNode() : ActData_BaseNode()
 {
   REGISTER_PARAMETER (Name, PID_PointName);
   REGISTER_PARAMETER_EXPR(Real, PID_X);
   REGISTER_PARAMETER_EXPR(Real, PID_Y);
   REGISTER_PARAMETER_EXPR(Real, PID_Z);
-}</code></pre></div>
+}</pre></div>
 
 <p>
   Note that there are two macros available:
@@ -388,7 +382,7 @@ private:
   Use factory method to create a Node:
 </p>
 
-<div class="code"><pre><code class="language-cpp">Handle(ABCData_XYZNode) point = ABCData_XYZNode::Instance();</code></pre></div>
+<div class="code"><pre>Handle(ABCData_XYZNode) point = ABCData_XYZNode::Instance();</pre></div>
 
 <p>
   When created, this Node points to nothing, therefore it remains in the DETACHED state. In a typical AD-based application, you would rather access Nodes using the Data Model interface, which would automatically allocate these interfaces for you and place them on OCAF labels.
@@ -398,7 +392,7 @@ private:
   Once a Node is attached to the Data Model and populated with data, you can access its Parameters using the <span class="code-inline">Parameter()</span> method, which takes a Parameter ID as an argument. The returned handle must be downcast to the specific Parameter type to access its value. Each Parameter type provides getter and setter methods appropriate for its data type. For example, <span class="code-inline">ActData_RealParameter</span> offers <span class="code-inline">GetValue()</span> and <span class="code-inline">SetValue()</span> methods for reading and writing double-precision floating-point values.
 </p>
 
-<div class="code"><pre><code class="language-cpp">// Get a Parameter by its ID and downcast to the specific type
+<div class="code"><pre>// Get a Parameter by its ID and downcast to the specific type
 Handle(ActData_RealParameter)
   xParam = Handle(ActData_RealParameter)::DownCast( point-&gt;Parameter(PID_X) );
 
@@ -410,7 +404,7 @@ xParam-&gt;SetValue(10.5);
 
 // Alternative: use ActParamTool for convenient access
 double yValue = ActParamTool::AsReal( point-&gt;Parameter(PID_Y) )-&gt;GetValue();
-ActParamTool::AsReal( point-&gt;Parameter(PID_Z) )-&gt;SetValue(20.0);</code></pre></div>
+ActParamTool::AsReal( point-&gt;Parameter(PID_Z) )-&gt;SetValue(20.0);</pre></div>
 
 <p><b>Next</b>: <a href="features_ad-tree-functions.html">Tree Functions &rarr;</a></p>
 
@@ -426,7 +420,6 @@ ActParamTool::AsReal( point-&gt;Parameter(PID_Z) )-&gt;SetValue(20.0);</code></p
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

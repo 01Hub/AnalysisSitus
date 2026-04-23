@@ -21,13 +21,7 @@
     Quick navigation script. Use a div with "toc-panel" class having a
     nested div with "toc" id to place the navigation panel.
   -->
-  <script src="../../js/jquery-3.5.1.min.js"></script>
   <script src="../../js/toc.js"></script>
-
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../../css/highlight.min.css">
-  <script src="../../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
 
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
@@ -317,12 +311,12 @@
   The only outcome of the algorithm in ver.2025.1 is the detected bending sequence or a warning code if such a sequence could not be found by the employed heuristic procedure. The warning code means that part looks tricky (if not infeasible) and might require special treatment for production. The simulation result is dumped in the outcome JSON in a separate block:
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 "simulation": {
   "processingTime": 0.3652185999089852,
   "bendSequence": [[2], [1, 3]]
 }
-</pre>
+</pre></div>
 
 <p>
   The <span class="code-inline">bendSequence</span> array reports bend IDs grouped in the "reversed time" mode, i.e., from the folded state down to the flat pattern. In the example above, the reported sequence means that the bend n.2 needs to be done before bends n.1 and n.3, although the order of bending within the latter group <span class="code-inline">[1, 3]</span> is not specifically checked.
@@ -422,7 +416,7 @@
   The preparation of parts to 3D printing starts with extracting global properties, such as mass-inertia characteristics of the shape, its bounding dimensions, searching for inner voids, etc. This information can now be summarized with the help of ALM (Additive Layered Manufacturing) component of the Commercial SDK.
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 {
   "file": "C:/work/AnalysisSitus_EXT/data/alm/blade.obj-out.stl",
   "summary": {
@@ -434,7 +428,7 @@
     "numConnectedComponents": 1
   }
 }
-</pre>
+</pre></div>
 
 <p>
   Besides this pure geometric data, other demanded artifacts include PNG preview images and surface triangulations in glTF format.
@@ -551,7 +545,6 @@
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

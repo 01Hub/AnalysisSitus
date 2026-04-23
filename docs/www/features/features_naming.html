@@ -22,11 +22,6 @@
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
 
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
-
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
           integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
@@ -109,7 +104,7 @@
   To validate if naming service contains a history graph consistent with the present state of boundary representation, you may want to consult the dedicated graph view. The view is enabled as follows (in C++):
 </p>
 
-<pre><code>// History from the Part Node.
+<div class="code"><pre>// History from the Part Node.
 Handle(%%asiAlgo_History) history = ...;
 
 // Visualize history in graph view
@@ -119,7 +114,7 @@ Handle(%%asiAlgo_History) history = ...;
                                    progress,
                                    plotter );
 //
-pGraph->Render();</code></pre>
+pGraph->Render();</pre></div>
 
 <p>
   Using the graph view, you can check if the evolved boundary elements are "alive" in the present state of the model. It may happen that the history of modification does not contain "alive" entities in the cases when the history chain is broken. This situation normally indicates a logical flaw in one of the employed modeling algorithms.
@@ -147,7 +142,6 @@ pGraph->Render();</code></pre>
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

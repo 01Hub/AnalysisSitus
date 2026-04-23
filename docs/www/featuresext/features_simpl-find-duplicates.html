@@ -23,11 +23,6 @@
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
 
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
-
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
           integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
@@ -98,12 +93,12 @@
 <h2>How To Initiate</h2>
 
 <h3>Batch Command</h3>
-<pre><code class="language-dos">simpl-find-duplicates -model M
+<div class="code"><pre>simpl-find-duplicates -model M
                                     [-items `<items>`]
                                     [-relativeConf <value>]
                                     [-relativeDefl <value>]
                                       ```
-</code></pre>
+</pre></div>
 <p>
                         -items specifies the sub-assemblies and parts in which to search for duplicates.<br>
                         -relativeConf sets the relative threshold for reference point confusion.<br>
@@ -111,7 +106,7 @@
 </p>
 
 <h3>API</h3>
-<p><pre><code>asiSimpl::api::<a href='https://analysissitus.org/refdoc/class_find_duplicates.html'>FindDuplicates</a>(...)</code></pre></p>        
+<p><pre>asiSimpl::api::<a href='https://analysissitus.org/refdoc/class_find_duplicates.html'>FindDuplicates</a>(...)</pre></p>        
 
 <!-- [END] contents -->
 </div>
@@ -125,7 +120,6 @@
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

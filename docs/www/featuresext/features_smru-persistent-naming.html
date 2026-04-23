@@ -21,18 +21,12 @@
     Quick navigation script. Use a div with "toc-panel" class having a
     nested div with "toc" id to place the navigation panel.
   -->
-  <script src="../js/jquery-3.5.1.min.js"></script>
   <script src="../js/toc.js"></script>
 
   <!-- [begin] Search -->
   <link rel="stylesheet" type="text/css" href="../css/search.css">
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
-
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
 
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
@@ -177,9 +171,9 @@
   To enable persistent naming in SMRU, use the <span class="code-inline">-naming</span> command-line parameter:
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 asiSheetMetalExe input.step output.json -naming
-</pre>
+</pre></div>
 
 <p>
   When enabled, the output JSON will include naming information alongside the standard face IDs, allowing you to map features back to the original geometry.
@@ -191,7 +185,7 @@ asiSheetMetalExe input.step output.json -naming
   With persistent naming enabled, each feature will keep reporting <span class="code-inline">faceId</span> (numeric) as usual. At the same time, ID-name mapping will be provided in a separate section of the outcome JSON:
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 {
   "naming": [
     { "faceId": 1, "name": "face_1" },
@@ -206,7 +200,7 @@ asiSheetMetalExe input.step output.json -naming
     }
   ]
 }
-</pre>
+</pre></div>
 
 <p>
   The <span class="code-inline">naming</span> array provides a mapping between the processed face IDs and their original persistent names. This allows you to:
@@ -284,7 +278,6 @@ asiSheetMetalExe input.step output.json -naming
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

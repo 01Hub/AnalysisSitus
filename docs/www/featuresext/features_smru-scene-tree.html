@@ -21,18 +21,12 @@
     Quick navigation script. Use a div with "toc-panel" class having a
     nested div with "toc" id to place the navigation panel.
   -->
-  <script src="../js/jquery-3.5.1.min.js"></script>
   <script src="../js/toc.js"></script>
 
   <!-- [begin] Search -->
   <link rel="stylesheet" type="text/css" href="../css/search.css">
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
-
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
 
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
@@ -118,9 +112,9 @@
   To extract the scene tree in the CLI mode, use <span class="code-inline">-model</span> key followed by the model name. This option instructs SMRU to keep the assembly document in memory rather than releasing it upon completion of the recognition process.
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 > sm-perform -filename /data/public/cad/chassis.stp -model M
-</pre>
+</pre></div>
 
 <h2 id="toc-cpp">C++ SDK</h2>
 
@@ -128,11 +122,11 @@
   To dump the scene tree programmatically, make sure to pass <span class="code-inline">false</span> to the <span class="code-inline">SetReleaseDocument()</span> method of the <span class="code-inline">InspectFile</span> tool class:
 </p>
 
-<pre><code>// Prepare inspector.
+<div class="code"><pre>// Prepare inspector.
 InspectFile inspector(cadFilename, progress, nullptr);
 //
 inspector.SetReleaseDocument(false); // Keep the document in memory.
-</code></pre>
+</pre></div>
 
 <h2 id="toc-exe">Executable</h2>
 
@@ -140,9 +134,9 @@ inspector.SetReleaseDocument(false); // Keep the document in memory.
   If SMRU is used as an executable, then to render the scene tree in the outcome JSON, pass <span class="code-inline">-asm</span> key. E.g.:
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 ./asiSheetMetalExe.sh /data/public/cad/chassis.stp outcome.json -asm
-</pre>
+</pre></div>
 
 <!-- [END] contents -->
 </div>
@@ -156,7 +150,6 @@ inspector.SetReleaseDocument(false); // Keep the document in memory.
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

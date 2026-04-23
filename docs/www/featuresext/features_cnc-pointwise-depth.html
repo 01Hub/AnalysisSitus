@@ -21,18 +21,12 @@
     Quick navigation script. Use a div with "toc-panel" class having a
     nested div with "toc" id to place the navigation panel.
   -->
-  <script src="../js/jquery-3.5.1.min.js"></script>
   <script src="../js/toc.js"></script>
 
   <!-- [begin] Search -->
   <link rel="stylesheet" type="text/css" href="../css/search.css">
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
-
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
 
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
@@ -195,7 +189,7 @@
   The following JSON snippet shows pointwise depth values for a milled face:
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 "milledFaces3Axes": [
   {
     "faceId": 3,
@@ -224,7 +218,7 @@
     ]
   }
 ]
-</pre>
+</pre></div>
 
 <p>
   The <span class="code-inline">null</span> values indicate probe points where a valid measurement could not be obtained, typically due to geometric singularities or inaccessible regions.
@@ -292,7 +286,6 @@
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

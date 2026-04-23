@@ -23,11 +23,6 @@
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
 
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
-
 </head>
 <body>
 
@@ -76,9 +71,9 @@
   The <span class="code-inline">convertBrepDxfExe</span> utility converts BREP contour files to DXF format. This is useful for extracting specific contours (including holes) from DXF files that were processed by <span class="code-inline">asiDxfExe</span> or <span class="code-inline">inspectDxfExe</span>.
 </p>
 
-<pre>
+<div class="code"><pre>
   convertBrepDxfExe &lt;input.brep&gt; &lt;output.dxf&gt;
-</pre>
+</pre></div>
 
 <p>
   When you process a DXF file with <span class="code-inline">inspectDxfExe</span> or <span class="code-inline">asiDxfExe</span>, BREP files are automatically generated for all contours, including parts and holes. Each contour is saved as <span class="code-inline">Contour_N.brep</span> where N is the contour index. To identify which contour corresponds to a specific feature (like an arc-shaped hole), check the JSON output which lists all parts and their nested holes.
@@ -88,7 +83,7 @@
   Once you've identified the contour you need, use <span class="code-inline">convertBrepDxfExe</span> to convert it to DXF:
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 # Step 1: Process DXF file to generate BREP contours
 asiDxfExe input.dxf output.json
 
@@ -97,7 +92,7 @@ asiDxfExe input.dxf output.json
 
 # Step 3: Convert the specific contour to DXF
 convertBrepDxfExe Contour_5.brep extracted_hole.dxf
-</pre>
+</pre></div>
 
 <p>
   The output DXF files use AutoCAD R14 format with units set to millimeters. All entities are placed on layer 0. The utility uses the asiDxfRw library to properly convert BREP geometry to DXF entities, supporting lines, arcs, circles, ellipses, and splines.
@@ -115,7 +110,6 @@ convertBrepDxfExe Contour_5.brep extracted_hole.dxf
 </table>
 
 <script>
-hljs.highlightAll();
 </script>
 
 </body>

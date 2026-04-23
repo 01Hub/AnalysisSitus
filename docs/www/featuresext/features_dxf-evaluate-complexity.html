@@ -21,18 +21,12 @@
     Quick navigation script. Use a div with "toc-panel" class having a
     nested div with "toc" id to place the navigation panel.
   -->
-  <script src="../js/jquery-3.5.1.min.js"></script>
   <script src="../js/toc.js"></script>
 
   <!-- [begin] Search -->
   <link rel="stylesheet" type="text/css" href="../css/search.css">
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
-
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
 
 </head>
 <body>
@@ -121,13 +115,13 @@
   Complexity evaluation is available through the <span class="code-inline">evaluateDxfExe</span> utility and the programmatic API. The utility provides a command-line interface for batch processing:
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 # Evaluate single file and print results
 evaluateDxfExe drawing.dxf
 
 # Evaluate and save results to JSON
 evaluateDxfExe drawing.dxf complexity.json
-</pre>
+</pre></div>
 
 <p>
   The output includes the entity counts, complexity score, and processing time. For detailed information about the utility, see <a href="features_evaluate-dxf-complexity.html">Evaluate DXF complexity</a> in the utilities section.
@@ -153,7 +147,6 @@ evaluateDxfExe drawing.dxf complexity.json
 </table>
 
 <script>
-hljs.highlightAll();
 </script>
 
 </body>

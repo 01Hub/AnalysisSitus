@@ -22,11 +22,6 @@
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
 
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
-
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
           integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
@@ -172,13 +167,13 @@ load-stl &lt;filename&gt; [-var &lt;varname&gt;]
 
 <h2>Examples</h2>
 
-<pre class="code">
+<div class="code"><pre>
 # Load an STL file into the active triangulation
 load-stl model.stl
 
 # Load an STL file into a named variable
 load-stl part1.stl -var myMesh
-</pre>
+</pre></div>
 
 <h1>save-stl</h1>
 
@@ -223,28 +218,28 @@ save-stl -filename &lt;filename&gt; [-binary]
 
 <h3>Save in ASCII format</h3>
 
-<pre class="code">
+<div class="code"><pre>
 # Load a mesh and save it in ASCII STL format
 load-stl input.stl
 save-stl -filename output.stl
-</pre>
+</pre></div>
 
 <h3>Save in binary format</h3>
 
-<pre class="code">
+<div class="code"><pre>
 # Save the triangulation in binary format for smaller file size
 save-stl -filename output.stl -binary
-</pre>
+</pre></div>
 
 <h2>Typical workflows</h2>
 
 <h3>Convert between mesh formats</h3>
 
-<pre class="code">
+<div class="code"><pre>
 # Load a PLY file and convert to STL
 load-ply input.ply
 save-stl -filename output.stl
-</pre>
+</pre></div>
 
 <h2>STL file structure</h2>
 
@@ -254,7 +249,7 @@ save-stl -filename output.stl
   An ASCII STL file has the following structure:
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 solid name
   facet normal ni nj nk
     outer loop
@@ -265,7 +260,7 @@ solid name
   endfacet
   ...
 endsolid name
-</pre>
+</pre></div>
 
 <h3>Binary format</h3>
 
@@ -317,7 +312,6 @@ endsolid name
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

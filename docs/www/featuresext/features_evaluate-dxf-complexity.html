@@ -23,11 +23,6 @@
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
 
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
-
 </head>
 <body>
 
@@ -76,9 +71,9 @@
   The <span class="code-inline">evaluateDxfExe</span> utility performs fast complexity assessment of DXF files without performing geometric computations. This is useful for preliminary estimation before passing drawings to automated feature recognition and quotation workflows.
 </p>
 
-<pre>
+<div class="code"><pre>
   evaluateDxfExe &lt;input.dxf&gt; [output.json]
-</pre>
+</pre></div>
 
 <p>
   The utility reads the DXF file and collects complexity metrics including the total number of entities, number of text entities, processing time, and an automatically computed complexity score. The analysis is very fast as it only counts entities without building geometry.
@@ -88,13 +83,13 @@
   When run with only the input filename, the results are printed to the console as JSON. When an output filename is provided, the results are saved to that file.
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 # Print complexity metrics to console
 evaluateDxfExe drawing.dxf
 
 # Save complexity metrics to JSON file
 evaluateDxfExe drawing.dxf complexity.json
-</pre>
+</pre></div>
 
 <p>
   The output JSON includes the following metrics:
@@ -130,7 +125,6 @@ evaluateDxfExe drawing.dxf complexity.json
 </table>
 
 <script>
-hljs.highlightAll();
 </script>
 
 </body>

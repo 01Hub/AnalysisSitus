@@ -21,18 +21,12 @@
      Quick navigation script. Use a div with "toc-panel" class having a
      nested div with "toc" id to place the navigation panel.
     -->
-    <script src="../js/jquery-3.5.1.min.js"></script>
     <script src="../js/toc.js"></script>
 
   <!-- [begin] Search -->
   <link rel="stylesheet" type="text/css" href="../css/search.css">
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
-
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
 
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
@@ -128,9 +122,9 @@
 The <span class="code-inline"><a href='../commands.html#asm-xde-new'>asm-xde-new</a></span> function constructs a new empty XDE document and sets it as a Tcl variable.
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 asm-xde-new -model M
-</pre>
+</pre></div>
 
 <!-- ========================================================================== -->
 
@@ -140,17 +134,17 @@ asm-xde-new -model M
 The <span class="code-inline"><a href='../commands.html#asm-xde-load'>asm-xde-load</a></span> function reads a CAD file of any supported format to the XDE document.
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 asm-xde-load -model M -filename as1-oc-214.stp
-</pre>
+</pre></div>
 
 <p>
 At this point, you should give your model a name, which is <span class="code-inline">M</span> in our example. The model becomes a Tcl variable, which you can check for existence using the provided <span class="code-inline">whatis</span> command:
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 whatis M
-</pre>
+</pre></div>
 
 <p>
 It is possible to work with several models as you can give them distinct names.
@@ -164,9 +158,9 @@ It is possible to work with several models as you can give them distinct names.
 The <span class="code-inline"><a href='../commands.html#asm-xde-save'>asm-xde-save</a></span> function stores the XDE document in the native OpenCascade's binary format (.xbf).
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 asm-xde-save -model M -filename as1-oc-214.xbf
-</pre>
+</pre></div>
 
 <!-- ========================================================================== -->
 
@@ -176,9 +170,9 @@ asm-xde-save -model M -filename as1-oc-214.xbf
 The <span class="code-inline"><a href='../commands.html#asm-xde-release'>asm-xde-release</a></span> function closes the XDE document with the given name and unsets the corresponding Tcl variable.
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 asm-xde-release -model M
-</pre>
+</pre></div>
 
 <p>
 Use this function to clean up the memory occupied by a model. This function can be especially useful for batch processing when you deal with multiple XDE documents representing different CAD files.
@@ -213,9 +207,9 @@ The icons of distinct colors encode different entity types. Notice that an assem
 The following code snippet illustrates how to browse an XDE document named <span class="code-inline">M</span>:
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 asm-xde-browse -model M
-</pre>
+</pre></div>
 
 <p>
 You can open up as many browsers as you want. Just keep in mind that the browsers' contents are not being automatically synchronized with the assembly structure. That is, whenever you modify the assembly structure, consider opening a new browser.
@@ -235,9 +229,9 @@ The <span class="code-inline"><a href='../commands.html#asm-xde-xcompounds'>asm-
 
 <div align="center"><img src="../imgs/asm-xde-xcompounds_01.png"/></div>
 
-<pre class="code">
+<div class="code"><pre>
 asm-xde-xcompounds -model M
-</pre>
+</pre></div>
 
 <p>
 You can optionally pass the IDs of the assembly items of interest in the case you know which items exactly you'd like to expand. For the passed items, this function will get their ultimate leaves (if any) and expand compounds on the leave items.
@@ -255,9 +249,9 @@ The <span class="code-inline"><a href='../commands.html#asm-xde-combine'>asm-xde
 
 <div align="center"><a href="../imgs/asm/asm-xde-combine_01.png"><img src="../imgs/asm/asm-xde-combine_01.png" width="70%"/></a></div>
 
-<pre class="code">
+<div class="code"><pre>
 asm-xde-combine -model M
-</pre>
+</pre></div>
 
 <!-- ========================================================================== -->
 
@@ -269,9 +263,9 @@ The <span class="code-inline"><a href='../commands.html#asm-xde-extract'>asm-xde
 
 <div align="center"><a href="../imgs/asm/asm-xde-extract.gif"><img loading="lazy" src="../imgs/asm/asm-xde-extract.gif" width="70%"/></a></div>
 
-<pre class="code">
+<div class="code"><pre>
 asm-xde-extract -model M -items 0:1:1:1/0:1:1:1:1 -result R
-</pre>
+</pre></div>
 
 <p>
   The desination model <san class="code-inline">R</san> is created automatically, so you do not have to allocate and initialize it before running the <span class="code-inline"><a href='../commands.html#asm-xde-extract'>asm-xde-extract</a></span> function. The resulting model is a self-contained XDE document that does not keep any link to the original one.
@@ -285,9 +279,9 @@ asm-xde-extract -model M -items 0:1:1:1/0:1:1:1:1 -result R
 The <span class="code-inline"><a href='../commands.html#asm-xde-print-structure'>asm-xde-print-structure</a></span> function prints the hierarchical structure of the CAD assembly to the Log Window. You may control the level down to which the exploration is done.
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 asm-xde-print-structure -model M [-level &lt;level&gt;]
-</pre>
+</pre></div>
 
 <!-- ========================================================================== -->
 
@@ -299,9 +293,9 @@ The <span class="code-inline"><a href='../commands.html#asm-xde-show-summary'>as
 
 <div align="center"><img src="../imgs/asm-xde-show-summary_01.png"/></div>
 
-<pre class="code">
+<div class="code"><pre>
 asm-xde-show-summary -model M
-</pre>
+</pre></div>
 
 <!-- ========================================================================== -->
 
@@ -311,19 +305,19 @@ asm-xde-show-summary -model M
 The <span class="code-inline"><a href='../commands.html#asm-xde-get-parts'>asm-xde-get-parts</a></span> function returns the IDs of all unique parts in the model. The following code snippet illustrates how to initialize a Tcl list from the API function's outcome. The last two commands print the number of the extracted part IDs and the IDs themselves. A common practice is to use the extracted IDs later on in a pipeline for automatic assembly processing.
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 set pids [asm-xde-get-parts -model M]
 puts [llength $pids]
 puts $pids
-</pre>
+</pre></div>
 
 <p>
 You can optionally pass the parent assembly items whose child parts have to be returned:
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 set parts [asm-xde-get-parts -model M -items 0:1:1:1/0:1:1:1:1/0:1:1:2:1/0:1:1:3:1]
-</pre>
+</pre></div>
 
 <!-- ========================================================================== -->
 
@@ -333,9 +327,9 @@ set parts [asm-xde-get-parts -model M -items 0:1:1:1/0:1:1:1:1/0:1:1:2:1/0:1:1:3
 The <span class="code-inline"><a href='../commands.html#asm-xde-get-leaves'>asm-xde-get-leaves</a></span> function returns the IDs of the leaf assembly items for the passed items.
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 set leaves [asm-xde-get-leaves -model M -items 0:1:1:1/0:1:1:1:1/0:1:1:2:1/0:1:1:3:1]
-</pre>
+</pre></div>
 
 <!-- ========================================================================== -->
 
@@ -345,9 +339,9 @@ set leaves [asm-xde-get-leaves -model M -items 0:1:1:1/0:1:1:1:1/0:1:1:2:1/0:1:1
 The <span class="code-inline"><a href='../commands.html#asm-xde-find-items'>asm-xde-find-items</a></span> function searches for assembly items having the passed name. The name is taken from the OCAF label being visited on iterating the assembly graph in the depth-first manner.
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 set items [asm-xde-find-items -model M -name "X473"]
-</pre>
+</pre></div>
 
 <p>
 Since the object's name does not have to be unique, this function might return several IDs.
@@ -361,14 +355,14 @@ Since the object's name does not have to be unique, this function might return s
 The <span class="code-inline"><a href='../commands.html#asm-xde-add-part'>asm-xde-add-part</a></span> function adds the active part of Analysis Situs to the XDE document as another root. If the <span class="code-inline">-name</span> key is passed, the new part will get the specified name. If not, it will get the "Unnamed" label as its name. The function returns the persistent ID of the newly added part. The B-rep geometry of the active part is set as the part's representation within the XDE document.
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 asm-xde-new -model M
 asm-xde-add-part -model M
 asm-xde-add-part -model M -name "part 2"
 asm-xde-add-part -model M -name "part 3"
 asm-xde-browse -model M
 asm-xde-release -model M
-</pre>
+</pre></div>
 
 <div align="center"><img src="../imgs/asm-xde-add-part_01.png"/></div>
 
@@ -396,11 +390,11 @@ The <span class="code-inline"><a href='../commands.html#asm-xde-save-fbx'>asm-xd
   Example:
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 asm-xde-load -model M -filename "box-colored.stp"
 asm-xde-generate-facets -model M -fine
 asm-xde-save-fbx -model M -filename box-colored.fbx
-</pre>
+</pre></div>
 
 <!-- ========================================================================== -->
 
@@ -484,10 +478,10 @@ The <span class="code-inline"><a href='../commands.html#asm-xde-transform'>asm-x
 The <span class="code-inline"><a href='../commands.html#asm-xde-find-dirty-parts'>asm-xde-find-dirty-parts</a></span> function returns the IDs of all parts having no "meaningful" (i.e., surface or solid) geometry. The following script finds all such "junk" parts and eliminates them from the assembly document.
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 set pids [asm-xde-find-dirty-parts -model M]
 asm-xde-remove-parts -model M -parts {*}$pids
-</pre>
+</pre></div>
 
 <p>
   The following screenshot illustrates a realistic assembly containing many "junk" geometries, such as untrimmed faces having no vertices and edges.
@@ -513,7 +507,7 @@ asm-xde-remove-parts -model M -parts {*}$pids
   The following script extracts all unique parts from an assembly and exports them to STEP files. This way you can break down an assembly file to individual solids. It should be noted though that such technique does not take into account part occurrences, so if, for example, you have one bolt instantiated 10 times, the following script will output only one file for the unique bolt's geometry.
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 asm-xde-load -model M -filename "assembly.stp"
 asm-xde-xcompounds -model M
 set pids [asm-xde-get-parts -model M]
@@ -522,7 +516,7 @@ foreach pid $pids {
   asm-xde-save-step -model M -filename part_$i.stp -part $pid
   incr i
 }
-</pre>
+</pre></div>
 
 <!-- [END] contents -->
 </div>
@@ -536,7 +530,6 @@ foreach pid $pids {
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

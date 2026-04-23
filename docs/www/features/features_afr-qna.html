@@ -21,18 +21,12 @@
      Quick navigation script. Use a div with "toc-panel" class having a
      nested div with "toc" id to place the navigation panel.
     -->
-    <script src="../js/jquery-3.5.1.min.js"></script>
     <script src="../js/toc.js"></script>
 
   <!-- [begin] Search -->
   <link rel="stylesheet" type="text/css" href="../css/search.css">
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
-
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
 
 </head>
 <body>
@@ -91,7 +85,7 @@
       <p>
         The Attributed Adjacency Graph (AAG) provides direct access to face neighborhoods. Given a face ID, you can retrieve all adjacent faces, query the dihedral angle on each shared edge, and inspect nodal attributes (recognized feature types). Here is a C++ excerpt:
       </p>
-<pre><code class="language-cpp">#include &lt;asiAlgo_AAG.h&gt;
+<div class="code"><pre>#include &lt;asiAlgo_AAG.h&gt;
 #include &lt;asiAlgo_AAGRandomIterator.h&gt;
 #include &lt;asiAlgo_FeatureAttrAngle.h&gt;
 
@@ -127,11 +121,11 @@ for ( !!asiAlgo_Feature::Iterator nit(nids); nit.More(); nit.Next() )
   // Check nodal attributes (e.g., recognized feature type).
   const %%asiAlgo_AAG::t_attr_set&amp; attrs = aag-&gt;GetNodeAttributes(nid);
 }
-</code></pre>
+</pre></div>
       <p>
         In the interactive environment, you can visualize a face and its neighbors using <span class="code-inline">select-faces</span>:
       </p>
-<pre><code>> select-faces 12 15 23</code></pre>
+<pre>> select-faces 12 15 23</pre>
     </div>
   </details>
 
@@ -196,7 +190,6 @@ for ( !!asiAlgo_Feature::Iterator nit(nids); nit.More(); nit.Next() )
 </table>
 
 <script>
-hljs.highlightAll();
 </script>
 
 </body>

@@ -21,18 +21,12 @@
     Quick navigation script. Use a div with "toc-panel" class having a
     nested div with "toc" id to place the navigation panel.
   -->
-  <script src="../js/jquery-3.5.1.min.js"></script>
   <script src="../js/toc.js"></script>
 
   <!-- [begin] Search -->
   <link rel="stylesheet" type="text/css" href="../css/search.css">
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
-
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
 
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
@@ -100,7 +94,7 @@
   To access the unfolded flat pattern programmatically, you can iterate the inspection results by parts and bodies as the following code snippet illustrates:
 </p>
 
-<pre><code>// Iterate over individual parts (`res` is the inspection result).
+<div class="code"><pre>// Iterate over individual parts (`res` is the inspection result).
 PartResultMap::Iterator it( res->PartResults );
 //
 for ( ; it.More(); it.Next() )
@@ -117,13 +111,13 @@ for ( ; it.More(); it.Next() )
     BRepTools::Write(fp, "fp.brep");
   }
 }
-</code></pre>
+</pre></div>
 
 <p>
   The following diagram illustrates the structure of the flat pattern shape:
 </p>
 
-<pre>
+<div class="code"><pre>
   COMPOUND 1 // Root shape
   |
   +- Maximized face // No bends, all flat faces are merged into one
@@ -147,7 +141,7 @@ for ( ; it.More(); it.Next() )
         +- Bend line 1 // Edge
         +- Bend line 2
         ...
-</pre>
+</pre></div>
 
 <p>
   The flat pattern shape is a compound that includes not only the part's flat geometry, but also such details as flat flanges, unwrapped bends, and bend lines.
@@ -183,7 +177,7 @@ for ( ; it.More(); it.Next() )
   The following code snippet illustrates how to access bend lines from the flat pattern's compound in C++:
 </p>
 
-<pre><code>// Let `fp` be the flat pattern shape (COMPOUND 1).
+<div class="code"><pre>// Let `fp` be the flat pattern shape (COMPOUND 1).
 TopoDS_Shape fp = ...
 
 // Get maximized face as `mxFace`.
@@ -209,7 +203,7 @@ fpIt.Next();
     // Do what you need with the bend line `blEdge`...
   }
 }
-</code></pre>
+</pre></div>
 
 <p>
   The reported bend lines can be used to export them as dashed lines in a separate DXF layer and for conducting measurements.
@@ -237,7 +231,6 @@ fpIt.Next();
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

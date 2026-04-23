@@ -21,18 +21,12 @@
     Quick navigation script. Use a div with "toc-panel" class having a
     nested div with "toc" id to place the navigation panel.
   -->
-  <script src="../js/jquery-3.5.1.min.js"></script>
   <script src="../js/toc.js"></script>
 
   <!-- [begin] Search -->
   <link rel="stylesheet" type="text/css" href="../css/search.css">
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
-
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
 
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
@@ -177,7 +171,7 @@
   The following JSON snippet shows a recognized slot:
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 "slots": [
   {
     "width": 5.0,
@@ -190,7 +184,7 @@
     "blendFaces": []
   }
 ]
-</pre>
+</pre></div>
 
 <h2 id="toc-slot-vs-contours">Slots vs. prismatic contours</h2>
 
@@ -231,9 +225,9 @@
   Slot recognition is integrated into the main CNC pipeline and runs automatically as part of <span class="code-inline">cnc-perform</span> and <span class="code-inline">cnc-check</span>. It can also be invoked as a standalone command:
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 cnc-recognize-slots
-</pre>
+</pre></div>
 
 <p>
   For programmatic use, the API function <span class="code-inline">api::RecognizeSlots()</span> is available.
@@ -259,7 +253,6 @@ cnc-recognize-slots
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

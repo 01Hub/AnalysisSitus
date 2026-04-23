@@ -21,7 +21,6 @@
      Quick navigation script. Use a div with "toc-panel" class having a
      nested div with "toc" id to place the navigation panel.
     -->
-  <script src="../js/jquery-3.5.1.min.js"></script>
   <script src="../js/toc.js"></script>
 
 
@@ -29,11 +28,6 @@
   <link rel="stylesheet" type="text/css" href="../css/search.css">
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
-
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
 
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
@@ -115,7 +109,7 @@
     Let MASK_LOW encode the decimal 31 value which is the max shift we can take in the range of 32 bits available for a single integer value. Each value that’s gonna be stored in the packed map is low-masked first so that we are sure not to violate the boundary constraint.
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 1 & MASK_LOW = 1
 2 & MASK_LOW = 2
 ...
@@ -123,15 +117,15 @@
 32 & MASK_LOW = 0
 33 & MASK_LOW = 1
 ...
-</pre>
+</pre></div>
 
 <p>
   It's pretty obvious that one integer is not enough. Actually, with low-masking alone, we won’t be able to distinguish 1 from 32, 2 from 33 and so on. Therefore, this whole principle should be extended somehow dynamically, and that is something we can easily do. Take the number 33 as an example in its binary representation:
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 1 0 0 0 0 1
-</pre>
+</pre></div>
 
 <p>
   If we right-shift this value by 5 bitwise positions (and 5 is the length of our low mask), we get the value of 1 in the decimal system. The same applies to all numbers up to 1 1 1 1 1 1 which is the decimal 63. So this shifting by 5 bitwise positions gives as the index of a <i>bucket</i> in the map. And we can have as many buckets as we want, because they are all going to be allocated from the heap memory.
@@ -159,7 +153,7 @@
     What we can do, though, is we can develop a specific function to dump the contents of a packed map in the debugging console and then invoke that function right from within the debugging session. Consider the following chunk of code:
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 class asiAlgo
 {
   inline void Dump(const !!asiAlgo_Feature& feature)
@@ -169,13 +163,13 @@ class asiAlgo
     std::cout << std::endl;
   }
 }
-</pre>
+</pre></div>
 
 <p>
   This code is a bit problematic though. Since we have an inline function, the chances are the compiler is going to "optimize" that function simply by wiping it out from the built library. To not allow the compiler doing that, we have to expose symbols in the corresponding dynamic library, so that this function becomes part of our module's API. We can use printing to OutputDebugStringW to see the diagnostic dump right in the Command Window of Visual Studio:
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 void asiAlgo::Dump(const !!asiAlgo_Feature& feature)
 {
   std::wostringstream sstream;
@@ -191,15 +185,15 @@ void asiAlgo::Dump(const !!asiAlgo_Feature& feature)
 #endif
   std::cout << sstream.str().c_str();
 }
-</pre>
+</pre></div>
 
 <p>
     To take advantage of this function, call the following line from your debugging terminal while standing on a breakpoint (we assume that there is a variable named <span class="code-inline">feature</span> of PMOI type that you want to inspect):
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 > ? ({,,asiAlgo.dll}asiAlgo::Dump)(feature)
-</pre>
+</pre></div>
 
 <!-- [END] contents -->
 </div>
@@ -213,7 +207,6 @@ void asiAlgo::Dump(const !!asiAlgo_Feature& feature)
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

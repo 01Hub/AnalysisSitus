@@ -22,11 +22,6 @@
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
 
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
-
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
           integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
@@ -125,7 +120,7 @@ Here $S$ is a CAD shape defined as a formal solid. The algorithm is a typical <a
 The following code snippet illustrates how to run the recognizer programmatically:
 </p>
 
-<pre><code>// Recognize shafts.
+<div class="code"><pre>// Recognize shafts.
 %%asiAlgo_RecognizeShafts recShafts(G);
 //
 if ( !recShafts.Perform(r) ) // `r` is the max radius.
@@ -148,7 +143,7 @@ for ( const auto& shaft : shafts )
             << " length "   << shaft->length
             << std::endl;
 }
-</code></pre>
+</pre></div>
 
 <p>
   It should be emphasized that the recognizer not only returns the extracted face IDs, but it also groups shaft features according to topological connectivity and provides their properties, such as diameter and length.
@@ -174,7 +169,6 @@ for ( const auto& shaft : shafts )
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

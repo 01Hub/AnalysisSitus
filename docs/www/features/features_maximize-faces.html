@@ -22,11 +22,6 @@
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
 
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
-
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
           integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
@@ -173,7 +168,7 @@ maximize-faces [-linTol &lt;l&gt;] [-angTol &lt;a&gt;]
 
 <h3>Basic face maximization</h3>
 
-<pre class="code">
+<div class="code"><pre>
 # Load a model with fragmented faces
 load-step fragmented_model.stp
 
@@ -185,18 +180,18 @@ maximize-faces
 
 # Count faces after maximization
 print-summary
-</pre>
+</pre></div>
 
 <h3>Face maximization with custom tolerances</h3>
 
-<pre class="code">
+<div class="code"><pre>
 # Use larger tolerances for less precise geometry
 maximize-faces -linTol 0.001 -angTol 0.17
-</pre>
+</pre></div>
 
 <h3>Combined sewing and maximization</h3>
 
-<pre class="code">
+<div class="code"><pre>
 # Load geometry with gaps
 load-brep open_shell.brep
 
@@ -205,7 +200,7 @@ sew -toler 0.01
 
 # Then maximize the unified faces
 maximize-faces
-</pre>
+</pre></div>
 
 <p class="note">
   For convenience, the <span class="code-inline">sew-maximize</span> command performs both operations in sequence.
@@ -241,7 +236,6 @@ maximize-faces
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

@@ -21,18 +21,12 @@
     Quick navigation script. Use a div with "toc-panel" class having a
     nested div with "toc" id to place the navigation panel.
   -->
-  <script src="../js/jquery-3.5.1.min.js"></script>
   <script src="../js/toc.js"></script>
 
   <!-- [begin] Search -->
   <link rel="stylesheet" type="text/css" href="../css/search.css">
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
-
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
 
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
@@ -100,7 +94,7 @@
   CNC automatically converts the input B-rep geometries to a lightweight surface mesh for visualization. To output a glTF file with meshes, pass the <span class="code-inline">-gltf</span> or <span class="code-inline">-gltfWithColors</span> key to the <span class="code-inline">cnc-perform</span> command or in the <span class="code-inline">asiCncExe</span> executable.
 </p>
 
-<pre><code> > cnc-perform -filename test.stp -json outcome.json -nv -gltfWithColors</code></pre>
+<pre> > cnc-perform -filename test.stp -json outcome.json -nv -gltfWithColors</pre>
 
 <p>
   For turned parts, the glTF file with the corresponding negative cells is also dumped with the "_turning" suffix added to the base outcome's filename.
@@ -147,7 +141,6 @@
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

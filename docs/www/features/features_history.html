@@ -22,11 +22,6 @@
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
 
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
-
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
           integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
@@ -99,7 +94,7 @@
   <a href="https://gitlab.com/ssv/AnalysisSitus/-/blob/master/src/asiAlgo/editing/%%asiAlgo_History.h?ref_type=heads"><span class="code-inline">asiAlgo_History</span></a> is exposed (through the <a href="./features_naming.html">naming service</a>) in the <a href="./features_part-node.html">Part Node</a> and is also available in the <a href="./features_imperative-plotter.html">imperative viewer</a> for immediate draw calls. Here is an example of working with the history programmatically:
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 Handle(%%asiAlgo_History)
   BuildSewingHistory(const TopoDS_Shape&          shape,
                      const BRepBuilderAPI_Sewing& tool)
@@ -121,7 +116,7 @@ Handle(%%asiAlgo_History)
 
   return history;
 }
-</pre>
+</pre></div>
 
 <p>
   This example populates the history of modifications of Analysis Situs from the face stitching tool of <a href="https://opengeom.org">OpenCascade</a>. Cyclic dependencies, including self-loops should be avoided as their presence would not allow for properly tracing subshape evolution threads.
@@ -154,7 +149,6 @@ Handle(%%asiAlgo_History)
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

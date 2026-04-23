@@ -21,18 +21,12 @@
     Quick navigation script. Use a div with "toc-panel" class having a
     nested div with "toc" id to place the navigation panel.
   -->
-  <script src="../js/jquery-3.5.1.min.js"></script>
   <script src="../js/toc.js"></script>
 
   <!-- [begin] Search -->
   <link rel="stylesheet" type="text/css" href="../css/search.css">
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
-
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
 
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
@@ -111,7 +105,7 @@
   In both cases, the format of reporting is the same, e.g.:
 </p>
 
-<pre><code>"segments": [
+<div class="code"><pre>"segments": [
   {
     "id": 2,
     "type": "line",
@@ -123,13 +117,13 @@
   },
   ...
 ]
-</code></pre>
+</pre></div>
 
 <p>
   To enable segments reporting in the <span class="code-inline">sm-perform</span> command, pass the optional <span class="code-inline">-segments</span> key. The same logic can be used from within C++ and <span class="code-inline">asiSheetMetalExe</span> executable. The following script illustrates a typical way of running the sheet metal recognition workflow with segments extraction turned on:
 </p>
 
-<pre><code>> clear; sm-perform -filename azv_clamp.stp -segments</code></pre>
+<pre>> clear; sm-perform -filename azv_clamp.stp -segments</pre>
 
 <p>
   The angles between segments are measured based on the <a href="../features/features_check-vertex-vexity.html">vertex vexity</a> analysis.
@@ -161,7 +155,6 @@
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

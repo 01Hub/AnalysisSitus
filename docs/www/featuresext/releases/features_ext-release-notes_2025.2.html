@@ -21,13 +21,7 @@
     Quick navigation script. Use a div with "toc-panel" class having a
     nested div with "toc" id to place the navigation panel.
   -->
-  <script src="../../js/jquery-3.5.1.min.js"></script>
   <script src="../../js/toc.js"></script>
-
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../../css/highlight.min.css">
-  <script src="../../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
 
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
@@ -243,7 +237,7 @@
   The new version of SMRU now reports these optimal orientation axes in the JSON outcome. An example of such reporting is given below:
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 "localReferenceFrame": 
   {
     "origin": [92.4572, 107.173, -5.35534],
@@ -251,7 +245,7 @@
              [0.612372, 0.353553, -0.707107], 
              [0.786566, -0.362372, 0.5]]
   }
-</pre>
+</pre></div>
 
 <p>
   The local reference frame is "rigidly pinned" to a part. Passing the <span class="code-inline">-noOrient</span> flag to SMRU, you can disable the smart orientation algorithm and therefore see the part in its as-designed position.
@@ -345,7 +339,7 @@
   The format of reporting is the array of plain arrays as shown in the following example:
 </p>
 
-<pre class="code">"sheetFaces": [[1, 2, 3], [4, 5]]</pre>
+<div class="code"><pre>"sheetFaces": [[1, 2, 3], [4, 5]]</pre></div>
 
 <p>
   Such a format allows reporting the side faces not only for the two-sided metal parts but also for multisided pieces, such as H-profiles.
@@ -699,7 +693,6 @@ $$
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

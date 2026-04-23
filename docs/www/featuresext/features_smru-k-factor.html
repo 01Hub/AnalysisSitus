@@ -21,18 +21,12 @@
     Quick navigation script. Use a div with "toc-panel" class having a
     nested div with "toc" id to place the navigation panel.
   -->
-  <script src="../js/jquery-3.5.1.min.js"></script>
   <script src="../js/toc.js"></script>
 
   <!-- [begin] Search -->
   <link rel="stylesheet" type="text/css" href="../css/search.css">
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
-
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
 
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
@@ -110,7 +104,7 @@
   The default value of k-factor in SMRU is 0.4468, which is used in most bending applications. Usually, k-factor takes values from 0.5 all the way down to 0.33. The used k-factor values are customizable by inheritance from the base class named <span class="code-inline">kFactorFunc</span>. The provided interface assumes that k-factor is a function of the inner bend radius and the material thickness, i.e., $k = k(r,t)$.
 </p>
 
-<pre><code>class kFactorFunc : public Standard_Transient
+<div class="code"><pre>class kFactorFunc : public Standard_Transient
 {
 public:
 
@@ -122,7 +116,7 @@ public:
   virtual double
     Eval(const double r, const double t) const = 0;
 };
-</code></pre>
+</pre></div>
 
 <p>
   The following default implementations of the k-factor function are shipped with SMRU:
@@ -143,10 +137,10 @@ public:
   The client application is free to define its custom k-factor by subclassing the base <span class="code-inline">kFactorFunc</span>, which can be implemented in whatever way. To set the custom k-factor function in SMRU, use the corresponding setter method of <span class="code-inline">InspectFile</span> class as the following code snippet shows:
 </p>
 
-<pre><code>// Prepare inspector.
+<div class="code"><pre>// Prepare inspector.
 InspectFile inspector(cadFilename, progress, nullptr);
 //
-inspector.SetKFactorFunc(kFactorFunc);</code></pre>
+inspector.SetKFactorFunc(kFactorFunc);</pre></div>
 
 <p>
   Bend allowance $b_a$ is computed as $b_a = r_n \phi$, where $r_n$ is the bend radius at the neutral axis and $\phi$ is the bend angle in radians. Here $r_n = r_i + k(r,t) \cdot t$, where $r_i$ is the inner radius of the bend. Therefore, bend allowance is nothing but the length of the circular arc at the neutral axis.
@@ -158,7 +152,7 @@ inspector.SetKFactorFunc(kFactorFunc);</code></pre>
   To configure the k-factor used in the <span class="code-inline">sm-perform</span> command or in the <span class="code-inline">asiSheetMetalExe</span> executable, pass the <span class="code-inline">-k</span> parameter followed by the desired value.
 </p>
 
-<pre><code>> sm-perform -filename azv_clamp.stp -k 0.33</code></pre>
+<pre>> sm-perform -filename azv_clamp.stp -k 0.33</pre>
 
 <p>
   A simple set of materials that specify empirical laws for k-factor are included with SMRU for rapid prototyping. Our goal was to provide a means of quick testing for people who know the material of the part but are not familiar with the concept of k-factor. The following basic materials are defined with their short names:
@@ -264,7 +258,6 @@ inspector.SetKFactorFunc(kFactorFunc);</code></pre>
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

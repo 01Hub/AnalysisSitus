@@ -21,18 +21,12 @@
     Quick navigation script. Use a div with "toc-panel" class having a
     nested div with "toc" id to place the navigation panel.
   -->
-  <script src="../js/jquery-3.5.1.min.js"></script>
   <script src="../js/toc.js"></script>
 
   <!-- [begin] Search -->
   <link rel="stylesheet" type="text/css" href="../css/search.css">
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
-
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
 
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
@@ -112,8 +106,8 @@
   The <span class="code-inline">cnc-check</span> command can be used in the <a href="../features/features_active-script.html">Active Script</a> session to perform CNC recognition for the active part. The same logic can be used from within C++ and <span class="code-inline">asiCncExe</span> executable. The following script illustrates a typical way of running the CNC recognition workflow:
 </p>
 
-<pre><code>> clear; load-part ex-lathing_05.stp
-> cnc-check -nv</code></pre>
+<div class="code"><pre>> clear; load-part ex-lathing_05.stp
+> cnc-check -nv</pre></div>
 
 <div align="center"><a href="../imgs/ext/cnc-lathing_01-anim.gif"><img loading="lazy" src="../imgs/ext/cnc-lathing_01-anim.gif" width="60%"/></a></div>
 
@@ -143,7 +137,7 @@
   It remains the intelligence of the algorithm to decide whether a part is lathed of milled. This decision is based on the identified rotational symmetries and the evaluation of the contribution of non-lathed features to the overall finished part. However, milling recognition can be enforced by supplying the <span class="code-inline">-type</span> keyword, for example:
 </p>
 
-<pre><code>> cnc-check -type milling</code></pre>
+<div class="code"><pre>> cnc-check -type milling</pre>
 
 <p>
   The default colors associated with the recognized faces help to quickly grasp the recognized features. The milling features are normally green-ish (except for chamfers and fillets), while the turned features are blue-ish or red-ish (depending on whether they are turned or bored).
@@ -161,7 +155,7 @@
   The outcomes of CNC recognition are the JSON file with all extracted properties and optional artifact files, such as glTF meshes with submeshes for each CAD face. To generate filesystem artifacts, another command <span class="code-inline">cnc-perform</span> should be used, e.g.:
 </p>
 
-<pre><code>> cnc-perform ex-milling_02.stp ex-milling_02.json -gltfWithColors -image ex-milling_02.png</code></pre>
+<pre>> cnc-perform ex-milling_02.stp ex-milling_02.json -gltfWithColors -image ex-milling_02.png</pre></div>
 
 <p>
   This command is not interactive and is designed for batch processing. Together with the output JSON it can output the glTF meshes and a thumbnail image. The glTF format is open and can be used to communicate data between various systems, including web-viewers with Three.js API.
@@ -410,7 +404,7 @@
   The following code snippet illustrates how to run CNC recognition from C++:
 </p>
 
-<pre><code>// Initialize settings.
+<div class="code"><pre>// Initialize settings.
 const bool   computeVolumes = true;
 const double maxHoleRadius  = 10; // mm
 const double maxBlendRadius = 5; // mm
@@ -439,7 +433,7 @@ if ( !inspector.Perform() )
 // Get the inspection results.
 const Handle(InspectFileResult)& fileRes = inspector.GetResult();
 // ...
-</code></pre>
+</pre></div>
 
 <p>
   The instance of <span class="code-inline">InspectFile</span> class is the main entry point to the recognition workflow. This tool implements the default scheme of recognition where each elementary algorithm has its own place with respect to others. For example, the default workflow assumes that the input part has to be reoriented optimally in the 3D space (although this mode is optional), and such reorientation is done in the very beginning (before AAG construction). The main processing stages are as follows:
@@ -478,7 +472,6 @@ const Handle(InspectFileResult)& fileRes = inspector.GetResult();
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

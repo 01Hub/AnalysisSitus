@@ -21,7 +21,6 @@
      Quick navigation script. Use a div with "toc-panel" class having a
      nested div with "toc" id to place the navigation panel.
     -->
-    <script src="../js/jquery-3.5.1.min.js"></script>
     <script src="../js/toc.js"></script>
 
 
@@ -29,11 +28,6 @@
   <link rel="stylesheet" type="text/css" href="../css/search.css">
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
-
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
 
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
@@ -127,7 +121,7 @@
         Specifies the output directory where a test report will be generated. If this directory is not empty, the testgrid framework reports an error.
       </p>
 
-      <pre class="code">testgrid -outdir C:/users/john.smith/desktop/recent-tests</pre>
+      <div class="code"><pre>testgrid -outdir C:/users/john.smith/desktop/recent-tests</pre></div>
     </td>
   </tr>
   <tr>
@@ -139,7 +133,7 @@
         Forces writing the testing logs in an existing non-empty directory. Does not clean up the target directory.
       </p>
 
-      <pre class="code">testgrid -outdir C:/users/john.smith/desktop/recent-tests -overwrite</pre>
+      <div class="code"><pre>testgrid -outdir C:/users/john.smith/desktop/recent-tests -overwrite</pre></div>
     </td>
   </tr>
     <tr>
@@ -151,7 +145,7 @@
         Clears the target directory.
       </p>
 
-      <pre class="code">testgrid -outdir C:/users/john.smith/desktop/recent-tests -cleanup</pre>
+      <div class="code"><pre>testgrid -outdir C:/users/john.smith/desktop/recent-tests -cleanup</pre></div>
     </td>
   </tr>
   <tr>
@@ -163,7 +157,7 @@
         Resaves summary logs every &lt;N&gt; seconds (default 15, minimal 1, 0 to disable). This mode is useful if your tests are running for a long time and you'd like to consult the intermediate results to see regressions earlier (not waiting for the entire grid to pass).
       </p>
 
-      <pre class="code">testgrid -refresh &lt;N&gt;</pre>
+      <div class="code"><pre>testgrid -refresh &lt;N&gt;</pre></div>
     </td>
   </tr>
   <tr>
@@ -181,7 +175,7 @@
         Also, in this mode, you can see the 3D scenes corresponding to the test cases being executed.
       </p>
 
-      <pre class="code">testgrid -nodetach</pre>
+      <div class="code"><pre>testgrid -nodetach</pre></div>
     </td>
   </tr>
   <tr>
@@ -193,7 +187,7 @@
         Runs N parallel processes (default is number of CPUs, 0 to disable). By default, if the <span class="code-inline">-parallel</span> flag is not passed, Analysis Situs detaches as many processes as many CPU cores are available in the system.
       </p>
 
-      <pre class="code">testgrid -parallel &lt;N&gt;</pre>
+      <div class="code"><pre>testgrid -parallel &lt;N&gt;</pre></div>
     </td>
   </tr>
 </table>
@@ -204,17 +198,17 @@
   To run one test, use the <span class="code-inline">test</span> command in the following way:
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 test &lt;group-name&gt; &lt;grid-name&gt; &lt;case-name&gt;
-</pre>
+</pre></div>
 
 <p>
 E.g.:
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 test direct-editing kill-blend A1
-</pre>
+</pre></div>
 
 <p>
   Unlike the <span class="code-inline">testgrid</span> command, the <span class="code-inline">test</span> command executes in the main process of Analysis Situs and therefore you can directly see its effect in the UI of the application.
@@ -234,11 +228,11 @@ test direct-editing kill-blend A1
   Throughout the logic of a script, you may want to generate snapshots of the working geometry. These snapshots will be placed in the test report in the order they are declared in the script. There is a naming convention to be respected to allow for having several snapshots:
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 ${imgbasename}.gif   ${imgbasename}.png   ${imgbasename}.jpg
 ${imgbasename}_*.gif ${imgbasename}_*.png ${imgbasename}_*.jpg
 ${imgbasename}-*.gif ${imgbasename}-*.png ${imgbasename}-*.jpg
-</pre>
+</pre></div>
 
 <h2 id="toc-regression-testing-tips-tricks">Tips and tricks</h2>
 
@@ -248,9 +242,9 @@ ${imgbasename}-*.gif ${imgbasename}-*.png ${imgbasename}-*.jpg
   Use the <span class="code-inline">source_tcl_commands</span> function to load all supplementary Tcl commands if you happen to modify either <span class="code-inline">StandardCommands.tcl</span> or <span class="code-inline">TestCommands.tcl</span> files. These files are automatically loaded by Analysis Situs on start and contain the implementation of <span class="code-inline">testgrid</span> and all related functions. If, for example, you're customizing the testing report of Analysis Situs (e.g., to adapt it for your own project), you would normally want to change some styles in the <span class="code-inline">TestCommands.tcl</span> script. In order for your changes to take effect without restarting Analysis Situs, execute this command in the Active Script prompt:
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 > source_tcl_commands
-</pre>
+</pre></div>
 
 <h3 id="toc-regression-testing-tips-tricks-bad">Marking BAD cases</h3>
 
@@ -258,9 +252,9 @@ ${imgbasename}-*.gif ${imgbasename}-*.png ${imgbasename}-*.jpg
   It is acceptable to have faulty cases in regression testing as long as their malfunction is regarded as expected behavior. What is essential is to avoid failed cases, which are those that give unexpected outcome (even if this outcome is more legitimate than before). The testgrid framework has clever parsing procedure for recognizing such BAD test cases. The simplest way to mark a test case as a BAD one is to write the following line in the test script:
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 todo "all" "\\\[ERROR\\\] .*"
-</pre>
+</pre></div>
 
 <p>
   The <span class="code-inline">todo</span> command works similarly to Tcl's regular <span class="code-inline">puts</span> instruction. The "all" prefix specifies that we want to mark a test case as BAD across all supported operating systems. The final argument is a regexp that will detect all error messages in a test script's log and treat them appropriately.
@@ -270,9 +264,9 @@ todo "all" "\\\[ERROR\\\] .*"
   Some test cases may also exhibit unstable behavior when performed on different operating systems (Windows vs Linux) or with or without 3D visualization (which may affect facets' quality). The testgrid framework allows for the automatic labeling of such test cases as "bad" if they fail but keeping them "green" when they pass. To accomplish this, add a question mark before the <span class="code-inline">all</span> keyword in the <span class="code-inline">todo</span> command.
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 todo ?all "\\\[ERROR\\\] .*"
-</pre>
+</pre></div>
 
 <!-- Optional references to community resources -->
 <div class="mg">
@@ -295,7 +289,6 @@ todo ?all "\\\[ERROR\\\] .*"
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

@@ -23,11 +23,6 @@
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
 
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
-
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
           integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
@@ -94,7 +89,7 @@
   The following code loads all STEP files in a directory, applies HLR (hidden line removal) and exports DXF files:
 </p>
 
-<pre><code># Example code snippet from www.analysissitus.org
+<div class="code"><pre># Example code snippet from www.analysissitus.org
 set workdir   MyWorkDir
 set targetdir $workdir
 
@@ -120,7 +115,7 @@ foreach inFilename $filenames {
 }
 
 notifier -finish
-</code></pre>
+</pre></div>
 
 <p>
   In this example, HLR is always being applied in OZ direction. Therefore, to make sure a part is oriented properly, the script includes the <a href="../commands.html#orient-part"><span class="code-inline">orient-part</span></a> command.
@@ -140,7 +135,6 @@ notifier -finish
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

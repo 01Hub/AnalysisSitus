@@ -22,11 +22,6 @@
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
 
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
-
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
           integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
@@ -186,10 +181,10 @@ explode [{-vertex | -edge | -wire | -face | -shell | -solid | -noloc}]
   The command returns the number of subshapes the active part was exploded into. This value can be captured in a Tcl variable for scripting purposes.
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 > set n [explode -face]
 > puts "Part has $n faces"
-</pre>
+</pre></div>
 
 <h2>Side effects</h2>
 
@@ -201,27 +196,27 @@ explode [{-vertex | -edge | -wire | -face | -shell | -solid | -noloc}]
 
 <h3>Explode to direct children</h3>
 
-<pre class="code">
+<div class="code"><pre>
 # Load a part and explode to direct children
 load-brep mypart.brep
 explode
-</pre>
+</pre></div>
 
 <h3>Explode to all faces</h3>
 
-<pre class="code">
+<div class="code"><pre>
 # Extract all faces from the part
 load-step assembly.stp
 set numFaces [explode -face]
 puts "Extracted $numFaces faces"
-</pre>
+</pre></div>
 
 <h3>Explode without locations</h3>
 
-<pre class="code">
+<div class="code"><pre>
 # Explode without accumulating transformations
 explode -noloc
-</pre>
+</pre></div>
 
 <h2>Related commands</h2>
 
@@ -242,7 +237,6 @@ explode -noloc
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

@@ -21,7 +21,6 @@
      Quick navigation script. Use a div with "toc-panel" class having a
      nested div with "toc" id to place the navigation panel.
     -->
-  <script src="../js/jquery-3.5.1.min.js"></script>
   <script src="../js/toc.js"></script>
 
 
@@ -29,11 +28,6 @@
   <link rel="stylesheet" type="text/css" href="../css/search.css">
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
-
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
 
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
@@ -218,34 +212,34 @@ Expression evaluation is handled by <span class="code-inline">ActData_RealEvalua
 To use variables, first mark the relevant Parameters as expressible during Node construction using the <span class="code-inline">REGISTER_PARAMETER_EXPR</span> macro:
 </p>
 
-<div class="code"><pre><code class="language-cpp">MyNode::MyNode()
+<div class="code"><pre>MyNode::MyNode()
 {
   REGISTER_PARAMETER     (Name, PID_Name);
   REGISTER_PARAMETER_EXPR(Real, PID_Value); // Supports expressions
   REGISTER_PARAMETER     (TreeFunction, PID_TFunc);
-}</code></pre></div>
+}</pre></div>
 
 <p>
 Then connect the evaluator to establish dependencies between variables:
 </p>
 
-<div class="code"><pre><code class="language-cpp">// Make RealVar depend on IntVar1 and IntVar2
+<div class="code"><pre>// Make RealVar depend on IntVar1 and IntVar2
 RealVarNode-&gt;ConnectEvaluator(
   ActData_RealVarNode::Param_Value,
   ActAPI_ParameterStream() &lt;&lt; IntParam1 &lt;&lt; IntParam2
-);</code></pre></div>
+);</pre></div>
 
 <p>
 The <span class="code-inline">ActData_BaseModel</span> class provides service methods for managing variables:
 </p>
 
-<div class="code"><pre><code class="language-cpp">// Create a new variable of the specified type
+<div class="code"><pre>// Create a new variable of the specified type
 model-&gt;AddVariable(ActAPI_IModel::Variable_Real, "myVar");
 
 // Rename a variable (updates all expression references)
 model-&gt;RenameVariable(nodeId, "newName");
 
-// Delete a variable (use standard DeleteNode)</code></pre></div>
+// Delete a variable (use standard DeleteNode)</pre></div>
 
 <p>
 Active Data provides the mechanism for binding evaluators and managing dependencies, but the actual expression parser is application-specific. You can integrate Python, Tcl, or a custom parser to evaluate the expression strings. See the <span class="code-inline">ActTest_BaseModelEvaluation</span> unit test for a complete example.
@@ -275,7 +269,6 @@ For variables, use semantic IDs to describe the physical nature of quantities (u
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

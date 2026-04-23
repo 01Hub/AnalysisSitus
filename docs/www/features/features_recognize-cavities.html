@@ -110,16 +110,16 @@
   To perform the recognition of cavities, use <span class="code-inline">recognize-cavities</span> command.
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 > set ids [recognize-cavities]
 > puts $ids
-</pre>
+</pre></div>
 
 <p>
   If the optional <span class="code-inline">-details</span> flag is passed, the function will print out all detected cavities with their base faces, e.g.:
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 -----------------------
  Feature -> base faces
 -----------------------
@@ -132,15 +132,15 @@
 [60, 73] -> [49]
 [61, 74] -> [49]
 [62, 75] -> [49]
-</pre>
+</pre></div>
 
 <p>
   The <span class="code-inline">-maxSize</span> option limits the recognition to cavities smaller than the specified bounding box diagonal:
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 > recognize-cavities -maxSize 10.0
-</pre>
+</pre></div>
 
 <h2>Algorithm</h2>
 

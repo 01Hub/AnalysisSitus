@@ -21,18 +21,12 @@
      Quick navigation script. Use a div with "toc-panel" class having a
      nested div with "toc" id to place the navigation panel.
     -->
-    <script src="../js/jquery-3.5.1.min.js"></script>
     <script src="../js/toc.js"></script>
 
   <!-- [begin] Search -->
   <link rel="stylesheet" type="text/css" href="../css/search.css">
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
-
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
 
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
@@ -147,7 +141,7 @@
   Here is a header file <span class="code-inline">MyAlgoCmd.h</span>:
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 #ifndef MyAlgoCmd_h
 #define MyAlgoCmd_h
 
@@ -179,7 +173,7 @@ public:
 };
 
 #endif
-</pre>
+</pre></div>
 
 <p>
   The header file declares a class that will serve as a provider of custom Tcl commands. You need to have the <span class="code-inline">Factory()</span> method there, which will be invoked automatically on dynamic loading. Notice also the static instance of the "common facilities" handle. It contains the pointers to all UI widgets and batch data structures your plugin is given access to.
@@ -189,7 +183,7 @@ public:
   The minimal implementation <span class="code-inline">MyAlgoCmd.cpp</span> may look as follows:
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 // Own include
 #include &lt;MyAlgoCmd.h&gt;
 
@@ -234,7 +228,7 @@ void MyAlgoCmd::Factory(const Handle(%%asiTcl_Interp)&      interp,
 
 // Declare entry point PLUGINFACTORY.
 ASIPLUGIN(MyAlgoCmd)
-</pre>
+</pre></div>
 
 <p>
   Notice that the value of the static <span class="code-inline">group</span> variable should be exactly the same as the name of the dynamic library (i.e., "MyAlgoCmd" in the listing above).
@@ -291,7 +285,6 @@ ASIPLUGIN(MyAlgoCmd)
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

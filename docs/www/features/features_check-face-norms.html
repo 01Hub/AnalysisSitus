@@ -124,18 +124,18 @@ Note that degenerate points where the cross product has near-zero magnitude are 
 The <span class="code-inline">build-face-grid</span> command with the <span class="code-inline">-norms</span> option can be used to compute and visualize face normals:
 </p>
 
-<pre class="code"># Build face grid with normals for a selected face.
+<div class="code"><pre># Build face grid with normals for a selected face.
 build-face-grid -norms
 
 # Specify number of sampling bins.
 build-face-grid -num 20 -norms
 
 # Use discrete PMC algorithm (faster for complex boundaries).
-build-face-grid -norms -discr</pre>
+build-face-grid -norms -discr</pre></div>
 
 <h2>C++ usage</h2>
 
-<pre class="code">// Compute face normals with a sample rate of 0.1 (10% of domain size).
+<div class="code"><pre>// Compute face normals with a sample rate of 0.1 (10% of domain size).
 Handle(asiAlgo_BaseCloud&lt;double&gt;) points, vectors;
 gp_Vec averageNorm;
 
@@ -152,20 +152,20 @@ if ( %%n:asiAlgo_Utils::CalculateFaceNormals(face, 0.1, points, vectors, average
 
     // Process point (px, py, pz) with normal (nx, ny, nz)...
   }
-}</pre>
+}</pre></div>
 
 <p>
 The <span class="code-inline">asiAlgo_SampleFace</span> class provides more control over the sampling process, including the choice of PMC algorithm:
 </p>
 
-<pre class="code">asiAlgo_SampleFace sampleFace(face);
+<div class="code"><pre>asiAlgo_SampleFace sampleFace(face);
 sampleFace.SetPmcAlgo(%%asiAlgo_SampleFace::PmcAlgo_Precise);
 
 if ( sampleFace.Perform(numBinsU, numBinsV, true, true) )
 {
   Handle(asiAlgo_BaseCloud&lt;double&gt;) pts   = sampleFace.GetPoints3d();
   Handle(asiAlgo_BaseCloud&lt;double&gt;) norms = sampleFace.GetNormals3d();
-}</pre>
+}</pre></div>
 
 <!-- [END] contents -->
 </div>

@@ -23,11 +23,6 @@
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
 
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
-
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
           integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
@@ -125,7 +120,7 @@ The "Find Edge" and "Find Vertex" dialogs support two identification modes: seri
 For programmatic access, use the <span class="code-inline">select-faces</span>, <span class="code-inline">select-edges</span>, and <span class="code-inline">select-vertices</span> commands:
 </p>
 
-<pre><code class="tcl"># Select specific faces by their 1-based IDs.
+<div class="code"><pre># Select specific faces by their 1-based IDs.
 select-faces 10 15 42
 
 # Select specific edges by their 1-based IDs.
@@ -142,7 +137,7 @@ select-edges
 
 # Select all vertices (no arguments).
 select-vertices
-</code></pre>
+</pre></div>
 
 <p>
 These commands highlight the specified sub-shapes in the 3D viewer and update the selection state, enabling subsequent operations on the selected elements (e.g., defeaturing, analysis, or export).
@@ -160,7 +155,6 @@ These commands highlight the specified sub-shapes in the 3D viewer and update th
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

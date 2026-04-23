@@ -23,11 +23,6 @@
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
 
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
-
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
           integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
@@ -126,12 +121,12 @@
     Here is a sample Tcl script from the test suite demonstrating the basic usage:
 </p>
 
-<div class="code"><pre><code class="language-tcl"># Read input geometry.
+<div class="code"><pre># Read input geometry.
 load-brep [locate_data_file repatch_001.brep]
 fit
 
 # Repatch faces 7 and 8.
-repatch -fids 7 8</code></pre></div>
+repatch -fids 7 8</pre></div>
 
 <p>
     This script corresponds to the <a href="https://analysissitus.org/results/modeling/repatch/A1.html">A1</a> test case. More test cases can be found in the <span class="code-inline">tests/modeling/repatch</span> folder of the source distribution.
@@ -153,7 +148,6 @@ repatch -fids 7 8</code></pre></div>
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

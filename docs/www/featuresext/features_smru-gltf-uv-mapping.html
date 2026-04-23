@@ -21,7 +21,6 @@
     Quick navigation script. Use a div with "toc-panel" class having a
     nested div with "toc" id to place the navigation panel.
   -->
-  <script src="../js/jquery-3.5.1.min.js"></script>
   <script src="../js/toc.js"></script>
 
 
@@ -130,7 +129,7 @@
   Key implementation details for three.js visualization:
 </p>
 
-<pre class="code">// Load the texture
+<div class="code"><pre>// Load the texture
 const model = gltf.scene;
 const texture = textureLoader.load('/arrow-texture.png');
 
@@ -146,7 +145,7 @@ texture.wrapT = THREE.RepeatWrapping;
 const material = new THREE.MeshBasicMaterial({ map: texture });
 model.traverse((child) => {
     if (child.isMesh) child.material = material;
-});</pre>
+});</pre></div>
 
 <p>
   This approach preserves manufacturing directions through fold/unfold transformations, uses standard glTF format for broad compatibility, and enables web visualization without specialized CAD viewers.
@@ -164,7 +163,6 @@ model.traverse((child) => {
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

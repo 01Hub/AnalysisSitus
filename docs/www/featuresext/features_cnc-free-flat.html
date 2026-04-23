@@ -21,18 +21,12 @@
     Quick navigation script. Use a div with "toc-panel" class having a
     nested div with "toc" id to place the navigation panel.
   -->
-  <script src="../js/jquery-3.5.1.min.js"></script>
   <script src="../js/toc.js"></script>
 
   <!-- [begin] Search -->
   <link rel="stylesheet" type="text/css" href="../css/search.css">
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
-
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
 
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
@@ -253,7 +247,7 @@
   The following JSON snippet shows a recognized free flat face:
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 "freeFlat": [
   {
     "faceId": 5,
@@ -275,7 +269,7 @@
     "oppositeFaceDistance": 25.0
   }
 ]
-</pre>
+</pre></div>
 
 <h2 id="toc-fff-tooling">Tooling implications</h2>
 
@@ -345,7 +339,6 @@
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

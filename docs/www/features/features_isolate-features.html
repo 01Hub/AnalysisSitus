@@ -23,11 +23,6 @@
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
 
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
-
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
           integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
@@ -124,7 +119,7 @@
   <b>C++ usage example:</b>
 </p>
 
-<pre><code class="cpp">// Build AAG from the part shape.
+<div class="code"><pre>// Build AAG from the part shape.
 Handle(%%asiAlgo_AAG) aag = new %%asiAlgo_AAG(partShape);
 
 // Define the seed (capping) faces by their 1-based IDs.
@@ -146,7 +141,7 @@ if (recognizer.Perform(seeds))
     // Process isolated face...
   }
 }
-</code></pre>
+</pre></div>
 
 <p>
   The algorithm supports both single-face and multi-face seed selections. When multiple faces are selected, they are treated as a combined shell, and the algorithm identifies features that start from the inner boundaries of this shell. This is particularly useful for features bounded by several faces, such as complex pockets with multiple inlet/outlet surfaces.
@@ -164,7 +159,6 @@ if (recognizer.Perform(seeds))
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

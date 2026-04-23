@@ -21,18 +21,12 @@
     Quick navigation script. Use a div with "toc-panel" class having a
     nested div with "toc" id to place the navigation panel.
   -->
-  <script src="../js/jquery-3.5.1.min.js"></script>
   <script src="../js/toc.js"></script>
 
   <!-- [begin] Search -->
   <link rel="stylesheet" type="text/css" href="../css/search.css">
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
-
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
 
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
@@ -330,7 +324,7 @@
   The DXF inspection produces a JSON document containing the recognized features. The main structure includes:
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 {
   "units": "millimeters",
   "processingTime": 0.123,
@@ -351,7 +345,7 @@
     }
   ]
 }
-</pre>
+</pre></div>
 
 <p>
   The <span class="code-inline">parts</span> array contains all recognized outer contours. Each part may have a <span class="code-inline">holes</span> array listing inner contours. The <span class="code-inline">nestedContours</span> field tracks additional contours nested within holes, forming a complete hierarchy.
@@ -363,7 +357,7 @@
   Full DXF file inspection can be launched via the <span class="code-inline">inspectDxfExe</span> executable with the following signature:
 </p>
 
-<pre>
+<div class="code"><pre>
 &lt;input-dxf-filename&gt; &lt;output-json-filename&gt;
    [-segments]
    [-onlyWithArea]
@@ -374,7 +368,7 @@
    [-skipText]
    [-skipBrep]
    [-layers &lt;layer1&gt; &lt;layer2&gt; ...]
-</pre>
+</pre></div>
 
 <p>
   The executable reads the input DXF file, performs contour recognition, and writes the results to a JSON file. By default, each recognized contour is also exported as a separate BREP file; pass <span class="code-inline">-skipBrep</span> to suppress this. A glTF file is generated for visualization.
@@ -413,7 +407,6 @@
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

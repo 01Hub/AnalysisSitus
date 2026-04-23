@@ -32,18 +32,12 @@
      Quick navigation script. Use a div with "toc-panel" class having a
      nested div with "toc" id to place the navigation panel.
     -->
-    <script src="../js/jquery-3.5.1.min.js"></script>
     <script src="../js/toc.js"></script>
 
   <!-- [begin] Search -->
   <link rel="stylesheet" type="text/css" href="../css/search.css">
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
-
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
 
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
@@ -213,9 +207,9 @@ Here $f$ is the distance function (signed or unsigned), $H$ is a spatial hierarc
   The voxelization is stored in the data structure named SVO (Sparse Voxel Octree), which is a hierarchy of parallelepiped cells. Each corner of a cell is numbered according to the following rule (C++ notations for bitwise shifts are used):
 </p>
 
-<pre>
+<div class="code"><pre>
 ID = nx | (ny << 1) | (nz << 2)
-</pre>
+</pre></div>
 
 Here nx, ny, nz variables get the values of 0 and 1 depending on whether they represent min or max coordinate (the 3-tuple of these numbers is called a "corner location"). There is also a scalar value representing the distance to the shape from the corresponding cell vertex. The explicit coordinates of the corner points are not required, though they can be stored for convenience or maintenance needs. In Analysis Situs, we store them to be able to easily dump to VTU (VTK unstructured) format. The following picture gives a schematic view of an octree and the corner indexation in a cell.
 </p>
@@ -232,17 +226,17 @@ Here nx, ny, nz variables get the values of 0 and 1 depending on whether they re
   To switch back from the cell ID (in range [0,7]) to the corner location tuple, the following rule is used:
 </p>
 
-<pre>
+<div class="code"><pre>
 nx = (ID >> 0) & 1,
 ny = (ID >> 1) & 1,
 nz = (ID >> 2) & 1.
-</pre>
+</pre></div>
 
 <p>
 This rule gives the following correspondence:
 </p>
 
-<pre>
+<div class="code"><pre>
 ID | nx | ny | nz
  0 |  0 |  0 |  0
  1 |  1 |  0 |  0
@@ -252,7 +246,7 @@ ID | nx | ny | nz
  5 |  1 |  0 |  1
  6 |  0 |  1 |  1
  7 |  1 |  1 |  1
-</pre>
+</pre></div>
 
 <p>
 An SVO sub-hierarchy can be found in the octree by specifying its address as a sequence of cell IDs. The following picture illustrates SVO sub-hierarchy with IDs 0 $\to$ 0 for the bolt model. The inner space is shown in blue color. The outer space is shown in red color.
@@ -490,7 +484,6 @@ An SVO sub-hierarchy can be found in the octree by specifying its address as a s
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

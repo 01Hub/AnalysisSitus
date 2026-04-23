@@ -21,7 +21,6 @@
    Quick navigation script. Use a div with "toc-panel" class having a
    nested div with "toc" id to place the navigation panel.
   -->
-  <script src="../js/jquery-3.5.1.min.js"></script>
   <script src="../js/toc.js"></script>
 
 
@@ -152,18 +151,18 @@
 
 <h2>Tcl usage</h2>
 
-<pre class="code"># Build optimal bounding cylinder and store as 'cyl'.
+<div class="code"><pre># Build optimal bounding cylinder and store as 'cyl'.
 build-opt-bnd-cyl cyl
 
 # First orient the part to detect machining axes (optional).
 orient-part
 
 # Apply orientation transformation to the part.
-orient-part -apply</pre>
+orient-part -apply</pre></div>
 
 <h2>C++ usage</h2>
 
-<pre class="code">// Build optimal bounding cylinder from AAG.
+<div class="code"><pre>// Build optimal bounding cylinder from AAG.
 %%asiAlgo_BuildOptBoundingCyl mkBndCyl(progress, plotter);
 
 if ( mkBndCyl.Perform(aag) )
@@ -177,13 +176,13 @@ if ( mkBndCyl.Perform(aag) )
   double       height   = result.height;
   gp_Ax3       axes     = result.placement; // Local part axes.
   gp_Trsf      trsf     = result.trsf;      // Orientation transformation.
-}</pre>
+}</pre></div>
 
 <p>
   The part orientation can also be computed separately using <span class="code-inline">asiAlgo_OrientCnc</span>:
 </p>
 
-<pre class="code">// Detect machining axis orientation.
+<div class="code"><pre>// Detect machining axis orientation.
 %%asiAlgo_OrientCnc orient(aag, progress, plotter);
 
 if ( orient.Perform() )
@@ -198,7 +197,7 @@ if ( orient.Perform() )
   {
     gp_Ax3 localAxes = orient.GetAxes().value();
   }
-}</pre>
+}</pre></div>
 
 <!-- [END] contents -->
 </div>

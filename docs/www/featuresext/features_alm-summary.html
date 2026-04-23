@@ -23,11 +23,6 @@
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
 
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
-
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
           integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
@@ -94,7 +89,7 @@
   The abbreviation ALM stands for "Additive Layered Manufacturing." In the Analysis Situs SDK, this term refers to all 3D printing methods, including FDM, SLS, MJF, and other production types. From a geometric perspective, 3D printing processes require specific data preparation workflows. Still, regardless of the fabrication method, there is a common API to extract summary information such as part volume, surface area, bounding box dimensions, and so on. An example of these summary properties collected by the ALM SDK is given below.
 </p>
 
-<pre><code>{
+<div class="code"><pre>{
   "file": "Rocker Arm_input.stl",
   "summary": {
     "bboxDx": 0.30336600542068481,
@@ -104,13 +99,13 @@
     "totalVolume": 0.042490076845111052,
     "numConnectedComponents": 1
   }
-}</code></pre>
+}</pre></div>
 
 <p>
   The <span class="code-inline">alm-perform</span> command can be used in the <a href="../features/features_active-script.html">Active Script</a> session to perform summary extraction for a 3D printed part. The accepted formats are mesh (STL) and B-rep (STEP). The same logic can be used from within C++ and <span class="code-inline">asiAlmExe</span> executable. The following script illustrates a typical way of running the ALM recognition workflow:
 </p>
 
-<pre><code>> clear; alm-perform -filename mesh.stl</code></pre>
+<pre>> clear; alm-perform -filename mesh.stl</pre>
 
 <p>
   A typical ALM processing log on running a batch executable is given below:
@@ -152,7 +147,6 @@
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

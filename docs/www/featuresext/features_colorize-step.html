@@ -23,11 +23,6 @@
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
 
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
-
 </head>
 <body>
 
@@ -76,9 +71,9 @@
   The <span class="code-inline">colorizeExe</span> utility applies colors to specific faces in STEP files based on JSON specifications. This is useful for highlighting features, visualizing manufacturing operations, or creating presentation models with color-coded regions.
 </p>
 
-<pre>
+<div class="code"><pre>
   colorizeExe &lt;input.step&gt; -colors &lt;colors.json&gt; -out &lt;output.step&gt;
-</pre>
+</pre></div>
 
 <p>
   The utility reads the input STEP file, applies colors to faces according to the JSON configuration, and writes a new STEP file with the color information embedded in the XCAF (Extended Data Exchange) structure.
@@ -88,7 +83,7 @@
   The JSON file specifies which faces to colorize and what colors to apply. Face IDs correspond to the topological face indices in the STEP model. The color values are specified as RGB components in the range 0-255.
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 {
   "faceColors": [
     {
@@ -105,7 +100,7 @@
     }
   ]
 }
-</pre>
+</pre></div>
 
 <p>
   Each entry in the <span class="code-inline">faceColors</span> array defines a color and a list of face IDs to apply that color to. You can specify any number of color groups. If a face is not listed in the JSON, it will retain its original appearance (or remain uncolored if the input file has no colors).
@@ -127,7 +122,6 @@
 </table>
 
 <script>
-hljs.highlightAll();
 </script>
 
 </body>

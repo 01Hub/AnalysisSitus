@@ -23,11 +23,6 @@
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
 
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
-
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
           integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
@@ -120,7 +115,7 @@
   <b>C++ usage example:</b>
 </p>
 
-<pre><code class="cpp">// Build the problem graph G from the CAD part.
+<div class="code"><pre>// Build the problem graph G from the CAD part.
 Handle(%%asiAlgo_AAG) G = new %%asiAlgo_AAG(partShape);
 
 // Build the pattern graph P from the feature descriptor.
@@ -143,13 +138,13 @@ if (solver.Perform(P))
     // Process matched face...
   }
 }
-</code></pre>
+</pre></div>
 
 <p>
   <b>Tcl usage example:</b>
 </p>
 
-<pre><code class="tcl"># Load the CAD model.
+<div class="code"><pre># Load the CAD model.
 load-part model.stp
 
 # Select faces to define a pattern (e.g., a pocket feature).
@@ -164,7 +159,7 @@ set matchedFids [find-isomorphisms P]
 # Display the matched faces.
 puts "Recognized face IDs: $matchedFids"
 select-faces {*}$matchedFids
-</code></pre>
+</pre></div>
 
 <p>
   The following test results illustrate the algorithm matching user-defined feature patterns on various CAD models:
@@ -197,7 +192,6 @@ select-faces {*}$matchedFids
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

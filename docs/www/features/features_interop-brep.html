@@ -22,11 +22,6 @@
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
 
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
-
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
           integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
@@ -175,7 +170,7 @@ load-brep &lt;filename&gt; [-add]
 
 <h2>Examples</h2>
 
-<pre class="code">
+<div class="code"><pre>
 # Load a BREP file as the active part
 load-brep mymodel.brep
 
@@ -183,7 +178,7 @@ load-brep mymodel.brep
 load-brep part1.brep
 load-brep part2.brep -add
 load-brep part3.brep -add
-</pre>
+</pre></div>
 
 <h1>save-brep</h1>
 
@@ -224,7 +219,7 @@ save-brep [&lt;varName&gt;] &lt;filename&gt;
 
 <h3>Save the active part</h3>
 
-<pre class="code">
+<div class="code"><pre>
 # Load and modify a model
 load-step input.stp
 sew -toler 0.01
@@ -232,31 +227,31 @@ maximize-faces
 
 # Save the result
 save-brep output.brep
-</pre>
+</pre></div>
 
 <h3>Save a specific variable</h3>
 
-<pre class="code">
+<div class="code"><pre>
 # Create some geometry in the imperative viewer
 set myShape [explode -face]
 
 # Save a specific topological variable
 save-brep face_1 single_face.brep
-</pre>
+</pre></div>
 
 <h2>Typical workflows</h2>
 
 <h3>Round-trip testing</h3>
 
-<pre class="code">
+<div class="code"><pre>
 # Load a model and save it in BREP format
 load-step original.stp
 save-brep outcome.brep
-</pre>
+</pre></div>
 
 <h3>Batch processing</h3>
 
-<pre class="code">
+<div class="code"><pre>
 # Process multiple files
 foreach file [glob *.stp] {
     load-step $file
@@ -264,7 +259,7 @@ foreach file [glob *.stp] {
     maximize-faces
     save-brep [file rootname $file].brep
 }
-</pre>
+</pre></div>
 
 <h2>BREP file structure</h2>
 
@@ -301,7 +296,6 @@ foreach file [glob *.stp] {
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

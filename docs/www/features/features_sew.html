@@ -22,11 +22,6 @@
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
 
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
-
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
           integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
@@ -176,7 +171,7 @@ sew [-toler &lt;toler&gt;] [-nonmanifold]
 
 <h3>Basic sewing with default tolerance</h3>
 
-<pre class="code">
+<div class="code"><pre>
 # Load a model with gaps between faces
 load-step model_with_gaps.stp
 
@@ -188,28 +183,28 @@ sew
 
 # Verify that open edges are closed
 check-open-edges
-</pre>
+</pre></div>
 
 <h3>Sewing with custom tolerance</h3>
 
-<pre class="code">
+<div class="code"><pre>
 # Sew with a larger tolerance to close bigger gaps
 sew -toler 0.01
-</pre>
+</pre></div>
 
 <h3>Non-manifold sewing</h3>
 
-<pre class="code">
+<div class="code"><pre>
 # Sew a T-junction configuration where three faces meet
 sew -toler 0.001 -nonmanifold
-</pre>
+</pre></div>
 
 <h3>Sewing followed by face maximization</h3>
 
-<pre class="code">
+<div class="code"><pre>
 # Use the combined command for sewing and maximizing faces
 sew-maximize -toler 0.001
-</pre>
+</pre></div>
 
 <h2>Related commands</h2>
 
@@ -247,7 +242,6 @@ sew-maximize -toler 0.001
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

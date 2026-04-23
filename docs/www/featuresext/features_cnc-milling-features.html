@@ -21,18 +21,12 @@
     Quick navigation script. Use a div with "toc-panel" class having a
     nested div with "toc" id to place the navigation panel.
   -->
-  <script src="../js/jquery-3.5.1.min.js"></script>
   <script src="../js/toc.js"></script>
 
   <!-- [begin] Search -->
   <link rel="stylesheet" type="text/css" href="../css/search.css">
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
-
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
 
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
@@ -115,7 +109,7 @@
   The following JSON snippet is an example of recognized properties:
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 "holes": [
   {
     "faceIds": [14],
@@ -139,13 +133,13 @@
   },
   ...
 ]
-</pre>
+</pre></div>
 
 <p>
   The recognized drilled holes may accommodate modeled threads. There is a specific subfeature named <span class="code-inline">"threads"</span> in the JSON format of a hole. The modeled threads are recognized together with their properties, such as minor and major diameters, pitch, and length:
 </p>
 
-<pre class="code">
+<div class="code"><pre>
 "threads": [
   {
     "faceIds": [1, 2, 3, ...],
@@ -157,7 +151,7 @@
   },
   ...
 ]
-</pre>
+</pre></div>
 
 <div align="center"><a href="../imgs/ext/cnc-milling_09.png"><img src="../imgs/ext/cnc-milling_09.png" width="50%"/></a></div>
 
@@ -251,7 +245,6 @@
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

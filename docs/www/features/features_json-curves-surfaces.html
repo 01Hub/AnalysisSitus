@@ -23,11 +23,6 @@
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
 
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
-
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
           integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
@@ -108,7 +103,7 @@ The exported JSON includes all essential geometric information (parametric domai
 A B-spline curve is exported with degree, knot vector, and control points:
 </p>
 
-<div class="code"><pre><code class="language-json">{
+<div class="code"><pre>{
     entity: curve,
     type: Geom_BSplineCurve,
     continuity: C2,
@@ -127,7 +122,7 @@ A B-spline curve is exported with degree, knot vector, and control points:
         num_poles: 7,
         poles: [[0, 0, 0], [1, 2, 0], [3, 1, 0], [4, 3, 0], [6, 2, 0], [7, 4, 0], [9, 3, 0]]
     }
-}</code></pre></div>
+}</pre></div>
 
 <h2>B-spline surface example</h2>
 
@@ -135,7 +130,7 @@ A B-spline curve is exported with degree, knot vector, and control points:
 A B-spline surface includes degrees and knot vectors for both U and V directions, plus a 2D grid of control points:
 </p>
 
-<div class="code"><pre><code class="language-json">{
+<div class="code"><pre>{
     entity: surface,
     type: Geom_BSplineSurface,
     continuity: C2,
@@ -167,7 +162,7 @@ A B-spline surface includes degrees and knot vectors for both U and V directions
             u3: [[3, 0, 0], [3, 1, 0], [3, 2, 0], [3, 3, 0]]
         }
     }
-}</code></pre></div>
+}</pre></div>
 
 <h2>Analytical surfaces</h2>
 
@@ -175,7 +170,7 @@ A B-spline surface includes degrees and knot vectors for both U and V directions
 Analytical surfaces such as planes have a simpler representation with origin point and direction vectors:
 </p>
 
-<div class="code"><pre><code class="language-json">{
+<div class="code"><pre>{
     entity: surface,
     type: Geom_Plane,
     continuity: CN,
@@ -190,7 +185,7 @@ Analytical surfaces such as planes have a simpler representation with origin poi
         d1: [1, 0, 0],
         d2: [0, 1, 0]
     }
-}</code></pre></div>
+}</pre></div>
 
 <p>
 The JSON format can be used for geometry inspection, debugging NURBS data, sharing with external tools, or integration with custom applications. The <span class="code-inline">asiAlgo_JSON</span> class also provides parsing methods (<span class="code-inline">ExtractBCurve()</span>, <span class="code-inline">ExtractBSurface()</span>) to import JSON back into OCCT geometry objects, enabling round-trip exchange.
@@ -208,7 +203,6 @@ The JSON format can be used for geometry inspection, debugging NURBS data, shari
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

@@ -21,18 +21,12 @@
     Quick navigation script. Use a div with "toc-panel" class having a
     nested div with "toc" id to place the navigation panel.
   -->
-  <script src="../js/jquery-3.5.1.min.js"></script>
   <script src="../js/toc.js"></script>
 
   <!-- [begin] Search -->
   <link rel="stylesheet" type="text/css" href="../css/search.css">
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
-
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
 
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
@@ -100,7 +94,7 @@
   To export the flat pattern, pass the <span class="code-inline">-flat</span> key to the <span class="code-inline">sm-perform</span> command or in the <span class="code-inline">asiSheetMetalExe</span> executable. As a result, the flat pattern's geometry will be exported in all supported formats, including DXF.
 </p>
 
-<pre><code> > sm-perform -filename test.stp -json outcome.json -flat</code></pre>
+<pre> > sm-perform -filename test.stp -json outcome.json -flat</pre>
 
 <div align="center"><a href="../imgs/ext/dxf_fold-lines-layer.png"><img src="../imgs/ext/dxf_fold-lines-layer.png" width="60%"/></a></div>
 
@@ -139,7 +133,6 @@
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 

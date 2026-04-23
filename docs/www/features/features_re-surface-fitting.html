@@ -140,12 +140,12 @@ The rectangular structure of the curve network is beneficial when selecting the 
   The <span class="code-inline">asiAlgo_BuildCoonsSurf</span> class constructs a 4-sided B-spline surface from four boundary curves. This is useful for filling rectangular cells in a curve network.
 </p>
 
-<pre class="code">asiAlgo_BuildCoonsSurf coons(c0, c1, b0, b1);
+<div class="code"><pre>asiAlgo_BuildCoonsSurf coons(c0, c1, b0, b1);
 if ( coons.Perform() )
 {
   Handle(Geom_BSplineSurface) result = coons.GetResult();
 }
-</pre>
+</pre></div>
 
 <h3>Gordon surface</h3>
 
@@ -153,7 +153,7 @@ if ( coons.Perform() )
   The <span class="code-inline">asiAlgo_BuildGordonSurf</span> class builds a surface interpolating a network of curves (profiles and guides). The implementation uses algorithms from the TiGL library.
 </p>
 
-<pre class="code">asiAlgo_BuildGordonSurf gordon;
+<div class="code"><pre>asiAlgo_BuildGordonSurf gordon;
 Handle(Geom_BSplineSurface) support;
 TopoDS_Face face;
 
@@ -161,7 +161,7 @@ if ( gordon.Build(uEdges, vEdges, support, face) )
 {
   double maxError = gordon.GetMaxError();
 }
-</pre>
+</pre></div>
 
 <h3>Contour re-approximation</h3>
 
@@ -169,9 +169,9 @@ if ( gordon.Build(uEdges, vEdges, support, face) )
   The <span class="code-inline">asiAlgo_ReapproxContour</span> class heals polygonal contours by segmentation, re-approximation, and joining. It handles issues like too many edges and self-intersections.
 </p>
 
-<pre class="code"># Re-approximate a contour with 0.01 precision.
+<div class="code"><pre># Re-approximate a contour with 0.01 precision.
 re-approx-contour -prec 0.01 -apply
-</pre>
+</pre></div>
 
 <h3>Point cloud approximation (requires Mobius)</h3>
 
@@ -179,12 +179,12 @@ re-approx-contour -prec 0.01 -apply
   With the optional <a href="https://gitlab.com/ssv/mobius">Mobius</a> library, Analysis Situs provides least-squares surface fitting with a smoothing term:
 </p>
 
-<pre class="code"># Approximate point cloud with prescribed degrees.
+<div class="code"><pre># Approximate point cloud with prescribed degrees.
 re-approx-surf result pts 3 3 -lambda 0.1
 
 # Approximate with initial surface and pinned boundaries.
 re-approx-surf result pts -init baseSurf -lambda 0.1 -pinned
-</pre>
+</pre></div>
 
 <p>
   The <span class="code-inline">-lambda</span> parameter controls the balance between fitting accuracy and surface smoothness.

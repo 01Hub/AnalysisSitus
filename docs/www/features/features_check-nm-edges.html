@@ -102,7 +102,7 @@
   The detection algorithm builds an edge-to-face ancestry map using <span class="code-inline">TopExp::MapShapesAndAncestors</span> and checks the number of owning faces for each edge. Degenerated edges are skipped.
 </p>
 
-<pre class="code">// C++ usage.
+<div class="code"><pre>// C++ usage.
 TopTools_IndexedMapOfShape nmEdges;
 %%n:asiAlgo_FindNonmanifold::FindEdges(shape, nmEdges, progress);
 
@@ -110,14 +110,14 @@ for ( int i = 1; i <= nmEdges.Extent(); ++i )
 {
   const TopoDS_Edge& E = TopoDS::Edge( nmEdges(i) );
   // Process non-manifold edge...
-}</pre>
+}</pre></div>
 
 <p>
   Analysis Situs also provides detection of non-manifold faces (faces that appear more than once in the shape with the same or opposite orientations):
 </p>
 
-<pre class="code"># Tcl: find non-manifold faces in the active part.
-check-nonmanifold-faces</pre>
+<div class="code"><pre># Tcl: find non-manifold faces in the active part.
+check-nonmanifold-faces</pre></div>
 
 <p>
   Non-manifoldness is a property of the topological structure. All information is encoded in the <a href="./features_topology-graph.html">topology graph</a>, so detection requires no geometric computation.

@@ -23,11 +23,6 @@
   <script src="../js/search.js"></script>
   <!-- [end] Search -->
 
-  <!-- [begin] Code highlight -->
-  <link rel="stylesheet" href="../css/highlight.min.css">
-  <script src="../js/highlight.min.js"></script>
-  <!-- [end] Code highlight -->
-
   <!-- [begin] Pseudocode -->
   <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
           integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
@@ -140,7 +135,7 @@
       <p>
         Yes, there is a dedicated flag "-step" that activates dumping each body to a STEP file. E.g.:
       </p>
-      <pre><code> > sm-perform -filename test.stp -json outcome.json -step</code></pre>
+      <pre> > sm-perform -filename test.stp -json outcome.json -step</pre>
     </div>
   </details>
 
@@ -418,7 +413,6 @@
 </table>
 
 <script>
-hljs.highlightAll();
 pseudocode.renderClass("pseudocode");
 </script>
 
