@@ -116,7 +116,7 @@
   <li class="no_bullet commit-msg-wip">[SMRU] #1354: Docker image produces different cuttingFaces grouping than the latest build.
   <li class="no_bullet commit-msg-wip">[SMRU] #1351: SMRU hangs on welding spot computation.
   <li class="no_bullet commit-msg-i">[SMRU] #1347: Shells not recognized as sheet metal parts (auto-recover solids from closed shells).
-  <li class="no_bullet commit-msg-wip">[SMRU] #1343: DXF output should generate detailed layers (countersinks, bend up/down, outer profile).
+  <li class="no_bullet commit-msg-wip">[SMRU] #1343: DXF output should generate detailed layers (engravings, countersinks, bend up/down, outer profile).
   <li class="no_bullet commit-msg">[SMRU] #1339: Compilation of OpenGeom fork fails on docker environment.
   <li class="no_bullet commit-msg">[SMRU] #1338: -noorient key in sm-perform should be -noOrient.
   <li class="no_bullet commit-msg">[SMRU] #1337: -expand key in sm-perform should be -expandCompounds.
@@ -355,9 +355,72 @@
   For more information, see the "<a href="../features_extrude-dxf-contours.html">Extrude DXF contours</a>" documentation page.
 </p>
 
+<h2 id="toc-details-engraving-contours">Engraving contours excluded from flat-pattern cutting outline</h2>
+
+<p>
+  SMRU now removes engraving outlines from the maximized flat pattern face before it is consumed by the DXF cutting-contour export. Engravings are surface markings (shallow pockets) rather than through-cuts, so their boundary curves should never be sent to a laser or punch. Previously, engraving outlines bled into the cutting geometry and produced spurious cuts in the DXF that downstream CAM tooling had to filter out by hand.
+</p>
+
+<div align="center"><a href="../../imgs/versions/v2026.1/engraving-contours.png"><img src="../../imgs/versions/v2026.1/engraving-contours.png" width="80%"/></a></div>
+
+<p>
+  The cleanup is wired into the unfolding pipeline. The DXF exporter, which already consumes the maximized face for cutting contours, picks up the cleaned geometry transparently. Each engraving in the JSON response now carries a <span class="code-inline">flatPatternWireIndex</span> field. The value is the 1-based index of the engraving outline in the maximized flat face prior to stripping (or <span class="code-inline">null</span> if the outline could not be matched, e.g. when the engraving touches the outer contour).
+</p>
+
+<h2 id="toc-details-engraving-layers">Dedicated DXF layers for engravings, both sides</h2>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1343</td>
+</tr>
+</table>
+
+<p>
+  Engraving outlines stripped from the flat pattern are now inserted as dedicated DXF layers so that downstream CAM can pick them up for marking operations without sending them to the cut tool. Two layers are produced:
+</p>
+
+<table align="center" style="border: 1px solid rgb(220, 220, 220);" cellpadding="5" cellspacing="0" width="100%">
+  <tr>
+    <td align="center" class="table-content-header" width="40%">
+      Layer name
+    </td>
+    <td class="table-content-header">
+      Contents
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-block code">
+      ENGRAVINGS_FRONT
+    </td>
+    <td class="table-content-block">
+      Engraving outlines that sit on the unfolded reference side of the material.
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-block code">
+      ENGRAVINGS_BACK
+    </td>
+    <td class="table-content-block">
+      Engraving outlines that sit on the opposite side.
+    </td>
+  </tr>
+</table>
+
+<br>
+
+<div align="center"><a href="../../imgs/versions/v2026.1/engraving-layers.gif"><img src="../../imgs/versions/v2026.1/engraving-layers.gif" width="80%"/></a></div>
+
+<p>
+  The flat-pattern compound has been extended with two new sub-compounds (<span class="code-inline">COMPOUND 1.1.4</span> and <span class="code-inline">COMPOUND 1.1.5</span>) carrying the front and back engraving outlines respectively. The compound layout is now uniform across folded and flat parts: see the updated <a href="../features_smru-fp-structure.html">SMRU flat pattern structure</a> page for the full diagram.
+</p>
+
 <h1 id="toc-changelog-cnc">CNC</h1>
 
 <ul>
+  <li class="no_bullet commit-msg-wip">[CNC] #1398: Missing negative cell for a groove in a lathed+milled part of a valve.
+  <li class="no_bullet commit-msg-wip">[CNC] #1397: Helical groove is not recognized on lathed+milled part.
+  <li class="no_bullet commit-msg-wip">[CNC] #1396: Unify cnc-check & cnc-perform.
+  <li class="no_bullet commit-msg-wip">[CNC] #1044: Weird error on running `cnc-perform` from console.
   <li class="no_bullet commit-msg">[CNC] #1382: Fix crash (SIGSEGV) in outline computation caused by OCCT HLR stack corruption on certain geometries.
   <li class="no_bullet commit-msg-wip">[CNC] #1353: Integrate sphere-based thickness analysis into the `-tx` mode (activate with `-sphere` flag).
   <li class="no_bullet commit-msg-i">[CNC] #1340: Recognize straight slots and keyway features.

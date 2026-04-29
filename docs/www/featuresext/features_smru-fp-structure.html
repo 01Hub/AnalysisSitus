@@ -137,14 +137,34 @@ for ( ; it.More(); it.Next() )
     |  +- ...
     |
     +- COMPOUND 1.1.3 // Bend lines
+    |   |
+    |   +- Bend line 1 // Edge
+    |   +- Bend line 2
+    |   +- ...
+    |
+    +- COMPOUND 1.1.4 // Engraving lines, front side (since 2026.1)
+    |   |
+    |   +- Engraving outline 1 // Wire
+    |   +- Engraving outline 2
+    |   +- ...
+    |
+    +- COMPOUND 1.1.5 // Engraving lines, back side (since 2026.1)
         |
-        +- Bend line 1 // Edge
-        +- Bend line 2
-        ...
+        +- Engraving outline 1 // Wire (projected from the back face)
+        +- Engraving outline 2
+        +- ...
 </pre></div>
 
 <p>
-  The flat pattern shape is a compound that includes not only the part's flat geometry, but also such details as flat flanges, unwrapped bends, and bend lines.
+  The flat pattern shape is a compound that includes not only the part's flat geometry, but also such details as flat flanges, unwrapped bends, bend lines, and engraving outlines for both sides of the material.
+</p>
+
+<p>
+  <b>Note for flat (non-folded) parts.</b> Flat shapes follow the same compound layout as folded ones -- the slots are stable, with empty sub-compounds where the corresponding geometry does not exist. For a pure flat part there is one face inside <span class="code-inline">COMPOUND 1.1.1</span>, while <span class="code-inline">COMPOUND 1.1.2</span> and <span class="code-inline">COMPOUND 1.1.3</span> are present but empty. <span class="code-inline">COMPOUND 1.1.4</span> and <span class="code-inline">COMPOUND 1.1.5</span> are populated only when the part has recognized engravings on the front and back side respectively.
+</p>
+
+<p>
+  <b>Note on back-side engravings.</b> The unfolding pipeline operates on a single reference side of the material, so engravings sitting on the opposite face are not unrolled directly. SMRU reports them in <span class="code-inline">COMPOUND 1.1.5</span> by projecting each back-side outline onto its partner front-side flange across the material thickness and applying the partner's unfolding transform. The wires arrive at the geometrically correct XY position in the flat-pattern frame. They are <i>not</i> sub-shapes of the maximized face, since the back-side ESF was never part of the unfolding domain -- they ride along as standalone wires. The DXF exporter routes them to a dedicated <span class="code-inline">ENGRAVINGS_BACK</span> layer so that CAM can pick them up for the back-side engraving operation (the part needs to be flipped to engrave from that side).
 </p>
 
 <div align="center"><a href="../imgs/ext/smru-fp_01.png"><img src="../imgs/ext/smru-fp_01.png" width="60%"/></a></div>
@@ -174,7 +194,11 @@ for ( ; it.More(); it.Next() )
 <div align="center"><a href="../imgs/ext/smru-fp_05.png"><img src="../imgs/ext/smru-fp_05.png" width="60%"/></a></div>
 
 <p>
-  The following code snippet illustrates how to access bend lines from the flat pattern's compound in C++:
+  Engraving outlines are reported as wires in the compound 1.1.4. Each wire is the boundary of one recognized engraving on the flat pattern, transferred from the maximized flat face during unfolding (see the "<a href="releases/features_ext-release-notes_2026.1.html#toc-details-engraving-contours">Engraving contours excluded from flat-pattern cutting outline</a>" release notes entry for the rationale). They are intentionally <i>not</i> part of the maximized cutting contour (compound 1.0): engravings are surface markings, not through-cuts, and emitting them on a dedicated DXF layer keeps the cutting geometry clean.
+</p>
+
+<p>
+  The following code snippet illustrates how to access bend lines and engraving outlines from the flat pattern's compound in C++:
 </p>
 
 <div class="code"><pre>// Let `fp` be the flat pattern shape (COMPOUND 1).
@@ -201,6 +225,31 @@ fpIt.Next();
     const TopoDS_Edge& blEdge = TopoDS::Edge( blIt.Value() );
 
     // Do what you need with the bend line `blEdge`...
+  }
+
+  // Move on to COMPOUND 1.1.4 (front-side engraving outlines)
+  fpIt2.Next();
+  TopoDS_Shape engComp = fpIt2.Value();
+
+  // Iterate COMPOUND 1.1.4 to access engraving outlines as wires
+  for ( TopoDS_Iterator engIt(engComp); engIt.More(); engIt.Next() )
+  {
+    const TopoDS_Wire& engWire = TopoDS::Wire( engIt.Value() );
+
+    // Do what you need with the engraving outline `engWire`...
+  }
+
+  // Move on to COMPOUND 1.1.5 (back-side engraving outlines)
+  fpIt2.Next();
+  TopoDS_Shape engBackComp = fpIt2.Value();
+
+  for ( TopoDS_Iterator engIt(engBackComp); engIt.More(); engIt.Next() )
+  {
+    const TopoDS_Wire& engWire = TopoDS::Wire( engIt.Value() );
+
+    // The wire is projected onto the front-side flange; XY is correct
+    // in the flat-pattern frame, but the engraving physically lives on
+    // the opposite face of the material.
   }
 }
 </pre></div>
