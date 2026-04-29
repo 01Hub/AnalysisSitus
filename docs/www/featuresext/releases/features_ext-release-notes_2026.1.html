@@ -110,7 +110,7 @@
   <li class="no_bullet commit-msg-wip">[SMRU] #1380: Oval/elliptical tube profiles recognized as TUBE_OTHER instead of profiles.
   <li class="no_bullet commit-msg-wip">[SMRU] #1379: IPN profiles misrecognized as faulty sheet metal parts.
   <li class="no_bullet commit-msg-wip">[SMRU] #1378: Generate shaded images for sub-assemblies in assembly files.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1376: Error 3004 on P1 (2).step: missing flat outputs, fallback slice.bmp created.
+  <li class="no_bullet commit-msg-i">[SMRU] #1376: Introduce robust face maximization algorithm for flat patterns.
   <li class="no_bullet commit-msg-wip">[SMRU] #1358: Small parts with misinterpreted thickness vs width.
   <li class="no_bullet commit-msg-wip">[SMRU] #1355: C# wrapper misses API for on/off forced part re-orientation.
   <li class="no_bullet commit-msg-wip">[SMRU] #1354: Docker image produces different cuttingFaces grouping than the latest build.
@@ -213,6 +213,24 @@
 
 <p>
   For tubes and profiles, <span class="code-inline">-forceOrient</span> no longer switches to the generic algorithm. The orientation is always driven by the recognized tube/profile axis together with a transversal direction taken from the largest sheet face of the part, so the reported bounding box is stable and geometry-faithful regardless of the flag. Other body types (flat shapes, folded sheet metal, unrecognized bodies) keep the previous behavior.
+</p>
+
+<h2 id="toc-details-smru-1376">Reliable flat-pattern generation for problematic sheet metal parts</h2>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1376</td>
+</tr>
+</table>
+
+<p>
+  SMRU is now more robust in generating the maximized face of a flat pattern. The original maximizer is tried first, so parts that already worked continue to follow the same path and produce identical output. If the original algorithm fails, SMRU runs a second, more direct procedure: it walks the outer cutting boundary and the inner contours (drilled holes, engraving outlines), traces them as wires, and builds a single planar face from those wires on the flat pattern's reference plane.
+</p>
+
+<div align="center"><a href="../../imgs/versions/v2026.1/1376.png"><img src="../../imgs/versions/v2026.1/1376.png" width="80%"/></a></div>
+
+<p>
+  Approximately 3% of folded sheet metal parts in our regression suite were affected by this failure mode and have been recovered. If both flat-pattern strategies still fail on some pathological input, SMRU keeps the existing fallback that returns a multi-face shell so the response stays well-formed for downstream consumers (although no drawing files are generated).
 </p>
 
 <h2 id="toc-details-smru-milling">Sheet metal parts with machined edges</h2>
