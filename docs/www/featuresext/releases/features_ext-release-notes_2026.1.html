@@ -421,27 +421,9 @@
 </tr>
 </table>
 
-<p class="note">
-  <strong>Breaking change.</strong> The <span class="code-inline">cnc-check</span> command has been removed. All CNC recognition workflows are now performed via the unified <span class="code-inline">cnc-perform</span> command, which replaces both the previous file-based <span class="code-inline">cnc-perform</span> and the active-part <span class="code-inline">cnc-check</span>. This brings the CNC pipeline in line with the SMRU side, where <span class="code-inline">sm-perform</span> already serves the same dual purpose.
-</p>
-
 <p>
-  New behavior:
+  The <span class="code-inline">cnc-check</span> command has been removed. All CNC recognition workflows are now performed via the unified <span class="code-inline">cnc-perform</span> command. Replace any usage of <span class="code-inline">cnc-check</span> in client scripts, CI pipelines and Active Script sessions with <span class="code-inline">cnc-perform</span> using the same signature. No other changes are required.
 </p>
-<ul>
-  <li>With <span class="code-inline">-filename &lt;path&gt;</span>, <span class="code-inline">cnc-perform</span> loads the geometry from the specified CAD file (previous <span class="code-inline">cnc-perform</span> behavior).</li>
-  <li>Without <span class="code-inline">-filename</span>, <span class="code-inline">cnc-perform</span> runs on the currently active part of the project (previous <span class="code-inline">cnc-check</span> behavior).</li>
-  <li>The <span class="code-inline">-aag</span> flag now consistently affects both the JSON file output and the on-screen dialog dump.</li>
-</ul>
-
-<p>
-  Migration: replace any usage of <span class="code-inline">cnc-check ...</span> in client scripts, CI pipelines and Active Script sessions with <span class="code-inline">cnc-perform ...</span> using the same flags. No other changes are required except for <span class="code-inline">-genref</span> &mdash; see below.
-</p>
-
-<p>
-  The <span class="code-inline">-genref</span> flag (previously available on <span class="code-inline">cnc-check</span> for generating regression baselines) has also been removed. Reference data is now generated only by the test runner (<span class="code-inline">cnc-run-tests</span>); any workflow that previously relied on <span class="code-inline">-genref</span> should switch to that path.
-</p>
-
 
 <h2 id="toc-details-1321">Engraving recognition</h2>
 
