@@ -78,15 +78,17 @@
 
 <div class="toc-panel"><div id="toc"></div></div>
 
-<h1 id="toc-changelog">Changelog ver. 2026.1</h1>
+<h1 id="toc-changelog">Analysis Situs Extensions ver. 2026.1</h1>
+
+<p>
+  This page describes the functional changes made to the Analysis Situs Commercial SDK in version 2026.1. Each section starts with a changelog with the list of all important commits as well as pointers to the associated private tickets. If you inquired about improvements or bug fixes in the commercial SDK and were given a ticket number for reference, you may want look up the ticket number in the changelog.
+</p>
+
+<p>
+  Changelog distinguishes between two types of enhancements: important (in green) and ordinary (in grey). The importance of each single improvement is judged subjectively by our team and reflects either high added value of the corresponding functionality or major change in the algorithms or their architecture.
+</p>
 
 <table>
-  <tr>
-    <td class="code-cell commit-msg-wip">Short-term backlog</td>
-  </tr>
-  <tr>
-    <td class="code-cell commit-msg-started">Development started</td>
-  </tr>
   <tr>
     <td class="code-cell commit-msg-i">Important enhancement</td>
   </tr>
@@ -96,79 +98,41 @@
 </table>
 
 <p>
-  The task list below represents our "dynamic" roadmap for the Extensions SDK. Looking at it will give you a better sense of the features, upgrades, and bug fixes that we are currently working on. Typically, not all of the items listed below will make it into the future release of the SDK. Still, you can see what's around the corner not waiting for the official releases.
+  Highlights of the most essential features and fixes are given in details after the corresponding changelogs.
+</p>
+
+<p>
+  Feel free to <a href="../../contact_us.html">contact us</a> for feature requests and commercial offers.
 </p>
 
 <h1 id="toc-changelog-smru-dxf">SMRU, DXF</h1>
 
 <ul>
+  <li class="no_bullet commit-msg-started">[SMRU] #1406: Introduce -thumbnailViewProj setting to control the camera orientation in PNG preview snapshots.
   <li class="no_bullet commit-msg">[SMRU] #1393: Non-unique assemblyItemId for instances across nested sub-assemblies.
   <li class="no_bullet commit-msg">[SMRU] #1391: Return material name from STEP file in SMRU response.
   <li class="no_bullet commit-msg">[SMRU] #1390: Wrong bounding box for tubes blocks shipping.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1389: Engravings not detected on customer part.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1381: Generate DXF outline of recognized profiles instead of bitmap slice.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1380: Oval/elliptical tube profiles recognized as TUBE_OTHER instead of profiles.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1379: IPN profiles misrecognized as faulty sheet metal parts.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1378: Generate shaded images for sub-assemblies in assembly files.
   <li class="no_bullet commit-msg-i">[SMRU] #1376: Introduce robust face maximization algorithm for flat patterns.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1358: Small parts with misinterpreted thickness vs width.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1355: C# wrapper misses API for on/off forced part re-orientation.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1354: Docker image produces different cuttingFaces grouping than the latest build.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1351: SMRU hangs on welding spot computation.
+  <li class="no_bullet commit-msg">[SMRU] #1354: Docker image produces different cuttingFaces grouping than the latest build.
   <li class="no_bullet commit-msg-i">[SMRU] #1347: Shells not recognized as sheet metal parts (auto-recover solids from closed shells).
-  <li class="no_bullet commit-msg-wip">[SMRU] #1343: DXF output should generate detailed layers (engravings, countersinks, bend up/down, outer profile).
   <li class="no_bullet commit-msg">[SMRU] #1339: Compilation of OpenGeom fork fails on docker environment.
   <li class="no_bullet commit-msg">[SMRU] #1338: -noorient key in sm-perform should be -noOrient.
   <li class="no_bullet commit-msg">[SMRU] #1337: -expand key in sm-perform should be -expandCompounds.
   <li class="no_bullet commit-msg">[SMRU] #1336: Sheet metal part unrecognized by SMRU while SpaceClaim unfolds it.
   <li class="no_bullet commit-msg">[SMRU] #1319: DXF files come unoriented in the -forceOrient mode when assembly is in the input.
-  <li class="no_bullet commit-msg-started">[SMRU] Introduce -thumbnailViewProj setting to control the camera orientation in PNG preview snapshots.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1316: Segmentation fault.
   <li class="no_bullet commit-msg">[SMRU] #1307: Wrong bbox dimensions for a folded sheet metal part that has alignment axes detected.
   <li class="no_bullet commit-msg">[SMRU] #1306: Bent rectangular tube remains unrecognized.
   <li class="no_bullet commit-msg">[SMRU] #1305: Bent round tube is misrecognized as a bent wire (inner welding seam problem).
   <li class="no_bullet commit-msg">[SMRU] #1291: Thickening of perforated sheets is too slow for production use.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1299: Bent pipes with spline elbows are not recognized.
   <li class="no_bullet commit-msg">[SMRU] #1296: Missing grinding direction texture for the seed face of a sample sheet metal part.
   <li class="no_bullet commit-msg-i">[SMRU] #1274: Introduce UV mapping in glTF files to encode sheet metal grinding directions.
   <li class="no_bullet commit-msg">[SMRU, DXF] #1291: Possible issue with DXF complexity score (extrusion performance is non-acceptable).
-  <li class="no_bullet commit-msg-wip">[SMRU] #1290: Inspector fails with segmentation fault on Linux.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1282: Unify hash code for mirrored parts.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1289: Missing bend line for the ordinary folded part.
   <li class="no_bullet commit-msg">[SMRU] #1288: Neither net nor gross lengths are reported for a rolled part consisting of a single "bend" feature.
   <li class="no_bullet commit-msg">[SMRU] #1280: Weird part name after processing.
   <li class="no_bullet commit-msg-started">[SMRU] #1279: More detailed reporting is requested for unrecognized parts.
-  <li class="no_bullet commit-msg-wip">[SMRU] Report face IDs of the base faces a hole belongs to.
-  <li class="no_bullet commit-msg-wip">[SMRU] Incremental mode of bending sequence simulation if bend groups cannot be unfolded.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1152: Animation file for bending sequence simulation.
-  <li class="no_bullet commit-msg-wip">[SMRU] Instability of test cases on Linux.
-  <li class="no_bullet commit-msg-wip">[SMRU] CI/CD for linux builds.
   <li class="no_bullet commit-msg-i">[SMRU] #677: Advanced algorithm for laser-cut parts having machining features.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1060: Face IDs of the closest cutout are demanded for better DFM reporting.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1063: The flat pattern appeared to be messed up after unfolding.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1034: Compute and report the convex hull of a flat pattern.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1070: An inconsistent assembly item ID is reported for a welding candidate component.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1072: Flat hem detection affects extreme cases only.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1056: Distances between features.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1120: Profile remains unrecognized because of a large cut.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1121: Introduce a Boolean flag to indicate that the "extruded aluminum" profile is of rectangular type.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1126: Add compensation for countersunk and counterbored drilled holes for the sake of more precise reporting of 3208.
-  <li class="no_bullet commit-msg-wip">[SMRU] Add defeaturing to bending sequence simulation.
-  <li class="no_bullet commit-msg-wip">[DXF] #1357: TEXT entities with osifont trigger exception that aborts recognition.
   <li class="no_bullet commit-msg">[DXF] #1356: Add -skipBrep flag to suppress Contour_*.brep export.
-  <li class="no_bullet commit-msg-wip">[DXF] #1143: Dangling elements show up on DXF processing when exported to SVG and glTF.
   <li class="no_bullet commit-msg">[DXF] Add convertBrepDxfExe utility to convert BREP contour files to DXF format.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1146: Recognize notches in sheet metal parts.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1153: Folded sheet metal part with a small aligned flange is reported to be globally aligned while it is not.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1154: Profile with many cuts remains unrecognized.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1162: Different number of cutting contours is reported by SMRU and by a real manufacturer.
-  <li class="no_bullet commit-msg-wip">[DXF] #1164: -explodeLayers mode of DXF processing should not skip a layer with bend lines.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1165: Bending simulator is incapable of finding a valid sequence for a part where such a sequence exists.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1187: Measure and report distances from holes and cutouts to the sheet borders (excluding bends).
-  <li class="no_bullet commit-msg-wip">[SMRU] #1191: Add possibility to override inner bend radii.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1198: Ignore tiny faces in 3202 ("complex inside feature") check.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1205: Distinguish blind holes from through holes to report that the former ones cannot be done with a laser.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1213: Introduce warning code for the presence of nonmanifold edges.
 </ul>
 
 <h2 id="toc-details-smru-1391">Original material from STEP</h2>
@@ -227,7 +191,7 @@
   SMRU is now more robust in generating the maximized face of a flat pattern. The original maximizer is tried first, so parts that already worked continue to follow the same path and produce identical output. If the original algorithm fails, SMRU runs a second, more direct procedure: it walks the outer cutting boundary and the inner contours (drilled holes, engraving outlines), traces them as wires, and builds a single planar face from those wires on the flat pattern's reference plane.
 </p>
 
-<div align="center"><a href="../../imgs/versions/v2026.1/1376.png"><img src="../../imgs/versions/v2026.1/1376.png" width="80%"/></a></div>
+<div align="center"><a href="../../imgs/versions/v2026.1/1376.png"><img src="../../imgs/versions/v2026.1/1376.png" width="60%"/></a></div>
 
 <p>
   Approximately 3% of folded sheet metal parts in our regression suite were affected by this failure mode and have been recovered. If both flat-pattern strategies still fail on some pathological input, SMRU keeps the existing fallback that returns a multi-face shell so the response stays well-formed for downstream consumers (although no drawing files are generated).
@@ -435,48 +399,48 @@
 <h1 id="toc-changelog-cnc">CNC</h1>
 
 <ul>
-  <li class="no_bullet commit-msg-wip">[CNC] #1398: Missing negative cell for a groove in a lathed+milled part of a valve.
-  <li class="no_bullet commit-msg-wip">[CNC] #1397: Helical groove is not recognized on lathed+milled part.
-  <li class="no_bullet commit-msg-wip">[CNC] #1396: Unify cnc-check & cnc-perform.
-  <li class="no_bullet commit-msg-wip">[CNC] #1044: Weird error on running `cnc-perform` from console.
+  <li class="no_bullet commit-msg">[CNC] #1396: Unify cnc-check & cnc-perform into a single cnc-perform command (active part used when -filename is omitted; -genref dropped).
   <li class="no_bullet commit-msg">[CNC] #1382: Fix crash (SIGSEGV) in outline computation caused by OCCT HLR stack corruption on certain geometries.
-  <li class="no_bullet commit-msg-wip">[CNC] #1353: Integrate sphere-based thickness analysis into the `-tx` mode (activate with `-sphere` flag).
   <li class="no_bullet commit-msg-i">[CNC] #1340: Recognize straight slots and keyway features.
   <li class="no_bullet commit-msg">[CNC] #1342: Side-milled faces unrecognized when slot is too wide.
   <li class="no_bullet commit-msg">[CNC] #1344: AAG attribute conflicts between lathe and milling features (fillets, holes).
-  <li class="no_bullet commit-msg-wip">[CNC] #1346: Spherical surfaces not recognized as contour turned features.
   <li class="no_bullet commit-msg">[CNC] #1345: Featured holes messed up with modeled threads in AAG.
-  <li class="no_bullet commit-msg-wip">[CNC] #1330: CNC. Face is not recognized.
-  <li class="no_bullet commit-msg-wip">[CNC] #1329: Non-isolated engraving is not recognized in turnmilling-part-engraved.
-  <li class="no_bullet commit-msg-wip">[CNC] #1328: Engravings duplicate concentric pockets in turnmilling-part-engraved.
-  <li class="no_bullet commit-msg-wip">[CNC] #1327: Not all engravings recognized for logo label in M92__3-axis-bracket.
-  <li class="no_bullet commit-msg-wip">[CNC] #1326: Recognize engravings with conical floors.
-  <li class="no_bullet commit-msg-wip">[CNC] #1325: Unrecognized conical surfaces should be classified as milled faces.
-  <li class="no_bullet commit-msg-wip">[CNC] #1324: Conical face misrecognized as drilled hole in engraving-3.stp.
-  <li class="no_bullet commit-msg-wip">[CNC] #1323: Embossed features are not recognized as engravings.
   <li class="no_bullet commit-msg">[CNC] #1322: Recognize engravings on conical floor faces.
-  <li class="no_bullet commit-msg-i">[CNC] #1321: Integrate engraving recognition into cnc-perform / cnc-check pipeline.
+  <li class="no_bullet commit-msg-i">[CNC] #1321: Integrate engraving recognition into cnc-perform pipeline.
   <li class="no_bullet commit-msg-wip">[CNC] #1300: Report which axis has been used to compute pointwise depths and make the algorithm report all possibilities.
-  <li class="no_bullet commit-msg-wip">[CNC] #1298: Countersink subfeature is not reported for the provided compound hole.
   <li class="no_bullet commit-msg-wip">[CNC] #1295: The reported maxLength property for a flat-milled surface looks like overestimation w.r.t. the real length.
-  <li class="no_bullet commit-msg-wip">[CNC] #1292: Possibly unstable results of clearance measurement.
-  <li class="no_bullet commit-msg-wip">[CNC] #1284: Overlapping negative cells for a turned+milled part.
-  <li class="no_bullet commit-msg-wip">[CNC] [<a href="https://gitlab.com/ssv/AnalysisSitus_extensions/-/milestones/66#tab-issues">Milestone</a>] Introduce strategies for negative volumes: off, regular polygons, raw prisms, normalized point clouds.
-  <li class="no_bullet commit-msg-wip">[CNC] #1104: A planar face for a simple CNC part does not get side-milling type of a feature
-  <li class="no_bullet commit-msg-wip">[CNC] #1105: Add missing accessibility test for through holes.
-  <li class="no_bullet commit-msg-wip">[CNC] Find a way to match the MTS faces with the original CAD faces of a turned+milled part and this way simplify the relationships between the reported entities.  
-  <li class="no_bullet commit-msg-wip">[CNC] #1123: Crash in H tessellator for a turned part if executed in batch mode (without part visualization)
-  <li class="no_bullet commit-msg-wip">[CNC] Keep fillet and chamfer chains grouped.
-  <li class="no_bullet commit-msg-wip">[CNC] Parallel processing for thickness?
-  <li class="no_bullet commit-msg-wip">[CNC] Introduce optional machining ops (setup finder).
-  <li class="no_bullet commit-msg-wip">[CNC] Recognize keyway features like in {Ext}/data/cnc/public/jovanni_noSlice03.step
-  <li class="no_bullet commit-msg-wip">[CNC] #1168: Add more digits to the reported pointwise depths and clearances.
-  <li class="no_bullet commit-msg-wip">[CNC] #1240: Report geometry hash for CNC milling recognition.
-  <li class="no_bullet commit-msg-wip">[CNC] #1239: Turned part is misrecognized as milled one due to the presence of an axial c-pocket.
-  <li class="no_bullet commit-msg-wip">[CNC] #1241: Misrecognized floors and walls for a c-pocket in axial direction.
-  <li class="no_bullet commit-msg-wip">[CNC] #1270: The recognized fillet angle is null for even simple prismatic cases.
   <li class="no_bullet commit-msg-wip">[CNC] #1272: Make grouping of fillet/chamfer chains optional.
 </ul>
+
+
+<h2 id="toc-details-1396">CNC commands consolidated: <span class="code-inline">cnc-check</span> removed</h2>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1396</td>
+</tr>
+</table>
+
+<p class="note">
+  <strong>Breaking change.</strong> The <span class="code-inline">cnc-check</span> command has been removed. All CNC recognition workflows are now performed via the unified <span class="code-inline">cnc-perform</span> command, which replaces both the previous file-based <span class="code-inline">cnc-perform</span> and the active-part <span class="code-inline">cnc-check</span>. This brings the CNC pipeline in line with the SMRU side, where <span class="code-inline">sm-perform</span> already serves the same dual purpose.
+</p>
+
+<p>
+  New behavior:
+</p>
+<ul>
+  <li>With <span class="code-inline">-filename &lt;path&gt;</span>, <span class="code-inline">cnc-perform</span> loads the geometry from the specified CAD file (previous <span class="code-inline">cnc-perform</span> behavior).</li>
+  <li>Without <span class="code-inline">-filename</span>, <span class="code-inline">cnc-perform</span> runs on the currently active part of the project (previous <span class="code-inline">cnc-check</span> behavior).</li>
+  <li>The <span class="code-inline">-aag</span> flag now consistently affects both the JSON file output and the on-screen dialog dump.</li>
+</ul>
+
+<p>
+  Migration: replace any usage of <span class="code-inline">cnc-check ...</span> in client scripts, CI pipelines and Active Script sessions with <span class="code-inline">cnc-perform ...</span> using the same flags. No other changes are required except for <span class="code-inline">-genref</span> &mdash; see below.
+</p>
+
+<p>
+  The <span class="code-inline">-genref</span> flag (previously available on <span class="code-inline">cnc-check</span> for generating regression baselines) has also been removed. Reference data is now generated only by the test runner (<span class="code-inline">cnc-run-tests</span>); any workflow that previously relied on <span class="code-inline">-genref</span> should switch to that path.
+</p>
 
 
 <h2 id="toc-details-1321">Engraving recognition</h2>
@@ -488,7 +452,7 @@
 </table>
 
 <p>
-  Engraving recognition is now integrated into the main CNC milling pipeline (including the <span class="code-inline">cnc-perform</span> / <span class="code-inline">cnc-check</span> commands). Engravings are shallow features identified as cavities with a single bottom face concave-connected to all wall faces. The recognizer supports planar, cylindrical, and conical floor geometries. A configurable maximum depth threshold (default 1.05 mm) is available via the <span class="code-inline">-engravingDepth</span> flag or the <span class="code-inline">SetMaxEngravingDepth()</span> API method.
+  Engraving recognition is now integrated into the main CNC milling pipeline (via the <span class="code-inline">cnc-perform</span> command). Engravings are shallow features identified as cavities with a single bottom face concave-connected to all wall faces. The recognizer supports planar, cylindrical, and conical floor geometries. A configurable maximum depth threshold (default 1.05 mm) is available via the <span class="code-inline">-engravingDepth</span> flag or the <span class="code-inline">SetMaxEngravingDepth()</span> API method.
 </p>
 
 <div align="center"><a href="../../imgs/versions/v2026.1/1321.png"><img src="../../imgs/versions/v2026.1/1321.png" width="50%"/></a></div>
@@ -546,7 +510,7 @@
 </table>
 
 <p>
-  Slot recognition is enabled by default in <span class="code-inline">cnc-perform</span> / <span class="code-inline">cnc-check</span> and is also available as a standalone command <span class="code-inline">cnc-recognize-slots</span>. A dedicated API function <span class="code-inline">api::RecognizeSlots()</span> is provided for programmatic use. The maximum allowed slot width (default 10&nbsp;mm) can be adjusted as follows:
+  Slot recognition is enabled by default in <span class="code-inline">cnc-perform</span> and is also available as a standalone command <span class="code-inline">cnc-recognize-slots</span>. A dedicated API function <span class="code-inline">api::RecognizeSlots()</span> is provided for programmatic use. The maximum allowed slot width (default 10&nbsp;mm) can be adjusted as follows:
 </p>
 
 <table align="center" style="border: 1px solid rgb(220, 220, 220);" cellpadding="5" cellspacing="0" width="100%">
@@ -598,14 +562,6 @@
 
 <ul>
   <li class="no_bullet commit-msg">[Common] ASITUS #424: Scene tree drops instance paths when a subassembly prototype is shared between multiple parents.
-  <li class="no_bullet commit-msg-wip">[Common] ASITUS #422: STEP file imported incorrectly with OpenCascade 7.6 (OpenGeom) but works in 7.7.
-  <li class="no_bullet commit-msg-wip">[Common] ASITUS #421: Sphere-based thickness analysis.
-  <li class="no_bullet commit-msg-wip">[Common] Enable parallel face discretization in Faceter.
-  <li class="no_bullet commit-msg-wip">[Common] PDF report generator.
-  <li class="no_bullet commit-msg-wip">[Common] #1182: Rename FeatureTypeUtils to FeatureUtils.
-  <li class="no_bullet commit-msg-wip">[Common] #1183: Introduce a semantic code for license check failure.
-  <li class="no_bullet commit-msg-wip">[Common] #1184: Remove Get/SetShape methods.
-  <li class="no_bullet commit-msg-wip">[Common] #1185: FeatureUtils misses names for some features.
 </ul>
 
 <h2 id="toc-details-asitus-424">Scene tree serialization for shared subassemblies</h2>
@@ -629,14 +585,6 @@
 <p>
   The fix entirely belongs to the open source Analysis Situs framework.
 </p>
-
-
-<h1 id="toc-changelog-simpl">Simplification</h1>
-
-<ul>
-  <li class="no_bullet commit-msg-i">[Simplification] Introduce simplification SDK.
-  <li class="no_bullet commit-msg-started">[Simplification] Release BitterCut.
-</ul>
 
 <!-- [END] contents -->
 </div>

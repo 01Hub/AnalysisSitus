@@ -100,14 +100,14 @@
   The following sections explain the primary steps in the CNC recognition workflow. Please keep in mind that CNC recognition is independent of sheet metal recognition, thus it is up to the client application to arrange these algorithms in one way or another. One viable technique is to run sheet metal recognition first, and then, if the input part remains unrecognized, finish the workflow with CNC recognition. Alternatively, both recognizers can be launched concurrently, with the desired production technique chosen a posteriori based on the recognition results (and possibly the resulting fabrication costs).
 </p>
 
-<h2 id="toc-cnc-check">Recognition commands</h2>
+<h2 id="toc-cnc-perform">Recognition commands</h2>
 
 <p>
-  The <span class="code-inline">cnc-check</span> command can be used in the <a href="../features/features_active-script.html">Active Script</a> session to perform CNC recognition for the active part. The same logic can be used from within C++ and <span class="code-inline">asiCncExe</span> executable. The following script illustrates a typical way of running the CNC recognition workflow:
+  The <span class="code-inline">cnc-perform</span> command runs CNC recognition either on the currently active part (when <span class="code-inline">-filename</span> is omitted) or on a CAD file loaded from disk (with <span class="code-inline">-filename &lt;path&gt;</span>). The same logic can be used from within C++ and the <span class="code-inline">asiCncExe</span> executable. The following script illustrates a typical interactive run on the active part:
 </p>
 
 <div class="code"><pre>> clear; load-part ex-lathing_05.stp
-> cnc-check -nv</pre></div>
+> cnc-perform -nv</pre></div>
 
 <div align="center"><a href="../imgs/ext/cnc-lathing_01-anim.gif"><img loading="lazy" src="../imgs/ext/cnc-lathing_01-anim.gif" width="60%"/></a></div>
 
@@ -137,7 +137,7 @@
   It remains the intelligence of the algorithm to decide whether a part is lathed of milled. This decision is based on the identified rotational symmetries and the evaluation of the contribution of non-lathed features to the overall finished part. However, milling recognition can be enforced by supplying the <span class="code-inline">-type</span> keyword, for example:
 </p>
 
-<div class="code"><pre>> cnc-check -type milling</pre>
+<div class="code"><pre>> cnc-perform -type milling</pre>
 
 <p>
   The default colors associated with the recognized faces help to quickly grasp the recognized features. The milling features are normally green-ish (except for chamfers and fillets), while the turned features are blue-ish or red-ish (depending on whether they are turned or bored).
@@ -146,19 +146,19 @@
 <div align="center"><a href="../imgs/ext/cnc-milling_01.png"><img src="../imgs/ext/cnc-milling_01.png" width="50%"/></a></div>
 
 <p>
-  With the <span class="code-inline">-draw</span> option enabled, the <span class="code-inline">cnc-check</span> command renders a bunch of diagnostic visuals, such as pointwise depths and supplementary axes.
+  With the <span class="code-inline">-draw</span> option enabled, the <span class="code-inline">cnc-perform</span> command renders a bunch of diagnostic visuals, such as pointwise depths and supplementary axes.
 </p>
 
 <div align="center"><a href="../imgs/ext/cnc-milling_02.png"><img src="../imgs/ext/cnc-milling_02.png" width="50%"/></a></div>
 
 <p>
-  The outcomes of CNC recognition are the JSON file with all extracted properties and optional artifact files, such as glTF meshes with submeshes for each CAD face. To generate filesystem artifacts, another command <span class="code-inline">cnc-perform</span> should be used, e.g.:
+  The outcomes of CNC recognition are the JSON file with all extracted properties and optional artifact files, such as glTF meshes with submeshes for each CAD face. To generate filesystem artifacts in batch (i.e. without involving the active project), use <span class="code-inline">cnc-perform</span> with <span class="code-inline">-filename</span>, e.g.:
 </p>
 
-<pre>> cnc-perform ex-milling_02.stp ex-milling_02.json -gltfWithColors -image ex-milling_02.png</pre></div>
+<pre>> cnc-perform -filename ex-milling_02.stp -json ex-milling_02.json -gltfWithColors -image ex-milling_02.png</pre></div>
 
 <p>
-  This command is not interactive and is designed for batch processing. Together with the output JSON it can output the glTF meshes and a thumbnail image. The glTF format is open and can be used to communicate data between various systems, including web-viewers with Three.js API.
+  Together with the output JSON, the command can also output the glTF meshes and a thumbnail image. The glTF format is open and can be used to communicate data between various systems, including web-viewers with Three.js API.
 </p>
 
 <div align="center"><a href="../imgs/ext/cnc-milling_03.png"><img src="../imgs/ext/cnc-milling_03.png" width="50%"/></a></div>
@@ -172,7 +172,7 @@
 <h2 id="toc-cnc-parameters">Parameters</h2>
 
 <p>
-  The following table enumerates the options available for <span class="code-inline">cnc-check</span>, <span class="code-inline">cnc-perform</span>, and the <span class="code-inline">asiCncExe</span> executable.
+  The following table enumerates the options available for <span class="code-inline">cnc-perform</span> and the <span class="code-inline">asiCncExe</span> executable.
 </p>
 
 <table align="center" style="border: 1px solid rgb(220, 220, 220);" cellpadding="5" cellspacing="0" width="100%">
@@ -372,17 +372,7 @@
     </td>
     <td class="table-content-block">
       <p>
-        Renders diagnostic visuals in the interactive viewer, such as pointwise depths, supplementary axes, and feature highlights. Available for <span class="code-inline">cnc-check</span> only.
-      </p>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" class="table-content-header" width="220px">
-      <span class="code-inline">-genref</span>
-    </td>
-    <td class="table-content-block">
-      <p>
-        Generates a reference data file alongside the CAD file for regression testing. Available for <span class="code-inline">cnc-check</span> only.
+        Renders diagnostic visuals in the interactive viewer, such as pointwise depths, supplementary axes, and feature highlights. Available when running on the active part.
       </p>
     </td>
   </tr>

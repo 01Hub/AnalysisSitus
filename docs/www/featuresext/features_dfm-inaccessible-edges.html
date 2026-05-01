@@ -86,11 +86,11 @@
 <h1>Detect inaccessible edges</h1>
 
 <p>
-  Inaccessible edges are detected for milling features by analysis of concavity and also by raycasting the part's geometry in the directions of neighboring faces. To enable this test, pass the optional <span class="code-inline">-ex</span> argument to <span class="code-inline">cnc-check</span> or <span class="code-inline">cnc-perform</span> command in the <a href="../features/features_active-script.html">Active Script</a> session:
+  Inaccessible edges are detected for milling features by analysis of concavity and also by raycasting the part's geometry in the directions of neighboring faces. To enable this test, pass the optional <span class="code-inline">-ex</span> argument to the <span class="code-inline">cnc-perform</span> command in the <a href="../features/features_active-script.html">Active Script</a> session:
 </p>
-  
+
 <div class="code"><pre>> clear; load-part ex-milling_01.stp
-> cnc-check -ex</pre></div>
+> cnc-perform -ex</pre></div>
 
 <div align="center"><a href="../imgs/ext/dfm-ex_03.png"><img src="../imgs/ext/dfm-ex_03.png" width="40%"/></a></div>
 

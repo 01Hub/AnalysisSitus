@@ -1208,7 +1208,7 @@
     },
     {
       "title": "CNC recognition workflow",
-      "url": "featuresext/features_cnc-check.html",
+      "url": "featuresext/features_cnc-perform.html",
       "category": "Commercial Extensions",
       "excerpt": "CNC recognition workflow CNC recognition aims at extracting machining properties from a part produced with classical subtractive techniques such as milling, turning, or turning plus milling. It begins...",
       "keywords": [
@@ -1224,7 +1224,7 @@
           "level": 1
         },
         {
-          "id": "toc-cnc-check",
+          "id": "toc-cnc-perform",
           "text": "Recognition commands",
           "level": 2
         },
@@ -1377,7 +1377,7 @@
         "edges"
       ],
       "headings": [],
-      "content": "Detect inaccessible edges Inaccessible edges are detected for milling features by analysis of concavity and also by raycasting the part's geometry in the directions of neighboring faces. To enable this test, pass the optional -ex argument to cnc-check or cnc-perform command in the Active Script session: > clear; load-part ex-milling_01.stp > cnc-check -ex Lathed features are ignored in this check. Therefore, edge accessibility analysis is only conducted for milling features. Community reading: MG // A note on NetGen ."
+      "content": "Detect inaccessible edges Inaccessible edges are detected for milling features by analysis of concavity and also by raycasting the part's geometry in the directions of neighboring faces. To enable this test, pass the optional -ex argument to the cnc-perform command in the Active Script session: > clear; load-part ex-milling_01.stp > cnc-perform -ex Lathed features are ignored in this check. Therefore, edge accessibility analysis is only conducted for milling features. Community reading: MG // A note on NetGen ."
     },
     {
       "title": "detect inaccessible faces",
@@ -1390,7 +1390,7 @@
         "faces"
       ],
       "headings": [],
-      "content": "Detect inaccessible faces Inaccessible faces are detected for milling features by raycasting the part's geometry in the specified (\"approach\") directions. To enable this test, pass the optional -fx argument to cnc-check or cnc-perform command in the Active Script session: > clear; load-part ex-milling_01.stp > cnc-check -fx The results of this test depend on the specified inspection directions. E.g., faces may appear partially inaccessible if they are angled w.r.t. the global coordinate axes and if those axes are used for the check: The analysis begins with choosing the candidate \"approach\" axes. Like other \"heavy\" DFM checks, face accessibility analysis employs mesh-based representation of the part. Uniform surface paneling technique is used to obtain dense-enough triangulations. Each triangle is raycasted in the directions opposite to the specified \"approach\" directions. The facets that remain \"hidden\" from all the \"approach\" directions are reported. Their corresponding face IDs are "
+      "content": "Detect inaccessible faces Inaccessible faces are detected for milling features by raycasting the part's geometry in the specified (\"approach\") directions. To enable this test, pass the optional -fx argument to cnc-perform command in the Active Script session: > clear; load-part ex-milling_01.stp > cnc-perform -fx The results of this test depend on the specified inspection directions. E.g., faces may appear partially inaccessible if they are angled w.r.t. the global coordinate axes and if those axes are used for the check: The analysis begins with choosing the candidate \"approach\" axes. Like other \"heavy\" DFM checks, face accessibility analysis employs mesh-based representation of the part. Uniform surface paneling technique is used to obtain dense-enough triangulations. Each triangle is raycasted in the directions opposite to the specified \"approach\" directions. The facets that remain \"hidden\" from all the \"approach\" directions are reported. Their corresponding face IDs are "
     },
     {
       "title": "detect sharp corners",
@@ -2012,7 +2012,7 @@
           "level": 2
         }
       ],
-      "content": "Changelog ver. 2026.1 Short-term backlog Development started Important enhancement Ordinary enhancement The task list below represents our dynamic roadmap for the Extensions SDK. SMRU, DXF [SMRU] #1291: Thickening of perforated sheets is too slow for production use. [SMRU] #1274: Introduce UV mapping in glTF files to encode sheet metal grinding directions. [SMRU, DXF] Convert BREP contours to DXF. [SMRU] #1288: Bend segments for pure rolled parts. CNC [CNC] #1340: Recognize straight slots and keyway features. Slot recognition with configurable -slotWidth parameter (default 10 mm). Engraving faces excluded from slot domain. [CNC] #1342: Side-milled faces unrecognized when slot is too wide. [CNC] #1321: Integrate engraving recognition into cnc-perform / cnc-check pipeline with -engravingDepth parameter. [CNC] #1322: Recognize engravings on conical floor faces."
+      "content": "Changelog ver. 2026.1 Short-term backlog Development started Important enhancement Ordinary enhancement The task list below represents our dynamic roadmap for the Extensions SDK. SMRU, DXF [SMRU] #1291: Thickening of perforated sheets is too slow for production use. [SMRU] #1274: Introduce UV mapping in glTF files to encode sheet metal grinding directions. [SMRU, DXF] Convert BREP contours to DXF. [SMRU] #1288: Bend segments for pure rolled parts. CNC [CNC] #1340: Recognize straight slots and keyway features. Slot recognition with configurable -slotWidth parameter (default 10 mm). Engraving faces excluded from slot domain. [CNC] #1342: Side-milled faces unrecognized when slot is too wide. [CNC] #1321: Integrate engraving recognition into cnc-perform pipeline with -engravingDepth parameter. [CNC] #1322: Recognize engravings on conical floor faces."
     },
     {
       "title": "extract DXF contours",
@@ -2497,7 +2497,7 @@
         "analysis"
       ],
       "headings": [],
-      "content": "Part clearance analysis Clearance analysis aims at detecting narrow features that can be hard to machine. The algorithm behind clearance analysis is similar to that of the thickness check . To perform clearance analysis together with CNC recognition, pass additional -cx argument followed by the minimal allowed value of clearance. E.g., the following example sets 2 [mm] as the minimal allowed clearance: > clear; load-part ex-milling_04.stp > cnc-check -cx 2"
+      "content": "Part clearance analysis Clearance analysis aims at detecting narrow features that can be hard to machine. The algorithm behind clearance analysis is similar to that of the thickness check . To perform clearance analysis together with CNC recognition, pass additional -cx argument followed by the minimal allowed value of clearance. E.g., the following example sets 2 [mm] as the minimal allowed clearance: > clear; load-part ex-milling_04.stp > cnc-perform -cx 2"
     },
     {
       "title": "part thickness analysis",

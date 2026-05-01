@@ -86,11 +86,11 @@
 <h1>Detect inaccessible faces</h1>
 
 <p>
-  Inaccessible faces are detected for milling features by raycasting the part's geometry in the specified ("approach") directions. To enable this test, pass the optional <span class="code-inline">-fx</span> argument to <span class="code-inline">cnc-check</span> or <span class="code-inline">cnc-perform</span> command in the <a href="../features/features_active-script.html">Active Script</a> session:
+  Inaccessible faces are detected for milling features by raycasting the part's geometry in the specified ("approach") directions. To enable this test, pass the optional <span class="code-inline">-fx</span> argument to the <span class="code-inline">cnc-perform</span> command in the <a href="../features/features_active-script.html">Active Script</a> session:
 </p>
-  
+
 <div class="code"><pre>> clear; load-part ex-milling_01.stp
-> cnc-check -fx</pre></div>
+> cnc-perform -fx</pre></div>
 
 <div align="center"><a href="../imgs/ext/dfm-fx_02.png"><img src="../imgs/ext/dfm-fx_02.png" width="70%"/></a></div>
 

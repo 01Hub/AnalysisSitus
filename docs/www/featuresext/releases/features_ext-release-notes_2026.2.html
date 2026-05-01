@@ -1,0 +1,220 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+ <head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <title>Analysis Situs: Extensions ver.2026.2</title>
+  <link rel="shortcut icon" type="image/png" href="../../imgs/favicon.png"/>
+  <link rel="stylesheet" type="text/css" href="../../css/situ-main-style.css">
+
+  <!-- [begin] Global site tag (gtag.js) - Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=UA-112292727-2"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'UA-112292727-2');
+  </script>
+  <!-- [end] Google Analytics -->
+
+  <!--
+    Quick navigation script. Use a div with "toc-panel" class having a
+    nested div with "toc" id to place the navigation panel.
+  -->
+  <script src="../../js/toc.js"></script>
+
+  <!-- [begin] Pseudocode -->
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS_CHTML"
+          integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw="
+          crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+        tex2jax: {
+            inlineMath: [['$','$'], ['\\(','\\)']],
+            displayMath: [['$$','$$'], ['\\[','\\]']],
+            processEscapes: true,
+            processEnvironments: true,
+        }
+    });
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pseudocode@latest/build/pseudocode.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/pseudocode@latest/build/pseudocode.min.js"></script>
+  <!-- [end] Pseudocode -->
+
+</head>
+<body>
+
+<a name="top"></a> <!-- anchor for 'back to top' link -->
+<table width="100%"><tr><td>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td align="left" class="header">
+    <span class="header-logo"><a href="../../index.html" class="header-href">Analysis&nbsp;Situs</a></span>
+    &nbsp;
+    ./<a class="header-href" href="../../featuresext.html">extensions</a>/<a class="header-href" href="../features_extensions-release-notes.html">releases</a>/ver.2026.2
+  </td>
+</tr>
+</table>
+<table align="center" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td class="header-menu"><a href="../../get_started.html">Get started</a></td>
+  <td class="header-menu">
+    <div class="dropdown">
+      <button class="dropbtn">Features &rarr;</button>
+      <div class="dropdown-content">
+        <a href="../../features.html">Open source</a>
+        <a href="../../featuresext.html">Commercial</a>
+      </div>
+    </div>
+  </td>
+  <td class="header-menu"><a href="http://analysissitus.org/forum/index.php">Forum</a></td>
+  <td class="header-menu"><a href="../../contact_us.html">Contact us</a></td>
+</tr>
+</table>
+</td></tr></table>
+
+<div class="content-body">
+<!-- [BEGIN] contents -->
+
+<div class="toc-panel"><div id="toc"></div></div>
+
+<h1 id="toc-changelog">Changelog ver. 2026.2</h1>
+
+<table>
+  <tr>
+    <td class="code-cell commit-msg-wip">Short-term backlog</td>
+  </tr>
+  <tr>
+    <td class="code-cell commit-msg-started">Development started</td>
+  </tr>
+  <tr>
+    <td class="code-cell commit-msg-i">Important enhancement</td>
+  </tr>
+  <tr>
+    <td class="code-cell commit-msg">Ordinary enhancement</td>
+  </tr>
+</table>
+
+<p>
+  The task list below represents our "dynamic" roadmap for the Extensions SDK. Looking at it will give you a better sense of the features, upgrades, and bug fixes that we are currently working on. Typically, not all of the items listed below will make it into the future release of the SDK. Still, you can see what's around the corner not waiting for the official releases.
+</p>
+
+<h1 id="toc-changelog-smru-dxf">SMRU, DXF</h1>
+
+<ul>
+  <li class="no_bullet commit-msg-wip">[SMRU] #1407: Part not recognized as flat sheet metal (milling mode enabled).
+  <li class="no_bullet commit-msg-wip">[SMRU] #1389: Engravings not detected on customer part.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1381: Generate DXF outline of recognized profiles instead of bitmap slice.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1380: Oval/elliptical tube profiles recognized as TUBE_OTHER instead of profiles.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1379: IPN profiles misrecognized as faulty sheet metal parts.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1378: Generate shaded images for sub-assemblies in assembly files.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1358: Small parts with misinterpreted thickness vs width.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1355: C# wrapper misses API for on/off forced part re-orientation.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1351: SMRU hangs on welding spot computation.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1343: DXF output should generate detailed layers (countersinks, bend up/down, outer profile).
+  <li class="no_bullet commit-msg-wip">[SMRU] #1316: Segmentation fault.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1299: Bent pipes with spline elbows are not recognized.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1290: Inspector fails with segmentation fault on Linux.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1282: Unify hash code for mirrored parts.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1289: Missing bend line for the ordinary folded part.
+  <li class="no_bullet commit-msg-wip">[SMRU] Report face IDs of the base faces a hole belongs to.
+  <li class="no_bullet commit-msg-wip">[SMRU] Incremental mode of bending sequence simulation if bend groups cannot be unfolded.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1152: Animation file for bending sequence simulation.
+  <li class="no_bullet commit-msg-wip">[SMRU] Instability of test cases on Linux.
+  <li class="no_bullet commit-msg-wip">[SMRU] CI/CD for linux builds.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1060: Face IDs of the closest cutout are demanded for better DFM reporting.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1063: The flat pattern appeared to be messed up after unfolding.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1034: Compute and report the convex hull of a flat pattern.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1070: An inconsistent assembly item ID is reported for a welding candidate component.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1072: Flat hem detection affects extreme cases only.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1056: Distances between features.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1120: Profile remains unrecognized because of a large cut.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1121: Introduce a Boolean flag to indicate that the "extruded aluminum" profile is of rectangular type.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1126: Add compensation for countersunk and counterbored drilled holes for the sake of more precise reporting of 3208.
+  <li class="no_bullet commit-msg-wip">[SMRU] Add defeaturing to bending sequence simulation.
+  <li class="no_bullet commit-msg-wip">[DXF] #1357: TEXT entities with osifont trigger exception that aborts recognition.
+  <li class="no_bullet commit-msg-wip">[DXF] #1143: Dangling elements show up on DXF processing when exported to SVG and glTF.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1146: Recognize notches in sheet metal parts.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1153: Folded sheet metal part with a small aligned flange is reported to be globally aligned while it is not.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1154: Profile with many cuts remains unrecognized.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1162: Different number of cutting contours is reported by SMRU and by a real manufacturer.
+  <li class="no_bullet commit-msg-wip">[DXF] #1164: -explodeLayers mode of DXF processing should not skip a layer with bend lines.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1165: Bending simulator is incapable of finding a valid sequence for a part where such a sequence exists.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1187: Measure and report distances from holes and cutouts to the sheet borders (excluding bends).
+  <li class="no_bullet commit-msg-wip">[SMRU] #1191: Add possibility to override inner bend radii.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1198: Ignore tiny faces in 3202 ("complex inside feature") check.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1205: Distinguish blind holes from through holes to report that the former ones cannot be done with a laser.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1213: Introduce warning code for the presence of nonmanifold edges.
+</ul>
+
+<h1 id="toc-changelog-cnc">CNC</h1>
+
+<ul>
+  <li class="no_bullet commit-msg-wip">[CNC] #1398: Missing negative cell for a groove in a lathed+milled part of a valve.
+  <li class="no_bullet commit-msg-wip">[CNC] #1397: Helical groove is not recognized on lathed+milled part.
+  <li class="no_bullet commit-msg-wip">[CNC] #1044: Weird error on running `cnc-perform` from console.
+  <li class="no_bullet commit-msg-wip">[CNC] #1353: Integrate sphere-based thickness analysis into the `-tx` mode (activate with `-sphere` flag).
+  <li class="no_bullet commit-msg-wip">[CNC] #1346: Spherical surfaces not recognized as contour turned features.
+  <li class="no_bullet commit-msg-wip">[CNC] #1330: CNC. Face is not recognized.
+  <li class="no_bullet commit-msg-wip">[CNC] #1329: Non-isolated engraving is not recognized in turnmilling-part-engraved.
+  <li class="no_bullet commit-msg-wip">[CNC] #1328: Engravings duplicate concentric pockets in turnmilling-part-engraved.
+  <li class="no_bullet commit-msg-wip">[CNC] #1327: Not all engravings recognized for logo label in M92__3-axis-bracket.
+  <li class="no_bullet commit-msg-wip">[CNC] #1326: Recognize engravings with conical floors.
+  <li class="no_bullet commit-msg-wip">[CNC] #1325: Unrecognized conical surfaces should be classified as milled faces.
+  <li class="no_bullet commit-msg-wip">[CNC] #1324: Conical face misrecognized as drilled hole in engraving-3.stp.
+  <li class="no_bullet commit-msg-wip">[CNC] #1323: Embossed features are not recognized as engravings.
+  <li class="no_bullet commit-msg-wip">[CNC] #1298: Countersink subfeature is not reported for the provided compound hole.
+  <li class="no_bullet commit-msg-wip">[CNC] #1292: Possibly unstable results of clearance measurement.
+  <li class="no_bullet commit-msg-wip">[CNC] #1284: Overlapping negative cells for a turned+milled part.
+  <li class="no_bullet commit-msg-wip">[CNC] [<a href="https://gitlab.com/ssv/AnalysisSitus_extensions/-/milestones/66#tab-issues">Milestone</a>] Introduce strategies for negative volumes: off, regular polygons, raw prisms, normalized point clouds.
+  <li class="no_bullet commit-msg-wip">[CNC] #1104: A planar face for a simple CNC part does not get side-milling type of a feature
+  <li class="no_bullet commit-msg-wip">[CNC] #1105: Add missing accessibility test for through holes.
+  <li class="no_bullet commit-msg-wip">[CNC] Find a way to match the MTS faces with the original CAD faces of a turned+milled part and this way simplify the relationships between the reported entities.
+  <li class="no_bullet commit-msg-wip">[CNC] #1123: Crash in H tessellator for a turned part if executed in batch mode (without part visualization)
+  <li class="no_bullet commit-msg-wip">[CNC] Keep fillet and chamfer chains grouped.
+  <li class="no_bullet commit-msg-wip">[CNC] Parallel processing for thickness?
+  <li class="no_bullet commit-msg-wip">[CNC] Introduce optional machining ops (setup finder).
+  <li class="no_bullet commit-msg-wip">[CNC] Recognize keyway features like in {Ext}/data/cnc/public/jovanni_noSlice03.step
+  <li class="no_bullet commit-msg-wip">[CNC] #1168: Add more digits to the reported pointwise depths and clearances.
+  <li class="no_bullet commit-msg-wip">[CNC] #1240: Report geometry hash for CNC milling recognition.
+  <li class="no_bullet commit-msg-wip">[CNC] #1239: Turned part is misrecognized as milled one due to the presence of an axial c-pocket.
+  <li class="no_bullet commit-msg-wip">[CNC] #1241: Misrecognized floors and walls for a c-pocket in axial direction.
+  <li class="no_bullet commit-msg-wip">[CNC] #1270: The recognized fillet angle is null for even simple prismatic cases.
+</ul>
+
+<h1 id="toc-changelog-common">Common</h1>
+
+<ul>
+  <li class="no_bullet commit-msg-wip">[Common] ASITUS #422: STEP file imported incorrectly with OpenCascade 7.6 (OpenGeom) but works in 7.7.
+  <li class="no_bullet commit-msg-wip">[Common] ASITUS #421: Sphere-based thickness analysis.
+  <li class="no_bullet commit-msg-wip">[Common] Enable parallel face discretization in Faceter.
+  <li class="no_bullet commit-msg-wip">[Common] PDF report generator.
+  <li class="no_bullet commit-msg-wip">[Common] #1182: Rename FeatureTypeUtils to FeatureUtils.
+  <li class="no_bullet commit-msg-wip">[Common] #1183: Introduce a semantic code for license check failure.
+  <li class="no_bullet commit-msg-wip">[Common] #1184: Remove Get/SetShape methods.
+  <li class="no_bullet commit-msg-wip">[Common] #1185: FeatureUtils misses names for some features.
+</ul>
+
+<h1 id="toc-changelog-simpl">Simplification</h1>
+
+<ul>
+  <li class="no_bullet commit-msg-started">[Simplification] Release BitterCut.
+</ul>
+
+<!-- [END] contents -->
+</div>
+<br/>
+<table class="footer" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+  <td>
+    <small>&copy; Quaoar&nbsp;Studio&nbsp;LLC 2015-present &nbsp; (Yerevan, Armenia)</small> | &nbsp; <a class="footer-href" href="#top">^^^</a>  &nbsp; | &nbsp; <a href="../contact_us.html" class="footer-href">contact us</a> &nbsp; | &nbsp; <a href="https://www.youtube.com/channel/UCc0exKIoqbeOSqKoc1RnfBQ" class="icon brands fa-youtube"></a> &nbsp; | &nbsp; <a href="https://quaoar.su" class="icon brands fa-medium"></a> &nbsp; | &nbsp; <a href="https://www.linkedin.com/in/sergey-slyadnev-277496b1" class="icon brands fa-linkedin"></a>
+  </td>
+</tr>
+</table>
+
+<script>
+pseudocode.renderClass("pseudocode");
+</script>
+
+</body>
+</html>
