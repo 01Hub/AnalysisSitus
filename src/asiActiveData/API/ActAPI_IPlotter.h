@@ -314,6 +314,13 @@ public:
                      const gp_Vec&,
                      const ActAPI_Color&) {}
 
+  virtual void
+    REDRAW_VECTOR_AT(const t_extString&,
+                     const gp_Pnt&,
+                     const gp_Vec&,
+                     const ActAPI_Color&,
+                     const double /* lineWidth */) {}
+
   //-------------------------------------------------------------------------//
 
   virtual void
@@ -467,6 +474,16 @@ public:
     REDRAW_CURVE2D(const t_extString&,
                    const Handle(Geom2d_Curve)&,
                    const ActAPI_Color&) {}
+
+  virtual void
+    DRAW_CURVES2D(const std::vector<Handle(Geom2d_Curve)>&,
+                  const ActAPI_Color&,
+                  const t_extString&) {}
+
+  virtual void
+    REDRAW_CURVES2D(const t_extString&,
+                    const std::vector<Handle(Geom2d_Curve)>&,
+                    const ActAPI_Color&) {}
 
   //-------------------------------------------------------------------------//
 
@@ -1156,6 +1173,18 @@ public:
     m_iv->REDRAW_VECTOR_AT(name, P, V, color);
   }
 
+  void
+    REDRAW_VECTOR_AT(const t_extString&  name,
+                     const gp_Pnt&       P,
+                     const gp_Vec&       V,
+                     const ActAPI_Color& color,
+                     const double        lineWidth)
+  {
+    if ( m_iv.IsNull() ) return;
+    //
+    m_iv->REDRAW_VECTOR_AT(name, P, V, color, lineWidth);
+  }
+
 //---------------------------------------------------------------------------//
 
   void
@@ -1338,6 +1367,28 @@ public:
     if ( m_iv.IsNull() ) return;
     //
     m_iv->REDRAW_CURVE2D(name, curve, color, true);
+  }
+
+//---------------------------------------------------------------------------//
+
+  void
+    DRAW_CURVES2D(const std::vector<Handle(Geom2d_Curve)>& curves,
+                  const ActAPI_Color&                      color,
+                  const t_extString&                       name)
+  {
+    if ( m_iv.IsNull() ) return;
+    //
+    m_iv->DRAW_CURVES2D(curves, color, name);
+  }
+
+  void
+    REDRAW_CURVES2D(const t_extString&                       name,
+                    const std::vector<Handle(Geom2d_Curve)>& curves,
+                    const ActAPI_Color&                      color)
+  {
+    if ( m_iv.IsNull() ) return;
+    //
+    m_iv->REDRAW_CURVES2D(name, curves, color);
   }
 
 //---------------------------------------------------------------------------//

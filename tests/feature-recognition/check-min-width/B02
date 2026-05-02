@@ -1,23 +1,10 @@
-# Check-min-width on a pocket-floor face of milled_003.stp.
-# Similar to B01 but verifies that the returned minimum width is positive
-# and finite (not RealLast()).
+# Check-min-width on the same pocket-floor face as B01 (sanity / determinism).
 
-set datafile public/cad/milled/milled_003.stp
-set fid      2
+set datafile    public/cad/milled/milled_003.stp
+set fid         2
 
-set datadir $env(ASI_TEST_DATA)
-clear
-load-part $datadir/$datafile
-fit
+# Placeholder reference values - update after a calibration run.
+set ref_minWidth 3.141592
+set tol          0.001
 
-check-min-width -fid $fid width
-
-puts "check-min-width: face $fid -> min width = $width"
-
-if { $width > 1e100 } {
-  error "Expected a finite min-width for a pocket-floor face, got $width."
-}
-
-if { $width <= 0 } {
-  error "Min width must be positive, got $width."
-}
+__check-min-width

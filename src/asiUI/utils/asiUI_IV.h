@@ -294,6 +294,13 @@ public:
                      const ActAPI_Color&) override;
 
   asiUI_EXPORT virtual void
+    REDRAW_VECTOR_AT(const t_extString&,
+                     const gp_Pnt&,
+                     const gp_Vec&,
+                     const ActAPI_Color&,
+                     const double) override;
+
+  asiUI_EXPORT virtual void
     DRAW_VECTORS_AT(const gp_Pnt&,
                     const std::vector<gp_Vec>&,
                     const ActAPI_Color&,
@@ -378,6 +385,16 @@ public:
                    const Handle(Geom2d_Curve)&,
                    const ActAPI_Color&,
                    const bool) override;
+
+  asiUI_EXPORT virtual void
+    DRAW_CURVES2D(const std::vector<Handle(Geom2d_Curve)>&,
+                  const ActAPI_Color&,
+                  const t_extString&) override;
+
+  asiUI_EXPORT virtual void
+    REDRAW_CURVES2D(const t_extString&,
+                    const std::vector<Handle(Geom2d_Curve)>&,
+                    const ActAPI_Color&) override;
 
   asiUI_EXPORT virtual void
     DRAW_SURFACE(const Handle(Geom_Surface)&,
@@ -788,7 +805,8 @@ protected:
                  const bool                tips,
                  const bool                rescale,
                  const t_extString&        name,
-                 const bool                newPrimitive);
+                 const bool                newPrimitive,
+                 const double              lineWidth = 0.0);
 
   asiUI_EXPORT void
     draw_labels(const Handle(HRealArray)&   points,
@@ -812,6 +830,12 @@ protected:
                  const t_extString&          name,
                  const bool                  drawOri,
                  const bool                  newPrimitive);
+
+  asiUI_EXPORT void
+    draw_curves2d(const std::vector<Handle(Geom2d_Curve)>& curves,
+                  const ActAPI_Color&                      color,
+                  const t_extString&                       name,
+                  const bool                               newPrimitive);
 
   asiUI_EXPORT void
     draw_surface(const Handle(Geom_Surface)& surface,

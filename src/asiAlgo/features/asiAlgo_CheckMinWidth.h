@@ -33,12 +33,15 @@
 
 // asiAlgo includes
 #include <asiAlgo_AAG.h>
+#include <asiAlgo_BaseCloud.h>
+#include <asiAlgo_DiscrClassifier2d.h>
 
 // Active Data includes
 #include <ActAPI_IAlgorithm.h>
 
 // OpenCascade includes
 #include <Bnd_Box2d.hxx>
+#include <BRepAdaptor_Surface.hxx>
 #include <TopoDS_Shape.hxx>
 
 //-----------------------------------------------------------------------------
@@ -100,6 +103,17 @@ public:
     Handle(Geom2d_Curve)  c2d;
     Bnd_Box2d             bbox2d;
     std::vector<gp_Pnt2d> probes;
+    bool                  isConcave = false; //!< True if the owner edge is concave between the host face and its neighbor.
+  };
+
+  //! Pair of optional ray-vs-pcurve intersection points returned by
+  //! `raycast`. `concaveHit` considers only intersections with concave
+  //! pcurves (used for `minWidth`); `anyHit` considers all pcurves
+  //! (used for `minSurfWidth`).
+  struct t_raycastHits
+  {
+    std::optional<gp_Pnt2d> concaveHit;
+    std::optional<gp_Pnt2d> anyHit;
   };
 
 public:
@@ -125,18 +139,45 @@ public:
 public:
 
   //! Functor interface for minimum width analysis on a specific face.
-  //! \param[in] faceID the face ID (1-based index) to analyze.
+  //! \param[in] fid the face ID (1-based index) to analyze.
   //! \return true on success, false if the algorithm could not run (e.g.,
   //!         null AAG or face with no pcurves). Use `GetMinWidth()` and
   //!         `GetResults()` to inspect the measurement outcome.
   asiAlgo_EXPORT bool
-    operator()(const int faceID);
+    operator()(const int fid);
 
 public:
 
-  //! \return the minimum width found during analysis.
-  asiAlgo_EXPORT double
+  //! \return the minimum width found during analysis, or `std::nullopt`
+  //!         if no narrow passage was detected (e.g., the face has no
+  //!         concave edges or no rays produced an intersection). Only
+  //!         intersections with concave-edge pcurves are considered;
+  //!         only probes located on concave-edge pcurves contribute.
+  asiAlgo_EXPORT std::optional<double>
     GetMinWidth() const;
+
+  //! \return the minimum self-surface width found during analysis, or
+  //!         `std::nullopt` if no valid measurement was produced. This
+  //!         metric considers all boundary pcurves (concave, convex,
+  //!         smooth, outer boundary) on both the probe side and the
+  //!         hit side, so it represents the narrowest dimension of the
+  //!         face itself along the tested directions, regardless of
+  //!         which kind of edge bounds it.
+  asiAlgo_EXPORT std::optional<double>
+    GetMinSurfWidth() const;
+
+  //! \return total number of probe points considered during the last
+  //!         `operator()` call, summed across the primary and
+  //!         secondary raycasting passes (counts probes from all
+  //!         active pcurves, before classifier filtering).
+  asiAlgo_EXPORT size_t
+    GetNumProbes() const;
+
+  //! \return total number of rays actually emitted during the last
+  //!         `operator()` call (probes accepted by the in-face
+  //!         classifier), summed across both raycasting passes.
+  asiAlgo_EXPORT size_t
+    GetNumRays() const;
 
   //! \return results of the analysis.
   asiAlgo_EXPORT const std::vector<t_result>&
@@ -144,20 +185,70 @@ public:
 
 protected:
 
-  //! Casts a ray in the `ax` direction (positive and negative) until
-  //! intersection with the given set of curves.
-  asiAlgo_EXPORT std::optional<gp_Pnt2d>
+  //! Casts a ray in the `ax` direction (single, one-sided cast) and
+  //! returns the first valid intersection with a concave-edge pcurve
+  //! and the first valid intersection with any pcurve. Intersections
+  //! in each bucket are deduplicated and gated by an odd-parity check
+  //! on the count. The caller is responsible for ensuring `ax` points
+  //! into the face interior.
+  asiAlgo_EXPORT t_raycastHits
     raycast(const gp_Ax2d&            ax,
             const double              rayLen,
             const std::vector<t_pcu>& pcurves,
-            const size_t              skipIdx) const;
+            const int                 skipIdx) const;
+
+  //! Runs one raycasting pass in the given direction. Filters out
+  //! pcurves parallel to `rayDir`, then for each probe selects the
+  //! inward-facing direction (`+rayDir` or `-rayDir`) using the face
+  //! classifier, casts a single ray, and updates both `m_minWidth`
+  //! (concave-only contribution) and `m_minSurfWidth` (any-pcurve
+  //! contribution). Used to test both the aspect-based primary
+  //! direction and its perpendicular companion.
+  //!
+  //! \param[in] classifier discrete-face classifier built once per
+  //!                       face by the caller. Used to pick the
+  //!                       inward direction on either side of a probe
+  //!                       point.
+  //! \param[in] stepSize   small UV-space offset used when probing
+  //!                       inside/outside on either side of a probe
+  //!                       point.
+  asiAlgo_EXPORT void
+    runRaycastingPass(const gp_Dir2d&                          rayDir,
+                      const std::vector<t_pcu>&                pcurves,
+                      const double                             rayLen,
+                      const double                             stepSize,
+                      const gp_Trsf2d&                         R,
+                      const BRepAdaptor_Surface&               bas,
+                      const asiAlgo::discr::Classifier2d&      classifier,
+                      const Handle(asiAlgo_BaseCloud<double>)& probeOrigins,
+                      const Handle(asiAlgo_BaseCloud<double>)& probeVectors,
+                      std::vector<Handle(Geom2d_Curve)>&       rayCurves,
+                      std::vector<Handle(Geom2d_Curve)>&       pmcCurves);
+
+  //! Sanity-checks a candidate min-width segment against false
+  //! positives. The candidate is rejected when it is parallel to a
+  //! linear pcurve in `pcurves` and its midpoint lies on that pcurve
+  //! within `HitToler` (i.e., the "narrow neck" is in fact the segment
+  //! riding along an existing edge, not crossing the face). When
+  //! `concaveOnly` is true, only concave linear pcurves are considered
+  //! (used while validating `minWidth`); when false, all linear
+  //! pcurves are considered (used while validating `minSurfWidth`).
+  //! Returns true if the candidate is valid.
+  asiAlgo_EXPORT bool
+    isSolutionValid(const gp_Pnt2d&           probeUV,
+                    const gp_Pnt2d&           hitUV,
+                    const std::vector<t_pcu>& pcurves,
+                    const bool                concaveOnly) const;
 
 protected:
 
-  TopoDS_Shape          m_shape;    //!< Part shape.
-  Handle(asiAlgo_AAG)   m_aag;      //!< Attributed Adjacency Graph.
-  double                m_minWidth; //!< Minimum width found.
-  std::vector<t_result> m_results;  //!< Analysis results.
+  TopoDS_Shape          m_shape;        //!< Part shape.
+  Handle(asiAlgo_AAG)   m_aag;          //!< Attributed Adjacency Graph.
+  std::optional<double> m_minWidth;     //!< Minimum width (concave-only), or `std::nullopt` if undetermined.
+  std::optional<double> m_minSurfWidth; //!< Minimum self-surface width (any boundary), or `std::nullopt` if undetermined.
+  size_t                m_numProbes;    //!< Total probe points considered, summed across both passes.
+  size_t                m_numRays;      //!< Total rays actually emitted (probes that passed the classifier).
+  std::vector<t_result> m_results;      //!< Analysis results.
 
 };
 

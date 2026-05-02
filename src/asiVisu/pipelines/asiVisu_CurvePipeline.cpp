@@ -34,10 +34,12 @@
 // asiVisu includes
 #include <asiVisu_CurveSource.h>
 #include <asiVisu_CurveDataProvider.h>
+#include <asiVisu_IVCurve2dDataProvider.h>
 #include <asiVisu_NodeInfo.h>
 
 // VTK includes
 #include <vtkActor.h>
+#include <vtkAppendPolyData.h>
 #include <vtkPolyDataMapper.h>
 #include <vtkProperty.h>
 
@@ -76,54 +78,97 @@ void asiVisu_CurvePipeline::SetInput(const Handle(asiVisu_DataProvider)& DP)
 
   if ( dp->MustExecute( this->GetMTime() ) )
   {
-    // Curve source
-    double f, l;
-    vtkSmartPointer<asiVisu_CurveSource> src = vtkSmartPointer<asiVisu_CurveSource>::New();
+    // For 2D-curve data providers backed by `asiData_IVCurve2dNode`, ask
+    // for the full curve list. When a node holds N>1 curves (bulk-draw
+    // case), all of them are appended into one polydata and the actor
+    // renders the entire bundle in a single VTK pipeline.
+    Handle(asiVisu_IVCurve2dDataProvider) dp2d =
+      Handle(asiVisu_IVCurve2dDataProvider)::DownCast(dp);
     //
-    if ( curve_type->SubType( STANDARD_TYPE(Geom2d_Curve) ) )
-    {
-      Handle(Geom2d_Curve) curve = dp->GetCurve2d(f, l);
-      src->SetInputCurve2d(curve, f, l);
+    std::vector<Handle(Geom2d_Curve)> curves2d;
+    const int nCurves2d = dp2d.IsNull() ? 0 : dp2d->GetCurves2d(curves2d);
 
-      // Set tip size
-      double tipSize;
-      //
-      if ( dp->GetDrawOrientationTip() )
-        tipSize = (curve->Value(l).XY() - curve->Value(f).XY() ).Modulus()*0.1;
-      else
-        tipSize = 0.;
-      //
-      src->SetTipSize(tipSize);
-    }
-    else if ( curve_type->SubType( STANDARD_TYPE(Geom_Curve) ) )
+    if ( nCurves2d > 1 )
     {
-      Handle(Geom_Curve) curve = dp->GetCurve(f, l);
-      src->SetInputCurve(curve, f, l);
+      // Bulk path: append polydata from each curve into one input.
+      vtkSmartPointer<vtkAppendPolyData> append = vtkSmartPointer<vtkAppendPolyData>::New();
+      const bool   drawTip = dp->GetDrawOrientationTip();
+      //
+      for ( const auto& curve : curves2d )
+      {
+        if ( curve.IsNull() )
+          continue;
 
-      // Set tip size
-      double tipSize;
-      //
-      if ( dp->GetDrawOrientationTip() )
-      {
-        // Derive the tip size not using endings because it won't work
-        // for closed curved. Therefore, let's take the midpoint instead.
-        tipSize = (curve->Value(l).XYZ() - curve->Value( (f + l)*0.5 ).XYZ() ).Modulus()*0.1;
+        const double f = curve->FirstParameter();
+        const double l = curve->LastParameter();
+
+        vtkSmartPointer<asiVisu_CurveSource> src = vtkSmartPointer<asiVisu_CurveSource>::New();
+        src->SetInputCurve2d(curve, f, l);
+        //
+        const double tipSize = drawTip
+          ? (curve->Value(l).XY() - curve->Value(f).XY()).Modulus()*0.1
+          : 0.;
+        src->SetTipSize(tipSize);
+
+        append->AddInputConnection( src->GetOutputPort() );
       }
-      else
-      {
-        tipSize = 0.;
-      }
-      //
-      src->SetTipSize(tipSize);
+
+      // Bind to a Data Node using information key
+      asiVisu_NodeInfo::Store( DP->GetNodeID(), this->Actor() );
+
+      this->SetInputConnection( append->GetOutputPort() );
     }
     else
-      Standard_ProgramError::Raise("Not yet implemented");
+    {
+      // Legacy single-curve path.
+      double f, l;
+      vtkSmartPointer<asiVisu_CurveSource> src = vtkSmartPointer<asiVisu_CurveSource>::New();
+      //
+      if ( curve_type->SubType( STANDARD_TYPE(Geom2d_Curve) ) )
+      {
+        Handle(Geom2d_Curve) curve = dp->GetCurve2d(f, l);
+        src->SetInputCurve2d(curve, f, l);
 
-    // Bind to a Data Node using information key
-    asiVisu_NodeInfo::Store( DP->GetNodeID(), this->Actor() );
+        // Set tip size
+        double tipSize;
+        //
+        if ( dp->GetDrawOrientationTip() )
+          tipSize = (curve->Value(l).XY() - curve->Value(f).XY() ).Modulus()*0.1;
+        else
+          tipSize = 0.;
+        //
+        src->SetTipSize(tipSize);
+      }
+      else if ( curve_type->SubType( STANDARD_TYPE(Geom_Curve) ) )
+      {
+        Handle(Geom_Curve) curve = dp->GetCurve(f, l);
+        src->SetInputCurve(curve, f, l);
 
-    // Initialize pipeline
-    this->SetInputConnection( src->GetOutputPort() );
+        // Set tip size
+        double tipSize;
+        //
+        if ( dp->GetDrawOrientationTip() )
+        {
+          // Derive the tip size not using endings because it won't work
+          // for closed curved. Therefore, let's take the midpoint instead.
+          tipSize = (curve->Value(l).XYZ() - curve->Value( (f + l)*0.5 ).XYZ() ).Modulus()*0.1;
+        }
+        else
+        {
+          tipSize = 0.;
+        }
+        //
+        src->SetTipSize(tipSize);
+      }
+      else
+        Standard_ProgramError::Raise("Not yet implemented");
+
+      // Bind to a Data Node using information key
+      asiVisu_NodeInfo::Store( DP->GetNodeID(), this->Actor() );
+
+      // Initialize pipeline
+      this->SetInputConnection( src->GetOutputPort() );
+    }
   }
 
   // Update modification timestamp

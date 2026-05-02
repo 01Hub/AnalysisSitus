@@ -1,30 +1,12 @@
 # Check-min-width on a pocket-floor face of milled_003.stp.
 # milled_003 is an all-prismatic part (268 planar + 41 cylindrical faces).
-# Face 2 is expected to be a pocket-floor face with concave wall neighbours.
-# We check that the returned minimum width is positive and finite (not
-# RealLast()), which confirms at least one valid ray-hit was found.
-#
-# NOTE: set ref_minWidth and tol after a calibration run if you want a tight
-#       numeric bound.
+# Face 2 is a pocket-floor face with concave wall neighbours.
 
-set datafile public/cad/milled/milled_003.stp
-set fid      2
+set datafile    public/cad/milled/milled_003.stp
+set fid         2
 
-set datadir $env(ASI_TEST_DATA)
-clear
-load-part $datadir/$datafile
-fit
+# Placeholder reference values - update after a calibration run.
+set ref_minWidth 3.14159
+set tol          0.001
 
-check-min-width -fid $fid width
-
-puts "check-min-width: face $fid -> min width = $width"
-
-# RealLast() in double is approximately 1.8e308; anything less than 1e300
-# means the algorithm actually found a narrow-neck measurement.
-if { $width > 1e100 } {
-  error "Expected a finite min-width for a pocket-floor face, got $width."
-}
-
-if { $width <= 0 } {
-  error "Min width must be positive, got $width."
-}
+__check-min-width

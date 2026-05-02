@@ -69,6 +69,22 @@ Handle(Geom2d_Curve) asiVisu_IVCurve2dDataProvider::GetCurve2d(double& f, double
 
 //-----------------------------------------------------------------------------
 
+int asiVisu_IVCurve2dDataProvider::GetCurves2d(std::vector<Handle(Geom2d_Curve)>& curves) const
+{
+  curves.clear();
+
+  Handle(asiData_IVCurve2dNode)
+    curve_n = Handle(asiData_IVCurve2dNode)::DownCast(m_node);
+  //
+  if ( curve_n.IsNull() || !curve_n->IsWellFormed() )
+    return 0;
+
+  Handle(Geom_Surface) surf;
+  return curve_n->GetCurves(curves, surf);
+}
+
+//-----------------------------------------------------------------------------
+
 Handle(Geom_Curve) asiVisu_IVCurve2dDataProvider::GetCurve(double&, double&) const
 {
   return nullptr;

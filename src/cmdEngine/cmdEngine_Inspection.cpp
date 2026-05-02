@@ -5138,17 +5138,50 @@ int ENGINE_CheckMinWidth(const Handle(asiTcl_Interp)& interp,
   asiAlgo_CheckMinWidth algo( G,
                               interp->GetProgress(),
                               isDraw ? interp->GetPlotter() : nullptr );
-  //
+
+  TIMER_NEW
+  TIMER_GO
+
   if ( !algo(fid) )
   {
     interp->GetProgress().SendLogMessage(LogErr(Normal) << "check-min-width failed for face %1." << fid);
     return TCL_ERROR;
   }
 
-  const double minWidth = algo.GetMinWidth();
+  TIMER_FINISH
 
-  interp->GetProgress().SendLogMessage(
-    LogInfo(Normal) << "Min width for face %1: %2." << fid << minWidth);
+  TCollection_AsciiString timerMsg("check-min-width (probes=");
+  timerMsg += (int) algo.GetNumProbes();
+  timerMsg += ", rays=";
+  timerMsg += (int) algo.GetNumRays();
+  timerMsg += ")";
+  //
+  TIMER_COUT_RESULT_NOTIFIER(interp->GetProgress(), timerMsg)
+
+  const std::optional<double> minWidth     = algo.GetMinWidth();
+  const std::optional<double> minSurfWidth = algo.GetMinSurfWidth();
+
+  if ( minWidth.has_value() )
+  {
+    interp->GetProgress().SendLogMessage(
+      LogInfo(Normal) << "Min width for face %1: %2." << fid << *minWidth);
+  }
+  else
+  {
+    interp->GetProgress().SendLogMessage(
+      LogInfo(Normal) << "No narrow passage detected on face %1." << fid);
+  }
+
+  if ( minSurfWidth.has_value() )
+  {
+    interp->GetProgress().SendLogMessage(
+      LogInfo(Normal) << "Min surf width for face %1: %2." << fid << *minSurfWidth);
+  }
+  else
+  {
+    interp->GetProgress().SendLogMessage(
+      LogInfo(Normal) << "No self-surface width measured on face %1." << fid);
+  }
 
   // Optionally set the result into a caller-supplied TCL variable.
   // Expected arg counts (when no variable is passed):
@@ -5161,8 +5194,8 @@ int ENGINE_CheckMinWidth(const Handle(asiTcl_Interp)& interp,
   const bool isFidPassed = interp->HasKeyword(argc, argv, "fid");
   const int expectedArgc = 1 + (isFidPassed ? 2 : 0) + (isDraw ? 1 : 0);
   //
-  if ( argc == expectedArgc + 1 )
-    interp->SetVarFundamental<double>(argv[argc - 1], minWidth);
+  if ( argc == expectedArgc + 1 && minWidth.has_value() )
+    interp->SetVarFundamental<double>(argv[argc - 1], *minWidth);
 
   return TCL_OK;
 }

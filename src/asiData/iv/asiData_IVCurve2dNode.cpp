@@ -35,11 +35,15 @@
 #include <ActData_ParameterFactory.h>
 
 // OCCT includes
+#include <BRep_Builder.hxx>
 #include <BRep_Tool.hxx>
 #include <BRepBuilderAPI_MakeEdge.hxx>
 #include <BRepBuilderAPI_MakeFace.hxx>
+#include <Geom2d_TrimmedCurve.hxx>
 #include <Precision.hxx>
+#include <TopExp_Explorer.hxx>
 #include <TopoDS.hxx>
+#include <TopoDS_Compound.hxx>
 #include <TopoDS_Edge.hxx>
 
 //-----------------------------------------------------------------------------
@@ -104,10 +108,10 @@ Handle(Geom2d_Curve)
                                  double&               f,
                                  double&               l) const
 {
-  // Get stored curve
+  // Get stored curve container (edge or compound of edges).
   TopoDS_Shape curveSh = ActParamTool::AsShape( this->Parameter(PID_Curve) )->GetShape();
   //
-  if ( curveSh.IsNull() || curveSh.ShapeType() != TopAbs_EDGE )
+  if ( curveSh.IsNull() )
     return nullptr;
 
   // Get stored host surface
@@ -119,8 +123,24 @@ Handle(Geom2d_Curve)
   // Extract host surface
   const TopoDS_Face& F = TopoDS::Face(surfSh);
 
-  // Extract edge and its host geometry
-  const TopoDS_Edge& E = TopoDS::Edge(curveSh);
+  // Resolve to the first edge in the shape: a single edge for legacy
+  // single-curve nodes, or the first edge in the compound for
+  // multi-curve nodes.
+  TopoDS_Edge E;
+  //
+  if ( curveSh.ShapeType() == TopAbs_EDGE )
+  {
+    E = TopoDS::Edge(curveSh);
+  }
+  else
+  {
+    TopExp_Explorer eexp(curveSh, TopAbs_EDGE);
+    if ( eexp.More() )
+      E = TopoDS::Edge( eexp.Current() );
+  }
+  //
+  if ( E.IsNull() )
+    return nullptr;
 
   // Get host surface
   surface = BRep_Tool::Surface(F);
@@ -147,6 +167,96 @@ void asiData_IVCurve2dNode::SetCONS(const Handle(Geom2d_Curve)& curve,
     ActParamTool::AsShape( this->Parameter(PID_Curve) )->SetShape(E);
     ActParamTool::AsShape( this->Parameter(PID_Surface) )->SetShape(F);
   }
+}
+
+//-----------------------------------------------------------------------------
+
+void asiData_IVCurve2dNode::SetCurves(const std::vector<Handle(Geom2d_Curve)>& curves,
+                                      const Handle(Geom_Surface)&              surface)
+{
+  if ( curves.empty() || surface.IsNull() )
+    return;
+
+  // Fictive face: same host surface for every stored edge.
+  TopoDS_Face F = BRepBuilderAPI_MakeFace( surface, Precision::Confusion() );
+
+  // Build a compound of edges, one per input curve. Storing them as a
+  // single TopoDS shape lets us reuse `PID_Curve` (a Shape parameter)
+  // without introducing a new persistent parameter.
+  TopoDS_Compound comp;
+  BRep_Builder    bb;
+  bb.MakeCompound(comp);
+  //
+  // Mirror the legacy single-curve path's infinite-domain handling:
+  // curves with ±Infinite parameter ranges (e.g. unbounded
+  // Geom2d_Line) must be trimmed before MakeEdge, otherwise the edge
+  // is degenerate and the pipeline draws garbage.
+  const double uLimit = 1000.;
+  //
+  for ( const auto& curve : curves )
+  {
+    if ( curve.IsNull() )
+      continue;
+
+    double f = curve->FirstParameter();
+    double l = curve->LastParameter();
+    //
+    Handle(Geom2d_Curve) cToStore = curve;
+    //
+    if ( Precision::IsInfinite(f) || Precision::IsInfinite(l) )
+    {
+      if ( Precision::IsInfinite(f) ) f = -uLimit;
+      if ( Precision::IsInfinite(l) ) l = +uLimit;
+      cToStore = new Geom2d_TrimmedCurve(curve, f, l);
+    }
+
+    TopoDS_Edge E = BRepBuilderAPI_MakeEdge(cToStore, surface, f, l);
+
+    if ( !E.IsNull() )
+      bb.Add(comp, E);
+  }
+
+  // Store
+  ActParamTool::AsShape( this->Parameter(PID_Curve)   )->SetShape(comp);
+  ActParamTool::AsShape( this->Parameter(PID_Surface) )->SetShape(F);
+}
+
+//-----------------------------------------------------------------------------
+
+int asiData_IVCurve2dNode::GetCurves(std::vector<Handle(Geom2d_Curve)>& curves,
+                                     Handle(Geom_Surface)&              surface) const
+{
+  curves.clear();
+
+  TopoDS_Shape curveSh = ActParamTool::AsShape( this->Parameter(PID_Curve)   )->GetShape();
+  TopoDS_Shape surfSh  = ActParamTool::AsShape( this->Parameter(PID_Surface) )->GetShape();
+  //
+  if ( curveSh.IsNull() || surfSh.IsNull() || surfSh.ShapeType() != TopAbs_FACE )
+    return 0;
+
+  const TopoDS_Face& F = TopoDS::Face(surfSh);
+  surface = BRep_Tool::Surface(F);
+
+  // Walk every edge in the stored shape (handles both single-edge and
+  // compound storage uniformly). Each returned curve is wrapped in a
+  // Geom2d_TrimmedCurve over the edge-stored range so the bounds
+  // travel with the curve handle (downstream callers ask the curve
+  // itself for its parameters and would otherwise see the basis
+  // curve's wider domain).
+  for ( TopExp_Explorer eexp(curveSh, TopAbs_EDGE); eexp.More(); eexp.Next() )
+  {
+    const TopoDS_Edge& E = TopoDS::Edge( eexp.Current() );
+
+    double f, l;
+    Handle(Geom2d_Curve) c2d = BRep_Tool::CurveOnSurface(E, F, f, l);
+    //
+    if ( c2d.IsNull() )
+      continue;
+
+    curves.push_back( new Geom2d_TrimmedCurve(c2d, f, l) );
+  }
+
+  return (int) curves.size();
 }
 
 //-----------------------------------------------------------------------------

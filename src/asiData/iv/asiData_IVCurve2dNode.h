@@ -41,6 +41,9 @@
 #include <Geom_Surface.hxx>
 #include <Geom2d_Curve.hxx>
 
+// Standard includes
+#include <vector>
+
 //-----------------------------------------------------------------------------
 // Data Node representing a single 2D curve in IV (Imperative Viewer)
 //-----------------------------------------------------------------------------
@@ -125,6 +128,29 @@ public:
             const Handle(Geom_Surface)& surface,
             const double                f,
             const double                l);
+
+  //! Stores a collection of 2D curves on the same host surface as a
+  //! single Node (used for bulk-rendering of many pcurves through one
+  //! visualization pipeline). Each input curve must have its full
+  //! parameter range usable on the supplied surface (i.e., a closed
+  //! self-contained CONS). After the call, `GetCONS` will return the
+  //! first curve, and `GetCurves` will return the full list.
+  //! \param[in] curves  the curves to store.
+  //! \param[in] surface common host surface.
+  asiData_EXPORT void
+    SetCurves(const std::vector<Handle(Geom2d_Curve)>& curves,
+              const Handle(Geom_Surface)&              surface);
+
+  //! Extracts all stored 2D curves with their host surface. For nodes
+  //! created via `SetCONS`, the returned vector has exactly one
+  //! element. For nodes created via `SetCurves`, the order matches
+  //! insertion.
+  //! \param[out] curves  the recovered curves.
+  //! \param[out] surface the recovered host surface.
+  //! \return number of curves recovered.
+  asiData_EXPORT int
+    GetCurves(std::vector<Handle(Geom2d_Curve)>& curves,
+              Handle(Geom_Surface)&              surface) const;
 
   //! Sets the property indicating whether to draw the orientation tip
   //! for the curve.

@@ -737,6 +737,28 @@ void asiUI_IV::REDRAW_VECTOR_AT(const t_extString&  name,
 
 //---------------------------------------------------------------------------//
 
+void asiUI_IV::REDRAW_VECTOR_AT(const t_extString&  name,
+                                const gp_Pnt&       P,
+                                const gp_Vec&       V,
+                                const ActAPI_Color& color,
+                                const double        lineWidth)
+{
+  Handle(HRealArray) points  = new HRealArray(0, 2);
+  Handle(HRealArray) vectors = new HRealArray(0, 2);
+
+  points->ChangeValue(0) = P.X();
+  points->ChangeValue(1) = P.Y();
+  points->ChangeValue(2) = P.Z();
+
+  vectors->ChangeValue(0) = V.X();
+  vectors->ChangeValue(1) = V.Y();
+  vectors->ChangeValue(2) = V.Z();
+
+  this->draw_vectors(points, vectors, color, true, true, name, false, lineWidth);
+}
+
+//---------------------------------------------------------------------------//
+
 void asiUI_IV::DRAW_VECTORS_AT(const gp_Pnt&              origin,
                                const std::vector<gp_Vec>& vectors,
                                const ActAPI_Color&        color,
@@ -915,6 +937,24 @@ void asiUI_IV::REDRAW_CURVE2D(const t_extString&          name,
                               const bool                  drawOri)
 {
   this->draw_curve2d(curve, color, name, drawOri, false);
+}
+
+//---------------------------------------------------------------------------//
+
+void asiUI_IV::DRAW_CURVES2D(const std::vector<Handle(Geom2d_Curve)>& curves,
+                             const ActAPI_Color&                      color,
+                             const t_extString&                       name)
+{
+  this->draw_curves2d(curves, color, name, true);
+}
+
+//---------------------------------------------------------------------------//
+
+void asiUI_IV::REDRAW_CURVES2D(const t_extString&                       name,
+                               const std::vector<Handle(Geom2d_Curve)>& curves,
+                               const ActAPI_Color&                      color)
+{
+  this->draw_curves2d(curves, color, name, false);
 }
 
 //---------------------------------------------------------------------------//
@@ -1779,7 +1819,8 @@ void asiUI_IV::draw_vectors(const Handle(HRealArray)& points,
                             const bool                tips,
                             const bool                rescale,
                             const t_extString&        name,
-                            const bool                newPrimitive)
+                            const bool                newPrimitive,
+                            const double              lineWidth)
 {
   if ( points.IsNull() || vectors.IsNull() )
     return;
@@ -1834,7 +1875,7 @@ void asiUI_IV::draw_vectors(const Handle(HRealArray)& points,
     m_model->CommitCommand();
 
   // Visualize
-  this->visualize(false, vf_n, true, color, 1.0, 0);
+  this->visualize(false, vf_n, true, color, 1.0, lineWidth);
 }
 
 //---------------------------------------------------------------------------//
@@ -1953,6 +1994,83 @@ void asiUI_IV::draw_curve(const Handle(Geom_Curve)& curve,
 
   // Visualize
   this->visualize(is2dViewer, curve_n, true, color, 1.0, 0);
+}
+
+//---------------------------------------------------------------------------//
+
+void asiUI_IV::draw_curves2d(const std::vector<Handle(Geom2d_Curve)>& curves,
+                             const ActAPI_Color&                      color,
+                             const t_extString&                       name,
+                             const bool                               newPrimitive)
+{
+  // Filter out nulls.
+  std::vector<Handle(Geom2d_Curve)> liveCurves;
+  liveCurves.reserve( curves.size() );
+  //
+  for ( const auto& c : curves )
+    if ( !c.IsNull() ) liveCurves.push_back(c);
+  //
+  if ( liveCurves.empty() )
+    return;
+
+  // Open transaction
+  bool isTx = false;
+  if ( !m_model->HasOpenCommand() )
+  {
+    m_model->OpenCommand();
+    isTx = true;
+  }
+
+  // Prepare host surface (shared by every curve in the bundle).
+  Handle(Geom_Plane) hostPlane = new Geom_Plane( gp::Origin(), gp::DZ() );
+
+  // Modify data: create or look up an existing IVCurve2dNode, then
+  // store the full curve list on it so that the bulk-aware pipeline
+  // can render the entire bundle through one VTK actor.
+  Handle(asiData_IVCurve2dNode) curve_n;
+  //
+  bool doCreate = newPrimitive;
+  //
+  if ( !doCreate )
+  {
+    curve_n = asiEngine_IV(m_model).Find_Curve2d(name);
+    //
+    if ( curve_n.IsNull() )
+      doCreate = true;
+  }
+
+  if ( doCreate )
+  {
+    // Bootstrap the node via the existing engine method (so it gets a
+    // unique name, parent in the IV tree, and the standard flags),
+    // then overwrite its storage with the full curve bundle.
+    curve_n = asiEngine_IV(m_model).Create_Curve2d(liveCurves.front(),
+                                                   hostPlane,
+                                                   1000,
+                                                   /*drawOriTip=*/false,
+                                                   name,
+                                                   newPrimitive);
+
+    // Update the last created object.
+    m_lastObj = curve_n;
+  }
+
+  // Store all curves; this overwrites the single-curve storage seeded
+  // above when the node was just created, and replaces a previous
+  // bundle when reusing an existing node.
+  curve_n->SetCurves(liveCurves, hostPlane);
+  curve_n->SetDrawOrientationTip(false); // No tips for bundles — they'd be visually noisy.
+
+  // Update persistent color.
+  curve_n->SetHasColor(true);
+  curve_n->SetColor( ActAPI_Color::ColorToInt( color.Red(), color.Green(), color.Blue() ) );
+
+  // Commit transaction
+  if ( isTx )
+    m_model->CommitCommand();
+
+  // Visualize
+  this->visualize(true, curve_n, true, color, 1.0, 0);
 }
 
 //---------------------------------------------------------------------------//

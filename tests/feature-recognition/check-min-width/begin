@@ -6,8 +6,14 @@ set datadir $env(ASI_TEST_DATA)
 # Expected globals:
 #   datafile     - relative path to the test model (under $ASI_TEST_DATA)
 #   fid          - face ID to analyse
-#   ref_minWidth - reference minimum width (set to -1 to skip the numeric check)
+#   ref_minWidth - reference minimum width (set to -1 to skip the numeric check;
+#                  any outcome - found or "no narrow passage" - is accepted)
 #   tol          - absolute tolerance for the width comparison
+#
+# Note: the underlying C++ API returns std::optional<double>, and the Tcl
+#       handler skips setting `width` when no narrow passage is detected. Tests
+#       must therefore probe `info exists width` instead of comparing against a
+#       sentinel value.
 proc __check-min-width {} {
   global datadir datafile fid ref_minWidth tol imagedir test_image
 
@@ -17,21 +23,37 @@ proc __check-min-width {} {
 
   vdump -filename "${imagedir}/${test_image}_1.png"
 
+  # Clear any stale value from a previous case so `info exists` reports
+  # the outcome of *this* call accurately.
+  unset -nocomplain width
+
   # Run the algorithm and capture the result.
   check-min-width -fid $fid width
 
-  puts "check-min-width: face $fid -> min width = $width"
-
-  # Verify the width is non-negative (RealLast() is returned when no neck is found).
-  if { $width < 0 } {
-    error "Min width must be non-negative, got $width."
+  if { $ref_minWidth < 0 } {
+    # Smoke-test mode: any outcome is acceptable. If a width was reported,
+    # log it and verify non-negative; otherwise log the "no narrow passage"
+    # outcome and pass.
+    if { [info exists width] } {
+      puts "check-min-width: face $fid -> min width = $width"
+      if { $width < 0 } {
+        error "Min width must be non-negative, got $width."
+      }
+    } else {
+      puts "check-min-width: face $fid -> no narrow passage detected"
+    }
+    return
   }
 
-  # Skip numeric comparison when ref_minWidth is -1 (smoke-test mode).
-  if { $ref_minWidth >= 0 } {
-    set diff [expr { abs($width - $ref_minWidth) }]
-    if { $diff > $tol } {
-      error "Min width mismatch: expected $ref_minWidth ± $tol, got $width."
-    }
+  # Reference value provided: a width must be set and within tolerance.
+  if { ![info exists width] } {
+    error "Expected min-width close to $ref_minWidth +/- $tol, but no narrow passage was detected."
+  }
+
+  puts "check-min-width: face $fid -> min width = $width"
+
+  set diff [expr { abs($width - $ref_minWidth) }]
+  if { $diff > $tol } {
+    error "Min width mismatch: expected $ref_minWidth +/- $tol, got $width."
   }
 }

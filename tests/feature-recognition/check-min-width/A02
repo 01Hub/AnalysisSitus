@@ -6,7 +6,9 @@
 
 set datafile    public/cad/ANC101.stp
 set fid         1
+
+# Placeholder reference values - update after a calibration run.
 set ref_minWidth -1
-set tol          0.
+set tol          0.001
 
 __check-min-width

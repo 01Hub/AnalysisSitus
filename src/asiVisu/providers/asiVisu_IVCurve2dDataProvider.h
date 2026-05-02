@@ -34,6 +34,9 @@
 // asiVisu includes
 #include <asiVisu_CurveDataProvider.h>
 
+// Standard includes
+#include <vector>
+
 //! Data provider for a single two-dimensional curve in IV.
 class asiVisu_IVCurve2dDataProvider : public asiVisu_CurveDataProvider
 {
@@ -61,6 +64,15 @@ public:
   //! \return curve.
   asiVisu_EXPORT virtual Handle(Geom2d_Curve)
     GetCurve2d(double& f, double& l) const;
+
+  //! Returns all stored 2D curves. For legacy single-curve nodes the
+  //! result has exactly one element; for multi-curve nodes the order
+  //! matches insertion. Used by the pipeline to bulk-render bundles
+  //! through one VTK actor.
+  //! \param[out] curves the recovered curves.
+  //! \return number of curves recovered.
+  asiVisu_EXPORT int
+    GetCurves2d(std::vector<Handle(Geom2d_Curve)>& curves) const;
 
   //! Not used.
   asiVisu_EXPORT virtual Handle(Geom_Curve)

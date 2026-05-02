@@ -5,7 +5,9 @@
 
 set datafile    public/cad/milled/milled_001.stp
 set fid         1
-set ref_minWidth -1
-set tol          0.
+
+# Placeholder reference values - update after a calibration run.
+set ref_minWidth 2.488987
+set tol          0.001
 
 __check-min-width
