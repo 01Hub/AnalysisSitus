@@ -129,6 +129,7 @@
   <li class="no_bullet commit-msg">[SMRU, DXF] #1291: Possible issue with DXF complexity score (extrusion performance is non-acceptable).
   <li class="no_bullet commit-msg">[SMRU] #1288: Neither net nor gross lengths are reported for a rolled part consisting of a single "bend" feature.
   <li class="no_bullet commit-msg">[SMRU] #1280: Weird part name after processing.
+  <li class="no_bullet commit-msg">[SMRU] #1039: Per-format options for flat pattern output (-flatDXF, -flatSVG, -flatSTEP, -flatBREP).
   <li class="no_bullet commit-msg-i">[SMRU] #677: Advanced algorithm for laser-cut parts having machining features.
   <li class="no_bullet commit-msg">[DXF] #1356: Add -skipBrep flag to suppress Contour_*.brep export.
   <li class="no_bullet commit-msg">[DXF] Add convertBrepDxfExe utility to convert BREP contour files to DXF format.
@@ -204,23 +205,17 @@
 </tr>
 </table>
 
+<table>
+<tr>
+  <td class="note" style="background-color:rgb(255, 236, 169); border-left: rgb(246, 143, 0) 5px solid;">This feature requires CNC recognition license.</td>
+</tr>
+</table>
+
 <p>
-  For the users of both CNC and SMRU development kits, there is a new feature available: recognition of machined edges (beveled cuts). The CNC recognition algorithms are employed to identify chamfers and fillets. The extracted information is injected into the baseline SMRU workflow as the following diagram explains:
+  For the users of both CNC and SMRU development kits, there is a new feature available: recognition of machined edges (beveled cuts). The CNC recognition algorithms are employed to identify chamfers and fillets.
 </p>
 
-<div class="code"><pre>Input Shape
-    ↓
-1. Milling Feature Recognition (if enabled)
-    - Detect blends (fillets/rounds)
-    - Detect chamfers
-    - Tag with persistent attributes
-    ↓
-2. Primary Sheet Metal Recognition
-    - Sheet face detection (with improved heuristic for side propagation)
-    - Bend recognition
-    - Thickness determination (with improved heuristic for thickness faces detection)
-    ↓
-3. Unfolding & Export Artifacts</pre></div>
+<div align="center"><a href="../../imgs/versions/v2026.1/azv-clamp-milled.png"><img src="../../imgs/versions/v2026.1/azv-clamp-milled.png" width="70%"/></a></div>
 
 <p>
   Machined edges are not uncommon in sheet metal cutting industry, especially, for thick materials. This addition also improves the overall recognition rate for normal parts without intentional bevels but having angled cuts or countersinks touching the blank's edges.
@@ -394,6 +389,69 @@
 <p>
   The flat-pattern compound has been extended with two new sub-compounds (<span class="code-inline">COMPOUND 1.1.4</span> and <span class="code-inline">COMPOUND 1.1.5</span>) carrying the front and back engraving outlines respectively. The compound layout is now uniform across folded and flat parts: see the updated <a href="../features_smru-fp-structure.html">SMRU flat pattern structure</a> page for the full diagram.
 </p>
+
+<h2 id="toc-details-smru-1039">Per-format control of flat pattern output</h2>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1039</td>
+</tr>
+</table>
+
+<p>
+  The <span class="code-inline">-flat</span> flag still emits all supported formats. Four new switches let you select formats individually and can be combined freely; using any of them implicitly enables flat-pattern generation. Existing client scripts that pass <span class="code-inline">-flat</span> are unaffected.
+</p>
+
+<table align="center" style="border: 1px solid rgb(220, 220, 220);" cellpadding="5" cellspacing="0" width="100%">
+  <tr>
+    <td align="center" class="table-content-header" width="40%">
+      Flag
+    </td>
+    <td class="table-content-header">
+      Format
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-block code">
+      -flat
+    </td>
+    <td class="table-content-block">
+      All supported formats (BREP, DXF, SVG, STEP).
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-block code">
+      -flatDXF
+    </td>
+    <td class="table-content-block">
+      DXF only.
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-block code">
+      -flatSVG
+    </td>
+    <td class="table-content-block">
+      SVG only.
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-block code">
+      -flatSTEP
+    </td>
+    <td class="table-content-block">
+      STEP only.
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-block code">
+      -flatBREP
+    </td>
+    <td class="table-content-block">
+      BREP only.
+    </td>
+  </tr>
+</table>
 
 <h1 id="toc-changelog-cnc">CNC</h1>
 

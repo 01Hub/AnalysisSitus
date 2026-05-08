@@ -1,0 +1,14 @@
+# Check-min-width on iso14649-demo.stp: face 20.
+# Probes a face on the ISO 14649 demo part. Tracks a case where the casted
+# probe ray was observed to exit the face's UV domain. Smoke-test mode for
+# now (ref_minWidth = -1); calibrate once the algorithm produces a stable
+# reference width on this face.
+
+set datafile    public/cad/milled/iso14649-demo.stp
+set fid         20
+
+# Placeholder reference values - update after a calibration run.
+set ref_minWidth 381
+set tol          0.1
+
+__check-min-width

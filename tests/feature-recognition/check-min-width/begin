@@ -28,7 +28,7 @@ proc __check-min-width {} {
   unset -nocomplain width
 
   # Run the algorithm and capture the result.
-  check-min-width -fid $fid width
+  check-min-width -draw -fid $fid width
 
   if { $ref_minWidth < 0 } {
     # Smoke-test mode: any outcome is acceptable. If a width was reported,
