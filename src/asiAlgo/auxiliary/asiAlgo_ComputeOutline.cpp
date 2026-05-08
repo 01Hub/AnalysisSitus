@@ -2297,8 +2297,8 @@ bool asiAlgo_ComputeOutline::Perform(const gp_Dir&    _dir,
 #endif
 
     // Find out pairs of vertices candidates to fill the gap.
-    std::vector< std::set< int > > verticesSets( openPnts.size() );
-    std::set< int > processedIndices;
+    std::vector< std::set< size_t > > verticesSets( openPnts.size() );
+    std::set< size_t > processedIndices;
 
     for ( size_t vi = 0; vi < openPnts.size(); ++vi )
     {
@@ -2339,10 +2339,10 @@ bool asiAlgo_ComputeOutline::Perform(const gp_Dir&    _dir,
         continue;
       }
 
-      std::set< int >::iterator vIt = vSet.begin();
+      std::set< size_t >::iterator vIt = vSet.begin();
 
-      const int& v0 = *vIt++;
-      const int& v1 = *vIt;
+      const size_t& v0 = *vIt++;
+      const size_t& v1 = *vIt;
 
       const gp_Pnt& P0 = openPnts[v0].P;
       const gp_Pnt& P1 = openPnts[v1].P;

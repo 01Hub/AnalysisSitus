@@ -1,4 +1,65 @@
 -------------------------------------------------------------------------------
+v2026.1, 09 May 2026
+
+Milestone "ver 2026.1": https://gitlab.com/ssv/AnalysisSitus/-/milestones/9
+-------------------------------------------------------------------------------
+
+## Algorithms
+
+- Fix #421: Add draft implementation of sphere-based thickness analysis.
+- Fix #423: `MaximizeFaces` introduce "protection" mode to handle sporadic degenerate V range on cylindrical face merges (Linux).
+- Fix #413: Rework `asiAlgo_QuickHull2d` to reuse the convex hull logic from `asiAlgo_BuildMinAreaRect` for speedup.
+- Add the first workable prototype of NFP for convex polygons.
+- Introduce part pairing based on convex NFP.
+- Rework the NFP construction algorithm for convex polygons to be based on Minkowski sums to have explicit reference points.
+- Fix #419: Integrate Clipper2 for fast polygon union in concave NFP construction.
+- Finalize concave-shape NFP construction with tests.
+- Add a procedure to find the best position for a flipped variant of the same part to facilitate placement of identical parts in 2D nesting.
+- Fix #425: Use dynamic ray casting distance for Outline creation to remove gaps in silhouette contours.
+- Fix `asiAlgo_ConvertCurve::Convert2Polyline()`.
+- Slightly refactor multicurve interpolation for Gordon surface builder.
+- Make `check-length` work without arguments to compute the total edge length of a part.
+
+## Interoperability
+
+- Add `-domain` option for SVG export command to dump UV domains of faces, sourcing geometry from `vtkPolyData`.
+- Fix #424: Scene tree drops instance paths when a subassembly prototype is shared between multiple parents.
+- Propagate materials from STEP files to the XDE medium data structure.
+- Fix #422: STEP file imported incorrectly with OpenCascade 7.6 (OpenGeom) but works in 7.7.
+- Add infrastructure to name bodies on STEP export.
+- Add plotter to glTF writer for derived visual diagnostics.
+
+## UI and Visualization
+
+- Fix #386: Select all smoothly connected faces, holes, and blends by double-clicking on a face.
+- Provide app icon on Linux.
+- Add UI dialog for the `convert-to-bezier` command.
+- Add shape-type annotation corner-pinned to the part viewer.
+- Add a tool button for making fast annotations.
+- Rebind panning to RMB; use arrow keys for panning.
+- Implement zoom-to-cursor.
+- Tweak visualization for high-dpi displays.
+- Make the legend for feature recognizers a draggable component in `asiVisu`.
+- Make repatch run when the <R> keyboard key is pressed.
+- Toggle visibility on spacebar keypress for the selected object in the tree view.
+- Connect progress indication to the taskbar icon on Windows.
+- Make Analysis Situs preserve the last used directory for file open/save between sessions.
+- Add a button to disable interactive selection.
+- Add a "dump autoread" icon with Ctrl+Shift+S shortcut to the left toolbar.
+- Add a toolbar button in the Active Script window to show the available shortcuts.
+- Quality-of-life improvements to the UI of the Active Script console.
+- Add a mock-up handler for the double-click event.
+
+## Infrastructure
+
+- Fix #416: Application prints errors that it cannot find a directory with scripts on double-click on a CAD file.
+- Fix #420: Remove Eigen includes from public SDK headers.
+- Add `-dump` key to all feature recognition Tcl commands to report their JSON representations.
+- Significantly rework the documentation pages for Analysis Situs (including commercial extensions).
+- Fix broken links in the documentation pages.
+- Fix potential dangling reference problems.
+
+-------------------------------------------------------------------------------
 v2025.2, 21 December 2025
 
 Milestone "ver 2025.2": https://gitlab.com/ssv/AnalysisSitus/-/milestones/8
