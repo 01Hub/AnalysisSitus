@@ -103,17 +103,13 @@
 
 <ul>
   <li class="no_bullet commit-msg-wip">[SMRU] #1407: Part not recognized as flat sheet metal (milling mode enabled).
-  <li class="no_bullet commit-msg-wip">[SMRU] #1389: Engravings not detected on customer part.
   <li class="no_bullet commit-msg-wip">[SMRU] #1381: Generate DXF outline of recognized profiles instead of bitmap slice.
   <li class="no_bullet commit-msg-wip">[SMRU] #1380: Oval/elliptical tube profiles recognized as TUBE_OTHER instead of profiles.
   <li class="no_bullet commit-msg-wip">[SMRU] #1379: IPN profiles misrecognized as faulty sheet metal parts.
   <li class="no_bullet commit-msg-wip">[SMRU] #1378: Generate shaded images for sub-assemblies in assembly files.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1358: Small parts with misinterpreted thickness vs width.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1355: C# wrapper misses API for on/off forced part re-orientation.
   <li class="no_bullet commit-msg-wip">[SMRU] #1351: SMRU hangs on welding spot computation.
   <li class="no_bullet commit-msg-wip">[SMRU] #1343: DXF output should generate detailed layers (countersinks, bend up/down, outer profile).
   <li class="no_bullet commit-msg-wip">[SMRU] #1316: Segmentation fault.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1299: Bent pipes with spline elbows are not recognized.
   <li class="no_bullet commit-msg-wip">[SMRU] #1290: Inspector fails with segmentation fault on Linux.
   <li class="no_bullet commit-msg-wip">[SMRU] #1282: Unify hash code for mirrored parts.
   <li class="no_bullet commit-msg-wip">[SMRU] #1289: Missing bend line for the ordinary folded part.
@@ -124,17 +120,12 @@
   <li class="no_bullet commit-msg-wip">[SMRU] CI/CD for linux builds.
   <li class="no_bullet commit-msg-wip">[SMRU] #1060: Face IDs of the closest cutout are demanded for better DFM reporting.
   <li class="no_bullet commit-msg-wip">[SMRU] #1063: The flat pattern appeared to be messed up after unfolding.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1034: Compute and report the convex hull of a flat pattern.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1070: An inconsistent assembly item ID is reported for a welding candidate component.
   <li class="no_bullet commit-msg-wip">[SMRU] #1072: Flat hem detection affects extreme cases only.
   <li class="no_bullet commit-msg-wip">[SMRU] #1056: Distances between features.
   <li class="no_bullet commit-msg-wip">[SMRU] #1120: Profile remains unrecognized because of a large cut.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1121: Introduce a Boolean flag to indicate that the "extruded aluminum" profile is of rectangular type.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1126: Add compensation for countersunk and counterbored drilled holes for the sake of more precise reporting of 3208.
   <li class="no_bullet commit-msg-wip">[SMRU] Add defeaturing to bending sequence simulation.
   <li class="no_bullet commit-msg-wip">[DXF] #1357: TEXT entities with osifont trigger exception that aborts recognition.
   <li class="no_bullet commit-msg-wip">[DXF] #1143: Dangling elements show up on DXF processing when exported to SVG and glTF.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1146: Recognize notches in sheet metal parts.
   <li class="no_bullet commit-msg-wip">[SMRU] #1153: Folded sheet metal part with a small aligned flange is reported to be globally aligned while it is not.
   <li class="no_bullet commit-msg-wip">[SMRU] #1154: Profile with many cuts remains unrecognized.
   <li class="no_bullet commit-msg-wip">[SMRU] #1162: Different number of cutting contours is reported by SMRU and by a real manufacturer.
@@ -144,8 +135,9 @@
   <li class="no_bullet commit-msg-wip">[SMRU] #1191: Add possibility to override inner bend radii.
   <li class="no_bullet commit-msg-wip">[SMRU] #1198: Ignore tiny faces in 3202 ("complex inside feature") check.
   <li class="no_bullet commit-msg-wip">[SMRU] #1205: Distinguish blind holes from through holes to report that the former ones cannot be done with a laser.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1213: Introduce warning code for the presence of nonmanifold edges.
   <li class="no_bullet commit-msg-started">[SMRU] #1279: More detailed reporting is requested for unrecognized parts.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1419: Profile recognition performance on a heavy STEP case.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1420: Parts remain unrecognized when milling features are present.
 </ul>
 
 <h1 id="toc-changelog-cnc">CNC</h1>
@@ -156,7 +148,12 @@
   <li class="no_bullet commit-msg-wip">[CNC] #1044: Weird error on running `cnc-perform` from console.
   <li class="no_bullet commit-msg-wip">[CNC] #1353: Integrate sphere-based thickness analysis into the `-tx` mode (activate with `-sphere` flag).
   <li class="no_bullet commit-msg-wip">[CNC] #1346: Spherical surfaces not recognized as contour turned features.
-  <li class="no_bullet commit-msg-wip">[CNC] #1330: CNC. Face is not recognized.
+  <li class="no_bullet commit-msg-wip">[CNC] #1330: CNC. Face is not recognized. (APAC)
+  <li class="no_bullet commit-msg-wip">[CNC] #1331: CNC. Part was not recognized as turned. (APAC)
+  <li class="no_bullet commit-msg-wip">[CNC] #1332: CNC. Concentric feature was not recognized. (APAC)
+  <li class="no_bullet commit-msg-wip">[CNC] #1333: CNC. The faces were not recognized. (APAC)
+  <li class="no_bullet commit-msg-wip">[CNC] #1334: CNC. Features of different levels are counted as one feature. (APAC)
+  <li class="no_bullet commit-msg-wip">[CNC] #1335: CNC. Faces not recognized. (APAC)
   <li class="no_bullet commit-msg-wip">[CNC] #1329: Non-isolated engraving is not recognized in turnmilling-part-engraved.
   <li class="no_bullet commit-msg-wip">[CNC] #1328: Engravings duplicate concentric pockets in turnmilling-part-engraved.
   <li class="no_bullet commit-msg-wip">[CNC] #1327: Not all engravings recognized for logo label in M92__3-axis-bracket.
@@ -184,6 +181,15 @@
   <li class="no_bullet commit-msg-wip">[CNC] #1300: Report which axis has been used to compute pointwise depths and make the algorithm report all possibilities.
   <li class="no_bullet commit-msg-wip">[CNC] #1295: The reported maxLength property for a flat-milled surface looks like overestimation w.r.t. the real length.
   <li class="no_bullet commit-msg-wip">[CNC] #1272: Make grouping of fillet/chamfer chains optional.
+  <li class="no_bullet commit-msg-wip">[CNC] #1408: Incorrect recognition of a prismatic feature (case 1).
+  <li class="no_bullet commit-msg-wip">[CNC] #1409: Incorrect recognition of a prismatic feature (case 2).
+  <li class="no_bullet commit-msg-wip">[CNC] #1410: Prismatic feature not recognized.
+  <li class="no_bullet commit-msg-wip">[CNC] #1411: Add recognition of T-pockets.
+  <li class="no_bullet commit-msg-wip">[CNC] #1412: Unrecognized slot/shoulder.
+  <li class="no_bullet commit-msg-wip">[CNC] #1413: Unrecognized chamfer.
+  <li class="no_bullet commit-msg-wip">[CNC] #1418: Spherical surfaces not recognized on Cable Puller part.
+  <li class="no_bullet commit-msg-wip">[CNC] #1421: Ear-shaped side features remain unrecognized. (APAC)
+  <li class="no_bullet commit-msg-wip">[CNC] #1422: Recognize surface of linear extrusion in pockets.
 </ul>
 
 <h1 id="toc-changelog-common">Common</h1>
@@ -191,6 +197,11 @@
 <ul>
   <li class="no_bullet commit-msg-wip">[Common] ASITUS #422: STEP file imported incorrectly with OpenCascade 7.6 (OpenGeom) but works in 7.7.
   <li class="no_bullet commit-msg-wip">[Common] ASITUS #421: Sphere-based thickness analysis.
+  <li class="no_bullet commit-msg-wip">[Common] ASITUS #427: Sphere-based clearance analysis.
+  <li class="no_bullet commit-msg-wip">[Common] ASITUS #428: Tri-dexel framework for negative-volume features (spike).
+  <li class="no_bullet commit-msg-wip">[Common] ASITUS #430: Migrate Analysis Situs to Qt6 and VTK 9.6.
+  <li class="no_bullet commit-msg-wip">[Common] ASITUS #431: Basic framework for CFD pre-/post-processor (spike).
+  <li class="no_bullet commit-msg-wip">[Common] ASITUS #432: Parallelize pairwise body intersection in assemblies.
   <li class="no_bullet commit-msg-wip">[Common] Enable parallel face discretization in Faceter.
   <li class="no_bullet commit-msg-wip">[Common] PDF report generator.
   <li class="no_bullet commit-msg-wip">[Common] #1182: Rename FeatureTypeUtils to FeatureUtils.

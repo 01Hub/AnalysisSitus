@@ -6595,11 +6595,9 @@ void cmdEngine::Commands_Inspection(const Handle(asiTcl_Interp)&      interp,
     //
     "check-min-width [-fid <fid>] [-draw] [<widthVar>]\n"
     "\t Measures the minimum in-plane material width (neck width) for the\n"
-    "\t specified face. If -fid is not provided, uses the currently selected\n"
-    "\t face. The algorithm ray-casts in UV space from convex vertices at\n"
-    "\t concave neighbor edges to find the narrowest passage. Pass -draw to\n"
-    "\t visualise boundary pcurves, probe points, and rays in the imperative\n"
-    "\t plotter. Optionally stores the minimum width in <widthVar>.",
+    "\t specified face. If face ID is not provided, uses the currently selected\n"
+    "\t face. The algorithm ray-casts in UV space from at concave edges to find\n"
+    "\t the narrowest passage.",
     //
     __FILE__, group, ENGINE_CheckMinWidth);
 
