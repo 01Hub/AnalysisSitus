@@ -513,6 +513,14 @@ public:
                  const double, // opacity
                  const bool) override; // is wireframe
 
+  asiUI_EXPORT virtual void
+    REDRAW_SHAPE(const t_extString&,
+                 const TopoDS_Shape&,
+                 const ActAPI_Color&,
+                 const double, // opacity
+                 const bool,   // is wireframe
+                 const double) override; // line width
+
 // TESSELLATION:
 public:
 
@@ -567,6 +575,12 @@ public:
   asiUI_EXPORT virtual void
     DRAW_POLYLINE(const std::vector<gp_XYZ>&,
                   const ActAPI_Color&,
+                  const t_extString&) override;
+
+  asiUI_EXPORT virtual void
+    DRAW_POLYLINE(const std::vector<gp_XYZ>&,
+                  const ActAPI_Color&,
+                  const double /*lineWidth*/,
                   const t_extString&) override;
 
   asiUI_EXPORT virtual void
@@ -855,7 +869,8 @@ protected:
                const double        opacity,
                const bool          isWireframe,
                const t_extString&  name,
-               const bool          newPrimitive);
+               const bool          newPrimitive,
+               const double        edgeWidth = 0.);
 
   asiUI_EXPORT void
     draw_link(const gp_XYZ&       p1,

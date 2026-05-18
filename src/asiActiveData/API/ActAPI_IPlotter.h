@@ -604,6 +604,14 @@ public:
                  const double, // opacity
                  const bool) {} // is wireframe
 
+  virtual void
+    REDRAW_SHAPE(const t_extString&,
+                 const TopoDS_Shape&,
+                 const ActAPI_Color&,
+                 const double, // opacity
+                 const bool,   // is wireframe
+                 const double) {} // line width
+
 // FACETED GEOMETRY:
 public:
 
@@ -665,6 +673,12 @@ public:
   virtual void
     DRAW_POLYLINE(const std::vector<gp_XYZ>&,
                   const ActAPI_Color&,
+                  const t_extString&) {}
+
+  virtual void
+    DRAW_POLYLINE(const std::vector<gp_XYZ>&,
+                  const ActAPI_Color&,
+                  const double /*lineWidth*/,
                   const t_extString&) {}
 
   virtual void
@@ -1633,6 +1647,21 @@ public:
 
 //---------------------------------------------------------------------------//
 
+  virtual void
+    REDRAW_SHAPE(const t_extString&  name,
+                 const TopoDS_Shape& shape,
+                 const ActAPI_Color& color,
+                 const double        opacity,
+                 const bool          isWireframe,
+                 const double        lineWidth)
+  {
+    if ( m_iv.IsNull() ) return;
+    //
+    m_iv->REDRAW_SHAPE(name, shape, color, opacity, isWireframe, lineWidth);
+  }
+
+//---------------------------------------------------------------------------//
+
   void
     DRAW_LINK(const gp_Pnt&       p1,
               const gp_Pnt&       p2,
@@ -1757,6 +1786,19 @@ public:
     if ( m_iv.IsNull() ) return;
     //
     m_iv->DRAW_POLYLINE(poles, color, name);
+  }
+
+//---------------------------------------------------------------------------//
+
+  void
+    DRAW_POLYLINE(const std::vector<gp_XYZ>& poles,
+                  const ActAPI_Color&        color,
+                  const double               lineWidth,
+                  const t_extString&         name)
+  {
+    if ( m_iv.IsNull() ) return;
+    //
+    m_iv->DRAW_POLYLINE(poles, color, lineWidth, name);
   }
 
 //---------------------------------------------------------------------------//

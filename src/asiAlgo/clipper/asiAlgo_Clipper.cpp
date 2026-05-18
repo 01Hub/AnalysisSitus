@@ -108,3 +108,99 @@ bool asiAlgo_Clipper::Union(const TopoDS_Shape&                 shape,
 
   return true;
 }
+
+//-----------------------------------------------------------------------------
+
+bool asiAlgo_Clipper::Union(const std::vector<std::vector<gp_Pnt2d>>& polys,
+                            std::vector<std::vector<gp_Pnt2d>>&       result,
+                            ActAPI_ProgressEntry                      progress)
+{
+  // Decimal precision used by Clipper2 for the double->int64 conversion.
+  const int precision = 6;
+
+  // Pack the input polygons as Clipper2 subject paths.
+  Clipper2Lib::PathsD subject;
+  //
+  for ( const auto& poly : polys )
+  {
+    Clipper2Lib::PathD pathD;
+    //
+    for ( const auto& p : poly )
+      pathD.push_back( Clipper2Lib::PointD(p.X(), p.Y()) );
+    //
+    subject.push_back(pathD);
+  }
+
+  // Self-union of the subject paths.
+  Clipper2Lib::PathsD solution =
+    Clipper2Lib::Union(subject, Clipper2Lib::FillRule::NonZero, precision);
+
+  if ( solution.empty() )
+  {
+    progress.SendLogMessage(LogWarn(Normal) << "asiAlgo_Clipper::Union: empty result.");
+    return false;
+  }
+
+  // Unpack the resulting contours.
+  for ( const auto& path : solution )
+  {
+    std::vector<gp_Pnt2d> ring;
+    //
+    for ( const auto& pt : path )
+      ring.push_back( gp_Pnt2d(pt.x, pt.y) );
+    //
+    result.push_back(ring);
+  }
+
+  return true;
+}
+
+//-----------------------------------------------------------------------------
+
+bool asiAlgo_Clipper::Offset(const std::vector<std::vector<gp_Pnt2d>>& polys,
+                             const double                              delta,
+                             std::vector<std::vector<gp_Pnt2d>>&       result,
+                             ActAPI_ProgressEntry                      progress)
+{
+  // Decimal precision used by Clipper2 for the double->int64 conversion.
+  const int precision = 6;
+
+  // Pack the input polygons.
+  Clipper2Lib::PathsD subject;
+  //
+  for ( const auto& poly : polys )
+  {
+    Clipper2Lib::PathD pathD;
+    //
+    for ( const auto& p : poly )
+      pathD.push_back( Clipper2Lib::PointD(p.X(), p.Y()) );
+    //
+    subject.push_back(pathD);
+  }
+
+  // Offset with mitered corners so axis-aligned input stays axis-aligned.
+  Clipper2Lib::PathsD solution =
+    Clipper2Lib::InflatePaths(subject, delta,
+                              Clipper2Lib::JoinType::Miter,
+                              Clipper2Lib::EndType::Polygon,
+                              2.0, precision);
+
+  if ( solution.empty() )
+  {
+    progress.SendLogMessage(LogWarn(Normal) << "asiAlgo_Clipper::Offset: empty result.");
+    return false;
+  }
+
+  // Unpack the resulting contours.
+  for ( const auto& path : solution )
+  {
+    std::vector<gp_Pnt2d> ring;
+    //
+    for ( const auto& pt : path )
+      ring.push_back( gp_Pnt2d(pt.x, pt.y) );
+    //
+    result.push_back(ring);
+  }
+
+  return true;
+}

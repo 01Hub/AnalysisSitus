@@ -119,6 +119,15 @@
     <description>Min part distance</description>
   </datum>
 
+  <datum id="HullClosingRadius" format="%5.3x" label="Hull closing radius">
+    <dimensions>
+      <dimension name="extra" value="mm" />
+    </dimensions>
+    <domain type="Float" min="0" max="1e99" />
+    <ui widget="SpinBox" widgetParams="step=1.0" />
+    <description>Radius of the morphological closing applied to the hull. Concave features narrower than ~2*radius get filled; larger concavities are preserved. Zero disables the closing.</description>
+  </datum>
+
   <datum id="MagicCoeff" format="%5.3x" label="Magic coeff.">
     <domain type="Float" min="0" max="1" />
     <ui widget="SpinBox" widgetParams="step=0.1" />

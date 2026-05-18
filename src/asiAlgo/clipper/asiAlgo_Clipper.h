@@ -69,6 +69,34 @@ public:
           ActAPI_ProgressEntry                progress = nullptr,
           ActAPI_PlotterEntry                 plotter  = nullptr);
 
+  //! Union of a set of closed polygons given as rings of 2D points.
+  //! \param[in]  polys    the input polygons (each a ring of 2D points;
+  //!                      the closing segment is implicit).
+  //! \param[out] result   the resulting contours of the union (outer
+  //!                      boundaries and holes).
+  //! \param[in]  progress the progress notifier.
+  //! \return true in case of success, false -- otherwise.
+  asiAlgo_EXPORT static bool
+    Union(const std::vector<std::vector<gp_Pnt2d>>& polys,
+          std::vector<std::vector<gp_Pnt2d>>&       result,
+          ActAPI_ProgressEntry                      progress = nullptr);
+
+  //! Offsets (inflates or deflates) a set of closed polygons by `delta`.
+  //! A positive `delta` inflates, a negative one deflates. Corners are
+  //! mitered, so axis-aligned input stays axis-aligned. Composing a
+  //! positive and a negative offset of equal magnitude yields a
+  //! morphological closing (or opening).
+  //! \param[in]  polys    the input polygons (each a ring of 2D points).
+  //! \param[in]  delta    the signed offset distance.
+  //! \param[out] result   the resulting contours.
+  //! \param[in]  progress the progress notifier.
+  //! \return true in case of success, false -- otherwise.
+  asiAlgo_EXPORT static bool
+    Offset(const std::vector<std::vector<gp_Pnt2d>>& polys,
+           const double                              delta,
+           std::vector<std::vector<gp_Pnt2d>>&       result,
+           ActAPI_ProgressEntry                      progress = nullptr);
+
 };
 
 #endif

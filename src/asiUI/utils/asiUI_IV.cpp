@@ -1189,6 +1189,18 @@ void asiUI_IV::REDRAW_SHAPE(const t_extString&  name,
 
 //---------------------------------------------------------------------------//
 
+void asiUI_IV::REDRAW_SHAPE(const t_extString&  name,
+                            const TopoDS_Shape& shape,
+                            const ActAPI_Color& color,
+                            const double        opacity,
+                            const bool          isWireframe,
+                            const double        lineWidth)
+{
+  this->draw_shape(shape, true, color, opacity, isWireframe, name, false, lineWidth);
+}
+
+//---------------------------------------------------------------------------//
+
 void asiUI_IV::DRAW_LINK(const gp_Pnt&       p1,
                          const gp_Pnt&       p2,
                          const ActAPI_Color& color,
@@ -1274,6 +1286,42 @@ void asiUI_IV::DRAW_POLYLINE(const std::vector<gp_XYZ>& poles,
                              const t_extString&         name)
 {
   this->draw_polyline(poles, color, name, true);
+}
+
+//---------------------------------------------------------------------------//
+
+void asiUI_IV::DRAW_POLYLINE(const std::vector<gp_XYZ>& poles,
+                             const ActAPI_Color&        color,
+                             const double               lineWidth,
+                             const t_extString&         name)
+{
+  // Replicate draw_curve's logic but thread `lineWidth` end-to-end:
+  // set it on the node before visualization, and forward it as `edgeWidth`
+  // so `visualize()` unconditionally applies it to the actor.
+  Handle(Geom_BSplineCurve) curve = asiAlgo_Utils::PolylineAsSpline(poles);
+
+  bool isTx = false;
+  if ( !m_model->HasOpenCommand() )
+  {
+    m_model->OpenCommand();
+    isTx = true;
+  }
+
+  Handle(asiData_IVCurveNode)
+    curve_n = asiEngine_IV(m_model).Create_Curve(curve, 1000, false, name, true);
+  //
+  m_lastObj = curve_n;
+
+  curve_n->SetHasColor (true);
+  curve_n->SetColor    ( ActAPI_Color::ColorToInt(color.Red(),
+                                                  color.Green(),
+                                                  color.Blue()) );
+  curve_n->SetLineWidth(lineWidth);
+
+  if ( isTx )
+    m_model->CommitCommand();
+
+  this->visualize(false, curve_n, true, color, 1.0, lineWidth);
 }
 
 //---------------------------------------------------------------------------//
@@ -2200,7 +2248,8 @@ void asiUI_IV::draw_shape(const TopoDS_Shape& shape,
                           const double        opacity,
                           const bool          isWireframe,
                           const t_extString&  name,
-                          const bool          newPrimitive)
+                          const bool          newPrimitive,
+                          const double        edgeWidth)
 {
   if ( shape.IsNull() )
     return;
@@ -2258,7 +2307,7 @@ void asiUI_IV::draw_shape(const TopoDS_Shape& shape,
     m_model->CommitCommand();
 
   // Visualize.
-  this->visualize(false, shape_n, hasColor, color, opacity, 0);
+  this->visualize(false, shape_n, hasColor, color, opacity, edgeWidth);
 }
 
 //---------------------------------------------------------------------------//
