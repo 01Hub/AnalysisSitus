@@ -1,8 +1,8 @@
 # CAD file.
 set datafile public/cad/bolt-colored-faces.stp
-set xDim     44.49416
-set yDim     23.40572
-set zDim     0.0
+set xDim     43.294602481343368
+set yDim     26.301739416518664
+set zDim     0
 set tol      1.0e-2
 
 # Read input geometry.

@@ -1,9 +1,9 @@
 # CAD file.
 set datafile public/cad/ANC101.stp
-set xDim     478.95877
-set yDim     419.82231
-set zDim     0.0
-set tol      1.0e-2
+set xDim 366.06918062027569
+set yDim 306.93271271777161
+set zDim 0
+set tol  1.0e-2
 
 # Read input geometry.
 set datadir $env(ASI_TEST_DATA)

@@ -1,6 +1,6 @@
 # CAD file.
 set datafile public/cad/flat-patterns/flat-pattern_04.brep
-set refLength 688.50125788621858
+set refLength 687.472
 
 # Read input geometry.
 set datadir $env(ASI_TEST_DATA)

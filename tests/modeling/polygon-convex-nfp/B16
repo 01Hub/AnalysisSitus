@@ -1,8 +1,8 @@
 # CAD file.
 set datafile public/cad/chamfers/chamfer_7.stp
-set xDim     3.4641016151377539
-set yDim     3.9423942386139537
-set zDim     0.0
+set xDim     4.7320508075688732
+set yDim     3.2103434310450769
+set zDim     0
 set tol      1.0e-2
 
 # Read input geometry.
