@@ -47,6 +47,12 @@
 // asiTcl includes
 #include <asiTcl_PluginMacro.h>
 
+// OCCT includes
+#include <gp.hxx>
+#include <gp_Dir.hxx>
+#include <gp_XYZ.hxx>
+#include <TCollection_AsciiString.hxx>
+
 asiUI_InputEventFilter* pEventFilter = nullptr;
 
 #define IsGui \
@@ -242,6 +248,167 @@ int ENGINE_Fit(const Handle(asiTcl_Interp)& interp,
 
   asiVisu_Utils::AdjustCamera( cmdEngine::cf->ViewerPart->PrsMgr()->GetRenderer(),
                                cmdEngine::cf->ViewerPart->PrsMgr()->PropsByTrihedron() );
+  //
+  cmdEngine::cf->ViewerPart->Repaint();
+
+  return TCL_OK;
+}
+
+//-----------------------------------------------------------------------------
+
+int ENGINE_SetViewProj(const Handle(asiTcl_Interp)& interp,
+                       int                          argc,
+                       const char**                 argv)
+{
+  if ( argc != 4 )
+    return interp->ErrorOnWrongArgs(argv[0]);
+
+  if ( cmdEngine::cf.IsNull() )
+    return TCL_OK;
+
+  const double dx = atof(argv[1]),
+               dy = atof(argv[2]),
+               dz = atof(argv[3]);
+
+  if ( dx*dx + dy*dy + dz*dz < gp::Resolution() )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "View direction must be non-zero.");
+    return TCL_ERROR;
+  }
+
+  gp_Dir dir(dx, dy, dz); // gp_Dir normalizes internally.
+
+  vtkRenderer* renderer = cmdEngine::cf->ViewerPart->PrsMgr()->GetRenderer();
+  asiVisu_Utils::CameraAlong (renderer, dir);
+  asiVisu_Utils::AdjustCamera(renderer,
+                              cmdEngine::cf->ViewerPart->PrsMgr()->PropsByTrihedron());
+  //
+  cmdEngine::cf->ViewerPart->Repaint();
+
+  return TCL_OK;
+}
+
+//-----------------------------------------------------------------------------
+
+int ENGINE_SetViewUp(const Handle(asiTcl_Interp)& interp,
+                     int                          argc,
+                     const char**                 argv)
+{
+  if ( argc != 4 )
+    return interp->ErrorOnWrongArgs(argv[0]);
+
+  if ( cmdEngine::cf.IsNull() )
+    return TCL_OK;
+
+  const double ux = atof(argv[1]),
+               uy = atof(argv[2]),
+               uz = atof(argv[3]);
+
+  if ( ux*ux + uy*uy + uz*uz < gp::Resolution() )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "Up vector must be non-zero.");
+    return TCL_ERROR;
+  }
+
+  gp_Dir up(ux, uy, uz); // gp_Dir normalizes internally.
+
+  vtkRenderer* renderer = cmdEngine::cf->ViewerPart->PrsMgr()->GetRenderer();
+  asiVisu_Utils::CameraUp    (renderer, up);
+  asiVisu_Utils::AdjustCamera(renderer,
+                              cmdEngine::cf->ViewerPart->PrsMgr()->PropsByTrihedron());
+  //
+  cmdEngine::cf->ViewerPart->Repaint();
+
+  return TCL_OK;
+}
+
+//-----------------------------------------------------------------------------
+
+int ENGINE_DumpView(const Handle(asiTcl_Interp)& interp,
+                    int                          argc,
+                    const char**                 argv)
+{
+  if ( argc != 1 )
+    return interp->ErrorOnWrongArgs(argv[0]);
+
+  if ( cmdEngine::cf.IsNull() )
+    return TCL_OK;
+
+  gp_XYZ pos, focal, up;
+  double scale = 1.;
+  //
+  asiVisu_Utils::DumpCamera(cmdEngine::cf->ViewerPart->PrsMgr()->GetRenderer(),
+                            pos, focal, up, scale);
+
+  // Build a one-line `set-view ...` invocation that can be pasted back
+  // into the Tcl prompt to reproduce the current view verbatim.
+  TCollection_AsciiString line("set-view");
+  line += TCollection_AsciiString(" -pos ")   + pos.X()   + " " + pos.Y()   + " " + pos.Z();
+  line += TCollection_AsciiString(" -focal ") + focal.X() + " " + focal.Y() + " " + focal.Z();
+  line += TCollection_AsciiString(" -up ")    + up.X()    + " " + up.Y()    + " " + up.Z();
+  line += TCollection_AsciiString(" -scale ") + scale;
+
+  interp->GetProgress().SendLogMessage( LogInfo(Normal) << line );
+
+  return TCL_OK;
+}
+
+//-----------------------------------------------------------------------------
+
+int ENGINE_SetView(const Handle(asiTcl_Interp)& interp,
+                   int                          argc,
+                   const char**                 argv)
+{
+  if ( cmdEngine::cf.IsNull() )
+    return TCL_OK;
+
+  gp_XYZ pos, focal, up;
+  double scale = 0.;
+  bool   havePos = false, haveFocal = false, haveUp = false, haveScale = false;
+
+  int k = -1;
+  //
+  if ( interp->HasKeyword(argc, argv, "pos", k) && k + 3 < argc )
+  {
+    pos.SetX( atof(argv[++k]) );
+    pos.SetY( atof(argv[++k]) );
+    pos.SetZ( atof(argv[++k]) );
+    havePos = true;
+  }
+  //
+  k = -1;
+  if ( interp->HasKeyword(argc, argv, "focal", k) && k + 3 < argc )
+  {
+    focal.SetX( atof(argv[++k]) );
+    focal.SetY( atof(argv[++k]) );
+    focal.SetZ( atof(argv[++k]) );
+    haveFocal = true;
+  }
+  //
+  k = -1;
+  if ( interp->HasKeyword(argc, argv, "up", k) && k + 3 < argc )
+  {
+    up.SetX( atof(argv[++k]) );
+    up.SetY( atof(argv[++k]) );
+    up.SetZ( atof(argv[++k]) );
+    haveUp = true;
+  }
+  //
+  k = -1;
+  if ( interp->HasKeyword(argc, argv, "scale", k) && k + 1 < argc )
+  {
+    scale = atof(argv[++k]);
+    haveScale = true;
+  }
+
+  if ( !havePos || !haveFocal || !haveUp || !haveScale )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "set-view requires -pos, -focal, -up, and -scale.");
+    return TCL_ERROR;
+  }
+
+  vtkRenderer* renderer = cmdEngine::cf->ViewerPart->PrsMgr()->GetRenderer();
+  asiVisu_Utils::RestoreCamera(renderer, pos, focal, up, scale);
   //
   cmdEngine::cf->ViewerPart->Repaint();
 
@@ -548,6 +715,52 @@ void cmdEngine::Commands_Viewer(const Handle(asiTcl_Interp)&      interp,
     "\t Fits camera to the scene contents.",
     //
     __FILE__, group, ENGINE_Fit);
+
+  //-------------------------------------------------------------------------//
+  interp->AddCommand("set-view-proj",
+    //
+    "set-view-proj <dx> <dy> <dz>\n"
+    "\t Orients the camera along the given direction: the camera is placed\n"
+    "\t along (<dx>,<dy>,<dz>) and looks back at the origin. Convention\n"
+    "\t matches the +X / -X / +Y / -Y / +Z / -Z toolbar buttons and the\n"
+    "\t `-thumbnailViewProj` option of `sm-perform`. Example:\n"
+    "\t `set-view-proj 0 0 1` for a top-down view (camera at +Z).\n",
+    //
+    __FILE__, group, ENGINE_SetViewProj);
+
+  //-------------------------------------------------------------------------//
+  interp->AddCommand("set-view-up",
+    //
+    "set-view-up <ux> <uy> <uz>\n"
+    "\t Sets the camera's world-up axis without changing the line of sight\n"
+    "\t or distance. Counterpart of `set-view-proj`: together they pin all\n"
+    "\t three rotational degrees of freedom of the camera. Matches the\n"
+    "\t `-thumbnailViewUp` option of `sm-perform`. Example:\n"
+    "\t `set-view-up 0 1 0` for a Y-up convention.\n",
+    //
+    __FILE__, group, ENGINE_SetViewUp);
+
+  //-------------------------------------------------------------------------//
+  interp->AddCommand("dump-view",
+    //
+    "dump-view\n"
+    "\t Prints the current camera state of the 3D viewer (position, focal\n"
+    "\t point, up vector, parallel scale) as a one-line `set-view ...`\n"
+    "\t invocation that can be pasted back into the Tcl prompt to\n"
+    "\t reproduce the current view verbatim.\n",
+    //
+    __FILE__, group, ENGINE_DumpView);
+
+  //-------------------------------------------------------------------------//
+  interp->AddCommand("set-view",
+    //
+    "set-view -pos <x y z> -focal <x y z> -up <x y z> -scale <s>\n"
+    "\t Restores the camera state of the 3D viewer verbatim from the four\n"
+    "\t required key/value triplets (or a scalar for `-scale`). Typically\n"
+    "\t invoked with a line produced by `dump-view`. No camera fitting is\n"
+    "\t performed -- the view is reproduced exactly as captured.\n",
+    //
+    __FILE__, group, ENGINE_SetView);
 
   //-------------------------------------------------------------------------//
   interp->AddCommand("select-faces",

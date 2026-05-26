@@ -629,6 +629,11 @@ namespace asiAlgo_Utils
     //! \param[in] bgColor    the color of the background in RGB.
     //! \param[in] dm         the shading display mode.
     //! \param[in] viewDir    the optional view direction (defaults to V3d_XposYnegZpos).
+    //! \param[in] viewUp     the optional world-up axis. When provided, controls
+    //!                       the rotation of the camera about the line of sight
+    //!                       (useful for Y-up CAD coordinates). When omitted, the
+    //!                       OCCT default up that pairs with the view direction
+    //!                       is used.
     //! \return the generated in-memory pixmap.
     asiAlgo_EXPORT Handle(Image_AlienPixMap)
       GeneratePixmap(const TopoDS_Shape&                shape,
@@ -643,7 +648,8 @@ namespace asiAlgo_Utils
                                                                                  CompColorOfBg(),
                                                                                  Quantity_TOC_RGB),
                      const Graphic3d_TypeOfShadingModel dm = Graphic3d_TypeOfShadingModel_DEFAULT,
-                     const std::optional<gp_Dir>&       viewDir = std::nullopt);
+                     const std::optional<gp_Dir>&       viewDir = std::nullopt,
+                     const std::optional<gp_Dir>&       viewUp  = std::nullopt);
 
     //! Generates the picture of the given shape from the axonometric camera view.
     //! The off-screen rendering technique is used.
@@ -655,6 +661,11 @@ namespace asiAlgo_Utils
     //! \param[in] bgColor    the color of the background.
     //! \param[in] dm         the shading display mode.
     //! \param[in] viewDir    the optional view direction (defaults to V3d_XposYnegZpos).
+    //! \param[in] viewUp     the optional world-up axis. When provided, controls
+    //!                       the rotation of the camera about the line of sight
+    //!                       (useful for Y-up CAD coordinates). When omitted, the
+    //!                       OCCT default up that pairs with the view direction
+    //!                       is used.
     //! \return true in case of success, false -- otherwise.
     asiAlgo_EXPORT bool
       GeneratePicture(const TopoDS_Shape&                shape,
@@ -670,7 +681,8 @@ namespace asiAlgo_Utils
                                                                                   CompColorOfBg(),
                                                                                   Quantity_TOC_RGB),
                       const Graphic3d_TypeOfShadingModel dm = Graphic3d_TypeOfShadingModel_DEFAULT,
-                      const std::optional<gp_Dir>&       viewDir = std::nullopt);
+                      const std::optional<gp_Dir>&       viewDir = std::nullopt,
+                      const std::optional<gp_Dir>&       viewUp  = std::nullopt);
   } // Graphics namespace.
 
   //! Functions for working with 1-dimensional ranges.

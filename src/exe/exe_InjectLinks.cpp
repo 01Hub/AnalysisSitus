@@ -119,12 +119,14 @@ bool exe_InjectLinks::Perform()
     {
       /* Class / struct / namespace names.
        * Syntax:
-       *   %%Foo       — class (legacy form, equivalent to %%c:Foo)
-       *   %%c:Foo     — class
-       *   %%s:Foo     — struct
-       *   %%n:Foo     — namespace
+       *
+       *   %%Foo   -- class (legacy form, equivalent to %%c:Foo)
+       *   %%c:Foo -- class
+       *   %%s:Foo -- struct
+       *   %%n:Foo -- namespace
+       *
        * Each kind picks the correct doxygen URL prefix (class/struct/namespace),
-       * then runs the same name-mangling as before to build the file stem.
+       * then runs name-mangling to build the file stem.
        */
       {
         QRegularExpression pattern("\\%\\%(?:([cns]):)?(\\w+)");

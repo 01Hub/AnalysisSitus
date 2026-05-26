@@ -57,6 +57,8 @@
 #pragma warning(pop)
 
 // OCCT includes
+#include <gp_Dir.hxx>
+#include <gp_XYZ.hxx>
 #include <NCollection_DataMap.hxx>
 #include <NCollection_Sequence.hxx>
 #include <Precision.hxx>
@@ -234,6 +236,53 @@ public:
 
   asiVisu_EXPORT static void
     CameraOnRight(vtkRenderer* theRenderer);
+
+  //! Orients the camera along the given world-space direction. The
+  //! camera is placed at unit distance ALONG `dir` (so `dir` points
+  //! from origin toward the camera) and looks back at the focal point
+  //! at the origin. Up vector is +Z by default, or +Y when `dir` is
+  //! essentially parallel to Z. Convention matches CameraOnTop /
+  //! CameraOnBottom (Position = (0, 0, +/-1) for +Z / -Z views).
+  //!
+  //! AdjustCamera() should be called afterwards to fit the scene.
+  //!
+  //! \param[in] renderer renderer instance.
+  //! \param[in] dir      direction from the origin toward the camera.
+  asiVisu_EXPORT static void
+    CameraAlong(vtkRenderer*  renderer,
+                const gp_Dir& dir);
+
+  //! Sets the camera's view-up vector on the given renderer. VTK
+  //! internally projects `up` onto the plane perpendicular to the
+  //! current line of sight, so the line of sight and camera distance
+  //! are preserved -- only the rotation about it changes.
+  //! \param[in] renderer renderer instance.
+  //! \param[in] up       desired world-up axis.
+  asiVisu_EXPORT static void
+    CameraUp(vtkRenderer*  renderer,
+             const gp_Dir& up);
+
+  //! Dumps the current camera state of the given renderer into the
+  //! output parameters. Captures Position, FocalPoint, ViewUp, and
+  //! ParallelScale -- enough to reproduce a parallel-projection view
+  //! exactly via RestoreCamera().
+  asiVisu_EXPORT static void
+    DumpCamera(vtkRenderer* renderer,
+               gp_XYZ&      pos,
+               gp_XYZ&      focal,
+               gp_XYZ&      up,
+               double&      scale);
+
+  //! Restores the camera state on the given renderer verbatim. The
+  //! values are typically obtained from a previous DumpCamera() call.
+  //! No AdjustCamera() / fitting is performed -- the view is reproduced
+  //! exactly as captured.
+  asiVisu_EXPORT static void
+    RestoreCamera(vtkRenderer*  renderer,
+                  const gp_XYZ& pos,
+                  const gp_XYZ& focal,
+                  const gp_XYZ& up,
+                  const double  scale);
 
   asiVisu_EXPORT static void
     ApplyLightingRules(vtkActor* theActor);

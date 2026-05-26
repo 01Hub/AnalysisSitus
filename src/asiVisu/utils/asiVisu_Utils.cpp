@@ -63,6 +63,9 @@
 #include <gp_XYZ.hxx>
 #include <Precision.hxx>
 
+// Standard includes
+#include <cmath>
+
 //-----------------------------------------------------------------------------
 // Presentation factory
 //-----------------------------------------------------------------------------
@@ -383,6 +386,72 @@ void asiVisu_Utils::CameraOnRight(vtkRenderer* renderer)
   activeCamera->SetPosition   (0, 1, 0);
   activeCamera->SetViewUp     (0, 0, 1);
   activeCamera->SetFocalPoint (0, 0, 0);
+}
+
+//-----------------------------------------------------------------------------
+
+void asiVisu_Utils::CameraAlong(vtkRenderer*  renderer,
+                                const gp_Dir& dir)
+{
+  vtkCamera* activeCamera = renderer->GetActiveCamera();
+
+  // `dir` is the direction from the origin toward the camera. The camera
+  // sits along `dir` and looks back at the focal point at the origin.
+  activeCamera->SetPosition  ( dir.X(), dir.Y(), dir.Z() );
+  activeCamera->SetFocalPoint( 0., 0., 0. );
+
+  // Up vector matches the orthogonal-view helpers: +Z by default, +Y
+  // when the camera is essentially on the Z axis (where +Z is collinear
+  // with the line of sight and unusable as up).
+  if ( std::abs( dir.Z() ) > 0.999 )
+    activeCamera->SetViewUp( 0., 1., 0. );
+  else
+    activeCamera->SetViewUp( 0., 0., 1. );
+}
+
+//-----------------------------------------------------------------------------
+
+void asiVisu_Utils::CameraUp(vtkRenderer*  renderer,
+                             const gp_Dir& up)
+{
+  renderer->GetActiveCamera()->SetViewUp( up.X(), up.Y(), up.Z() );
+}
+
+//-----------------------------------------------------------------------------
+
+void asiVisu_Utils::DumpCamera(vtkRenderer* renderer,
+                               gp_XYZ&      pos,
+                               gp_XYZ&      focal,
+                               gp_XYZ&      up,
+                               double&      scale)
+{
+  vtkCamera* cam = renderer->GetActiveCamera();
+
+  double p[3], f[3], u[3];
+  cam->GetPosition  (p);
+  cam->GetFocalPoint(f);
+  cam->GetViewUp    (u);
+
+  pos   = gp_XYZ(p[0], p[1], p[2]);
+  focal = gp_XYZ(f[0], f[1], f[2]);
+  up    = gp_XYZ(u[0], u[1], u[2]);
+  scale = cam->GetParallelScale();
+}
+
+//-----------------------------------------------------------------------------
+
+void asiVisu_Utils::RestoreCamera(vtkRenderer*  renderer,
+                                  const gp_XYZ& pos,
+                                  const gp_XYZ& focal,
+                                  const gp_XYZ& up,
+                                  const double  scale)
+{
+  vtkCamera* cam = renderer->GetActiveCamera();
+
+  cam->SetPosition      ( pos.X(),   pos.Y(),   pos.Z() );
+  cam->SetFocalPoint    ( focal.X(), focal.Y(), focal.Z() );
+  cam->SetViewUp        ( up.X(),    up.Y(),    up.Z() );
+  cam->SetParallelScale ( scale );
 }
 
 //-----------------------------------------------------------------------------

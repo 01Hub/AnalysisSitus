@@ -7041,7 +7041,8 @@ Handle(Image_AlienPixMap)
                                           const Quantity_Color&              shapeColor,
                                           const Quantity_Color&              bgColor,
                                           const Graphic3d_TypeOfShadingModel dm,
-                                          const std::optional<gp_Dir>&       viewDir)
+                                          const std::optional<gp_Dir>&       viewDir,
+                                          const std::optional<gp_Dir>&       viewUp)
 {
   Handle(Aspect_DisplayConnection)
     displayConnection = new Aspect_DisplayConnection();
@@ -7108,6 +7109,13 @@ Handle(Image_AlienPixMap)
     view->SetProj(viewDir->X(), viewDir->Y(), viewDir->Z());
   else
     view->SetProj(V3d_XposYnegZpos);
+  //
+  // Optional world-up override: pins the camera's rotation about the line
+  // of sight. Without this, OCCT uses an internally-chosen UP that pairs
+  // with the projection direction (effectively a +Z-up convention).
+  if ( viewUp.has_value() )
+    view->SetUp( viewUp->X(), viewUp->Y(), viewUp->Z() );
+  //
   view->AutoZFit();
 
   //* AIS context
@@ -7144,10 +7152,11 @@ bool asiAlgo_Utils::Graphics::GeneratePicture(const TopoDS_Shape&               
                                               const Quantity_Color&              shapeColor,
                                               const Quantity_Color&              bgColor,
                                               const Graphic3d_TypeOfShadingModel dm,
-                                              const std::optional<gp_Dir>&       viewDir)
+                                              const std::optional<gp_Dir>&       viewDir,
+                                              const std::optional<gp_Dir>&       viewUp)
 {
   Handle(Image_AlienPixMap)
-    pixmap = GeneratePixmap(shape, width, height, shapeColor, bgColor, dm, viewDir);
+    pixmap = GeneratePixmap(shape, width, height, shapeColor, bgColor, dm, viewDir, viewUp);
 
   if ( pixmap.IsNull() )
     return false;
