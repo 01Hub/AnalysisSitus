@@ -140,8 +140,65 @@
   <li class="no_bullet commit-msg-wip">[SMRU] #1420: Parts remain unrecognized when milling features are present.
   <li class="no_bullet commit-msg-wip">[SMRU] #1425: PDF drawing generator with phased auto-dimensioning.
   <li class="no_bullet commit-msg-wip">[SMRU] #1436: LightBar.stp not recognized as a PROFILE.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1437: Add -thumbnailViewUp to pin world-up axis in PNG preview snapshots.
+  <li class="no_bullet commit-msg">[SMRU] #1437: Add -thumbnailViewUp to pin world-up axis in PNG preview snapshots.
 </ul>
+
+<h2 id="toc-details-smru-1437">Add -thumbnailViewUp to pin world-up axis in PNG preview snapshots</h2>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1437</td>
+</tr>
+</table>
+
+<p>
+  Companion to <span class="code-inline">-thumbnailViewProj</span> introduced in <a href="./features_ext-release-notes_2026.1.html">2026.1</a> as #1406. The camera direction alone fixes only two of the three rotational degrees of freedom of the offscreen view: the remaining one (the rotation about the line of sight, controlled by the world-up axis) was hard-coded to the default Z+. Customers with Y-up CAD coordinates (e.g., Inventor) could not reproduce their working viewer orientation in the thumbnail produced by SMRU.
+</p>
+
+<p>
+  The new <span class="code-inline">-thumbnailViewUp</span> option pins the world-up axis explicitly. Together with <span class="code-inline">-thumbnailViewProj</span> it determines all three rotational degrees of freedom of the camera (the focal point and clipping planes are recomputed from the scene as before):
+</p>
+
+<div align="center"><a href="../../imgs/ext/smru-camera-directions.png"><img src="../../imgs/ext/smru-camera-directions.png" width="60%"/></a></div>
+
+<p>
+  Omitting the flag preserves the previous behavior, so existing recipes are unaffected. E.g., top-right-front projection can now be requested as:
+</p>
+
+<div class="code"><pre>sm-perform &lt;input&gt; -image preview.png \
+           -thumbnailViewProj "1 1 1" \
+           -thumbnailViewUp   "-1 1 -1"</pre></div>
+
+<p>
+  The option is exposed on every entry point that already accepts <span class="code-inline">-thumbnailViewProj</span>. See the <a href="../features_smru-about.html">SMRU options reference</a> for the full description.
+</p>
+
+<table align="center" style="border: 1px solid rgb(220, 220, 220);" cellpadding="5" cellspacing="0" width="100%">
+  <tr>
+    <td align="center" class="table-content-header" width="40%">
+      Distribution
+    </td>
+    <td class="table-content-header">
+      Activation
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-block" width="40%">
+      CLI/Executable
+    </td>
+    <td class="table-content-block code">
+      -thumbnailViewUp "&lt;ux&gt; &lt;uy&gt; &lt;uz&gt;"
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-block" width="40%">
+      C++/C#
+    </td>
+    <td class="table-content-block code">
+      InspectFile::DumpImage(..., viewUp)
+    </td>
+  </tr>
+</table>
 
 <h1 id="toc-changelog-cnc">CNC</h1>
 
