@@ -341,6 +341,39 @@
   </tr>
   <tr>
     <td align="center" class="table-content-header" width="200px">
+      <span class="code-inline">-thumbnailColor</span><br/>
+      <span class="code-inline">-thumbnailBgColor</span>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Override the default shape and background colors used when rendering the thumbnail. Each accepts an <span class="code-inline">rgb(&lt;red&gt;, &lt;green&gt;, &lt;blue&gt;)</span> triplet of unsigned integers in <span class="code-inline">[0, 255]</span>. Only effective when <span class="code-inline">-image</span> is also passed.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="200px">
+      <span class="code-inline">-thumbnailViewProj</span><br/>
+      <span class="code-inline">-thumbnailViewUp</span>
+    </td>
+    <td class="table-content-block">
+      <p>
+        Control the orientation of the camera used to render the thumbnail. Both keys accept three space- or comma-separated real values.
+      </p>
+      <ul>
+        <li><span class="code-inline">-thumbnailViewProj "&lt;dx&gt; &lt;dy&gt; &lt;dz&gt;"</span> &mdash; the <em>direction of projection</em>: the line of sight from the camera toward the focal point.</li>
+        <li><span class="code-inline">-thumbnailViewUp "&lt;ux&gt; &lt;uy&gt; &lt;uz&gt;"</span> &mdash; the <em>up direction</em>: pins the camera's rotation about the line of sight.</li>
+      </ul>
+      <p>
+        Omitting either flag uses the default pairing (effectively Z-up axonometric). The two keys together determine all rotational degrees of freedom of the camera, as illustrated below:
+      </p>
+      <div align="center"><a href="../imgs/ext/smru-camera-directions.png"><img src="../imgs/ext/smru-camera-directions.png" width="70%"/></a></div>
+      <p>
+        Only effective when <span class="code-inline">-image</span> is also passed.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-header" width="200px">
       <span class="code-inline">-gltf</span><br/>
       <span class="code-inline">-gltfWithColors</span><br/>
     </td>
@@ -470,6 +503,9 @@
    [-image &lt;filename&gt;]
    [-imagesForParts]
    [-thumbnailColor rgb(&lt;red&gt;, &lt;green&gt;, &lt;blue&gt;)]
+   [-thumbnailBgColor rgb(&lt;red&gt;, &lt;green&gt;, &lt;blue&gt;)]
+   [-thumbnailViewProj "&lt;dx&gt; &lt;dy&gt; &lt;dz&gt;"]
+   [-thumbnailViewUp "&lt;ux&gt; &lt;uy&gt; &lt;uz&gt;"]
    [-profile]
    [-allowance &lt;value&gt;]
    [-segments]
