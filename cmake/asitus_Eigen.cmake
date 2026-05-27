@@ -20,3 +20,7 @@ if (NOT EXISTS "${3RDPARTY_EIGEN_DIR}/Eigen/Eigen")
 endif() 
 
 message (STATUS "... Eigen dir: ${3RDPARTY_EIGEN_DIR}")
+
+macro(INCLUDE_EIGEN)
+  include_directories( SYSTEM ${3RDPARTY_EIGEN_DIR} )
+endmacro()
