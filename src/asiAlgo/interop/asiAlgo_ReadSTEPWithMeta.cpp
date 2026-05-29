@@ -31,9 +31,13 @@
 // Own include
 #include <asiAlgo_ReadSTEPWithMeta.h>
 
+// asiAlgo includes
+#include <asiAlgo_InteropVars.h>
+
 // OpenCascade includes
 #include <Interface_EntityIterator.hxx>
 #include <Interface_Graph.hxx>
+#include <Interface_Static.hxx>
 #include <StepBasic_ProductDefinition.hxx>
 #include <STEPControl_Controller.hxx>
 #include <STEPConstruct.hxx>
@@ -51,6 +55,7 @@
 #include <TopTools_MapOfShape.hxx>
 #include <Transfer_TransientProcess.hxx>
 #include <TransferBRep.hxx>
+#include <UnitsMethods.hxx>
 #include <XSControl_TransferReader.hxx>
 #include <XSControl_WorkSession.hxx>
 
@@ -149,6 +154,23 @@ IFSelect_ReturnStatus asiAlgo_ReadSTEPWithMeta::ReadFile(const char* filename)
       m_fLengthScale = lengthNames.IsEmpty() ? 1.0
                                              : fromSiName(m_unitString);
     }
+
+    // Bridge `xstep.cascade.unit` (set by the dialog / Interface_Static) to
+    // the StepData_GlobalFactors singleton, which is what the OCCT 7.6+
+    // transfer code consults for scaling. Without this call the static is a
+    // no-op: XSAlgo::PrepareForTransfer still pushes the value into
+    // UnitsMethods, but STEPConstruct_UnitContext now reads CascadeUnit from
+    // StepData_GlobalFactors instead, which is only set via
+    // STEPControl_Reader::SetSystemLengthUnit.
+    const int    cascadeIdx    = Interface_Static::IVal(xstep_cascade_unit);
+    const double cascadeFactor = UnitsMethods::GetLengthFactorValue(cascadeIdx);
+    //
+    m_reader.SetSystemLengthUnit(cascadeFactor);
+    //
+    m_progress.SendLogMessage( LogInfo(Normal)
+      << "Cascade length unit: %1 mm (xstep.cascade.unit = %2)."
+      << cascadeFactor
+      << Interface_Static::CVal(xstep_cascade_unit) );
   }
 
   return status;

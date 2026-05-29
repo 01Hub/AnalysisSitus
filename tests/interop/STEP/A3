@@ -1,0 +1,43 @@
+clear
+set datafile [locate_data_file 2026-05-28_R.stp]
+
+# Sanity pass with default cascade unit (MM). The file declares
+# SI_UNIT(.MILLI., .METRE.), so the bbox stays in file values.
+set-static xstep.cascade.unit MM
+clear
+load-step $datafile
+
+set xDim_mm 928.617
+set yDim_mm 718.420
+set zDim_mm 1238.920
+set tolerance_mm 0.01
+
+test-check-shape-aabb-dim -xDim $xDim_mm -yDim $yDim_mm -zDim $zDim_mm -tol $tolerance_mm
+
+# Regression pass for ASITUS #433. Switch cascade unit to M and reload --
+# coords come in 1000x smaller (mm -> m). Before the fix this assertion
+# failed because xstep.cascade.unit was a dead control on OCCT 7.6 (XSAlgo
+# still wrote to UnitsMethods while the transfer had moved to
+# StepData_GlobalFactors).
+#
+# Note: the expected X-dim is NOT exactly xDim_mm / 1000. BRepBndLib's
+# AddOptimal is scale-sensitive for spline-bounded faces -- at the smaller
+# absolute scale (M) it samples the curves more densely and captures a
+# ~24 mm bulge that the MM-scale traversal misses. That's an OCCT quirk
+# unrelated to this fix. The test still catches the regression because
+# the M-pass numbers are ~1000x smaller than the MM-pass numbers (vs.
+# equal numbers if the static were being ignored).
+clear
+set-static xstep.cascade.unit M
+load-step $datafile
+
+set xDim_m 0.952121
+set yDim_m 0.718420
+set zDim_m 1.238921
+set tolerance_m 0.00001
+
+test-check-shape-aabb-dim -xDim $xDim_m -yDim $yDim_m -zDim $zDim_m -tol $tolerance_m
+
+# Reset back to MM so we don't leak the static into subsequent tests.
+set-static xstep.cascade.unit MM
+clear

@@ -89,7 +89,10 @@
 // OpenCascade includes
 #include <BRep_Builder.hxx>
 #include <BRepTools.hxx>
+#include <IGESControl_Controller.hxx>
+#include <Interface_Static.hxx>
 #include <OSD_FileSystem.hxx>
+#include <STEPControl_Controller.hxx>
 #include <XCAFDoc_ShapeTool.hxx>
 #include <UnitsMethods.hxx>
 
@@ -168,6 +171,46 @@ void onModelLoaded(const Handle(Poly_Triangulation)& loadedMesh)
 #else
   cmdEngine::cf->Progress.SendLogMessage(LogErr(Normal) << "Mobius is not available.");
 #endif
+}
+
+//-----------------------------------------------------------------------------
+
+int ENGINE_SetStatic(const Handle(asiTcl_Interp)& interp,
+                     int                          argc,
+                     const char**                 argv)
+{
+  if ( argc != 3 )
+  {
+    return interp->ErrorOnWrongArgs(argv[0]);
+  }
+
+  const char* name = argv[1];
+  const char* val  = argv[2];
+
+  // Make sure data-exchange statics are registered. Both Init() calls are
+  // idempotent (guarded by a static bool in OCCT), so calling them here is
+  // cheap and lets `set-static` work before any load-step / load-iges.
+  STEPControl_Controller::Init();
+  IGESControl_Controller::Init();
+
+  if ( !Interface_Static::IsPresent(name) )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal)
+      << "Interface_Static '%1' is not registered." << name);
+    return TCL_ERROR;
+  }
+
+  if ( !Interface_Static::SetCVal(name, val) )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal)
+      << "Failed to set '%1' to '%2' (value not accepted)." << name << val);
+    return TCL_ERROR;
+  }
+
+  interp->GetProgress().SendLogMessage(LogInfo(Normal)
+    << "Set %1 = %2." << name << Interface_Static::CVal(name));
+
+  return TCL_OK;
 }
 
 //-----------------------------------------------------------------------------
@@ -1814,6 +1857,17 @@ void cmdEngine::Commands_Interop(const Handle(asiTcl_Interp)&      interp,
                                  const Handle(Standard_Transient)& cmdEngine_NotUsed(data))
 {
   static const char* group = "cmdEngine";
+
+  //-------------------------------------------------------------------------//
+  interp->AddCommand("set-static",
+    //
+    "set-static <name> <value>\n"
+    "\t Sets the value of an OCCT Interface_Static (e.g. xstep.cascade.unit,\n"
+    "\t read.precision.val, write.step.schema). Enum statics accept their\n"
+    "\t literal name (e.g. 'M', 'INCH'); numeric statics accept the value\n"
+    "\t as a string.",
+    //
+    __FILE__, group, ENGINE_SetStatic);
 
   //-------------------------------------------------------------------------//
   interp->AddCommand("load-step",
