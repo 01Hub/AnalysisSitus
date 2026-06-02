@@ -212,7 +212,12 @@ asiUI_DialogBuildGordon::asiUI_DialogBuildGordon(const Handle(asiEngine_Model)& 
   QGroupBox* pGroupEConstraints = new QGroupBox("Edge constraints");
 
   // Group box for advanced settings.
-  QGroupBox* pGroupAdvanced = new QGroupBox("Advanced");
+  // NOTE: Disabled for now. The "Advanced" group has no functional controls yet
+  //       (the only candidate, "Num. discr. points", is not consumed by
+  //       asiAlgo_BuildGordonSurf). Kept commented out so it can be easily
+  //       recovered once advanced parameters are actually needed. See the
+  //       "Advanced." layout block and the addWidget() call below.
+  //QGroupBox* pGroupAdvanced = new QGroupBox("Advanced");
 
   // Buttons frame.
   QFrame* pButtonsFrame = new QFrame;
@@ -227,9 +232,10 @@ asiUI_DialogBuildGordon::asiUI_DialogBuildGordon(const Handle(asiEngine_Model)& 
   m_widgets.pGuides = new asiUI_LineEdit();
 
   // Number of Discr Points.
-  QValidator *validator     = new QIntValidator();
-  m_widgets.pNumDiscrPoints = new asiUI_LineEdit();
-  m_widgets.pNumDiscrPoints->setValidator(validator);
+  // NOTE: Disabled together with the "Advanced" group box (see above).
+  //QValidator *validator     = new QIntValidator();
+  //m_widgets.pNumDiscrPoints = new asiUI_LineEdit();
+  //m_widgets.pNumDiscrPoints->setValidator(validator);
 
   // Diagnostics dumps.
   m_widgets.pDiagnostics = new QCheckBox;
@@ -292,6 +298,9 @@ asiUI_DialogBuildGordon::asiUI_DialogBuildGordon(const Handle(asiEngine_Model)& 
   }
 
   // Advanced.
+  // NOTE: Disabled for now (empty group box). Kept for easy recovery — see the
+  //       NOTE next to the pGroupAdvanced declaration above.
+#if 0
   {
     QVBoxLayout* pAdvLayout     = new QVBoxLayout(pGroupAdvanced);
     QFrame*      pGridFrameTop  = new QFrame;
@@ -308,8 +317,9 @@ asiUI_DialogBuildGordon::asiUI_DialogBuildGordon(const Handle(asiEngine_Model)& 
     pGridLayoutTop->addWidget(pNumPtsLbl,                0, 0);
     pGridLayoutTop->addWidget(m_widgets.pNumDiscrPoints, 0, 1);
 
-    //pAdvLayout->addWidget(pGridFrameTop);
+    pAdvLayout->addWidget(pGridFrameTop);
   }
+#endif
 
   // Layout with diagnostics.
   {
@@ -344,7 +354,7 @@ asiUI_DialogBuildGordon::asiUI_DialogBuildGordon(const Handle(asiEngine_Model)& 
 
   // Configure main layout.
   m_pMainLayout->addWidget(pGroupEConstraints);
-  m_pMainLayout->addWidget(pGroupAdvanced);
+  //m_pMainLayout->addWidget(pGroupAdvanced); // Disabled: empty "Advanced" group (kept for easy recovery).
   m_pMainLayout->addWidget(pDiagnosticsFrame);
   m_pMainLayout->addWidget(pButtonsFrame);
   //

@@ -85,6 +85,7 @@ signals:
   void measure();
   void repatch();
   void selectSmoothFaces();
+  void joinEdges();
 
 private:
 

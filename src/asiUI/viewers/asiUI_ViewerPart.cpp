@@ -58,6 +58,13 @@
 #include <asiUI_DialogRefineTessellation.h>
 #include <asiUI_IV.h>
 
+// asiAlgo includes
+#include <asiAlgo_AAG.h>
+#include <asiAlgo_Join3dEdges.h>
+
+// OCCT includes
+#include <TopExp.hxx>
+
 // asiEngine includes
 #include <asiEngine_Part.h>
 
@@ -708,6 +715,10 @@ asiUI_ViewerPart::asiUI_ViewerPart(const Handle(asiEngine_Model)& model,
     if ( !m_prs_mgr->GetDefaultInteractorStyle()->HasObserver(EVENT_DOUBLE_CLICK) )
       m_prs_mgr->GetDefaultInteractorStyle()->AddObserver(EVENT_DOUBLE_CLICK, m_partCallback);
 
+    // Set observer for edge joining ("J")
+    if ( !m_prs_mgr->GetDefaultInteractorStyle()->HasObserver(EVENT_JOIN) )
+      m_prs_mgr->GetDefaultInteractorStyle()->AddObserver(EVENT_JOIN, m_partCallback);
+
     // Get notified once a sub-shape is picked
     connect( m_pickCallback, SIGNAL( picked() ), this, SLOT( onSubShapesPicked() ) );
     connect( m_pickCallback, SIGNAL( picked() ), this, SLOT( onWhateverPicked() ) );
@@ -731,6 +742,7 @@ asiUI_ViewerPart::asiUI_ViewerPart(const Handle(asiEngine_Model)& model,
     connect( m_partCallback, SIGNAL( measure() ),               this, SLOT( onMeasure() ) );
     connect( m_partCallback, SIGNAL( repatch() ),               this, SLOT( onRepatch() ) );
     connect( m_partCallback, SIGNAL( selectSmoothFaces() ),     this, SLOT( onSelectSmoothFaces() ) );
+    connect( m_partCallback, SIGNAL( joinEdges() ),             this, SLOT( onJoinEdges() ) );
 
     /* ===============================
      *  Setting up rotation callbacks
@@ -1481,6 +1493,70 @@ void asiUI_ViewerPart::onRepatch()
     partApi.Update( repatcher.GetResult() );
   }
   m_model->CommitCommand();
+}
+
+//-----------------------------------------------------------------------------
+
+void asiUI_ViewerPart::onJoinEdges()
+{
+  asiEngine_Part partApi(m_model, m_prs_mgr, m_progress, m_plotter);
+
+  Handle(asiData_PartNode) part_n = m_model->GetPartNode();
+
+  // Get AAG to access edges by their indices.
+  Handle(asiAlgo_AAG) aag = partApi.GetAAG();
+  //
+  if ( aag.IsNull() )
+  {
+    m_progress.SendLogMessage(LogErr(Normal) << "AAG is null.");
+    return;
+  }
+
+  // Get the highlighted edges.
+  asiAlgo_Feature edgeIndices;
+  partApi.GetHighlightedEdges(edgeIndices);
+  //
+  if ( edgeIndices.Extent() < 2 )
+  {
+    m_progress.SendLogMessage(LogWarn(Normal) << "Please, select at least two edges to concatenate.");
+    return;
+  }
+
+  // Map the selected edge indices to the corresponding shapes.
+  TopTools_IndexedMapOfShape shapeEdges;
+  TopExp::MapShapes(aag->GetMasterShape(), TopAbs_EDGE, shapeEdges);
+  //
+  TopTools_IndexedMapOfShape selectedEdges;
+  for ( asiAlgo_Feature::Iterator it(edgeIndices); it.More(); it.Next() )
+  {
+    selectedEdges.Add( shapeEdges(it.Key()).Located( TopLoc_Location() ) );
+  }
+
+  /* ===================
+   *  Concatenate edges.
+   * =================== */
+
+  asiAlgo_Join3dEdges joiner(aag->GetMasterShape(), m_progress, m_plotter);
+  //
+  if ( !joiner.Perform(selectedEdges) )
+  {
+    m_progress.SendLogMessage(LogErr(Normal) << "Edge concatenation failed.");
+    return;
+  }
+
+  // Update Data Model.
+  m_model->OpenCommand();
+  {
+    partApi.Update( joiner.Result() );
+  }
+  m_model->CommitCommand();
+
+  // Actualize.
+  m_prs_mgr->Actualize(part_n);
+
+  m_progress.SendLogMessage( LogInfo(Normal) << "Joined edges with ids %1, %2."
+                                             << edgeIndices.GetMinimalMapped()
+                                             << edgeIndices.GetMaximalMapped() );
 }
 
 //-----------------------------------------------------------------------------

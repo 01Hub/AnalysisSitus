@@ -128,6 +128,10 @@ void asiUI_PartCallback::Execute(vtkObject*    asiVisu_NotUsed(pCaller),
   else if ( eventId == EVENT_REPATCH )
     emit repatch();
 
+  // "J"
+  else if ( eventId == EVENT_JOIN )
+    emit joinEdges();
+
   // Double-click
   else if ( eventId == EVENT_DOUBLE_CLICK )
     emit selectSmoothFaces();

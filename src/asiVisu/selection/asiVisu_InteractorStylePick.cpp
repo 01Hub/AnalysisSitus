@@ -363,6 +363,9 @@ void asiVisu_InteractorStylePick::OnKeyPress()
   else if ( key == "r" )
     this->InvokeEvent(EVENT_REPATCH);
   //
+  else if ( key == "j" || key == "J" )
+    this->InvokeEvent(EVENT_JOIN);
+  //
   else if ( key == "Left" || key == "Right" || key == "Up" || key == "Down" )
     this->panByArrowKey(key);
 }
@@ -374,7 +377,8 @@ void asiVisu_InteractorStylePick::OnChar()
   std::string key = this->Interactor->GetKeySym();
 
   // Suppress VTK defaults for keys we handle in OnKeyPress().
-  if ( key == "r" || key == "h" || key == "b" || key == "m" || key == "o" ||
+  // Note: "j" is also VTK's joystick-mode toggle, so it must be suppressed here.
+  if ( key == "r" || key == "h" || key == "b" || key == "m" || key == "o" || key == "j" ||
        key == "Left" || key == "Right" || key == "Up" || key == "Down" )
     return;
 

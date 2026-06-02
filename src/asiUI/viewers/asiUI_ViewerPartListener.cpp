@@ -36,6 +36,7 @@
 #include <asiUI_Common.h>
 #include <asiUI_DialogDump.h>
 #include <asiUI_IStatusBar.h>
+#include <asiUI_ViewerPart.h>
 //
 #if defined USE_MOBIUS
   #include <asiUI_DialogAppSurf.h>
@@ -727,7 +728,7 @@ void asiUI_ViewerPartListener::populateMenu(QMenu& menu)
     }
     if (edgeIndices.Extent() == 2)
     {
-      m_pJoinEdges = menu.addAction("Join edges");
+      m_pJoinEdges = menu.addAction("Join edges (&J)");
     }
   }
 
@@ -1397,62 +1398,10 @@ void asiUI_ViewerPartListener::executeAction(QAction* pAction)
   //---------------------------------------------------------------------------
   else if ( pAction == m_pJoinEdges )
   {
-    asiEngine_Part partApi( m_model, m_pViewer->PrsMgr() );
-    Handle(asiData_PartNode) part_n = m_model->GetPartNode();
-
-    // Get highlighted faces.
-    asiAlgo_Feature edgeIndices;
-    partApi.GetHighlightedEdges(edgeIndices);
-
-    // Get AAG to access faces by indices.
-    Handle(asiAlgo_AAG) aag = partApi.GetAAG();
-    //
-    if ( aag.IsNull() )
-    {
-      m_progress.SendLogMessage(LogErr(Normal) << "AAG is null.");
-      return;
-    }
-
-    // Get edges.
-    TopTools_IndexedMapOfShape selectedEdges;
-
-    auto shape = aag->GetMasterShape();
-
-    TopTools_IndexedMapOfShape shapeEdges;
-    TopExp::MapShapes(shape, TopAbs_EDGE, shapeEdges);
-
-    asiAlgo_Feature::Iterator it(edgeIndices);
-    for (; it.More(); it.Next())
-    {
-      selectedEdges.Add(shapeEdges(it.Key()).Located( TopLoc_Location() ));
-    }
-
-    /* ===================
-     *  Concatenate edges.
-     * =================== */
-
-    asiAlgo_Join3dEdges joiner(aag->GetMasterShape(), m_progress, m_plotter);
-    //
-    if ( !joiner.Perform(selectedEdges) )
-    {
-      m_progress.SendLogMessage(LogErr(Normal) << "Edge concatenation failed.");
-      return;
-    }
-
-    const TopoDS_Shape& result = joiner.Result();
-
-    // Update Data Model
-    m_model->OpenCommand();
-    {
-      asiEngine_Part(m_model).Update(result);
-    }
-    m_model->CommitCommand();
-
-    // Actualize
-    m_pViewer->PrsMgr()->Actualize(part_n);
-
-    m_progress.SendLogMessage( LogInfo(Normal) << "Join edges with ids %1, %2."
-                                               << edgeIndices.GetMinimalMapped() << edgeIndices.GetMaximalMapped());
+    // Route to the Part viewer so that the context menu and the "J" hotkey
+    // share a single edge-concatenation implementation.
+    if ( asiUI_ViewerPart* pPartViewer = qobject_cast<asiUI_ViewerPart*>(m_pViewer) )
+      pPartViewer->onJoinEdges();
   }
 
 #if defined USE_MOBIUS
