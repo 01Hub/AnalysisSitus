@@ -95,6 +95,7 @@
 #include <optional>
 #include <unordered_set>
 #include <set>
+#include <vector>
 
 //-----------------------------------------------------------------------------
 
@@ -620,6 +621,30 @@ namespace asiAlgo_Utils
       return 255.0 / 255.0;
     }
 
+    //! A single displayable item for off-screen rendering: a shape together
+    //! with the color and display style (shaded or wireframe) to use for it.
+    //! This lets a single rendering pass mix, e.g., shaded parts with a
+    //! wireframe bounding container.
+    struct t_displayItem
+    {
+      TopoDS_Shape   shape;     //!< The shape to display.
+      Quantity_Color color;     //!< RGB color.
+      bool           shaded;    //!< true = shaded display, false = wireframe.
+      double         lineWidth; //!< Line width for wireframe (<= 0 keeps the default).
+
+      //! Default ctor.
+      t_displayItem()
+      : color(CompColorOfShape(), CompColorOfShape(), CompColorOfShape(), Quantity_TOC_RGB),
+        shaded(true), lineWidth(0.) {}
+
+      //! Convenience ctor.
+      t_displayItem(const TopoDS_Shape&   _shape,
+                    const Quantity_Color& _color,
+                    const bool            _shaded    = true,
+                    const double          _lineWidth = 0.)
+      : shape(_shape), color(_color), shaded(_shaded), lineWidth(_lineWidth) {}
+    };
+
     //! Generates the picture of the given shape from the axonometric camera view.
     //! The off-screen rendering technique is used.
     //! \param[in] shape      the shape to screeenshot.
@@ -676,6 +701,54 @@ namespace asiAlgo_Utils
                                                                                      CompColorOfShape(),
                                                                                      CompColorOfShape(),
                                                                                      Quantity_TOC_RGB),
+                      const Quantity_Color&              bgColor = Quantity_Color(CompColorOfBg(),
+                                                                                  CompColorOfBg(),
+                                                                                  CompColorOfBg(),
+                                                                                  Quantity_TOC_RGB),
+                      const Graphic3d_TypeOfShadingModel dm = Graphic3d_TypeOfShadingModel_DEFAULT,
+                      const std::optional<gp_Dir>&       viewDir = std::nullopt,
+                      const std::optional<gp_Dir>&       viewUp  = std::nullopt);
+
+    //! Generates the picture of several display items (each with its own color
+    //! and shaded/wireframe style) from the axonometric camera view. The
+    //! off-screen rendering technique is used. This is the general form that
+    //! the single-shape overloads delegate to.
+    //! \param[in] items   the items to display.
+    //! \param[in] width   the target width of the output image.
+    //! \param[in] height  the target height of the output image.
+    //! \param[in] bgColor the color of the background in RGB.
+    //! \param[in] dm      the shading display mode.
+    //! \param[in] viewDir the optional view direction (defaults to V3d_XposYnegZpos).
+    //! \param[in] viewUp  the optional world-up axis.
+    //! \return the generated in-memory pixmap.
+    asiAlgo_EXPORT Handle(Image_AlienPixMap)
+      GeneratePixmap(const std::vector<t_displayItem>&  items,
+                     const int                          width,
+                     const int                          height,
+                     const Quantity_Color&              bgColor = Quantity_Color(CompColorOfBg(),
+                                                                                 CompColorOfBg(),
+                                                                                 CompColorOfBg(),
+                                                                                 Quantity_TOC_RGB),
+                     const Graphic3d_TypeOfShadingModel dm = Graphic3d_TypeOfShadingModel_DEFAULT,
+                     const std::optional<gp_Dir>&       viewDir = std::nullopt,
+                     const std::optional<gp_Dir>&       viewUp  = std::nullopt);
+
+    //! Generates and saves to file the picture of several display items.
+    //! The off-screen rendering technique is used.
+    //! \param[in] items    the items to display.
+    //! \param[in] width    the target width of the output image.
+    //! \param[in] height   the target height of the output image.
+    //! \param[in] filename the outcome filename.
+    //! \param[in] bgColor  the color of the background.
+    //! \param[in] dm       the shading display mode.
+    //! \param[in] viewDir  the optional view direction (defaults to V3d_XposYnegZpos).
+    //! \param[in] viewUp   the optional world-up axis.
+    //! \return true in case of success, false -- otherwise.
+    asiAlgo_EXPORT bool
+      GeneratePicture(const std::vector<t_displayItem>&  items,
+                      const int                          width,
+                      const int                          height,
+                      const std::string&                 filename,
                       const Quantity_Color&              bgColor = Quantity_Color(CompColorOfBg(),
                                                                                   CompColorOfBg(),
                                                                                   CompColorOfBg(),

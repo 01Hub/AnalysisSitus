@@ -7044,6 +7044,23 @@ Handle(Image_AlienPixMap)
                                           const std::optional<gp_Dir>&       viewDir,
                                           const std::optional<gp_Dir>&       viewUp)
 {
+  std::vector<t_displayItem> items;
+  items.push_back( t_displayItem(shape, shapeColor, true, 0.) );
+
+  return GeneratePixmap(items, width, height, bgColor, dm, viewDir, viewUp);
+}
+
+//-----------------------------------------------------------------------------
+
+Handle(Image_AlienPixMap)
+  asiAlgo_Utils::Graphics::GeneratePixmap(const std::vector<t_displayItem>&  items,
+                                          const int                          width,
+                                          const int                          height,
+                                          const Quantity_Color&              bgColor,
+                                          const Graphic3d_TypeOfShadingModel dm,
+                                          const std::optional<gp_Dir>&       viewDir,
+                                          const std::optional<gp_Dir>&       viewUp)
+{
   Handle(Aspect_DisplayConnection)
     displayConnection = new Aspect_DisplayConnection();
 
@@ -7126,16 +7143,33 @@ Handle(Image_AlienPixMap)
   // Render immediate structures into back buffer rather than front.
   view->View()->SetImmediateModeDrawToFront(false);
 
+  //* Display all items, each with its own color and display style.
+  for ( const auto& item : items )
+  {
+    if ( item.shape.IsNull() )
+      continue;
+
+    Handle(AIS_Shape) shapePrs = new AIS_Shape(item.shape);
+    shapePrs->SetColor(item.color);
+
+    if ( item.shaded )
+    {
+      shapePrs->Attributes()->ShadingAspect()->Aspect()->SetShadingModel(dm);
+      context->Display(shapePrs, AIS_Shaded, -1, false);
+    }
+    else
+    {
+      if ( item.lineWidth > 0. )
+        shapePrs->SetWidth(item.lineWidth);
+
+      shapePrs->SetDisplayMode(AIS_WireFrame);
+      context->Display(shapePrs, AIS_WireFrame, -1, false);
+    }
+  }
+
   //* Dump
   Handle(Image_AlienPixMap) pixmap = new Image_AlienPixMap;
 
-  // Configure local "aspects"
-  Handle(AIS_Shape) shapePrs = new AIS_Shape(shape);
-  //
-  shapePrs->SetColor(shapeColor);
-  shapePrs->Attributes()->ShadingAspect()->Aspect()->SetShadingModel(dm);
-
-  context->Display(shapePrs, false);
   view->FitAll(0.1, true);
 
   bool isOk = view->ToPixMap(*pixmap, width, height);
@@ -7157,6 +7191,26 @@ bool asiAlgo_Utils::Graphics::GeneratePicture(const TopoDS_Shape&               
 {
   Handle(Image_AlienPixMap)
     pixmap = GeneratePixmap(shape, width, height, shapeColor, bgColor, dm, viewDir, viewUp);
+
+  if ( pixmap.IsNull() )
+    return false;
+
+  return pixmap->Save( filename.c_str() );
+}
+
+//-----------------------------------------------------------------------------
+
+bool asiAlgo_Utils::Graphics::GeneratePicture(const std::vector<t_displayItem>&  items,
+                                              const int                          width,
+                                              const int                          height,
+                                              const std::string&                 filename,
+                                              const Quantity_Color&              bgColor,
+                                              const Graphic3d_TypeOfShadingModel dm,
+                                              const std::optional<gp_Dir>&       viewDir,
+                                              const std::optional<gp_Dir>&       viewUp)
+{
+  Handle(Image_AlienPixMap)
+    pixmap = GeneratePixmap(items, width, height, bgColor, dm, viewDir, viewUp);
 
   if ( pixmap.IsNull() )
     return false;
