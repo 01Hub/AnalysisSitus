@@ -146,6 +146,8 @@
   <li class="no_bullet commit-msg-wip">[SMRU] #1428: Cutouts are missing on Linux/Docker (regression vs 2026.1).
   <li class="no_bullet commit-msg-wip">[SMRU] #1440: Sporadic non-deterministic recognition failure (alternating UNRECOGNIZED / SHEET_METAL_FLAT) on a profile part.
   <li class="no_bullet commit-msg-wip">[SMRU] #1443: Engraving not detected on a plate part.
+  <li class="no_bullet commit-msg">[SMRU] #1444: SMRU hangs and consumes all memory on a non-sheet part in FTG circuit finder.
+  <li class="no_bullet commit-msg">[SMRU] #1446: Report per-hole sheetSide in holeLocations output.
 </ul>
 
 <h2 id="toc-details-smru-1437">Add -thumbnailViewUp to pin world-up axis in PNG preview snapshots</h2>
@@ -204,6 +206,35 @@
     </td>
   </tr>
 </table>
+
+<h2 id="toc-details-smru-1446">Report per-hole sheetSide in holeLocations output</h2>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1446</td>
+</tr>
+</table>
+
+<p>
+  Each hole in the <span class="code-inline">holeLocations</span> output now carries an optional <span class="code-inline">sheetSide</span> property. This is an array of 1-based indices telling which sheet side (<span class="code-inline">1</span> or <span class="code-inline">2</span>) a hole is supposed to be machined. The new property is reported only when the side can be resolved: a counterbore or countersink reports the single side it opens on (e.g., <span class="code-inline">[2]</span>), a double countersink reports both (<span class="code-inline">[1, 2]</span>), and plain holes omit the property.
+</p>
+
+<div align="center"><a href="../../imgs/ext/smru-sheetside.png"><img src="../../imgs/ext/smru-sheetside.png" width="60%"/></a></div>
+
+<p>
+  The side is derived from the machining subfeature (counterbore mouth or countersink cone). For a bore-less cone passing straight through the sheet, the wide-mouth side is resolved from the cone's outward-facing axis. The index is the 1-based index of a sheet in the <span class="code-inline">sheetFaces</span> array.
+</p>
+
+<div class="code"><pre>{
+  "faceIds": [7, 8, 9],
+  "location": [235, 2.5, -137.5],
+  "axis": [-0, -1, -0],
+  "flatPatternWireIndex": 21,
+  "sheetSide": [2]
+}
+...
+"sheetFaces": [[8, 11], [7, 13]],
+</pre></div>
 
 <h1 id="toc-changelog-cnc">CNC</h1>
 
