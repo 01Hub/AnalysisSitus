@@ -89,6 +89,8 @@
 #include <BRepTools.hxx>
 #include <BRepTopAdaptor_FClass2d.hxx>
 
+#include <BRepBuilderAPI_MakeEdge.hxx>
+
 // asiAlgo includes
 #include <asiAlgo_CheckValidity.h>
 
@@ -163,7 +165,8 @@ static void RemoveEdgeFromMap(const TopoDS_Edge& theEdge,
 
 static Standard_Real ComputeMinEdgeSize(const TopTools_SequenceOfShape& theEdges,
                                         const TopoDS_Face&              theRefFace,
-                                        TopTools_MapOfShape&            theEdgesMap)
+                                        TopTools_MapOfShape&            theEdgesMap,
+  bool isDraw)
 {
   Standard_Real MinSize = RealLast();
   
@@ -196,6 +199,7 @@ static Standard_Real ComputeMinEdgeSize(const TopTools_SequenceOfShape& theEdges
       MinSize = aSqDist;
   }
   MinSize = Sqrt(MinSize);
+  std::cout << std::fixed << std::setprecision(8) << "ComputeMinEdgeSize::MinSize = " << std::to_string(MinSize) << std::endl;
   return MinSize;
 }
 
@@ -236,7 +240,8 @@ static void RelocatePCurvesToNewUorigin(const TopTools_SequenceOfShape& theEdges
                                         const Standard_Real             theUperiod,
                                         TopTools_IndexedDataMapOfShapeListOfShape& theVEmap,
                                         NCollection_DataMap<TopoDS_Shape, Handle(Geom2d_Curve)>& theEdgeNewPCurve,
-                                        TopTools_MapOfShape&      theUsedEdges)
+                                        TopTools_MapOfShape&      theUsedEdges,
+  bool isDraw)
 {
   TopTools_MapOfShape EdgesOfFirstFace;
   TopExp::MapShapes(theFirstFace, EdgesOfFirstFace);
@@ -318,6 +323,22 @@ static void RelocatePCurvesToNewUorigin(const TopTools_SequenceOfShape& theEdges
     
     if (StartEdge.IsNull()) //all contours are passed
       break;
+
+    if (isDraw)
+    {
+      //BRepTools::Write(StartEdge, "/smru/data/sheet-metal/avn/RelocatePCurvesToNewUorigin_StartEdge.brep");
+      //BRepTools::Write(StartEdge, "C:/Users/Admin/Documents/work/model/cnc/local/RelocatePCurvesToNewUorigin_StartEdge.brep");
+      //ShapeAnalysis_Edge edgeAnalysis;
+      //const TopoDS_Vertex& firstVertex = edgeAnalysis.FirstVertex(StartEdge);
+      //const TopoDS_Vertex& lastVertex = edgeAnalysis.LastVertex(StartEdge);
+      //gp_Pnt fPnt = BRep_Tool::Pnt(firstVertex);
+      //gp_Pnt lPnt = BRep_Tool::Pnt(lastVertex);
+      //std::cout << std::fixed << std::setprecision(8) << "RelocatePCurvesToNewUorigin::StartEdge_FirstVertex_Tolerance = " << std::to_string(BRep_Tool::Tolerance(firstVertex)) << std::endl;
+      //std::cout << std::fixed << std::setprecision(8) << "RelocatePCurvesToNewUorigin::StartEdge_LastVertex_Tolerance = " << std::to_string(BRep_Tool::Tolerance(lastVertex)) << std::endl;
+      //std::cout << std::fixed << std::setprecision(8) << "RelocatePCurvesToNewUorigin::StartEdge_Tolerance = " << std::to_string(BRep_Tool::Tolerance(StartEdge)) << std::endl;
+      //std::cout << std::fixed << std::setprecision(8) << "RelocatePCurvesToNewUorigin::StartEdge_FirstVertex = " << std::to_string(fPnt.X()) << " " << std::to_string(fPnt.Y()) << " " << std::to_string(fPnt.Z()) << std::endl;
+      //std::cout << std::fixed << std::setprecision(8) << "RelocatePCurvesToNewUorigin::StartEdge_LastVertex = " << std::to_string(lPnt.X()) << " " << std::to_string(lPnt.Y()) << " " << std::to_string(lPnt.Z()) << std::endl;
+    }
     
     TopoDS_Vertex StartVertex = (anOr == TopAbs_FORWARD)?
       TopExp::FirstVertex(StartEdge, Standard_True) : TopExp::LastVertex(StartEdge, Standard_True);
@@ -332,8 +353,28 @@ static void RelocatePCurvesToNewUorigin(const TopTools_SequenceOfShape& theEdges
     Standard_Real CurParam = (anOr == TopAbs_FORWARD)? lpar : fpar;
     //gp_Pnt2d StartPoint = CurPCurve->Value(StartParam);
     gp_Pnt2d CurPoint = CurPCurve->Value(CurParam);
+    int index = 0;
     for (;;) //collect pcurves of a contour
     {
+      index++;
+      if (isDraw)
+      {
+        //std::string name = "/smru/data/sheet-metal/avn/RelocatePCurvesToNewUorigin_CurEdge";
+        ////std::string name = "C:/Users/Admin/Documents/work/model/cnc/local/RelocatePCurvesToNewUorigin_CurEdge";
+        //name += std::to_string(index) + ".brep";
+        ////BRepTools::Write(CurEdge, name.c_str());
+        //ShapeAnalysis_Edge edgeAnalysis;
+        //const TopoDS_Vertex& firstVertex = edgeAnalysis.FirstVertex(CurEdge);
+        //const TopoDS_Vertex& lastVertex = edgeAnalysis.LastVertex(CurEdge);
+        //gp_Pnt fPnt = BRep_Tool::Pnt(firstVertex);
+        //gp_Pnt lPnt = BRep_Tool::Pnt(lastVertex);
+        ////std::cout << std::fixed << std::setprecision(8) << "RelocatePCurvesToNewUorigin::CurEdge_Tolerance = " << std::to_string(BRep_Tool::Tolerance(CurEdge)) << std::endl;
+        ////std::cout << std::fixed << std::setprecision(8) << "RelocatePCurvesToNewUorigin::CurEdge_FirstVertex_Tolerance = " << std::to_string(BRep_Tool::Tolerance(firstVertex)) << std::endl;
+        ////std::cout << std::fixed << std::setprecision(8) << "RelocatePCurvesToNewUorigin::CurEdge_LastVertex_Tolerance = " << std::to_string(BRep_Tool::Tolerance(lastVertex)) << std::endl;
+        //std::cout << std::fixed << std::setprecision(8) << "RelocatePCurvesToNewUorigin::CurEdge_FirstVertex = " << std::to_string(fPnt.X()) << " " << std::to_string(fPnt.Y()) << " " << std::to_string(fPnt.Z()) << std::endl;
+        //std::cout << std::fixed << std::setprecision(8) << "RelocatePCurvesToNewUorigin::CurEdge_LastVertex = " << std::to_string(lPnt.X()) << " " << std::to_string(lPnt.Y()) << " " << std::to_string(lPnt.Z()) << std::endl;
+      }
+
       RemoveEdgeFromMap(CurEdge, theVEmap);
       theUsedEdges.Add(CurEdge);
       TopoDS_Vertex CurVertex = (anOr == TopAbs_FORWARD)?
@@ -525,7 +566,8 @@ static void ReconstructMissedSeam(const TopTools_SequenceOfShape& theEdges,
                                   gp_Pnt2d&                       theStartOfNextEdge,
                                   TopoDS_Vertex&                  theLastVertexOfSeam,
                                   TopTools_IndexedDataMapOfShapeListOfShape& theVEmap,
-                                  Standard_Boolean&               isFailed)
+                                  Standard_Boolean&               isFailed,
+  bool isDraw)
 {
   Handle(Geom_Surface) RefSurf = BRep_Tool::Surface(theFrefFace);
   GeomAbs_Shape aContinuity = (RefSurf->IsUPeriodic())? GeomAbs_CN : GeomAbs_C0;
@@ -533,6 +575,11 @@ static void ReconstructMissedSeam(const TopTools_SequenceOfShape& theEdges,
   Standard_Real Ydir = 1.; //up
   if (Abs(theCurPoint.X() - theFaceUmin) <= theCoordTol)
     Ydir = -1.; //down
+
+  if (isDraw)
+  {
+    std::cout << std::fixed << std::setprecision(8) << "ReconstructMissedSeam::Ydir = " << std::to_string(Ydir) << std::endl;
+  }
 
   //Consider as the candidate to be next edge:
   //only the edge that has first point with X-coordinate close to X-coordinate of theCurPoint
@@ -562,9 +609,26 @@ static void ReconstructMissedSeam(const TopTools_SequenceOfShape& theEdges,
       theStartOfNextEdge = CandPoint;
     }
   }
+
+  if (isDraw)
+  {
+    std::cout << std::fixed << std::setprecision(8) << "ReconstructMissedSeam::MinDeltaY = " << std::to_string(MinDeltaY) << std::endl;
+  }
   
   //Build missed seam edge
   theLastVertexOfSeam = TopExp::FirstVertex(theNextEdge, Standard_True); //with orientation
+
+  if (isDraw)
+  {
+    std::string name = "/smru/data/sheet-metal/avn/ReconstructMissedSeam_theLastVertexOfSeam";
+    //std::string name = "C:/Users/Admin/Documents/work/model/cnc/local/ReconstructMissedSeam_theLastVertexOfSeam";
+    name += std::string(".brep");
+    //BRepTools::Write(theLastVertexOfSeam, name.c_str());
+    gp_Pnt fPnt = BRep_Tool::Pnt(theLastVertexOfSeam);
+    //std::cout << std::fixed << std::setprecision(8) << "ReconstructMissedSeam::theLastVertexOfSeam_Toler = " << std::to_string(BRep_Tool::Tolerance(theLastVertexOfSeam)) << std::endl;
+    std::cout << std::fixed << std::setprecision(8) << "ReconstructMissedSeam::theLastVertexOfSeam = " << std::to_string(fPnt.X()) << " " << std::to_string(fPnt.Y()) << " " << std::to_string(fPnt.Z()) << std::endl;
+  }
+
   //
   if ( theLastVertexOfSeam.IsNull() )
   {
@@ -589,6 +653,20 @@ static void ReconstructMissedSeam(const TopTools_SequenceOfShape& theEdges,
     Param1 = theStartOfNextEdge.Y(); Param2 = theCurPoint.Y();
   }
   TopoDS_Edge MissedSeam = BRepLib_MakeEdge(Uiso, V1, V2, Param1, Param2);
+
+  if (isDraw)
+  {
+    //BRepTools::Write(MissedSeam, "/smru/data/sheet-metal/avn/ReconstructMissedSeam_MissedSeam.brep");
+    //BRepTools::Write(MissedSeam, "C:/Users/Admin/Documents/work/model/cnc/local/ReconstructMissedSeam_MissedSeam.brep");
+
+    //std::cout << std::fixed << std::setprecision(8) << "ReconstructMissedSeam::MissedSeam_Toler = " << std::to_string(BRep_Tool::Tolerance(MissedSeam)) << std::endl;
+    std::cout << std::fixed << std::setprecision(8) << "ReconstructMissedSeam::CurTol = " << std::to_string(CurTol) << std::endl;
+    std::cout << std::fixed << std::setprecision(8) << "ReconstructMissedSeam::LastTol = " << std::to_string(LastTol) << std::endl;
+    std::cout << std::fixed << std::setprecision(8) << "ReconstructMissedSeam::Param1 = " << std::to_string(Param1) << std::endl;
+    std::cout << std::fixed << std::setprecision(8) << "ReconstructMissedSeam::Param2 = " << std::to_string(Param2) << std::endl;
+    std::cout << std::fixed << std::setprecision(8) << "ReconstructMissedSeam::anU = " << std::to_string(anU) << std::endl;
+  }
+
   Standard_Real Vorigin = 0.;
   //Correct Param1 and Param2 if needed:
   //when Uiso-curve is periodic and Param1 and Param2 do not fit into V-range of surface,
@@ -601,6 +679,13 @@ static void ReconstructMissedSeam(const TopTools_SequenceOfShape& theEdges,
     //Vorigin = -(MissedCurve->Period());
     Vorigin = -(Param1 - InitialParam1);
   }
+
+  if (isDraw)
+  {
+    std::cout << std::fixed << std::setprecision(8) << "ReconstructMissedSeam::Vorigin = " << std::to_string(Vorigin) << std::endl;
+    std::cout << std::fixed << std::setprecision(8) << "ReconstructMissedSeam::InitialParam1 = " << std::to_string(InitialParam1) << std::endl;
+    std::cout << std::fixed << std::setprecision(8) << "ReconstructMissedSeam::InitialParam2 = " << std::to_string(InitialParam2) << std::endl;
+  }
   /////////////////////////////////////
   Handle(Geom2d_Line) PC1 = new Geom2d_Line(gp_Pnt2d(anU, Vorigin), gp_Dir2d(0., 1.));
   gp_Vec2d Offset(theUperiod, 0.);
@@ -608,6 +693,11 @@ static void ReconstructMissedSeam(const TopTools_SequenceOfShape& theEdges,
     Offset *= -1;
   Handle(Geom2d_Curve) PC2 = Handle(Geom2d_Curve)::DownCast(PC1->Copy());
   PC2->Translate(Offset);
+
+  if (isDraw)
+  {
+    std::cout << std::fixed << std::setprecision(8) << "ReconstructMissedSeam::Offset = " << std::to_string(Offset.X()) << " " << std::to_string(Offset.Y()) << std::endl;
+  }
   
   BRep_Builder BB;
   if (Ydir > 0)
@@ -627,6 +717,12 @@ static void ReconstructMissedSeam(const TopTools_SequenceOfShape& theEdges,
   Standard_Real ParamOfNextPoint = (theNextEdge.Orientation() == TopAbs_FORWARD)?
     BAcurve2d.LastParameter() : BAcurve2d.FirstParameter();
   theNextPoint = BAcurve2d.Value(ParamOfNextPoint);
+
+  if (isDraw)
+  {
+    std::cout << std::fixed << std::setprecision(8) << "ReconstructMissedSeam::ParamOfNextPoint = " << std::to_string(ParamOfNextPoint) << std::endl;
+    std::cout << std::fixed << std::setprecision(8) << "ReconstructMissedSeam::theNextPoint = " << std::to_string(theNextPoint.X()) << " " << std::to_string(theNextPoint.Y()) << std::endl;
+  }
 }
 
 //=======================================================================
@@ -635,9 +731,18 @@ static void ReconstructMissedSeam(const TopTools_SequenceOfShape& theEdges,
 //=======================================================================
 static void TransformPCurves(const TopoDS_Face& theRefFace,
                              const TopoDS_Face& theFace,
+                             bool isDraw,
                              TopTools_MapOfShape& theMapEdgesWithTemporaryPCurves)
 {
   BRepAdaptor_Surface BAsurf(theFace, Standard_False);
+
+  if (isDraw)
+  {
+    //BRepTools::Write(theRefFace, "/smru/data/sheet-metal/avn/TransformPCurves_theRefFace.brep");
+    //BRepTools::Write(theFace, "/smru/data/sheet-metal/avn/TransformPCurves_theFace.brep");
+    //BRepTools::Write(theRefFace, "C:/Users/Admin/Documents/work/model/cnc/local/TransformPCurves_theRefFace.brep");
+    //BRepTools::Write(theFace, "C:/Users/Admin/Documents/work/model/cnc/local/TransformPCurves_theFace.brep");
+  }
 
   Standard_Real Uperiod = 0., Vperiod = 0.;
   Handle(Geom_Surface) RefSurf = BRep_Tool::Surface(theRefFace);
@@ -677,6 +782,18 @@ static void TransformPCurves(const TopoDS_Face& theRefFace,
     vv = v_mid;
   gp_Vec2d Translation(uu - u_mid, vv - v_mid);
 
+  if (isDraw)
+  {
+    std::cout << std::fixed << std::setprecision(8) << std::endl;
+    std::cout << std::fixed << std::setprecision(8) << "TransformPCurves::Ufirst = " << std::to_string(Ufirst) << std::endl;
+    std::cout << std::fixed << std::setprecision(8) << "TransformPCurves::Ulast = " << std::to_string(Ulast) << std::endl;
+    std::cout << std::fixed << std::setprecision(8) << "TransformPCurves::Vfirst = " << std::to_string(Vfirst) << std::endl;
+    std::cout << std::fixed << std::setprecision(8) << "TransformPCurves::Vlast = " << std::to_string(Vlast) << std::endl;
+    std::cout << std::fixed << std::setprecision(8) << "TransformPCurves::uu = " << std::to_string(uu) << std::endl;
+    std::cout << std::fixed << std::setprecision(8) << "TransformPCurves::vv = " << std::to_string(uu) << std::endl;
+    std::cout << std::fixed << std::setprecision(8) << "TransformPCurves::v_mid = " << std::to_string(v_mid) << std::endl;
+  }
+
   Standard_Boolean X_Reverse = Standard_False, Y_Reverse = Standard_False;
   Standard_Real u_dx, v_dx, u_dy, v_dy;
 
@@ -702,6 +819,12 @@ static void TransformPCurves(const TopoDS_Face& theRefFace,
   else if (u_dx < uu)
     X_Reverse = Standard_True;
 
+  if (isDraw)
+  {
+    std::cout << std::fixed << std::setprecision(8) << std::endl;
+    std::cout << std::fixed << std::setprecision(8) << "TransformPCurves::X_Reverse = " << std::to_string(X_Reverse) << std::endl;
+  }
+
   Delta = (Precision::IsInfinite(Vfirst) || Precision::IsInfinite(Vlast))?
     1. : (Vlast - Vfirst)/4;
   Offset = (Vperiod == 0.)? Delta : Min(Vperiod/8, Delta);
@@ -723,6 +846,12 @@ static void TransformPCurves(const TopoDS_Face& theRefFace,
   }
   else if (v_dy < vv)
     Y_Reverse = Standard_True;
+
+  if (isDraw)
+  {
+    std::cout << std::fixed << std::setprecision(8) << std::endl;
+    std::cout << std::fixed << std::setprecision(8) << "TransformPCurves::Y_Reverse = " << std::to_string(Y_Reverse) << std::endl;
+  }
     
   gp_Trsf2d aTrsf;
   if (X_Reverse && Y_Reverse)
@@ -734,10 +863,19 @@ static void TransformPCurves(const TopoDS_Face& theRefFace,
 
   aTrsf.SetTranslationPart(Translation);
 
+  if (isDraw)
+  {
+    std::cout << std::fixed << std::setprecision(8) << std::endl;
+    std::cout << std::fixed << std::setprecision(8) << "TransformPCurves::aTrsf = " << std::to_string(aTrsf.Value(1, 1)) << " " << std::to_string(aTrsf.Value(1, 2)) << " " << std::to_string(aTrsf.Value(1, 3)) << std::endl;
+    std::cout << std::fixed << std::setprecision(8) << "TransformPCurves::aTrsf = " << std::to_string(aTrsf.Value(2, 1)) << " " << std::to_string(aTrsf.Value(2, 2)) << " " << std::to_string(aTrsf.Value(2, 3)) << std::endl;
+  }
+
   BRep_Builder BB;
   TopExp_Explorer Explo(theFace, TopAbs_EDGE);
+  int index = 0;
   for (; Explo.More(); Explo.Next())
   {
+    ++index;
     const TopoDS_Edge& anEdge = TopoDS::Edge(Explo.Current());
     if (BRep_Tool::Degenerated(anEdge) &&
         aTrsf.Form() != gp_Identity)
@@ -751,6 +889,26 @@ static void TransformPCurves(const TopoDS_Face& theRefFace,
       continue;
 
     Handle(Geom2d_Curve) aPCurve = BRep_Tool::CurveOnSurface(anEdge, theFace, fpar, lpar);
+
+    if (isDraw)
+    {
+      gp_Pnt2d pnt2d = aPCurve->Value(fpar);
+      std::cout << std::fixed << std::setprecision(8) << "TransformPCurves::pnt2d_fpar = " << std::to_string(pnt2d.X()) << std::to_string(pnt2d.Y()) << std::endl;
+      gp_Pnt fPnt(pnt2d.X(), pnt2d.Y(), 0.0);
+      pnt2d = aPCurve->Value(lpar);
+      std::cout << std::fixed << std::setprecision(8) << "TransformPCurves::pnt2d_lpar = " << std::to_string(pnt2d.X()) << std::to_string(pnt2d.Y()) << std::endl;
+      gp_Pnt lPnt(pnt2d.X(), pnt2d.Y(), 0.0);
+      if (fPnt.Distance(lPnt) > 10.0 * Precision::Confusion())
+      {
+        TopoDS_Edge edge = BRepBuilderAPI_MakeEdge(fPnt, lPnt);
+        std::string filename = "/smru/data/sheet-metal/avn/edge_origin_";
+        //std::string filename = "C:/Users/Admin/Documents/work/model/cnc/local/edge_origin_";
+        filename += std::to_string(index) + ".brep";
+        //BRepTools::Write(edge, filename.c_str());
+      }
+    }
+
+
     Handle(Geom2d_Curve) aNewPCurve = Handle(Geom2d_Curve)::DownCast(aPCurve->Copy());
     if (aTrsf.Form() != gp_Identity)
       aNewPCurve->Transform(aTrsf);
@@ -760,6 +918,24 @@ static void TransformPCurves(const TopoDS_Face& theRefFace,
                                                                       tmp_first, tmp_last);
     if (aPCurveOnRefFace.IsNull())
       theMapEdgesWithTemporaryPCurves.Add(anEdge);
+
+    if (isDraw)
+    {
+      gp_Pnt2d pnt2d = aNewPCurve->Value(fpar);
+      std::cout << std::fixed << std::setprecision(8) << "TransformPCurves::pnt2d_fpar_image = " << std::to_string(pnt2d.X()) << " " << std::to_string(pnt2d.Y()) << std::endl;
+      gp_Pnt fPnt(pnt2d.X(), pnt2d.Y(), 0.0);
+      pnt2d = aNewPCurve->Value(lpar);
+      std::cout << std::fixed << std::setprecision(8) << "TransformPCurves::pnt2d_lpar_image = " << std::to_string(pnt2d.X()) << " " << std::to_string(pnt2d.Y()) << std::endl;
+      gp_Pnt lPnt(pnt2d.X(), pnt2d.Y(), 0.0);
+      if (fPnt.Distance(lPnt) > 10.0 * Precision::Confusion())
+      {
+        TopoDS_Edge edge = BRepBuilderAPI_MakeEdge(fPnt, lPnt);
+        std::string filename = "/smru/data/sheet-metal/avn/edge_image_";
+        //std::string filename = "C:/Users/Admin/Documents/work/model/cnc/local/edge_image_";
+        filename += std::to_string(index) + ".brep";
+        //BRepTools::Write(edge, filename.c_str());
+      }
+    }
     
     BB.UpdateEdge(anEdge, aNewPCurve, theRefFace, 0.);
     BB.Range(anEdge, fpar, lpar);
@@ -772,6 +948,7 @@ static void TransformPCurves(const TopoDS_Face& theRefFace,
 //=======================================================================
 static void AddPCurves(const TopTools_SequenceOfShape& theFaces,
                        const TopoDS_Face&              theRefFace,
+                       const bool isDraw,
                        TopTools_MapOfShape& theMapEdgesWithTemporaryPCurves)
 {
   BRepAdaptor_Surface RefBAsurf(theRefFace, Standard_False);
@@ -786,7 +963,7 @@ static void AddPCurves(const TopTools_SequenceOfShape& theFaces,
     if (aFace.IsSame(theRefFace))
       continue;
 
-    TransformPCurves(theRefFace, aFace, theMapEdgesWithTemporaryPCurves);
+    TransformPCurves(theRefFace, aFace, isDraw, theMapEdgesWithTemporaryPCurves);
   }
 }
 
@@ -842,7 +1019,8 @@ static Standard_Boolean AddOrdinaryEdges(TopTools_SequenceOfShape& edges,
 //purpose  : auxilary
 //=======================================================================
 static Standard_Boolean getCylinder(Handle(Geom_Surface)& theInSurface,
-                                    gp_Cylinder& theOutCylinder)
+                                    gp_Cylinder& theOutCylinder,
+  bool isDraw)
 {
   Standard_Boolean isCylinder = Standard_False;
 
@@ -893,6 +1071,13 @@ static Standard_Boolean getCylinder(Handle(Geom_Surface)& theInSurface,
   else {
   }
 
+  if (isDraw)
+  {
+    std::cout << std::fixed << std::setprecision(8) << "getCylinder::radius = " << std::to_string(theOutCylinder.Radius()) << std::endl;
+    std::cout << std::fixed << std::setprecision(8) << "getCylinder::zAxis = " << std::to_string(theOutCylinder.Axis().Direction().X()) << " " << std::to_string(theOutCylinder.Axis().Direction().Y()) << " " << std::to_string(theOutCylinder.Axis().Direction().Z()) << std::endl;
+    std::cout << std::fixed << std::setprecision(8) << "getCylinder::Location = " << std::to_string(theOutCylinder.Axis().Location().X()) << " " << std::to_string(theOutCylinder.Axis().Location().Y()) << " " << std::to_string(theOutCylinder.Axis().Location().Z()) << std::endl;
+  }
+
   return isCylinder;
 }
 
@@ -918,7 +1103,8 @@ static Handle(Geom_Surface) ClearRts(const Handle(Geom_Surface)& aSurface)
 static Standard_Boolean GetNormalToSurface(const TopoDS_Face& theFace,
                                            const TopoDS_Edge& theEdge,
                                            const Standard_Real theP,
-                                           gp_Dir& theNormal)
+                                           gp_Dir& theNormal,
+  bool isDraw)
 {
   Standard_Real f, l;
   // get 2d curve to get point in 2d
@@ -950,6 +1136,12 @@ static Standard_Boolean GetNormalToSurface(const TopoDS_Face& theFace,
   //
   aVNormal.Transform(aLoc.Transformation());
   theNormal = gp_Dir(aVNormal);
+
+  if (isDraw)
+  {
+    std::cout << std::fixed << std::setprecision(8) << "GetNormalToSurface::theNormal = " << std::to_string(theNormal.X()) << " " << std::to_string(theNormal.Y()) << " " << std::to_string(theNormal.Z()) << std::endl;
+  }
+
   return Standard_True;
 }
 
@@ -960,7 +1152,8 @@ static Standard_Boolean GetNormalToSurface(const TopoDS_Face& theFace,
 static Standard_Boolean IsSameDomain(const TopoDS_Face& aFace,
                                      const TopoDS_Face& aCheckedFace,
                                      const Standard_Real theLinTol,
-                                     const Standard_Real theAngTol)
+                                     const Standard_Real theAngTol,
+  bool isDraw)
 {
   //checking the same handles
   TopLoc_Location L1, L2;
@@ -1032,7 +1225,7 @@ static Standard_Boolean IsSameDomain(const TopoDS_Face& aFace,
        S2->IsKind(STANDARD_TYPE(Geom_SweptSurface))))
   {
     gp_Cylinder aCyl1, aCyl2;
-    if (getCylinder(S1, aCyl1) && getCylinder(S2, aCyl2)) {
+    if (getCylinder(S1, aCyl1, isDraw) && getCylinder(S2, aCyl2, isDraw)) {
       if (fabs(aCyl1.Radius() - aCyl2.Radius()) < theLinTol) {
         gp_Dir aDir1 = aCyl1.Position().Direction();
         gp_Dir aDir2 = aCyl2.Position().Direction();
@@ -1326,7 +1519,8 @@ static Standard_Boolean MergeSubSeq(const TopTools_SequenceOfShape& theChain,
                                     double theAngTol, 
                                     Standard_Boolean ConcatBSplines,
                                     Standard_Boolean isSafeInputMode,
-                                    Handle(ShapeBuild_ReShape)& theContext)
+                                    Handle(ShapeBuild_ReShape)& theContext,
+  bool isDraw)
 {
   ShapeAnalysis_Edge sae;
   BRep_Builder B;
@@ -1340,6 +1534,34 @@ static Standard_Boolean MergeSubSeq(const TopTools_SequenceOfShape& theChain,
   {
     TopoDS_Edge edge1 = TopoDS::Edge(theChain.Value(j));
     TopoDS_Edge edge2 = TopoDS::Edge(theChain.Value(j+1));
+
+    if (isDraw)
+    {
+      {
+        //ShapeAnalysis_Edge edgeAnalysis;
+        //const TopoDS_Vertex& firstVertex = edgeAnalysis.FirstVertex(edge1);
+        //const TopoDS_Vertex& lastVertex = edgeAnalysis.LastVertex(edge1);
+        //gp_Pnt fPnt = BRep_Tool::Pnt(firstVertex);
+        //gp_Pnt lPnt = BRep_Tool::Pnt(lastVertex);
+        ////std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::StartEdge_edge1_firstvertex_Toler = " << std::to_string(BRep_Tool::Tolerance(firstVertex)) << std::endl;
+        ////std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::StartEdge_edge1_lastvertex_Toler = " << std::to_string(BRep_Tool::Tolerance(lastVertex)) << std::endl;
+        ////std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::StartEdge_edge1_Toler = " << std::to_string(BRep_Tool::Tolerance(edge1)) << std::endl;
+        //std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::StartEdge_edge1_firstvertex = " << std::to_string(fPnt.X()) << " " << std::to_string(fPnt.Y()) << " " << std::to_string(fPnt.Z()) << std::endl;
+        //std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::StartEdge_edge1_lastvertex = " << std::to_string(lPnt.X()) << " " << std::to_string(lPnt.Y()) << " " << std::to_string(lPnt.Z()) << std::endl;
+      }
+      {
+        //ShapeAnalysis_Edge edgeAnalysis;
+        //const TopoDS_Vertex& firstVertex = edgeAnalysis.FirstVertex(edge2);
+        //const TopoDS_Vertex& lastVertex = edgeAnalysis.LastVertex(edge2);
+        //gp_Pnt fPnt = BRep_Tool::Pnt(firstVertex);
+        //gp_Pnt lPnt = BRep_Tool::Pnt(lastVertex);
+        ////std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::StartEdge_edge2_firstvertex_Toler = " << std::to_string(BRep_Tool::Tolerance(firstVertex)) << std::endl;
+        ////std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::StartEdge_edge2_lastvertex_Toler = " << std::to_string(BRep_Tool::Tolerance(lastVertex)) << std::endl;
+        ////std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::StartEdge_edge2_Toler = " << std::to_string(BRep_Tool::Tolerance(edge2)) << std::endl;
+        //std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::StartEdge_edge2_firstvertex = " << std::to_string(fPnt.X()) << " " << std::to_string(fPnt.Y()) << " " << std::to_string(fPnt.Z()) << std::endl;
+        //std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::StartEdge_edge2_lastvertex = " << std::to_string(lPnt.X()) << " " << std::to_string(lPnt.Y()) << " " << std::to_string(lPnt.Z()) << std::endl;
+      }
+    }
 
     if (BRep_Tool::Degenerated(edge1) &&
         BRep_Tool::Degenerated(edge2))
@@ -1356,6 +1578,14 @@ static Standard_Boolean MergeSubSeq(const TopTools_SequenceOfShape& theChain,
                              MinSqDist, OrOfE1OnFace, OrOfE2OnFace,
                              IndOnE1, IndOnE2, PointsOnEdge1, PointsOnEdge2))
         return Standard_False;
+
+      if (isDraw)
+      {
+        std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::PointsOnEdge1_0 = " << std::to_string(PointsOnEdge1[0].X()) << " " << std::to_string(PointsOnEdge1[0].Y()) << std::endl;
+        std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::PointsOnEdge1_1 = " << std::to_string(PointsOnEdge1[1].X()) << " " << std::to_string(PointsOnEdge1[1].Y()) << std::endl;
+        std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::PointsOnEdge2_0 = " << std::to_string(PointsOnEdge2[0].X()) << " " << std::to_string(PointsOnEdge2[0].Y()) << std::endl;
+        std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::PointsOnEdge2_1 = " << std::to_string(PointsOnEdge2[1].X()) << " " << std::to_string(PointsOnEdge2[1].Y()) << std::endl;
+      }
       
       //Define indices corresponding to extremities of future edge
       IndOnE1 = 1 - IndOnE1;
@@ -1364,10 +1594,22 @@ static Standard_Boolean MergeSubSeq(const TopTools_SequenceOfShape& theChain,
       //Construct new degenerated edge
       gp_Pnt2d StartPoint = PointsOnEdge1[IndOnE1];
       gp_Pnt2d EndPoint   = PointsOnEdge2[IndOnE2];
+      if (isDraw)
+      {
+        std::cout << std::fixed << std::setprecision(8) << std::endl;
+        std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::StartPoint = " << std::to_string(StartPoint.X()) << " " << std::to_string(StartPoint.Y()) << std::endl;
+        std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::EndPoint = " << std::to_string(EndPoint.X()) << " " << std::to_string(EndPoint.Y()) << std::endl;
+      }
       if ((OrOfE1OnFace == TopAbs_FORWARD  && IndOnE1 == 1) ||
           (OrOfE1OnFace == TopAbs_REVERSED && IndOnE1 == 0))
       { gp_Pnt2d Tmp = StartPoint; StartPoint = EndPoint; EndPoint = Tmp; }
-      
+
+      if (isDraw)
+      {
+        std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::StartPoint = " << std::to_string(StartPoint.X()) << " " << std::to_string(StartPoint.Y()) << std::endl;
+        std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::EndPoint = " << std::to_string(EndPoint.X()) << " " << std::to_string(EndPoint.Y()) << std::endl;
+      }
+
       Handle(Geom2d_Line) aLine = GCE2d_MakeLine(StartPoint, EndPoint);
 
       TopoDS_Vertex aVertex = TopExp::FirstVertex(edgeFirst);
@@ -1388,6 +1630,15 @@ static Standard_Boolean MergeSubSeq(const TopTools_SequenceOfShape& theChain,
     
     c3d1 = BRep_Tool::Curve(edge1,fp1,lp1);
     c3d2 = BRep_Tool::Curve(edge2,fp2,lp2);
+
+    if (isDraw)
+    {
+      std::cout << std::fixed << std::setprecision(8) << std::endl;
+      std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::fp1 = " << std::to_string(fp1) << std::endl;
+      std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::lp1 = " << std::to_string(lp1) << std::endl;
+      std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::fp2 = " << std::to_string(fp2) << std::endl;
+      std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::lp2 = " << std::to_string(lp2) << std::endl;
+    }
 
     if(c3d1.IsNull() || c3d2.IsNull()) 
       return Standard_False;
@@ -1419,6 +1670,13 @@ static Standard_Boolean MergeSubSeq(const TopTools_SequenceOfShape& theChain,
       gp_Pnt P02 = C2->Location();
       if (P01.Distance(P02) > Precision::Confusion())
         IsUnionOfCirclesPossible = Standard_False;
+
+      if (isDraw)
+      {
+        std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::P01 = " << std::to_string(P01.X()) << " " << std::to_string(P01.Y()) << " " << std::to_string(P01.Z()) << std::endl;
+        std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::P02 = " << std::to_string(P02.X()) << " " << std::to_string(P02.Y()) << " " << std::to_string(P02.Z()) << std::endl;
+        std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::IsUnionOfCirclesPossible = " << std::to_string(IsUnionOfCirclesPossible);
+      }
     }
     else
       IsUnionOfCirclesPossible = Standard_False;
@@ -1434,6 +1692,15 @@ static Standard_Boolean MergeSubSeq(const TopTools_SequenceOfShape& theChain,
     gp_Pnt PV1 = BRep_Tool::Pnt(V[0]);
     V[1] = sae.LastVertex(TopoDS::Edge(theChain.Last()));
     gp_Pnt PV2 = BRep_Tool::Pnt(V[1]);
+
+    if (isDraw)
+    {
+      //std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::PV1_toler = " << std::to_string(BRep_Tool::Tolerance(V[0])) << std::endl;
+      //std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::PV2_toler = " << std::to_string(BRep_Tool::Tolerance(V[1])) << std::endl;
+      std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::PV1 = " << std::to_string(PV1.X()) << " " << std::to_string(PV1.Y()) << " " << std::to_string(PV1.Z()) << std::endl;
+      std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::PV2 = " << std::to_string(PV2.X()) << " " << std::to_string(PV2.Y()) << " " << std::to_string(PV2.Z()) << std::endl;
+    }
+
     gp_Vec Vec(PV1, PV2);
     if (isSafeInputMode) {
       for (int k = 0; k < 2; k++) {
@@ -1474,6 +1741,18 @@ static Standard_Boolean MergeSubSeq(const TopTools_SequenceOfShape& theChain,
     TopoDS_Vertex V[2];
     V[0] = sae.FirstVertex(FE);
     V[1] = sae.LastVertex(TopoDS::Edge(theChain.Last()));
+
+    if (isDraw)
+    {
+      gp_Pnt PV1 = BRep_Tool::Pnt(V[0]);
+      gp_Pnt PV2 = BRep_Tool::Pnt(V[1]);
+
+      //std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::PV1_toler = " << std::to_string(BRep_Tool::Tolerance(V[0])) << std::endl;
+      //std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::PV2_toler = " << std::to_string(BRep_Tool::Tolerance(V[1])) << std::endl;
+      std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::PV1 = " << std::to_string(PV1.X()) << " " << std::to_string(PV1.Y()) << " " << std::to_string(PV1.Z()) << std::endl;
+      std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::PV2 = " << std::to_string(PV2.X()) << " " << std::to_string(PV2.Y()) << " " << std::to_string(PV2.Z()) << std::endl;
+    }
+
     TopoDS_Edge E;
     if (V[0].IsSame(V[1])) {
       // closed chain
@@ -1490,6 +1769,13 @@ static Standard_Boolean MergeSubSeq(const TopTools_SequenceOfShape& theChain,
         FP = adef.LastParameter();
         LP = adef.FirstParameter();
       }
+
+      if (isDraw)
+      {
+        std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::FP = " << std::to_string(FP) << std::endl;
+        std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::LP = " << std::to_string(LP) << std::endl;
+      }
+
       if (Abs(FP) < Precision::PConfusion())
       {
         B.MakeEdge (E,Cir, Precision::Confusion());
@@ -1523,11 +1809,24 @@ static Standard_Boolean MergeSubSeq(const TopTools_SequenceOfShape& theChain,
       }
       gp_Pnt PV1 = BRep_Tool::Pnt(V[0]);
       gp_Pnt PV2 = BRep_Tool::Pnt(V[1]);
+
       TopoDS_Vertex VM = sae.LastVertex(FE);
       gp_Pnt PVM = BRep_Tool::Pnt(VM);
       GC_MakeCircle MC (PV1,PVM,PV2);
       Handle(Geom_Circle) C = MC.Value();
       gp_Pnt P0 = C->Location();
+
+      if (isDraw)
+      {
+        //std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::PV1_toler = " << std::to_string(BRep_Tool::Tolerance(V[0])) << std::endl;
+        //std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::PV2_toler = " << std::to_string(BRep_Tool::Tolerance(V[1])) << std::endl;
+        //std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::PVM_toler = " << std::to_string(BRep_Tool::Tolerance(VM)) << std::endl;
+        std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::PV1 = " << std::to_string(PV1.X()) << " " << std::to_string(PV1.Y()) << " " << std::to_string(PV1.Z()) << std::endl;
+        std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::PV2 = " << std::to_string(PV2.X()) << " " << std::to_string(PV2.Y()) << " " << std::to_string(PV2.Z()) << std::endl;
+        std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::P0 = " << std::to_string(P0.X()) << " " << std::to_string(P0.Y()) << " " << std::to_string(P0.Z()) << std::endl;
+        std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::PVM = " << std::to_string(PVM.X()) << " " << std::to_string(PVM.Y()) << " " << std::to_string(PVM.Z()) << std::endl;
+      }
+
       gp_Dir D1(gp_Vec(P0,PV1));
       gp_Dir D2(gp_Vec(P0,PV2));
       Standard_Real fpar = C->XAxis().Direction().Angle(D1);
@@ -1539,6 +1838,12 @@ static Standard_Boolean MergeSubSeq(const TopTools_SequenceOfShape& theChain,
         }
       }
       Standard_Real lpar = C->XAxis().Direction().Angle(D2);
+
+      if (isDraw)
+      {
+        std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::lpar = " << std::to_string(lpar) << std::endl;
+      }
+
       if(fabs(lpar)>Precision::Confusion()) {
 
         // check orientation
@@ -1558,7 +1863,22 @@ static Standard_Boolean MergeSubSeq(const TopTools_SequenceOfShape& theChain,
           return false;
         }
       }
+
+      if (isDraw)
+      {
+        std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::lpar = " << std::to_string(lpar) << std::endl;
+        std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::fpar = " << std::to_string(fpar) << std::endl;
+      }
+
       if (lpar < fpar) lpar += 2*M_PI;
+
+      if (isDraw)
+      {
+        std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::lpar = " << std::to_string(lpar) << std::endl;
+        std::cout << std::fixed << std::setprecision(8) << "MergeSubSeq::fpar = " << std::to_string(fpar) << std::endl;
+        std::cout << std::fixed << std::setprecision(8) << std::endl;
+      }
+
       Handle(Geom_TrimmedCurve) tc = new Geom_TrimmedCurve(C,fpar,lpar);
       B.MakeEdge (E,tc,Precision::Confusion());
       B.Add(E,V[0]);
@@ -1594,7 +1914,7 @@ static Standard_Boolean MergeSubSeq(const TopTools_SequenceOfShape& theChain,
     }
     if(NeedUnion) {
 #ifdef OCCT_DEBUG
-      std::cout<<"can not make analitical union => make approximation"<<std::endl;
+      std::cout << std::fixed << std::setprecision(8)<<"can not make analitical union => make approximation"<<std::endl;
 #endif
       TopoDS_Edge E = GlueEdgesWithPCurves(theChain, VF, VL);
       OutEdge = E;
@@ -1602,7 +1922,7 @@ static Standard_Boolean MergeSubSeq(const TopTools_SequenceOfShape& theChain,
     }
     else {
 #ifdef OCCT_DEBUG
-      std::cout<<"can not make approximation for such types of curves"<<std::endl;
+      std::cout << std::fixed << std::setprecision(8)<<"can not make approximation for such types of curves"<<std::endl;
 #endif
       return Standard_False;
     }
@@ -1620,10 +1940,17 @@ static Standard_Boolean IsMergingPossible(const TopoDS_Edge& edge1, const TopoDS
                                           double theAngTol, double theLinTol, 
                                           const TopTools_MapOfShape& AvoidEdgeVrt, const bool theLineDirectionOk,
                                           const gp_Pnt& theFirstPoint, const gp_Vec& theDirectionVec,
-                                          const TopTools_IndexedDataMapOfShapeListOfShape& theVFmap)
+                                          const TopTools_IndexedDataMapOfShapeListOfShape& theVFmap,
+  bool isDraw)
 {
   Standard_Boolean IsDegE1 = BRep_Tool::Degenerated(edge1);
   Standard_Boolean IsDegE2 = BRep_Tool::Degenerated(edge2);
+
+  if (isDraw)
+  {
+    std::cout << std::fixed << std::setprecision(8) << "IsMergingPossible::IsDegE1 = " << std::to_string(IsDegE1) << std::endl;
+    std::cout << std::fixed << std::setprecision(8) << "IsMergingPossible::IsDegE2 = " << std::to_string(IsDegE2) << std::endl;
+  }
   
   if (IsDegE1 && IsDegE2)
   {
@@ -1637,6 +1964,15 @@ static Standard_Boolean IsMergingPossible(const TopoDS_Edge& edge1, const TopoDS
                            MinSqDist, OrOfE1OnFace, OrOfE2OnFace,
                            IndOnE1, IndOnE2, PointsOnEdge1, PointsOnEdge2))
       return Standard_False;
+
+    if (isDraw)
+    {
+      std::cout << std::fixed << std::setprecision(8) << "IsMergingPossible::PointsOnEdge1_0 = " << std::to_string(PointsOnEdge1[0].X()) << " " << std::to_string(PointsOnEdge1[0].Y()) << std::endl;
+      std::cout << std::fixed << std::setprecision(8) << "IsMergingPossible::PointsOnEdge1_1 = " << std::to_string(PointsOnEdge1[1].X()) << " " << std::to_string(PointsOnEdge1[1].Y()) << std::endl;
+      std::cout << std::fixed << std::setprecision(8) << "IsMergingPossible::PointsOnEdge2_0 = " << std::to_string(PointsOnEdge2[0].X()) << " " << std::to_string(PointsOnEdge2[0].Y()) << std::endl;
+      std::cout << std::fixed << std::setprecision(8) << "IsMergingPossible::PointsOnEdge2_1 = " << std::to_string(PointsOnEdge2[1].X()) << " " << std::to_string(PointsOnEdge2[1].Y()) << std::endl;
+      std::cout << std::fixed << std::setprecision(8) << "IsMergingPossible::MinSqDist = " << std::to_string(MinSqDist) << std::endl;
+    }
     
     if (MinSqDist <= Precision::SquareConfusion())
       return Standard_True;
@@ -1684,8 +2020,19 @@ static Standard_Boolean IsMergingPossible(const TopoDS_Edge& edge1, const TopoDS
     Diff2 = -Diff2;
   }
 
+  if (isDraw)
+  {
+    std::cout << std::fixed << std::setprecision(8) << "IsMergingPossible::Diff1 = " << std::to_string(Diff1.X()) << " " << std::to_string(Diff1.Y()) << " " << std::to_string(Diff1.Z()) << std::endl;
+    std::cout << std::fixed << std::setprecision(8) << "IsMergingPossible::Diff2 = " << std::to_string(Diff2.X()) << " " << std::to_string(Diff2.Y()) << " " << std::to_string(Diff2.Z()) << std::endl;
+  }
+
   if (Diff1.Angle(Diff2) > theAngTol)
     return Standard_False;
+
+  if (isDraw)
+  {
+    std::cout << std::fixed << std::setprecision(8) << "IsMergingPossible::Angle = " << std::to_string(Diff1.Angle(Diff2)) << std::endl;
+  }
 
   if (theLineDirectionOk && t2 == GeomAbs_Line)
   {
@@ -1748,7 +2095,8 @@ static void GenerateSubSeq (const TopTools_SequenceOfShape& anInpEdgeSeq,
                             NCollection_Sequence<SubSequenceOfEdges>& SeqOfSubSeqOfEdges,
                             Standard_Boolean IsClosed, double theAngTol, double theLinTol, 
                             const TopTools_MapOfShape& AvoidEdgeVrt,
-                            const TopTools_IndexedDataMapOfShapeListOfShape& theVFmap)
+                            const TopTools_IndexedDataMapOfShapeListOfShape& theVFmap,
+  bool isDraw)
 {
   Standard_Boolean isOk = Standard_False;
   TopoDS_Edge edge1, edge2;
@@ -1767,7 +2115,7 @@ static void GenerateSubSeq (const TopTools_SequenceOfShape& anInpEdgeSeq,
     edge1 = TopoDS::Edge(anInpEdgeSeq(i));
     edge2 = TopoDS::Edge(anInpEdgeSeq(i+1));
     isOk = IsMergingPossible(edge1, edge2, theAngTol, theLinTol,
-                             AvoidEdgeVrt, isLineDirectionOk, aFirstPoint, aDirectionVec, theVFmap);
+                             AvoidEdgeVrt, isLineDirectionOk, aFirstPoint, aDirectionVec, theVFmap, isDraw);
     if (!isOk)
     {
       SubSequenceOfEdges aSubSeq;
@@ -1784,7 +2132,7 @@ static void GenerateSubSeq (const TopTools_SequenceOfShape& anInpEdgeSeq,
     edge1 = TopoDS::Edge(anInpEdgeSeq.Last());
     edge2 = TopoDS::Edge(anInpEdgeSeq.First());
     if (IsMergingPossible(edge1, edge2, theAngTol, theLinTol,
-                          AvoidEdgeVrt, Standard_False, aFirstPoint, aDirectionVec, theVFmap))
+                          AvoidEdgeVrt, Standard_False, aFirstPoint, aDirectionVec, theVFmap, isDraw))
     {
       SeqOfSubSeqOfEdges.ChangeLast().SeqsEdges.Append(SeqOfSubSeqOfEdges.ChangeFirst().SeqsEdges);
       SeqOfSubSeqOfEdges.Remove(1);
@@ -1804,7 +2152,8 @@ static Standard_Boolean MergeEdges(TopTools_SequenceOfShape& SeqEdges,
                                    const Standard_Boolean isSafeInputMode,
                                    Handle(ShapeBuild_ReShape)& theContext,
                                    NCollection_Sequence<SubSequenceOfEdges>& SeqOfSubSeqOfEdges,
-                                   const TopTools_MapOfShape& NonMergVrt)
+                                   const TopTools_MapOfShape& NonMergVrt,
+  bool isDraw)
 {
   TopTools_IndexedDataMapOfShapeListOfShape aMapVE;
   Standard_Integer j;
@@ -1848,6 +2197,16 @@ static Standard_Boolean MergeEdges(TopTools_SequenceOfShape& SeqEdges,
       Standard_Boolean isAdded = Standard_True;
       while (isAdded)
       {
+        if (isDraw)
+        {
+          gp_Pnt v0Pnt = BRep_Tool::Pnt(V[0]);
+          gp_Pnt v1Pnt = BRep_Tool::Pnt(V[1]);
+          //std::cout << std::fixed << std::setprecision(8) << "MergeEdges::v0Pnt_toler = " << std::to_string(BRep_Tool::Tolerance(V[0])) << std::endl;
+          //std::cout << std::fixed << std::setprecision(8) << "MergeEdges::v1Pnt_toler = " << std::to_string(BRep_Tool::Tolerance(V[1])) << std::endl;
+          std::cout << std::fixed << std::setprecision(8) << "MergeEdges::v0Pnt = " << std::to_string(v0Pnt.X()) << " " << std::to_string(v0Pnt.Y()) << " " << std::to_string(v0Pnt.Z()) << std::endl;
+          std::cout << std::fixed << std::setprecision(8) << "MergeEdges::v1Pnt = " << std::to_string(v1Pnt.X()) << " " << std::to_string(v1Pnt.Y()) << " " << std::to_string(v1Pnt.Z()) << std::endl;
+        }
+
         isAdded = Standard_False;
         if (V[j].IsNull())
           break;
@@ -1859,6 +2218,16 @@ static Standard_Boolean MergeEdges(TopTools_SequenceOfShape& SeqEdges,
           {
             TopoDS_Vertex V2[2];
             TopExp::Vertices(edge, V2[0], V2[1], Standard_True);
+            if (isDraw)
+            {
+              gp_Pnt v0Pnt = BRep_Tool::Pnt(V2[0]);
+              gp_Pnt v1Pnt = BRep_Tool::Pnt(V2[1]);
+              //std::cout << std::fixed << std::setprecision(8) << "MergeEdges::v2_0Pnt_toler = " << std::to_string(BRep_Tool::Tolerance(V2[0])) << std::endl;
+              //std::cout << std::fixed << std::setprecision(8) << "MergeEdges::v2_1Pnt_toler = " << std::to_string(BRep_Tool::Tolerance(V2[1])) << std::endl;
+              std::cout << std::fixed << std::setprecision(8) << "MergeEdges::v2_0Pnt = " << std::to_string(v0Pnt.X()) << " " << std::to_string(v0Pnt.Y()) << " " << std::to_string(v0Pnt.Z()) << std::endl;
+              std::cout << std::fixed << std::setprecision(8) << "MergeEdges::v2_1Pnt = " << std::to_string(v1Pnt.X()) << " " << std::to_string(v1Pnt.Y()) << " " << std::to_string(v1Pnt.Z()) << std::endl;
+            }
+
             // the neighboring edge must have V[j] reversed and located on the opposite end
             if (V2[1 - j].IsEqual(V[j].Reversed()))
             {
@@ -1883,9 +2252,14 @@ static Standard_Boolean MergeEdges(TopTools_SequenceOfShape& SeqEdges,
     if (V[0].IsSame ( V[1] ))
       IsClosed = Standard_True;
 
+    if (isDraw)
+    {
+      std::cout << std::fixed << std::setprecision(8) << "MergeEdges::IsClosed = " << std::to_string(IsClosed) << std::endl;
+    }
+
     // split chain by vertices at which merging is not possible
     NCollection_Sequence<SubSequenceOfEdges> aOneSeq;
-    GenerateSubSeq(aChain, aOneSeq, IsClosed, theAngTol, theLinTol, VerticesToAvoid, theVFmap);
+    GenerateSubSeq(aChain, aOneSeq, IsClosed, theAngTol, theLinTol, VerticesToAvoid, theVFmap, isDraw);
 
     // put sub-chains in the result
     SeqOfSubSeqOfEdges.Append(aOneSeq);
@@ -1898,7 +2272,7 @@ static Standard_Boolean MergeEdges(TopTools_SequenceOfShape& SeqEdges,
       continue;
     if (MergeSubSeq(SeqOfSubSeqOfEdges(i).SeqsEdges, theVFmap,
                     UE, theAngTol, 
-                    ConcatBSplines, isSafeInputMode, theContext))
+                    ConcatBSplines, isSafeInputMode, theContext, isDraw))
       SeqOfSubSeqOfEdges(i).UnionEdges = UE;
     else
     {
@@ -1920,12 +2294,15 @@ static Standard_Boolean MergeSeq (TopTools_SequenceOfShape& SeqEdges,
                                   const Standard_Boolean ConcatBSplines,
                                   const Standard_Boolean isSafeInputMode,
                                   Handle(ShapeBuild_ReShape)& theContext,
-                                  const TopTools_MapOfShape& nonMergVert)
+                                  const TopTools_MapOfShape& nonMergVert,
+  bool isDraw)
 {
   NCollection_Sequence<SubSequenceOfEdges> SeqOfSubsSeqOfEdges;
   if (MergeEdges(SeqEdges, theVFmap, theAngTol, theLinTol, ConcatBSplines, isSafeInputMode,
-                 theContext, SeqOfSubsSeqOfEdges, nonMergVert))
+                 theContext, SeqOfSubsSeqOfEdges, nonMergVert, isDraw))
   {
+    TopoDS_Compound comp;
+    BRep_Builder().MakeCompound(comp);
     for (Standard_Integer i = 1; i <= SeqOfSubsSeqOfEdges.Length(); i++ )
     {
       if (SeqOfSubsSeqOfEdges(i).UnionEdges.IsNull())
@@ -1933,7 +2310,12 @@ static Standard_Boolean MergeSeq (TopTools_SequenceOfShape& SeqEdges,
 
       theContext->Merge(SeqOfSubsSeqOfEdges(i).SeqsEdges,
         SeqOfSubsSeqOfEdges(i).UnionEdges);
+
+      BRep_Builder().Add(comp, SeqOfSubsSeqOfEdges(i).UnionEdges);
     }
+
+    //BRepTools::Write(comp, "/smru/data/sheet-metal/avn/MergeSeq_SeqOfSubsSeqOfEdges_UnionEdges.brep");
+    //BRepTools::Write(comp, "C:/Users/Admin/Documents/work/model/cnc/local/MergeSeq_SeqOfSubsSeqOfEdges_UnionEdges.brep");
     return Standard_True;
   }
   return Standard_False;
@@ -1976,7 +2358,8 @@ static void CheckSharedVertices(const TopTools_SequenceOfShape& theSeqEdges,
 //purpose  : Checks if all faces of the passed shape have closed contours.
 //=======================================================================
 
-static bool CheckClosedContours(const TopoDS_Shape& shape)
+static bool CheckClosedContours(const TopoDS_Shape& shape,
+  bool isDraw)
 {
   asiAlgo_CheckValidity checker;
 
@@ -1990,12 +2373,22 @@ static bool CheckClosedContours(const TopoDS_Shape& shape)
     // Set default tolerance.
     double locTolerance = checker.MaxTolerance(face)*5.0;
 
+    if (isDraw)
+    {
+      std::cout << std::fixed << std::setprecision(8) << "CheckClosedContours::locTolerance = " << std::to_string(locTolerance) << std::endl;
+    }
+
     // Check closeness.
     if ( !checker.HasAllClosedWires(face, locTolerance) )
     {
       isOk = false;
       break;
     }
+  }
+
+  if (isDraw)
+  {
+    std::cout << std::fixed << std::setprecision(8) << "CheckClosedContours::isOk = " << std::to_string(isOk) << std::endl;
   }
 
   return isOk;
@@ -2185,13 +2578,28 @@ bool asiAlgo_UnifySameDomain::IntUnifyFaces(const TopoDS_Shape&                 
   TopTools_MapOfShape aProcessed;
 
   // processing each face
+  int index = 0;
   TopExp_Explorer exp;
   for (exp.Init(theInpShape, TopAbs_FACE); exp.More(); exp.Next()) {
-    
+
+    ++index;
+
     TopoDS_Face aFace = TopoDS::Face(exp.Current());
+
+    bool isDraw = false;
+    if (index == 8 || index == 55)
+    {
+      isDraw = true;
+    }
 
     if (aProcessed.Contains(aFace))
       continue;
+
+    if (index == 8 || index == 55)
+    {
+      std::cout << std::fixed << std::setprecision(8) << std::endl;
+      std::cout << std::fixed << std::setprecision(8) << "asiAlgo_UnifySameDomain::INDEX = " << std::to_string(index) << std::endl;
+    }
 
     // Boundary edges for the new face
     TopTools_SequenceOfShape edges;
@@ -2220,6 +2628,11 @@ bool asiAlgo_UnifySameDomain::IntUnifyFaces(const TopoDS_Shape&                 
     //these edges may be updated by temporary pcurves
     
     Standard_Real Uperiod = (aBaseSurface->IsUPeriodic())? aBaseSurface->UPeriod() : 0.;
+
+    if (isDraw)
+    {
+      std::cout << std::fixed << std::setprecision(8) << "asiAlgo_UnifySameDomain::Uperiod = " << std::to_string(Uperiod) << std::endl;
+    }
 
     // find adjacent faces to union
     Standard_Integer i;
@@ -2254,7 +2667,7 @@ bool asiAlgo_UnifySameDomain::IntUnifyFaces(const TopoDS_Shape&                 
       BRep_Tool::Range(edge, f, l);
       Standard_Real aTMid = (f + l) * .5;
       //
-      Standard_Boolean bCheckNormals = GetNormalToSurface(aFace, edge, aTMid, aDN1);
+      Standard_Boolean bCheckNormals = GetNormalToSurface(aFace, edge, aTMid, aDN1, isDraw);
       //
       // Process the faces
       TopTools_ListIteratorOfListOfShape anIter(aList);
@@ -2270,7 +2683,7 @@ bool asiAlgo_UnifySameDomain::IntUnifyFaces(const TopoDS_Shape&                 
         if (bCheckNormals) {
           // get normal of checked face using the same parameter on edge
           gp_Dir aDN2;
-          if (GetNormalToSurface(aCheckedFace, edge, aTMid, aDN2)) {
+          if (GetNormalToSurface(aCheckedFace, edge, aTMid, aDN2, isDraw)) {
             // and check if the adjacent faces are having approximately same normals
             Standard_Real anAngle = aDN1.Angle(aDN2);
             if (anAngle > myAngTol) {
@@ -2279,7 +2692,7 @@ bool asiAlgo_UnifySameDomain::IntUnifyFaces(const TopoDS_Shape&                 
           }
         }
         //
-        if (IsSameDomain(aFace,aCheckedFace, myLinTol, myAngTol)) {
+        if (IsSameDomain(aFace,aCheckedFace, myLinTol, myAngTol, isDraw)) {
 
           if (AddOrdinaryEdges(edges,aCheckedFace,dummy)) {
             // sequence edges is modified
@@ -2295,7 +2708,8 @@ bool asiAlgo_UnifySameDomain::IntUnifyFaces(const TopoDS_Shape&                 
 
     if (faces.Length() > 1) {
       //Add correct pcurves for the reference surface to the edges of other faces
-      AddPCurves(faces, RefFace, MapEdgesWithTemporaryPCurves);
+
+      AddPCurves(faces, RefFace, isDraw, MapEdgesWithTemporaryPCurves );
       
       // fill in the connectivity map for selected faces
       TopTools_IndexedDataMapOfShapeListOfShape aMapEF;
@@ -2433,6 +2847,12 @@ bool asiAlgo_UnifySameDomain::IntUnifyFaces(const TopoDS_Shape&                 
     {
       Standard_Real CoordTol = Precision::Confusion();
 
+      if (isDraw)
+      {
+        std::cout << std::fixed << std::setprecision(8) << std::endl;
+        std::cout << std::fixed << std::setprecision(8) << "IntUnifyFaces::CoordTol = " << std::to_string(CoordTol) << std::endl;
+      }
+
       TopTools_IndexedDataMapOfShapeListOfShape VEmap;
       for (Standard_Integer ind = 1; ind <= edges.Length(); ind++)
         TopExp::MapShapesAndUniqueAncestors(edges(ind), TopAbs_VERTEX, TopAbs_EDGE, VEmap);
@@ -2442,9 +2862,19 @@ bool asiAlgo_UnifySameDomain::IntUnifyFaces(const TopoDS_Shape&                 
       if (Uperiod != 0.)
       {
         TopTools_MapOfShape edgesMap;
-        CoordTol = ComputeMinEdgeSize(edges, F_RefFace, edgesMap);
+        CoordTol = ComputeMinEdgeSize(edges, F_RefFace, edgesMap, isDraw);
+        if (isDraw)
+        {
+          std::cout << std::fixed << std::setprecision(8) << std::endl;
+          std::cout << std::fixed << std::setprecision(8) << "IntUnifyFaces::CoordTol = " << std::to_string(CoordTol) << std::endl;
+        }
         CoordTol /= 10.;
         CoordTol = Max(CoordTol, Precision::Confusion());
+        if (isDraw)
+        {
+          std::cout << std::fixed << std::setprecision(8) << std::endl;
+          std::cout << std::fixed << std::setprecision(8) << "IntUnifyFaces::CoordTol = " << std::to_string(CoordTol) << std::endl;
+        }
 
         //try to find a real seam edge - if it exists, do nothing
         Standard_Boolean SeamFound = Standard_False;
@@ -2463,6 +2893,12 @@ bool asiAlgo_UnifySameDomain::IntUnifyFaces(const TopoDS_Shape&                 
             }
           }
         }
+
+        if (isDraw)
+        {
+          std::cout << std::fixed << std::setprecision(8) << std::endl;
+          std::cout << std::fixed << std::setprecision(8) << "IntUnifyFaces::SeamFound = " << std::to_string(SeamFound) << std::endl;
+        }
         
         if (!SeamFound)
         {
@@ -2475,9 +2911,10 @@ bool asiAlgo_UnifySameDomain::IntUnifyFaces(const TopoDS_Shape&                 
           TopTools_MapOfShape UsedEdges;
           NCollection_DataMap<TopoDS_Shape, Handle(Geom2d_Curve)> EdgeNewPCurve;
 
+
           //Relocate pcurves to new U-origin
           RelocatePCurvesToNewUorigin(edges, faces(i_face_max), F_RefFace, CoordTol, Uperiod,
-                                      VEmap, EdgeNewPCurve, UsedEdges);
+                                      VEmap, EdgeNewPCurve, UsedEdges, isDraw);
 
           //PCurves from unused edges (may be degenerated edges)
           for (Standard_Integer ind = 1; ind <= edges.Length(); ind++)
@@ -2492,6 +2929,13 @@ bool asiAlgo_UnifySameDomain::IntUnifyFaces(const TopoDS_Shape&                 
               {
                 aPCurve = new Geom2d_TrimmedCurve(aPCurve, fpar, lpar);
                 EdgeNewPCurve.Bind(anEdge, aPCurve);
+
+                if (isDraw)
+                {
+                  std::cout << std::fixed << std::setprecision(8) << std::endl;
+                  std::cout << std::fixed << std::setprecision(8) << "IntUnifyFaces(may be degenerated edges)::fpar = " << std::to_string(fpar) << std::endl;
+                  std::cout << std::fixed << std::setprecision(8) << "IntUnifyFaces(may be degenerated edges)::lpar = " << std::to_string(lpar) << std::endl;
+                }
               }
             }
           }
@@ -2516,12 +2960,32 @@ bool asiAlgo_UnifySameDomain::IntUnifyFaces(const TopoDS_Shape&                 
             const Handle(Geom2d_Curve)& aPCurve = *aPCurvePtr;
             UpdateBoundaries(aPCurve, aPCurve->FirstParameter(), aPCurve->LastParameter(),
                              NewUmin, NewUmax);
+
+            if (isDraw)
+            {
+              std::cout << std::fixed << std::setprecision(8) << std::endl;
+              std::cout << std::fixed << std::setprecision(8) << "IntUnifyFaces::NewUmin = " << std::to_string(NewUmin) << std::endl;
+              std::cout << std::fixed << std::setprecision(8) << "IntUnifyFaces::NewUmax = " << std::to_string(NewUmax) << std::endl;
+            }
+          }
+
+          if (isDraw)
+          {
+            std::cout << std::fixed << std::setprecision(8) << std::endl;
+            std::cout << std::fixed << std::setprecision(8) << "IntUnifyFaces::NewUmin = " << std::to_string(NewUmin) << std::endl;
+            std::cout << std::fixed << std::setprecision(8) << "IntUnifyFaces::NewUmax = " << std::to_string(NewUmax) << std::endl;
           }
           
           if (NewUmax - NewUmin < Uperiod - CoordTol &&
               !(-Precision::Confusion() < NewUmin && NewUmin < Uperiod+Precision::Confusion() &&
                 -Precision::Confusion() < NewUmax && NewUmax < Uperiod+Precision::Confusion()))
           {
+            if (isDraw)
+            {
+              std::cout << std::fixed << std::setprecision(8) << std::endl;
+              std::cout << std::fixed << std::setprecision(8) << "IntUnifyFaces::Uperiod = " << std::to_string(Uperiod) << std::endl;
+            }
+
             //we can build a face without seam edge:
             //update the edges with earlier computed relocated pcurves
             //fitting into (NewUorigin, NewUorigin + Uperiod)
@@ -2538,6 +3002,12 @@ bool asiAlgo_UnifySameDomain::IntUnifyFaces(const TopoDS_Shape&                 
               NewSurf = new Geom_RectangularTrimmedSurface(aBaseSurface,
                                                            NewUorigin, NewUorigin + Uperiod,
                                                            Standard_True); //trim U
+
+            if (isDraw)
+            {
+              std::cout << std::fixed << std::setprecision(8) << std::endl;
+              std::cout << std::fixed << std::setprecision(8) << "IntUnifyFaces::NewUorigin = " << std::to_string(NewUorigin) << std::endl;
+            }
             TopoDS_Face OldRefFace = RefFace;
             Handle(Geom2d_Curve) NullPCurve;
             RefFace.Nullify();
@@ -2594,6 +3064,12 @@ bool asiAlgo_UnifySameDomain::IntUnifyFaces(const TopoDS_Shape&                 
           FaceUmin = aLastPoint.X();
       }
 
+      if (isDraw)
+      {
+        std::cout << std::fixed << std::setprecision(8) << std::endl;
+        std::cout << std::fixed << std::setprecision(8) << "IntUnifyFaces::FaceUmin = " << std::to_string(FaceUmin) << std::endl;
+      }
+
       //Building new wires from <edges>
       //and build faces
       while (!edges.IsEmpty())
@@ -2606,6 +3082,24 @@ bool asiAlgo_UnifySameDomain::IntUnifyFaces(const TopoDS_Shape&                 
         {
           istart++;
           StartEdge = TopoDS::Edge(edges(istart));
+        }
+
+        if (isDraw)
+        {
+          ////BRepTools::Write(StartEdge, "/smru/data/sheet-metal/avn/IntUnifyFaces_StartEdge.brep");
+          ////BRepTools::Write(StartEdge, "C:/Users/Admin/Documents/work/model/cnc/local/IntUnifyFaces_StartEdge.brep");
+          //ShapeAnalysis_Edge edgeAnalysis;
+          //const TopoDS_Vertex& firstVertex = edgeAnalysis.FirstVertex(StartEdge);
+          //const TopoDS_Vertex& lastVertex = edgeAnalysis.LastVertex(StartEdge);
+          //gp_Pnt fPnt = BRep_Tool::Pnt(firstVertex);
+          //gp_Pnt lPnt = BRep_Tool::Pnt(lastVertex);
+		  //
+          ////std::cout << std::fixed << std::setprecision(8) << "IntUnifyFaces::StartEdge_firstvertex_toler = " << std::to_string(BRep_Tool::Tolerance(firstVertex)) << std::endl;
+          ////std::cout << std::fixed << std::setprecision(8) << "IntUnifyFaces::StartEdge_lastvertex_toler = " << std::to_string(BRep_Tool::Tolerance(lastVertex)) << std::endl;
+          ////std::cout << std::fixed << std::setprecision(8) << "IntUnifyFaces::StartEdge_toler = " << std::to_string(BRep_Tool::Tolerance(StartEdge)) << std::endl;
+		  //
+          //std::cout << std::fixed << std::setprecision(8) << "IntUnifyFaces::StartEdge_firstvertex = " << std::to_string(fPnt.X()) << " " << std::to_string(fPnt.Y()) << " " << std::to_string(fPnt.Z()) << std::endl;
+          //std::cout << std::fixed << std::setprecision(8) << "IntUnifyFaces::StartEdge_lastvertex = " << std::to_string(lPnt.X()) << " " << std::to_string(lPnt.Y()) << " " << std::to_string(lPnt.Z()) << std::endl;
         }
 
         TopoDS_Wire aNewWire;
@@ -2626,12 +3120,46 @@ bool asiAlgo_UnifySameDomain::IntUnifyFaces(const TopoDS_Shape&                 
         {
           StartParam = lpar; CurParam = fpar;
         }
+        if (isDraw)
+        {
+          std::cout << std::fixed << std::setprecision(8) << "IntUnifyFaces(Building new wires from <edges>)::StartParam = " << std::to_string(StartParam) << std::endl;
+          std::cout << std::fixed << std::setprecision(8) << "IntUnifyFaces(Building new wires from <edges>)::CurParam = " << std::to_string(CurParam) << std::endl;
+        }
+
         gp_Pnt2d StartPoint = StartPCurve->Value(StartParam);
         gp_Pnt2d CurPoint   = StartPCurve->Value(CurParam);
+
+        if (isDraw)
+        {
+          std::cout << std::fixed << std::setprecision(8) << "IntUnifyFaces::StartPoint = " << std::to_string(StartPoint.X()) << " " << std::to_string(StartPoint.Y()) << std::endl;
+          std::cout << std::fixed << std::setprecision(8) << "IntUnifyFaces::CurPoint = " << std::to_string(CurPoint.X()) << " " << std::to_string(CurPoint.Y()) << std::endl;
+        }
         
+        int index1 = 0;
         TopoDS_Edge CurEdge = StartEdge;
         for (;;) //loop till the end of current new wire
         {
+          index1++;
+          if (isDraw)
+          {
+            //std::string filename = "/smru/data/sheet-metal/avn/IntUnifyFaces_CurEdge";
+            ////std::string filename = "C:/Users/Admin/Documents/work/model/cnc/local/IntUnifyFaces_CurEdge";
+            //filename += std::to_string(index1) + ".brep";
+            ////BRepTools::Write(CurEdge, filename.c_str());
+			//
+            //ShapeAnalysis_Edge edgeAnalysis;
+            //const TopoDS_Vertex& firstVertex = edgeAnalysis.FirstVertex(CurEdge);
+            //const TopoDS_Vertex& lastVertex = edgeAnalysis.LastVertex(CurEdge);
+            //gp_Pnt fPnt = BRep_Tool::Pnt(firstVertex);
+            //gp_Pnt lPnt = BRep_Tool::Pnt(lastVertex);
+			//
+            ////std::cout << std::fixed << std::setprecision(8) << "IntUnifyFaces::CurEdge_firstvertex_toler = " << std::to_string(BRep_Tool::Tolerance(firstVertex)) << std::endl;
+            ////std::cout << std::fixed << std::setprecision(8) << "IntUnifyFaces::CurEdge_lastvertex_toler = " << std::to_string(BRep_Tool::Tolerance(lastVertex)) << std::endl;
+            ////std::cout << std::fixed << std::setprecision(8) << "IntUnifyFaces::CurEdge_toler = " << std::to_string(BRep_Tool::Tolerance(CurEdge)) << std::endl;
+            //std::cout << std::fixed << std::setprecision(8) << "IntUnifyFaces::CurEdge_firstvertex = " << std::to_string(fPnt.X()) << " " << std::to_string(fPnt.Y()) << " " << std::to_string(fPnt.Z()) << std::endl;
+            //std::cout << std::fixed << std::setprecision(8) << "IntUnifyFaces::CurEdge_lastvertex = " << std::to_string(lPnt.X()) << " " << std::to_string(lPnt.Y()) << " " << std::to_string(lPnt.Z()) << std::endl;
+          }
+
           TopoDS_Edge NextEdge;
           gp_Pnt2d NextPoint;
           
@@ -2651,7 +3179,7 @@ bool asiAlgo_UnifySameDomain::IntUnifyFaces(const TopoDS_Shape&                 
                 ReconstructMissedSeam(edges, UsedEdges, F_RefFace, CurVertex,
                                       CurPoint, Uperiod, FaceUmin, CoordTol,
                                       NextEdge, aNewWire, NextPoint,
-                                      StartOfNextEdge, LastVertexOfSeam, VEmap, myFailed);
+                                      StartOfNextEdge, LastVertexOfSeam, VEmap, myFailed, isDraw);
               }
               else
               {
@@ -2716,6 +3244,22 @@ bool asiAlgo_UnifySameDomain::IntUnifyFaces(const TopoDS_Shape&                 
             for (itl.Initialize(TrueElist); itl.More(); itl.Next())
             {
               const TopoDS_Edge& anEdge = TopoDS::Edge(itl.Value());
+
+              if (isDraw)
+              {
+                //ShapeAnalysis_Edge edgeAnalysis;
+                //const TopoDS_Vertex& firstVertex = edgeAnalysis.FirstVertex(anEdge);
+                //const TopoDS_Vertex& lastVertex = edgeAnalysis.LastVertex(anEdge);
+                //gp_Pnt fPnt = BRep_Tool::Pnt(firstVertex);
+                //gp_Pnt lPnt = BRep_Tool::Pnt(lastVertex);
+				//
+                ////std::cout << std::fixed << std::setprecision(8) << "IntUnifyFaces(TrueElist)::anEdge_firstvertex_toler = " << std::to_string(BRep_Tool::Tolerance(firstVertex)) << std::endl;
+                ////std::cout << std::fixed << std::setprecision(8) << "IntUnifyFaces(TrueElist)::anEdge_lastvertex_toler = " << std::to_string(BRep_Tool::Tolerance(lastVertex)) << std::endl;
+                ////std::cout << std::fixed << std::setprecision(8) << "IntUnifyFaces(TrueElist)::anEdge_toler = " << std::to_string(BRep_Tool::Tolerance(anEdge)) << std::endl;
+				//
+                //std::cout << std::fixed << std::setprecision(8) << "IntUnifyFaces(TrueElist)::anEdge = " << std::to_string(fPnt.X()) << " " << std::to_string(fPnt.Y()) << " " << std::to_string(fPnt.Z()) << std::endl;
+                //std::cout << std::fixed << std::setprecision(8) << "IntUnifyFaces(TrueElist)::anEdge = " << std::to_string(lPnt.X()) << " " << std::to_string(lPnt.Y()) << " " << std::to_string(lPnt.Z()) << std::endl;
+              }
               
               Handle(Geom2d_Curve) aPCurve = BRep_Tool::CurveOnSurface(anEdge, F_RefFace, fpar, lpar);
               Standard_Real aParam = (anEdge.Orientation() == TopAbs_FORWARD)? fpar : lpar;
@@ -2726,6 +3270,14 @@ bool asiAlgo_UnifySameDomain::IntUnifyFaces(const TopoDS_Shape&                 
                   Abs(Diff - Uperiod) > CoordTol) //may be is is a deg.vertex
                 continue;
               
+              if (isDraw)
+              {
+                std::cout << std::fixed << std::setprecision(8) << "IntUnifyFaces(TrueElist)::aPoint = " << std::to_string(aPoint.X()) << " " << std::to_string(aPoint.Y()) << std::endl;
+                std::cout << std::fixed << std::setprecision(8) << "IntUnifyFaces(TrueElist)::Diff = " << std::to_string(Diff) << std::endl;
+                std::cout << std::fixed << std::setprecision(8) << "IntUnifyFaces(TrueElist)::aParam = " << std::to_string(aParam) << std::endl;
+                std::cout << std::fixed << std::setprecision(8) << "IntUnifyFaces(TrueElist)::CoordTol = " << std::to_string(CoordTol) << std::endl;
+              }
+
               //Check: may be <CurPoint> and <aPoint> are on Period from each other
               if (Uperiod != 0. && Diff > Uperiod/2) //end of parametric space
               {
@@ -2735,12 +3287,17 @@ bool asiAlgo_UnifySameDomain::IntUnifyFaces(const TopoDS_Shape&                 
                 ReconstructMissedSeam(edges, UsedEdges, F_RefFace, CurVertex,
                                       CurPoint, Uperiod, FaceUmin, CoordTol,
                                       NextEdge, aNewWire, NextPoint,
-                                      StartOfNextEdge, LastVertexOfSeam, VEmap, myFailed);
+                                      StartOfNextEdge, LastVertexOfSeam, VEmap, myFailed, isDraw);
                 
                 //Check: may be it is the end
                 if (LastVertexOfSeam.IsSame(StartVertex) &&
                     Abs(StartPoint.X() - StartOfNextEdge.X()) < Uperiod/2)
                   EndOfWire = Standard_True;
+
+                if (isDraw)
+                {
+                  std::cout << std::fixed << std::setprecision(8) << "IntUnifyFaces(TrueElist)::EndOfWire = " << std::to_string(EndOfWire) << std::endl;
+                }
                 
                 break;
               } //if (Uperiod != 0. && Abs(aPoint.X() - CurPoint.X()) > Uperiod/2)
@@ -2749,6 +3306,13 @@ bool asiAlgo_UnifySameDomain::IntUnifyFaces(const TopoDS_Shape&                 
                 NextEdge = anEdge;
                 Standard_Real LastParam = (NextEdge.Orientation() == TopAbs_FORWARD)? lpar : fpar;
                 NextPoint = aPCurve->Value(LastParam);
+
+                if (isDraw)
+                {
+                  std::cout << std::fixed << std::setprecision(8) << "IntUnifyFaces(TrueElist)::NextPoint = " << std::to_string(NextPoint.X()) << " " << std::to_string(NextPoint.Y()) << std::endl;
+                  std::cout << std::fixed << std::setprecision(8) << "IntUnifyFaces(TrueElist)::LastParam = " << std::to_string(LastParam) << std::endl;
+                }
+
                 break;
               }
             } //for (itl.Initialize(TrueElist); itl.More(); itl.Next())
@@ -2797,6 +3361,12 @@ bool asiAlgo_UnifySameDomain::IntUnifyFaces(const TopoDS_Shape&                 
             break;
           }
         }
+
+        if (isDraw)
+        {
+          std::cout << std::fixed << std::setprecision(8) << "IntUnifyFaces::EdgeOnBoundOfSurfFound = " << std::to_string(EdgeOnBoundOfSurfFound) << std::endl;
+        }
+
         if (EdgeOnBoundOfSurfFound) //this wire can not be a hole
         {
           TopLoc_Location aLoc;
@@ -2903,7 +3473,7 @@ bool asiAlgo_UnifySameDomain::IntUnifyFaces(const TopoDS_Shape&                 
           BRepTools::UVBounds(aResult, ru1, ru2, rv1, rv2);
           if ( refVspan > Precision::PConfusion() && (rv2 - rv1) < refVspan*refVspanMagic )
           {
-            std::cout << "Skipping degenerate cylindrical face merge (UV extent shrank)." << std::endl;
+            std::cout << std::fixed << std::setprecision(8) << "Skipping degenerate cylindrical face merge (UV extent shrank)." << std::endl;
 
             m_progress.SendLogMessage(LogWarn(Normal) << "Skipping degenerate cylindrical face merge (UV extent shrank).");
             for (Standard_Integer ii = 1; ii <= faces.Length(); ii++)
@@ -2932,7 +3502,7 @@ bool asiAlgo_UnifySameDomain::IntUnifyFaces(const TopoDS_Shape&                 
           BRepTools::UVBounds(TopoDS::Face(NewFaces(1)), ru1, ru2, rv1, rv2);
           if ( refVspan > Precision::PConfusion() && (rv2 - rv1) < refVspan*refVspanMagic )
           {
-            std::cout << "Skipping degenerate cylindrical face merge (UV extent shrank)." << std::endl;
+            std::cout << std::fixed << std::setprecision(8) << "Skipping degenerate cylindrical face merge (UV extent shrank)." << std::endl;
 
             m_progress.SendLogMessage(LogWarn(Normal) << "Skipping degenerate cylindrical face merge (UV extent shrank).");
             for (Standard_Integer ii = 1; ii <= faces.Length(); ii++)
@@ -3017,12 +3587,15 @@ void asiAlgo_UnifySameDomain::UnifyEdges()
   CheckSharedVertices(aSeqEdges, aMapEdgesVertex, myKeepShapes, aSharedVert);
   // Merge the edges avoiding removal of the shared vertices
   Standard_Boolean isMerged = MergeSeq(aSeqEdges, aVFmap, myAngTol, myLinTol, myConcatBSplines,
-                                       mySafeInputMode, myContext, aSharedVert);
+                                       mySafeInputMode, myContext, aSharedVert, false);
 
   // Collect faces to rebuild
   TopTools_IndexedMapOfShape aChangedFaces;
   if (isMerged)
   {
+    TopoDS_Compound comp;
+    BRep_Builder().MakeCompound(comp);
+
     for (Standard_Integer i = 1; i <= aNbE; ++i)
     {
       const TopoDS_Shape& aE = aMapEdgeFaces.FindKey(i);
@@ -3030,17 +3603,26 @@ void asiAlgo_UnifySameDomain::UnifyEdges()
       {
         TopTools_ListIteratorOfListOfShape it(aMapEdgeFaces(i));
         for (; it.More(); it.Next())
+        {
           aChangedFaces.Add(it.Value());
+          BRep_Builder().Add(comp, it.Value());
+        }
       }
     }
+
+    //BRepTools::Write(comp, "/smru/data/sheet-metal/avn/UnifyEdges_aChangedFaces.brep");
+    //BRepTools::Write(comp, "C:/Users/Admin/Documents/work/model/cnc/local/UnifyEdges_aChangedFaces.brep");
   }
 
   // fix changed faces and replace them in the local context
+  int index1 = 0;
   Standard_Real aPrec = Precision::Confusion();
   for (Standard_Integer i = 1; i <= aChangedFaces.Extent(); i++) {
     TopoDS_Face aFace = TopoDS::Face(myContext->Apply(aChangedFaces.FindKey(i)));
     if (aFace.IsNull())
       continue;
+  
+  index1++;
 
     // for a planar face create and store pcurve of edge on face
     // to speed up all operations; but this is allowed only when non-safe mode in force
@@ -3058,6 +3640,10 @@ void asiAlgo_UnifySameDomain::UnifyEdges()
       }
     }
 
+    std::string str = "/smru/data/sheet-metal/avn/UnifyEdges__aFace_";
+    str += std::to_string(index1) + ".brep";
+    BRepTools::Write(aFace, str.c_str());
+
     ShapeFix_Face sff(aFace);
     if (mySafeInputMode)
       sff.SetContext(myContext);
@@ -3074,6 +3660,10 @@ void asiAlgo_UnifySameDomain::UnifyEdges()
     sff.Perform();
     TopoDS_Shape aNewFace = sff.Face();
     myContext->Replace(aFace,aNewFace);
+
+    str = "/smru/data/sheet-metal/avn/UnifyEdges__aNewFace_";
+    str += std::to_string(index1) + ".brep";
+    BRepTools::Write(aNewFace, str.c_str());
   }
 
   if (aChangedFaces.Extent() > 0) {
@@ -3124,7 +3714,7 @@ bool asiAlgo_UnifySameDomain::Build()
 
   // All faces should be closed in UV space as a result of maximization.
   const bool isOk = !myFailed
-                  && CheckClosedContours(myShape)
+                  && CheckClosedContours(myShape, true)
                   /*&& CheckInvalidImbricationOfWires()*/; // see #412 for why it's commented out.
 
 #if defined DRAW_DEBUG
@@ -3138,7 +3728,7 @@ bool asiAlgo_UnifySameDomain::Build()
     {
       m_progress.SendLogMessage(LogErr(Normal) << "Invalid shape after face maximization.");
       numInvalid++;
-      std::cout << "numInvalid: " << numInvalid << std::endl;
+      std::cout << std::fixed << std::setprecision(8) << "numInvalid: " << numInvalid << std::endl;
     }
   }
 #endif
