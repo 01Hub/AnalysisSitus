@@ -1,5 +1,15 @@
+clear
+
 # Set working variables.
 set datafile public/cad/blends/0001_3boxesblend_01.brep
+set ref_ncomp    1
+set ref_ncompso  0
+set ref_nso      1
+set ref_nshe     1
+set ref_nf       18
+set ref_nw       18
+set ref_ne       44
+set ref_nv       28
 
 # Read input geometry.
 set datadir $env(ASI_TEST_DATA)
@@ -21,13 +31,67 @@ if { [check-euler 0] != 1 } {
   error "Euler-Poincare property is not equal to the expected value."
 }
 
-disable-notifier
-
-# Attempt to kill blend.
-if { [kill-blend -fid 3] == 1 } {
-  error "Unexpected result of blend suppression (failure expected)."
+# Kill blend. This edge blend abuts a model vertex: restoring the sharp edge
+# makes a support-face setback edge collapse to zero, so suppression has to
+# remove that degenerate edge instead of failing on it.
+if { [kill-blend -fid 3] != 1 } {
+  error "Unexpected blend suppression result (success expected)."
 }
 
-enable-notifier
+# Check Euler-Poincare property of the manifold.
+if { [check-euler 0] != 1 } {
+  error "Euler-Poincare property does not hold after topological modification."
+}
+
+# Check orientations of vertices.
+if { [check-vertices-ori] != 1 } {
+  error "Some edges have non-distinguishable orientations of vertices."
+}
+
+# Check contours of faces.
+if { [check-contours] != 1 } {
+  error "Some faces have open contours."
+}
+
+# Check validity of the result.
+if { [check-validity] != 1 } {
+  error "Final part is not valid."
+}
+
+# Check that tolerance has not significantly degraded.
+set finalToler [get-tolerance]
+puts "Final tolerance ($finalToler) vs initial tolerance ($initialToler)"
+#
+if { [expr $finalToler - $initialToler] > 1e-3 } {
+  error "Significant tolerance degradation."
+}
+
+# Verify cardinal numbers.
+get-summary ncomp ncompso nso nshe nf nw ne nv
+#
+if { $ncomp != $ref_ncomp } {
+  error "Unexpected number of compounds."
+}
+if { $ncompso != $ref_ncompso } {
+  error "Unexpected number of compsolids."
+}
+if { $nso != $ref_nso } {
+  error "Unexpected number of solids."
+}
+if { $nshe != $ref_nshe } {
+  error "Unexpected number of shells."
+}
+if { $nf != $ref_nf } {
+  error "Unexpected number of faces."
+}
+if { $nw != $ref_nw } {
+  error "Unexpected number of wires."
+}
+if { $ne != $ref_ne } {
+  error "Unexpected number of edges."
+}
+if { $nv != $ref_nv } {
+  error "Unexpected number of vertices."
+}
 
 vdump -filename "${imagedir}/${test_image}_2.png"

@@ -39,10 +39,17 @@
 #include <asiAlgo_BlendTopoConditionFFOrdinaryEBF.h>
 #include <asiAlgo_BlendTopoConditionFFOrdinaryVBF.h>
 #include <asiAlgo_CheckValidity.h>
+#include <asiAlgo_EulerKEV.h>
 #include <asiAlgo_RebuildEdge.h>
 #include <asiAlgo_RebuildIsolatedEdgeShell.h>
 #include <asiAlgo_SuppressBlendShell.h>
 #include <asiAlgo_Timer.h>
+
+// OCCT includes
+#include <BRep_Tool.hxx>
+#include <Precision.hxx>
+#include <TopExp.hxx>
+#include <TopoDS.hxx>
 
 #undef COUT_DEBUG
 #if defined COUT_DEBUG
@@ -651,6 +658,24 @@ bool
       //
       m_plotter.DRAW_SHAPE(edge2Rebuild, Color_Magenta, 1.0, true, "edge2Rebuild");
 
+      // A blend that abuts a model vertex makes a support-face setback edge
+      // (whose length equals the blend radius) collapse to zero when the sharp
+      // edge is restored: its corner rides up onto a vertex already present in
+      // the model, so the neighbouring edges' rebuild welds both endpoints onto
+      // the same point. Such an edge cannot be rebuilt (its two endpoints
+      // coincide); remove it with a kill-edge-vertex Euler operator instead,
+      // welding its endpoints, rather than failing the whole suppression.
+      if ( this->isCollapsed(edge2Rebuild) )
+      {
+        if ( !this->collapseEdge(targetShape, edge2Rebuild, targetShape) )
+        {
+          m_plotter.DRAW_SHAPE(edge2Rebuild, Color_Red, 1.0, true, "edge2Collapse_failed");
+          m_progress.SendLogMessage(LogWarn(Normal) << "Cannot collapse degenerate edge.");
+          return false;
+        }
+        continue;
+      }
+
       // Prepare algorithm.
       asiAlgo_RebuildEdge rebuildEdge(targetShape, m_progress, m_plotter);
       //
@@ -670,6 +695,45 @@ bool
     }
   }
 
+  return true;
+}
+
+//-----------------------------------------------------------------------------
+
+bool asiAlgo_SuppressBlendChain::isCollapsed(const TopoDS_Edge& edge) const
+{
+  TopoDS_Vertex v1, v2;
+  TopExp::Vertices(edge, v1, v2);
+  //
+  if ( v1.IsNull() || v2.IsNull() )
+    return false;
+  //
+  if ( v1.IsSame(v2) )
+    return true;
+  //
+  return BRep_Tool::Pnt(v1).Distance( BRep_Tool::Pnt(v2) ) < Precision::Confusion();
+}
+
+//-----------------------------------------------------------------------------
+
+bool asiAlgo_SuppressBlendChain::collapseEdge(const TopoDS_Shape& input,
+                                              const TopoDS_Edge&  edge,
+                                              TopoDS_Shape&       output)
+{
+  // Kill the edge and merge its two coincident endpoints into a single vertex.
+  asiAlgo_EulerKEV KEV( input,
+                        TopoDS::Edge( edge.Oriented(TopAbs_EXTERNAL) ),
+                        m_progress,
+                        m_plotter );
+  //
+  KEV.SetHistory(m_history);
+  //
+  if ( !KEV.Perform(true) )
+    return false;
+  //
+  output    = KEV.GetResult();
+  m_history = KEV.GetHistory();
+  //
   return true;
 }
 

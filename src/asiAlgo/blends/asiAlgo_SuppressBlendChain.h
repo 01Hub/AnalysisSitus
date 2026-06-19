@@ -178,6 +178,27 @@ protected:
   asiAlgo_EXPORT void
     updateEdges2Rebuild(const Handle(asiAlgo_History)& history);
 
+  //! Checks whether the passed edge has collapsed to zero length, i.e., its
+  //! two endpoints coincide. This happens for a support-face setback edge of a
+  //! blend that abuts a model vertex: restoring the sharp edge makes the corner
+  //! ride up onto an already existing model vertex.
+  //! \param[in] edge edge to check.
+  //! \return true if the edge is degenerate (its endpoints coincide).
+  asiAlgo_EXPORT bool
+    isCollapsed(const TopoDS_Edge& edge) const;
+
+  //! Removes a collapsed (zero-length) edge with a kill-edge-vertex Euler
+  //! operator, welding its two coincident endpoints into a single vertex. Used
+  //! instead of rebuilding such an edge, which is impossible.
+  //! \param[in]  input  shape to modify.
+  //! \param[in]  edge   collapsed edge to remove.
+  //! \param[out] output resulting shape.
+  //! \return true in case of success, false -- otherwise.
+  asiAlgo_EXPORT bool
+    collapseEdge(const TopoDS_Shape& input,
+                 const TopoDS_Edge&  edge,
+                 TopoDS_Shape&       output);
+
   //! Checks whether the recognized chain faces for a suppressible
   //! configuration.
   //! \return true/false;
