@@ -4139,9 +4139,19 @@ int ENGINE_CheckThickness(const Handle(asiTcl_Interp)& interp,
     TN = thicknessApi.CreateThickness(ownerNode);
 
     // Execute deps.
-    M->FuncExecuteAll();
+    if ( !TN.IsNull() )
+      M->FuncExecuteAll();
   }
   M->CommitCommand();
+
+  // The thickness field analysis relies on the Mobius mesh library; without it
+  // CreateThickness() returns null. Guard against dereferencing a null Node.
+  if ( TN.IsNull() )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "Thickness analysis is unavailable "
+                                                           "(the field-based check requires a Mobius-enabled build).");
+    return TCL_ERROR;
+  }
 
   // Update UI.
   if ( cmdEngine::cf )
@@ -4198,9 +4208,19 @@ int ENGINE_CheckClearance(const Handle(asiTcl_Interp)& interp,
     CN = clearanceApi.CreateClearance(ownerNode);
 
     // Execute deps.
-    M->FuncExecuteAll();
+    if ( !CN.IsNull() )
+      M->FuncExecuteAll();
   }
   M->CommitCommand();
+
+  // The clearance field analysis relies on the Mobius mesh library; without it
+  // CreateClearance() returns null. Guard against dereferencing a null Node.
+  if ( CN.IsNull() )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "Clearance analysis is unavailable "
+                                                           "(the field-based check requires a Mobius-enabled build).");
+    return TCL_ERROR;
+  }
 
   // Update UI.
   if ( cmdEngine::cf )

@@ -47,6 +47,7 @@
 #endif
 
 #include <algorithm>
+#include <cassert>
 #include <cfloat>
 #include <functional>
 #include <future>

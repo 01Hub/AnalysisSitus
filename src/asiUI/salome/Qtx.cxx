@@ -1546,7 +1546,7 @@ Qtx::Localizer::~Localizer()
   setlocale( LC_NUMERIC, myCurLocale.toLatin1().constData() );
 }
 
-#ifndef WIN32
+#if !defined(WIN32) && !defined(__APPLE__)
 
 #include <X11/Xlib.h>
 #include <GL/glx.h>
@@ -1611,4 +1611,4 @@ Qt::HANDLE Qtx::getVisual()
  
   return res;
 }
-#endif // WIN32
+#endif // !WIN32 && !__APPLE__

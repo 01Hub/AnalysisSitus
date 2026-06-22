@@ -80,7 +80,12 @@ asiTcl_Plugin::Status
   if ( !pluginName.StartsWith("lib") )
     libFilename = "lib";
 
-  libFilename += pluginName; libFilename += ".so";
+  libFilename += pluginName;
+#ifdef __APPLE__
+  libFilename += ".dylib";
+#else
+  libFilename += ".so";
+#endif
 #endif
 
   OSD_SharedLibrary SharedLibrary( libFilename.ToCString() );

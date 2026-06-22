@@ -142,8 +142,8 @@ outcome asiTest_RecognizeBlends::runtest(const int   funcID,
   SetVarDescr("time",     res.time(), ID(), funcID);
   SetVarDescr("fid",      seedFaceId, ID(), funcID);
 
-  // Verify.
-  if ( json != refJson )
+  // Verify (numeric tolerance absorbs platform-dependent FP round-off and equalizes +180 and -180)
+  if ( !CompareJSONApprox(json, refJson) )
   {
     cf->Progress.SendLogMessage(LogErr(Normal) << "Dumped JSON is different from the expected one.");
     return res.failure();

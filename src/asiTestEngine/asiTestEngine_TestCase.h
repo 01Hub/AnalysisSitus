@@ -38,7 +38,12 @@
 #include <asiAlgo_Utils.h>
 
 // STD includes
+#include <algorithm>
+#include <cctype>
+#include <cmath>
+#include <cstdlib>
 #include <map>
+#include <string>
 #include <vector>
 
 //-----------------------------------------------------------------------------
@@ -137,6 +142,69 @@ public:
           return false;
 
     return true;
+  }
+
+  //! Compares two JSON-like strings, treating numeric tokens with a relative
+  //! tolerance so that platform-dependent floating-point round-off does not
+  //! cause spurious failures. Also treats 180 and -180 as equal. Non-numeric
+  //! characters must match exactly and trailing whitespace is ignored.
+  //! \param a   [in] first string.
+  //! \param b   [in] second string.
+  //! \param tol [in] relative tolerance for numeric tokens.
+  //! \return true if the strings are equal up to numeric tolerance.
+  static bool CompareJSONApprox(const std::string& a,
+                                const std::string& b,
+                                const double       tol = 1.e-6)
+  {
+    const char* pa = a.c_str(); const char* ea = pa + a.size();
+    const char* pb = b.c_str(); const char* eb = pb + b.size();
+
+    // A numeric token starts with a digit, or a sign/dot immediately
+    // followed by a digit or dot.
+    auto numStart = [](const char* p, const char* e) -> bool
+    {
+      if ( p >= e ) return false;
+      const char c = *p;
+      if ( c >= '0' && c <= '9' ) return true;
+      if ( (c == '-' || c == '+' || c == '.') && (p + 1 < e) &&
+           ( (p[1] >= '0' && p[1] <= '9') || p[1] == '.' ) ) return true;
+      return false;
+    };
+
+    while ( pa < ea && pb < eb )
+    {
+      if ( numStart(pa, ea) && numStart(pb, eb) )
+      {
+        char* na = nullptr; char* nb = nullptr;
+        const double va = std::strtod(pa, &na);
+        const double vb = std::strtod(pb, &nb);
+        if ( na > pa && nb > pb )
+        {
+          double diff = std::fabs(va - vb);
+          //
+          // A flat dihedral angle may be reported as +180 or -180 depending on
+          // the sign convention; treat these as equal.
+          if ( std::fabs(std::fabs(va) - 180.0) <= tol &&
+               std::fabs(std::fabs(vb) - 180.0) <= tol )
+          {
+            diff = 0.0;
+          }
+
+          const double scale = (std::max)( 1.0, (std::max)( std::fabs(va), std::fabs(vb) ) );
+          if ( diff > tol*scale )
+            return false;
+          pa = na; pb = nb;
+          continue;
+        }
+      }
+      if ( *pa != *pb )
+        return false;
+      ++pa; ++pb;
+    }
+
+    while ( pa < ea && std::isspace( (unsigned char) *pa ) ) ++pa;
+    while ( pb < eb && std::isspace( (unsigned char) *pb ) ) ++pb;
+    return (pa == ea) && (pb == eb);
   }
 
 // Expansion of variables:

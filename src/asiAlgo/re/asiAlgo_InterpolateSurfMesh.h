@@ -84,7 +84,7 @@ public:
       isMeshNodePoint (false)
     {}
 
-    bool operator<(const t_gridNode& other)
+    bool operator<(const t_gridNode& other) const
     {
       return this->uvInit.X() < other.uvInit.X();
     }
