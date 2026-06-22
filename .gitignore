@@ -13,6 +13,7 @@ include
 build
 cmake-*
 install
+deps/
 .vscode
 *.exe
 *.psess

@@ -187,8 +187,8 @@ outcome asiTest_AAG::testAAG2JSON(const int                  funcID,
   std::string refJson = refBuffer.str();
   std::string json    = ss.str();
 
-  // Verify.
-  if ( json != refJson )
+  // Verify (numeric tolerance absorbs platform-dependent FP round-off and equalizes +180 and -180)
+  if ( !CompareJSONApprox(json, refJson) )
   {
     cf->Progress.SendLogMessage(LogErr(Normal) << "Dumped JSON is different from the expected one.");
     return res.failure();

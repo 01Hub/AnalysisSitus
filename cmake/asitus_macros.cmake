@@ -51,7 +51,8 @@ endmacro()
 macro (COPY_RESOURCES_TO_BINARY_DIRS RESOURCE_FILEPATH)
   message (STATUS "... Copying resource file ${PROJECT_SOURCE_DIR}/${RESOURCE_FILEPATH}")
 
-  if ( TARGET ${PROJECT_NAME} )
+  # $(OutDir) is a Visual Studio generator macro; only valid for MSVC.
+  if ( MSVC AND TARGET ${PROJECT_NAME} )
     add_custom_command( TARGET ${PROJECT_NAME}
                         POST_BUILD
                         COMMENT "Updating resource-file '${RESOURCE_FILEPATH}'"

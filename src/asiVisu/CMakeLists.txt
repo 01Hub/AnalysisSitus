@@ -669,7 +669,8 @@ include_directories ( SYSTEM
                       ${asiData_include_dir}
                       ${3RDPARTY_OCCT_INCLUDE_DIR}
                       ${3RDPARTY_EIGEN_DIR}
-                      ${3RDPARTY_vtk_INCLUDE_DIR} )
+                      ${3RDPARTY_vtk_INCLUDE_DIR}
+                      ${3RDPARTY_freetype_INCLUDE_DIR} )
 
 if (USE_MOBIUS)
   include_directories(SYSTEM ${3RDPARTY_mobius_INCLUDE_DIR})
@@ -699,7 +700,7 @@ target_link_libraries(asiVisu asiAlgo asiData)
 
 qt5_use_modules(asiVisu Core Widgets)
 #
-if (NOT WIN32)
+if (UNIX AND NOT APPLE)
   qt5_use_modules(asiVisu X11Extras)
 endif()
 

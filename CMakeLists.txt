@@ -236,6 +236,26 @@ elseif (CMAKE_COMPILER_IS_GNUCXX)
   # NCollection_StlIterator.hxx inherits from std::iterator which
   # is deprecated in C++17. This mirrors the /wd4996 flag for MSVC above.
   add_definitions(-Wno-deprecated-declarations)
+elseif (APPLE)
+  add_definitions (-Wno-unknown-pragmas -Wno-deprecated-declarations)
+
+  # AppleClang ships no OpenMP runtime/headers; use Homebrew libomp.
+  if (USE_THREADING)
+    set (LIBOMP_PREFIX "/opt/homebrew/opt/libomp" CACHE PATH "Homebrew libomp prefix")
+    if (NOT EXISTS "${LIBOMP_PREFIX}/include/omp.h")
+      set (LIBOMP_PREFIX "/usr/local/opt/libomp" CACHE PATH "Homebrew libomp prefix" FORCE)
+    endif()
+    set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Xpreprocessor -fopenmp")
+    include_directories (SYSTEM "${LIBOMP_PREFIX}/include")
+    link_directories ("${LIBOMP_PREFIX}/lib")
+    link_libraries (omp)
+
+    # clang has no MSVC-style auto-link pragma, so the TBB runtime used by the
+    # parallel algorithms must be linked explicitly.
+    if (EXISTS "${3RDPARTY_tbb_LIBRARY_DIR}/libtbb${CMAKE_SHARED_LIBRARY_SUFFIX}")
+      link_libraries ("${3RDPARTY_tbb_LIBRARY_DIR}/libtbb${CMAKE_SHARED_LIBRARY_SUFFIX}")
+    endif()
+  endif()
 else()
   message ("Unknown compiler")
 endif()
@@ -293,6 +313,8 @@ if (NOT BUILD_ALGO_ONLY)
       add_subdirectory(${CMAKE_SOURCE_DIR}/src/exeCli)
       add_subdirectory(${CMAKE_SOURCE_DIR}/src/asiTest)
     endif()
+  elseif (APPLE)
+    add_subdirectory(${CMAKE_SOURCE_DIR}/src/asiTest)
   endif()
 
   add_subdirectory(${CMAKE_SOURCE_DIR}/src/exe)

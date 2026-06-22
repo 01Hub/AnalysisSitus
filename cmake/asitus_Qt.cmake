@@ -22,7 +22,7 @@ set(CMAKE_PREFIX_PATH ${3RDPARTY_QT_DIR})
 # to have qt5_wrap_cpp() function available
 find_package(Qt5 REQUIRED COMPONENTS Widgets Core)
 #
-if (NOT WIN32)
+if (UNIX AND NOT APPLE)
   find_package(Qt5 REQUIRED COMPONENTS X11Extras)
   mark_as_advanced (Qt5X11Extras_DIR)
 endif()

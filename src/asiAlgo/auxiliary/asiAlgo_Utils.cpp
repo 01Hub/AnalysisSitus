@@ -218,7 +218,7 @@ typedef rapidjson::Document::Object    t_jsonObject;
 #endif
 
 // Microsoft's *_s functions are unportable, so we adapt here.
-#ifdef __unix
+#if defined(__unix) || defined(__APPLE__)
 #define fopen_s(pFile, filename, mode) ((*(pFile))=fopen((filename), (mode)))
 #endif
 

@@ -1023,5 +1023,6 @@ void cmdTest::Commands_Utils(const Handle(asiTcl_Interp)&      interp,
 
   Handle(asiAlgo_Logger) logger = getLogger( interp );
 
-  logger->AppendStream( &cmdTest::sstream );
+  if ( !logger.IsNull() )
+    logger->AppendStream( &cmdTest::sstream );
 }

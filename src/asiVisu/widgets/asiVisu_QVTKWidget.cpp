@@ -262,6 +262,14 @@ void asiVisu_QVTKWidget::SetRenderWindow(vtkRenderWindow* w)
     // tell the interactor the size of this window
     this->mRenWin->GetInteractor()->SetSize(this->width(), this->height());
 
+    // On HiDPI / Retina displays Qt reports mouse coordinates in logical
+    // points, but the VTK render window (e.g. vtkCocoaRenderWindow) works in
+    // device pixels. Without this, picking/highlighting is offset (the picked
+    // point lands at ~1/ratio of the cursor position). devicePixelRatioF() is
+    // 1.0 on standard displays, so this is a no-op there.
+    mIrenAdapter->SetDevicePixelRatio( float(this->devicePixelRatioF()),
+                                       this->mRenWin->GetInteractor() );
+
     // Add an observer to monitor when the image changes.  Should work most
     // of the time.  The application will have to call
     // markCachedImageAsDirty for any other case.
@@ -708,6 +716,15 @@ void asiVisu_QVTKWidget::dropEvent(QDropEvent* e)
 void asiVisu_QVTKWidget::showEvent(QShowEvent* e)
 {
   this->markCachedImageAsDirty();
+
+  // Keep the device-pixel ratio in sync (e.g. after the widget becomes visible
+  // or is moved to a screen with a different scale factor) so HiDPI picking
+  // stays aligned with the cursor.
+  if ( this->mRenWin && this->mRenWin->GetInteractor() )
+  {
+    mIrenAdapter->SetDevicePixelRatio( float(this->devicePixelRatioF()),
+                                       this->mRenWin->GetInteractor() );
+  }
 
   QWidget::showEvent(e);
 }

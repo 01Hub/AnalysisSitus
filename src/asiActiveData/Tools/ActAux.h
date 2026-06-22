@@ -42,8 +42,13 @@
 #include <string>
 #include <vector>
 
-#define ActAux_Macro_RSLASH     '\\'
-#define ActAux_Macro_RSLASH_STR "\\"
+#ifdef _WIN32
+  #define ActAux_Macro_RSLASH     '\\'
+  #define ActAux_Macro_RSLASH_STR "\\"
+#else
+  #define ActAux_Macro_RSLASH     '/'
+  #define ActAux_Macro_RSLASH_STR "/"
+#endif
 #define ActAux_Macro_DOT_STR    "."
 #define ActAux_Macro_DSLASH     '/'
 #define ActAux_Macro_DSLASH_STR "/"
