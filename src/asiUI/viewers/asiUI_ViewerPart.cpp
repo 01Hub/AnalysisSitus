@@ -949,11 +949,11 @@ void asiUI_ViewerPart::onSubShapesPicked()
 
     m_model->OpenCommand(); // tx start
     {
-      // Store index of the active edge
+      // Store indices of the active edges
       if ( picked_edge_IDs.size() )
       {
-        geom_n->GetEdgeRepresentation()  ->SetSelectedEdge(picked_edge_IDs[0]);
-        geom_n->GetCurveRepresentation() ->SetSelectedEdge(picked_edge_IDs[0]);
+        geom_n->GetEdgeRepresentation()  ->SetSelectedEdges(picked_edge_IDs);
+        geom_n->GetCurveRepresentation() ->SetSelectedEdges(picked_edge_IDs);
       }
       else // Reset stored indices
       {

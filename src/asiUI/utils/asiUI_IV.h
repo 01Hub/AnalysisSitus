@@ -270,6 +270,13 @@ public:
                   const ActAPI_Color&) override;
 
   asiUI_EXPORT virtual void
+    REDRAW_LABELS(const t_extString&,
+                  const Handle(HRealArray)&,
+                  const Handle(HStringArray)&,
+                  const ActAPI_Color&,
+                  const int) override;
+
+  asiUI_EXPORT virtual void
     DRAW_LABEL(const gp_XYZ&,
                const t_asciiString&,
                const ActAPI_Color&,

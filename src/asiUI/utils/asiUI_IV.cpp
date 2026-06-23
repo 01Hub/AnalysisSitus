@@ -631,6 +631,17 @@ void asiUI_IV::REDRAW_LABELS(const t_extString&          name,
 
 //---------------------------------------------------------------------------//
 
+void asiUI_IV::REDRAW_LABELS(const t_extString&          name,
+                             const Handle(HRealArray)&   points,
+                             const Handle(HStringArray)& labels,
+                             const ActAPI_Color&         color,
+                             const int                   fontSize)
+{
+  this->draw_labels(points, labels, color, fontSize, name, false);
+}
+
+//---------------------------------------------------------------------------//
+
 void asiUI_IV::DRAW_LABEL(const gp_XYZ&        point,
                           const t_asciiString& label,
                           const ActAPI_Color&  color,

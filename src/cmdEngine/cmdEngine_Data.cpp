@@ -487,9 +487,10 @@ int ENGINE_SetAsPart(const Handle(asiTcl_Interp)& interp,
                      int                          argc,
                      const char**                 argv)
 {
-  // Faceter parameters to copy to Part Node.
-  double linDefl = 1.;
-  double angDefl = 1.;
+  // Faceter parameters to copy to Part Node. Left at 0 so that a scale-aware
+  // deflection is auto-selected below, unless the source node provides one.
+  double linDefl = 0.;
+  double angDefl = 0.;
 
   // Extract shape to set as a part.
   TopoDS_Shape shapeToSet;
@@ -681,6 +682,15 @@ int ENGINE_SetAsPart(const Handle(asiTcl_Interp)& interp,
   cmdEngine::model->OpenCommand();
   {
     part_n = asiEngine_Part(cmdEngine::model).Update(shapeToSet);
+
+    // Use a scale-aware faceting deflection when the source did not provide one.
+    // A hardcoded absolute value (e.g. 1.0) is far too fine for large-coordinate
+    // models and makes the faceter explode/hang.
+    if ( linDefl < asiAlgo_LINDEFL_MIN )
+      linDefl = asiAlgo_MeshGen::AutoSelectLinearDeflection(shapeToSet);
+    //
+    if ( angDefl < asiAlgo_ANGDEFL_MIN )
+      angDefl = asiAlgo_MeshGen::AutoSelectAngularDeflection(shapeToSet);
     //
     part_n->SetLinearDeflection(linDefl);
     part_n->SetAngularDeflection(angDefl);

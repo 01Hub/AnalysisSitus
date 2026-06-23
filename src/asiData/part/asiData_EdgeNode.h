@@ -37,6 +37,8 @@
 // Active Data includes
 #include <ActData_BaseNode.h>
 
+class TColStd_HPackedMapOfInteger;
+
 //-----------------------------------------------------------------------------
 // Individual edge Node
 //-----------------------------------------------------------------------------
@@ -66,7 +68,7 @@ public:
   //------------------//
   // Geometry         //
   //------------------//
-    PID_SelectedEdge, //!< ID of the selected edge.
+    PID_SelectedEdge, //!< IDs of the selected edges.
   //------------------//
     PID_Last = PID_Name + ActData_BaseNode::RESERVED_PARAM_RANGE
   };
@@ -91,8 +93,20 @@ public:
   asiData_EXPORT void
     SetSelectedEdge(const int edgeId);
 
+  asiData_EXPORT void
+    SetSelectedEdges(const TColStd_PackedMapOfInteger& edgeIds);
+
+  asiData_EXPORT void
+    SetSelectedEdges(const std::vector<int>& edgeIds);
+
+  asiData_EXPORT int
+    GetAnySelectedEdge() const;
+
   asiData_EXPORT int
     GetSelectedEdge() const;
+
+  asiData_EXPORT Handle(TColStd_HPackedMapOfInteger)
+    GetSelectedEdges() const;
 
 // Initialization:
 public:

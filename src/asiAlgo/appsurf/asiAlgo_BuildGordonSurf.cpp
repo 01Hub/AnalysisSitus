@@ -34,7 +34,11 @@
 // asiAlgo includes
 #include <asiAlgo_AppSurfUtils.h>
 #include <asiAlgo_IntersectCurves.h>
+#include <asiAlgo_Timer.h>
 #include <asiAlgo_Utils.h>
+
+// STL includes
+#include <cstdio>
 
 #ifdef USE_MOBIUS
 // Mobius includes
@@ -101,6 +105,84 @@ namespace
     }
 
     return 0;
+  }
+
+  //! Prints a parameter matrix as an ASCII table to the progress notifier.
+  //! Rows correspond to profiles, columns to guides.
+  void PrintParamMatrix(const char*          title,
+                        const math_Matrix&   M,
+                        ActAPI_ProgressEntry progress)
+  {
+    const int rLow = M.LowerRow(), rUpp = M.UpperRow();
+    const int cLow = M.LowerCol(), cUpp = M.UpperCol();
+
+    char buf[64];
+
+    TCollection_AsciiString titleLine(title);
+    titleLine += " (rows = profiles, cols = guides):";
+    progress.SendLogMessage(LogInfo(Normal) << titleLine);
+
+    // Header with the guide (column) indices.
+    TCollection_AsciiString header("        ");
+    for ( int c = cLow; c <= cUpp; ++c )
+    {
+      snprintf(buf, sizeof(buf), "   G%-5d", c - cLow);
+      header += buf;
+    }
+    progress.SendLogMessage(LogInfo(Normal) << header);
+
+    // One line per profile.
+    for ( int r = rLow; r <= rUpp; ++r )
+    {
+      snprintf(buf, sizeof(buf), "P%-5d |", r - rLow);
+      TCollection_AsciiString line(buf);
+      //
+      for ( int c = cLow; c <= cUpp; ++c )
+      {
+        snprintf(buf, sizeof(buf), " %8.4f", M(r, c));
+        line += buf;
+      }
+      progress.SendLogMessage(LogInfo(Normal) << line);
+    }
+  }
+
+  //! Contract check: verifies that the parameter sequences used downstream for
+  //! reparametrization are strictly increasing. With `byRows` = true it checks
+  //! every row (the parameters of the guides along each profile); with `false`
+  //! it checks every column (the parameters of the profiles along each guide).
+  //! A non-monotonic (or zero/duplicated) sequence would make the OCCT
+  //! reparametrization build invalid knots and throw, so this lets the caller
+  //! reject the inconsistent network before interpolation.
+  bool CheckMonotonic(const char*          name,
+                      const math_Matrix&   M,
+                      const bool           byRows,
+                      ActAPI_ProgressEntry progress)
+  {
+    if ( byRows )
+    {
+      for ( int r = M.LowerRow(); r <= M.UpperRow(); ++r )
+        for ( int c = M.LowerCol(); c < M.UpperCol(); ++c )
+          if ( M(r, c + 1) <= M(r, c) )
+          {
+            progress.SendLogMessage(LogErr(Normal)
+              << "%1: row %2 is not strictly increasing at column %3 (%4 >= %5)."
+              << name << (r - M.LowerRow()) << (c - M.LowerCol()) << M(r, c) << M(r, c + 1));
+            return false;
+          }
+    }
+    else
+    {
+      for ( int c = M.LowerCol(); c <= M.UpperCol(); ++c )
+        for ( int r = M.LowerRow(); r < M.UpperRow(); ++r )
+          if ( M(r + 1, c) <= M(r, c) )
+          {
+            progress.SendLogMessage(LogErr(Normal)
+              << "%1: column %2 is not strictly increasing at row %3 (%4 >= %5)."
+              << name << (c - M.LowerCol()) << (r - M.LowerRow()) << M(r, c) << M(r + 1, c));
+            return false;
+          }
+    }
+    return true;
   }
 
 //! Interpolates the passed curves as a multicurve with the specified
@@ -457,6 +539,9 @@ bool asiAlgo_BuildGordonSurf::Build(const std::vector<TopoDS_Edge>& profiles,
                                     TopoDS_Face&                    face)
 {
 #ifdef USE_MOBIUS
+  TIMER_NEW
+  TIMER_GO
+
   if ( profiles.empty() )
   {
     m_progress.SendLogMessage(LogErr(Normal) << "No profile curves.");
@@ -700,9 +785,8 @@ bool asiAlgo_BuildGordonSurf::Build(const std::vector<TopoDS_Edge>& profiles,
                   intersection_params_u2,
                   intersection_params_v2);
 
-    intersection_params_u2.Dump(std::cout);
-    intersection_params_v2.Dump(std::cout);
-
+    ::PrintParamMatrix("intersection_params_u", intersection_params_u2, m_progress);
+    ::PrintParamMatrix("intersection_params_v", intersection_params_v2, m_progress);
 
     intersection_params_u = intersection_params_u2;
     intersection_params_v = intersection_params_v2;
@@ -730,6 +814,56 @@ bool asiAlgo_BuildGordonSurf::Build(const std::vector<TopoDS_Edge>& profiles,
       }
 
     m_plotter.DRAW_POINTS( __pts->GetCoordsArray(), Color_Yellow, "points" );
+  }
+
+  // Diagnostics: label every intersection node with its (profile, guide)
+  // indices and the corresponding entries of the parameter matrices, so the
+  // degenerate (zero / non-monotonic) cells are visible right at the nodes.
+  if ( !m_plotter.Access().IsNull() )
+  {
+    const int nP = numIsoU; // Profiles (matrix rows).
+    const int nG = numIsoV; // Guides   (matrix columns).
+
+    Handle(HRealArray)   lblCoords = new HRealArray  (0, nP*nG*3 - 1, 0.);
+    Handle(HStringArray) lblTexts  = new HStringArray(0, nP*nG - 1);
+
+    int coordIdx = 0, lblIdx = 0;
+    //
+    for ( int c = 0; c < nG; ++c )
+      for ( int r = 0; r < nP; ++r )
+      {
+        const t_xyz& P = pointGrid[c][r];
+        //
+        lblCoords->ChangeValue(coordIdx++) = P.X();
+        lblCoords->ChangeValue(coordIdx++) = P.Y();
+        lblCoords->ChangeValue(coordIdx++) = P.Z();
+
+        char buff[128];
+        snprintf(buff, sizeof(buff), "P%d/G%d  u=%.4f v=%.4f",
+                 r, c, intersection_params_u(r, c), intersection_params_v(r, c));
+        //
+        lblTexts->ChangeValue(lblIdx++) = TCollection_AsciiString(buff);
+      }
+
+    m_plotter.REDRAW_LABELS("gordonIntersectionParams", lblCoords, lblTexts, Color_White, 18);
+  }
+
+  /* ====================================================
+   *  Contract: parameter matrices must be monotonic.
+   * ==================================================== */
+
+  // The reparametrization below requires strictly increasing parameter
+  // sequences (rows of 'u' along the guides, columns of 'v' along the
+  // profiles). A non-monotonic or zero-filled matrix (e.g. from an incomplete
+  // or mis-ordered network) makes OCCT build invalid knots and throw. Reject
+  // here so the algorithm fails gracefully instead of crashing.
+  if ( !::CheckMonotonic("intersection_params_u", intersection_params_u, true,  m_progress) ||
+       !::CheckMonotonic("intersection_params_v", intersection_params_v, false, m_progress) )
+  {
+    this->AddStatusFlag(Status_InconsistentOrientationOfCurves);
+    m_progress.SendLogMessage(LogErr(Normal) << "Intersection parameters are not monotonic; the curve "
+                                                "network is inconsistent. Aborting before interpolation.");
+    return false;
   }
 
   /* =======================
@@ -1252,6 +1386,9 @@ bool asiAlgo_BuildGordonSurf::Build(const std::vector<TopoDS_Edge>& profiles,
 
   support = cascade::GetOpenCascadeBSurface(gordonSurf);
   face    = BRepBuilderAPI_MakeFace(support, Precision::Confusion());
+
+  TIMER_FINISH
+  TIMER_COUT_RESULT_NOTIFIER(m_progress, "Gordon surface construction (incl. deviation check)")
 
   return true;
 #else
