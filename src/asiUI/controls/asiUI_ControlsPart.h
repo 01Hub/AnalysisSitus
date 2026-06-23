@@ -79,6 +79,7 @@ public slots:
   void onLoadFromSTEP       ();
   void onLoadFromBRep       ();
   void onLoadFromBRepAppend ();
+  void onLoadFromIGES       ();
 
   /* Save */
   void onSaveToSTEP();
@@ -110,11 +111,12 @@ private:
   {
     struct t_load
     {
-      t_load() : pSTEP(nullptr), pBRep(nullptr), pBRepAppend(nullptr) {} //!< Ctor.
+      t_load() : pSTEP(nullptr), pBRep(nullptr), pBRepAppend(nullptr), pIGES(nullptr) {} //!< Ctor.
 
       QPushButton* pSTEP;       //!< Button for STEP loading.
       QPushButton* pBRep;       //!< Button for BREP loading.
       QPushButton* pBRepAppend; //!< Button for adding BREP.
+      QPushButton* pIGES;       //!< Button for IGES loading.
     } Load;
 
     struct t_save

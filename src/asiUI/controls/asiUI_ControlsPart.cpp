@@ -73,6 +73,7 @@ asiUI_ControlsPart::asiUI_ControlsPart(const Handle(asiEngine_Model)& model,
   m_widgets.Load.pSTEP       = new QPushButton("STEP");
   m_widgets.Load.pBRep       = new QPushButton("BREP");
   m_widgets.Load.pBRepAppend = new QPushButton("BREP (+)");
+  m_widgets.Load.pIGES       = new QPushButton("IGES");
   //
   m_widgets.Save.pSTEP       = new QPushButton("STEP");
   m_widgets.Save.pBRep       = new QPushButton("BREP");
@@ -89,6 +90,7 @@ asiUI_ControlsPart::asiUI_ControlsPart(const Handle(asiEngine_Model)& model,
   pLoadLay->addWidget(m_widgets.Load.pSTEP);
   pLoadLay->addWidget(m_widgets.Load.pBRep);
   pLoadLay->addWidget(m_widgets.Load.pBRepAppend);
+  pLoadLay->addWidget(m_widgets.Load.pIGES);
 
   // Group box for saving CAD files.
   QGroupBox*   pSaveGroup = new QGroupBox("Save to");
@@ -124,6 +126,7 @@ asiUI_ControlsPart::asiUI_ControlsPart(const Handle(asiEngine_Model)& model,
   connect( m_widgets.Load.pSTEP,       SIGNAL( clicked() ), SLOT( onLoadFromSTEP       () ) );
   connect( m_widgets.Load.pBRep,       SIGNAL( clicked() ), SLOT( onLoadFromBRep       () ) );
   connect( m_widgets.Load.pBRepAppend, SIGNAL( clicked() ), SLOT( onLoadFromBRepAppend () ) );
+  connect( m_widgets.Load.pIGES,       SIGNAL( clicked() ), SLOT( onLoadFromIGES       () ) );
   //
   connect( m_widgets.Save.pSTEP,       SIGNAL( clicked() ), SLOT( onSaveToSTEP () ) );
   connect( m_widgets.Save.pBRep,       SIGNAL( clicked() ), SLOT( onSaveToBRep () ) );
@@ -163,6 +166,42 @@ void asiUI_ControlsPart::onLoadFromBRep()
   m_model->CommitCommand();
   //
   m_notifier.SendLogMessage( LogNotice(Normal) << "Part loaded from BREP file '%1'."
+                                               << QStr2AsciiStr(filename) );
+  m_notifier.SetProgressStatus(Progress_Succeeded);
+
+  // Notify
+  emit partLoaded(filename);
+}
+
+//-----------------------------------------------------------------------------
+
+//! On IGES loading.
+void asiUI_ControlsPart::onLoadFromIGES()
+{
+  QString filename = asiUI_Common::selectIGESFile(asiUI_Common::OpenSaveAction_Open);
+  //
+  if ( filename.isEmpty() )
+    return;
+
+  m_notifier.SetMessageKey("Load IGES");
+
+  asiEngine_Part partApi(m_model);
+
+  // Read IGES.
+  m_model->OpenCommand();
+  {
+    if ( !partApi.Import( QStr2AsciiStr(filename) ) )
+    {
+      m_model->AbortCommand();
+
+      m_notifier.SendLogMessage(LogErr(Normal) << "Cannot read IGES file.");
+      m_notifier.SetProgressStatus(Progress_Failed);
+      return;
+    }
+  }
+  m_model->CommitCommand();
+  //
+  m_notifier.SendLogMessage( LogNotice(Normal) << "Part loaded from IGES file '%1'."
                                                << QStr2AsciiStr(filename) );
   m_notifier.SetProgressStatus(Progress_Succeeded);
 
