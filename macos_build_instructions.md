@@ -155,21 +155,12 @@ module so that the `cmdTest` plugin (which uses `Draw_Chronometer`) can build.
 Draw is linked against the same **Tcl/Tk 8.6** as the rest of the stack — this is
 important: a different Tcl would load two Tcl runtimes into one process.
 
-### 5.1 Clone and apply the modern-compiler fix
-
-clang 17 rejects an implicit `unsigned char*` → `const char*` conversion in
-`src/StdPrs/StdPrs_BRepFont.cxx`. The one-line fix is collected in
-**`occt-fork-macos-build.patch`**, which ships in the Analysis Situs repository
-root (`$ROOT/occt-fork-macos-build.patch`, present on a fresh clone). Apply it
-to the freshly cloned fork:
+### 5.1 Clone
 
 ```bash
 cd $ROOT/deps
 git clone https://gitlab.com/ssv/opencascade-analysis-situs.git analysissitus-occt-fork
 cd analysissitus-occt-fork
-
-# Fix issue where clang 17 rejects an implicit `unsigned char*` → `const char*` conversion
-patch -p1 < $ROOT/occt-fork-macos-build.patch
 ```
 
 ### 5.2 Configure with Draw + Tcl/Tk 8.6
@@ -223,24 +214,10 @@ Situs.
 Mobius needs Eigen and — for the `cascade` module that Analysis Situs uses —
 the OCCT fork from §5.
 
-`mobius-macos-build.patch` (in the repo root) fixes an explicit-instantiation
-ordering bug in `poly_Mesh.cpp`. The line `template class mobius::poly_Mesh<>;`
-sits near the top of the file, *before* the out-of-line definitions of
-`poly_Mesh::AreSelfIntersecting(...)`. A C++ explicit instantiation only emits
-the member definitions visible at its position, so those methods never land in
-`libmobiusPoly` and `cmdMobius` (§7) fails to link. The patch moves the
-instantiation to the end of the file, after all member definitions.
-
-This **bug** is present in every upstream Mobius release up to and including
-v2026.1 (still unfixed upstream, so the patch is always needed). Applying the
-patch is harmless on platforms where `cmdMobius` already linked.
-
 ```bash
 cd $ROOT/deps
 git clone --depth 1 https://gitlab.com/ssv/Mobius.git mobius
 cd mobius
-
-patch -p1 < $ROOT/mobius-macos-build.patch
 
 mkdir -p build && cd build
 
