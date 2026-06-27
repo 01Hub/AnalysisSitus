@@ -119,6 +119,7 @@ public:
     PID_UseScalars,         //!< Indicates whether to use scalars for coloring.
     PID_Color,              //!< Main color.
     PID_EdgeColor,          //!< Edge color.
+    PID_EdgeWidth,          //!< Edge width.
     PID_HasVertices,        //!< Indicates whether vertices are active.
     PID_HasBackface,        //!< Indicates whether backface coloring is enabled.
     PID_ShowFaultyFaces,    //!< Indicates whether to visualize faulty faces.
@@ -275,6 +276,12 @@ public:
 
   asiData_EXPORT int
     GetEdgeColor() const;
+
+  asiData_EXPORT void
+    SetEdgeWidth(const double);
+
+  asiData_EXPORT double
+    GetEdgeWidth() const;
 
   asiData_EXPORT void
     SetDisplayMode(const int);

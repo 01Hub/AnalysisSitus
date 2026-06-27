@@ -72,6 +72,7 @@ asiData_PartNode::asiData_PartNode() : ActData_BaseNode()
   REGISTER_PARAMETER(Bool,          PID_UseScalars);
   REGISTER_PARAMETER(Int,           PID_Color);
   REGISTER_PARAMETER(Int,           PID_EdgeColor);
+  REGISTER_PARAMETER(Real,          PID_EdgeWidth);
   REGISTER_PARAMETER(Bool,          PID_HasVertices);
   REGISTER_PARAMETER(Bool,          PID_HasBackface);
   REGISTER_PARAMETER(Bool,          PID_ShowFaultyFaces);
@@ -136,6 +137,11 @@ void asiData_PartNode::ResetToDefault(const bool resetNaming)
   {
     this->SetRenderEdgesAsTubes(false);
   }
+  //
+  if ( !this->Parameter(PID_EdgeWidth)->IsWellFormed() )
+  {
+    this->SetEdgeWidth(1.25); // Default edge width (matches the original edges appearance).
+  }
 
   // Set identity transformation.
   ActParamTool::AsRealArray( this->Parameter(PID_TrsfMx) )->SetArray( new HRealArray(0, 11, 0.) );
@@ -174,6 +180,7 @@ void asiData_PartNode::Init(const bool resetNaming)
   this->InitParameter(PID_UseScalars,         "Use scalars",        "",               ParameterFlag_IsVisible, true);
   this->InitParameter(PID_Color,              "Color",              "PrsCustomColor", ParameterFlag_IsVisible, true);
   this->InitParameter(PID_EdgeColor,          "Edge color",         "PrsCustomColor", ParameterFlag_IsVisible, true);
+  this->InitParameter(PID_EdgeWidth,          "Edge width",         "",               ParameterFlag_IsVisible, true);
   this->InitParameter(PID_HasVertices,        "Show vertices",      "",               ParameterFlag_IsVisible, true);
   this->InitParameter(PID_HasBackface,        "Show backface",      "",               ParameterFlag_IsVisible, true);
   this->InitParameter(PID_ShowFaultyFaces,    "Show faulty faces",  "",               ParameterFlag_IsVisible, true);
@@ -550,6 +557,20 @@ void asiData_PartNode::SetEdgeColor(const int color)
 int asiData_PartNode::GetEdgeColor() const
 {
   return ActParamTool::AsInt( this->Parameter(PID_EdgeColor) )->GetValue();
+}
+
+//! Sets edge width.
+//! \param width [in] edge width to set.
+void asiData_PartNode::SetEdgeWidth(const double width)
+{
+  ActParamTool::AsReal( this->Parameter(PID_EdgeWidth) )->SetValue(width);
+}
+
+//! Accessor for the stored edge width value.
+//! \return edge width value.
+double asiData_PartNode::GetEdgeWidth() const
+{
+  return ActParamTool::AsReal( this->Parameter(PID_EdgeWidth) )->GetValue();
 }
 
 //! Sets display mode.

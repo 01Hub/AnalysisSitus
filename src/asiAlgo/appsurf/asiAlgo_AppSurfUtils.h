@@ -32,6 +32,7 @@
 
 // asiAlgo includes
 #include <asiAlgo_BaseCloud.h>
+#include <asiAlgo_IntersectCurves.h>
 
 #if defined USE_MOBIUS
   // Mobius includes
@@ -103,4 +104,32 @@ namespace asiAlgo_AppSurfUtils
                      const Handle(Geom_BSplineCurve)& initCurve,
                      double&                          maxDev,
                      ActAPI_PlotterEntry              plotter);
+
+  //! Orders a curve network (profiles, guides) into a geometrically
+  //! consistent sequence, so that the index order of the profiles and guides
+  //! matches their spatial order along the network. This is what a Gordon
+  //! surface builder expects on input: it makes the intersection parameter
+  //! matrices monotonic.
+  //!
+  //! The network is intersected ONCE here (the expensive General Fuse). The
+  //! resulting 3D crossing points are returned in `grid` (already permuted) so
+  //! the caller can hand them to the surface builder for reuse, avoiding a
+  //! second intersection -- the parameters are then recovered by reprojection.
+  //!
+  //! Both `profiles` and `guides` are reordered in place. Individual curve
+  //! directions are NOT touched (the surface builder takes care of orienting
+  //! them); only the order of the curves changes.
+  //!
+  //! \param[in,out] profiles the profile edges (matrix rows); reordered in place.
+  //! \param[in,out] guides   the guide edges (matrix columns); reordered in place.
+  //! \param[out]    grid     the (reordered) 3D crossing points for reuse.
+  //! \param[in]     progress the progress notifier.
+  //! \param[in]     plotter  the imperative plotter.
+  //! \return true in the case of success, false -- otherwise.
+  asiAlgo_EXPORT bool
+    OrderCurveNetwork(std::vector<TopoDS_Edge>& profiles,
+                      std::vector<TopoDS_Edge>& guides,
+                      asiAlgo_CurveNetworkGrid& grid,
+                      ActAPI_ProgressEntry      progress = nullptr,
+                      ActAPI_PlotterEntry       plotter  = nullptr);
 }

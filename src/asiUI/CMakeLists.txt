@@ -534,6 +534,7 @@ set (VTK_LIB_FILES
   vtkRenderingAnnotation-8.2
   vtkRenderingContext2D-8.2
   vtkRenderingCore-8.2
+  vtkRenderingLabel-8.2
   vtkViewsCore-8.2
   vtkViewsContext2D-8.2
   vtkViewsInfovis-8.2

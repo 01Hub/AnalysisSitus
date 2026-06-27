@@ -544,7 +544,8 @@ asiAlgo_BuildGordonSurf::asiAlgo_BuildGordonSurf(ActAPI_ProgressEntry progress,
 bool asiAlgo_BuildGordonSurf::Build(const std::vector<TopoDS_Edge>& profiles,
                                     const std::vector<TopoDS_Edge>& guides,
                                     Handle(Geom_BSplineSurface)&    support,
-                                    TopoDS_Face&                    face)
+                                    TopoDS_Face&                    face,
+                                    const asiAlgo_CurveNetworkGrid* precomputed)
 {
 #ifdef USE_MOBIUS
   TIMER_NEW
@@ -775,7 +776,6 @@ bool asiAlgo_BuildGordonSurf::Build(const std::vector<TopoDS_Edge>& profiles,
   //intersection_params_u.Dump(std::cout);
   //intersection_params_v.Dump(std::cout);
 
-  /// Experimental
   {
     math_Matrix intersection_params_u2(0, numIsoU - 1,
                                        0, numIsoV - 1);
@@ -783,9 +783,30 @@ bool asiAlgo_BuildGordonSurf::Build(const std::vector<TopoDS_Edge>& profiles,
                                        0, numIsoV - 1);
 
     asiAlgo_IntersectCurves ccInt(m_progress, m_plotter);
-    ccInt.Perform(profileCurves, guideCurves,
-                  intersection_params_u2,
-                  intersection_params_v2);
+    //
+    if ( precomputed )
+    {
+      // Reuse the crossing points found by the caller (e.g. OrderCurveNetwork):
+      // recover the parameters by cheap reprojection onto the (now reapproximated
+      // and oriented) curves instead of running the General Fuse a second time.
+      if ( (int) precomputed->size() != numIsoU ||
+           ( numIsoU && (int) precomputed->front().size() != numIsoV ) )
+      {
+        m_progress.SendLogMessage(LogErr(Normal) << "Precomputed crossing grid does not match "
+                                                    "the curve network.");
+        return false;
+      }
+      //
+      ccInt.Reproject(profileCurves, guideCurves, *precomputed,
+                      intersection_params_u2,
+                      intersection_params_v2);
+    }
+    else
+    {
+      ccInt.Perform(profileCurves, guideCurves,
+                    intersection_params_u2,
+                    intersection_params_v2);
+    }
 
     ::PrintParamMatrix("intersection_params_u", intersection_params_u2, m_progress);
     ::PrintParamMatrix("intersection_params_v", intersection_params_v2, m_progress);

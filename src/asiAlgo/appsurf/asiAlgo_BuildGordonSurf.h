@@ -33,6 +33,7 @@
 
 // asiAlgo includes
 #include <asiAlgo.h>
+#include <asiAlgo_IntersectCurves.h>
 
 // Active Data includes
 #include <ActAPI_IAlgorithm.h>
@@ -98,16 +99,30 @@ public:
 public:
 
   //! Builds Gordon surface as a B-spline surface.
-  //! \param[in]  uEdges  the collection of boundary edges in the U direction.
-  //! \param[in]  vEdges  the collection of boundary edges in the V direction.
-  //! \param[out] support the constructed B-surface.
-  //! \param[out] face    the constructed face.
+  //!
+  //! The curve network must already be ordered consistently (the profile and
+  //! guide index order must match their spatial order), otherwise the build is
+  //! rejected by the monotonicity contract. Use
+  //! asiAlgo_AppSurfUtils::OrderCurveNetwork() to order an arbitrary network
+  //! beforehand.
+  //!
+  //! If `precomputed` is provided, it must be the grid of 3D crossing points of
+  //! this very network (e.g. returned by OrderCurveNetwork). The intersection
+  //! parameters are then recovered from it by cheap reprojection instead of
+  //! running the General Fuse again.
+  //!
+  //! \param[in]  uEdges      the collection of boundary edges in the U direction.
+  //! \param[in]  vEdges      the collection of boundary edges in the V direction.
+  //! \param[out] support     the constructed B-surface.
+  //! \param[out] face        the constructed face.
+  //! \param[in]  precomputed optional precomputed crossing points to reuse.
   //! \return true in the case of success, false -- otherwise.
   asiAlgo_EXPORT bool
     Build(const std::vector<TopoDS_Edge>& uEdges,
           const std::vector<TopoDS_Edge>& vEdges,
           Handle(Geom_BSplineSurface)&    support,
-          TopoDS_Face&                    face);
+          TopoDS_Face&                    face,
+          const asiAlgo_CurveNetworkGrid* precomputed = nullptr);
 
 public:
 
