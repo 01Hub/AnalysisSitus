@@ -41,6 +41,8 @@
 #include <vtkSmartPointer.h>
 
 class vtkActor;
+class vtkActor2D;
+class vtkLabeledDataMapper;
 class vtkPolyDataMapper;
 class vtkRenderer;
 
@@ -100,10 +102,21 @@ public slots:
   //! Guides edge selection button clicked.
   void onGuide();
 
+  //! Highlights the currently specified profile edges in the viewer.
+  void onHighlightProfiles();
+
+  //! Highlights the currently specified guide edges in the viewer.
+  void onHighlightGuides();
+
   //! Reaction on visual diagnostics (on/off).
   void onDiagnostics();
 
 protected:
+
+  //! Highlights in the connected viewer the edges whose 1-based indices are
+  //! listed in the passed string (the contents of a profiles/guides field).
+  //! \param[in] idsText the whitespace-separated edge indices.
+  void highlightEdges(const QString& idsText);
 
   //! Cleans up temporary diagnostic objects (the GORDON_path_* polylines)
   //! when the dialog is closed.
@@ -115,36 +128,42 @@ protected:
   //! Widgets.
   struct t_widgets
   {
-    QPushButton*      pApply;          //!< Apply surface fitting method.
-    QPushButton*      pClose;          //!< Closes the dialog.
-    QPushButton*      pChooseProfile;  //!< Choose profiles.
-    QPushButton*      pChooseGuides;   //!< Choose guides.
-    asiUI_LineEdit*   pProfiles;       //!< Indices of profile edges.
-    asiUI_LineEdit*   pGuides;         //!< Indices of guide edges.
-    asiUI_LineEdit*   pNumDiscrPoints; //!< Number of discretisated points.
-    QCheckBox*        pDiagnostics;    //!< Visual diagnostics on/off.
+    QPushButton*      pApply;            //!< Apply surface fitting method.
+    QPushButton*      pClose;            //!< Closes the dialog.
+    QPushButton*      pChooseProfile;    //!< Choose profiles.
+    QPushButton*      pChooseGuides;     //!< Choose guides.
+    QPushButton*      pHighlightProfile; //!< Highlight profile edges.
+    QPushButton*      pHighlightGuides;  //!< Highlight guide edges.
+    asiUI_LineEdit*   pProfiles;         //!< Indices of profile edges.
+    asiUI_LineEdit*   pGuides;           //!< Indices of guide edges.
+    asiUI_LineEdit*   pNumDiscrPoints;   //!< Number of discretisated points.
+    QCheckBox*        pDiagnostics;      //!< Visual diagnostics on/off.
 
     //! Default ctor.
-    t_widgets() : pApply          (nullptr),
-                  pClose          (nullptr),
-                  pChooseProfile  (nullptr),
-                  pChooseGuides   (nullptr),
-                  pProfiles       (nullptr),
-                  pGuides         (nullptr),
-                  pNumDiscrPoints (nullptr),
-                  pDiagnostics    (nullptr)
+    t_widgets() : pApply            (nullptr),
+                  pClose            (nullptr),
+                  pChooseProfile    (nullptr),
+                  pChooseGuides     (nullptr),
+                  pHighlightProfile (nullptr),
+                  pHighlightGuides  (nullptr),
+                  pProfiles         (nullptr),
+                  pGuides           (nullptr),
+                  pNumDiscrPoints   (nullptr),
+                  pDiagnostics      (nullptr)
     {}
 
     void Release()
     {
-      delete pApply;          pApply          = nullptr;
-      delete pClose;          pClose          = nullptr;
-      delete pChooseProfile;  pChooseProfile  = nullptr;
-      delete pChooseGuides;   pChooseGuides   = nullptr;
-      delete pProfiles;       pProfiles       = nullptr;
-      delete pGuides;         pGuides         = nullptr;
-      delete pNumDiscrPoints; pNumDiscrPoints = nullptr;
-      delete pDiagnostics;    pDiagnostics    = nullptr;
+      delete pApply;            pApply            = nullptr;
+      delete pClose;            pClose            = nullptr;
+      delete pChooseProfile;    pChooseProfile    = nullptr;
+      delete pChooseGuides;     pChooseGuides     = nullptr;
+      delete pHighlightProfile; pHighlightProfile = nullptr;
+      delete pHighlightGuides;  pHighlightGuides  = nullptr;
+      delete pProfiles;         pProfiles         = nullptr;
+      delete pGuides;           pGuides           = nullptr;
+      delete pNumDiscrPoints;   pNumDiscrPoints   = nullptr;
+      delete pDiagnostics;      pDiagnostics      = nullptr;
     }
   };
 
@@ -255,8 +274,10 @@ protected:
   bool                     m_isProfile;   //!< Boolean flag for correct edge ids transportation.
 
   /* Transient preview of the selected-edges path (not a Data Model object). */
-  vtkSmartPointer<vtkActor>           m_pathActor;  //!< Preview polyline actor.
-  vtkSmartPointer<vtkPolyDataMapper>  m_pathMapper; //!< Mapper of the preview polyline.
+  vtkSmartPointer<vtkActor>             m_pathActor;   //!< Preview polyline actor.
+  vtkSmartPointer<vtkPolyDataMapper>    m_pathMapper;  //!< Mapper of the preview polyline.
+  vtkSmartPointer<vtkActor2D>           m_labelActor;  //!< Preview section-index labels actor.
+  vtkSmartPointer<vtkLabeledDataMapper> m_labelMapper; //!< Mapper of the section-index labels.
 
 };
 

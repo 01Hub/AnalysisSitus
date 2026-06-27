@@ -40,8 +40,35 @@
 // OCCT includes
 #include <BRepTools_History.hxx>
 #include <Geom_BSplineCurve.hxx>
+#include <gp_Pnt.hxx>
 #include <math_Matrix.hxx>
 #include <TopoDS_Edge.hxx>
+
+// STL includes
+#include <vector>
+
+//-----------------------------------------------------------------------------
+
+//! \ingroup ASI_MODELING
+//!
+//! One node of a curve network: the 3D crossing point of a profile (matrix
+//! row / U curve) and a guide (matrix column / V curve). The `found` flag is
+//! false where the two curves do not actually cross.
+//!
+//! The crossing points are the expensive product of the General Fuse and are
+//! meant to be reused: once they are known, the parameters of the crossings on
+//! any (possibly reapproximated or reversed) curves can be recovered cheaply by
+//! reprojection, without intersecting again.
+struct asiAlgo_CurveCrossing
+{
+  gp_Pnt P;             //!< 3D crossing point (meaningful only if `found`).
+  bool   found = false; //!< Whether the crossing exists.
+};
+
+//! \ingroup ASI_MODELING
+//!
+//! Grid of crossing points of a curve network, indexed as [profile][guide].
+typedef std::vector< std::vector<asiAlgo_CurveCrossing> > asiAlgo_CurveNetworkGrid;
 
 //-----------------------------------------------------------------------------
 
@@ -73,6 +100,43 @@ public:
             const std::vector<Handle(Geom_BSplineCurve)>& vCurves,
             math_Matrix&                                  uParams,
             math_Matrix&                                  vParams);
+
+  //! The same as the overload above, but additionally returns the 3D crossing
+  //! points as a [profile][guide] grid. This is the reusable product of the
+  //! (expensive) General Fuse: the parameters in `uParams`/`vParams` can later
+  //! be recovered for any compatible curve set by `Reproject()` without fusing
+  //! again.
+  //! \param[in]  uCurves the profile curves (matrix rows).
+  //! \param[in]  vCurves the guide curves (matrix columns).
+  //! \param[out] uParams the parameters of the crossings on the profiles.
+  //! \param[out] vParams the parameters of the crossings on the guides.
+  //! \param[out] grid    the 3D crossing points.
+  //! \return true in the case of success, false -- otherwise.
+  asiAlgo_EXPORT bool
+    Perform(const std::vector<Handle(Geom_BSplineCurve)>& uCurves,
+            const std::vector<Handle(Geom_BSplineCurve)>& vCurves,
+            math_Matrix&                                  uParams,
+            math_Matrix&                                  vParams,
+            asiAlgo_CurveNetworkGrid&                     grid);
+
+  //! Recovers the parameter matrices from a precomputed grid of 3D crossing
+  //! points by projecting each point onto the corresponding curve. This is the
+  //! cheap counterpart of `Perform()`: no Boolean fuse is done, so it can be
+  //! used to refresh the parameters after the curves have been reordered,
+  //! reversed or reapproximated (the points stay valid, only the parameters
+  //! change).
+  //! \param[in]  uCurves the profile curves (matrix rows).
+  //! \param[in]  vCurves the guide curves (matrix columns).
+  //! \param[in]  grid    the precomputed 3D crossing points.
+  //! \param[out] uParams the parameters of the crossings on the profiles.
+  //! \param[out] vParams the parameters of the crossings on the guides.
+  //! \return true in the case of success, false -- otherwise.
+  asiAlgo_EXPORT bool
+    Reproject(const std::vector<Handle(Geom_BSplineCurve)>& uCurves,
+              const std::vector<Handle(Geom_BSplineCurve)>& vCurves,
+              const asiAlgo_CurveNetworkGrid&               grid,
+              math_Matrix&                                  uParams,
+              math_Matrix&                                  vParams);
 
 };
 

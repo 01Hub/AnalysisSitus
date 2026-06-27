@@ -133,6 +133,18 @@ bool asiAlgo_IntersectCurves::Perform(const std::vector<Handle(Geom_BSplineCurve
                                       math_Matrix&                                  uParams,
                                       math_Matrix&                                  vParams)
 {
+  asiAlgo_CurveNetworkGrid grid; // Discarded.
+  return this->Perform(uCurves, vCurves, uParams, vParams, grid);
+}
+
+//-----------------------------------------------------------------------------
+
+bool asiAlgo_IntersectCurves::Perform(const std::vector<Handle(Geom_BSplineCurve)>& uCurves,
+                                      const std::vector<Handle(Geom_BSplineCurve)>& vCurves,
+                                      math_Matrix&                                  uParams,
+                                      math_Matrix&                                  vParams,
+                                      asiAlgo_CurveNetworkGrid&                     grid)
+{
   const int nU = (int) uCurves.size();
   const int nV = (int) vCurves.size();
   //
@@ -145,6 +157,9 @@ bool asiAlgo_IntersectCurves::Perform(const std::vector<Handle(Geom_BSplineCurve
   // Missing intersections must be recognizable as zeros downstream.
   uParams.Init(0.);
   vParams.Init(0.);
+
+  // The crossing-point grid is the reusable product of the fuse.
+  grid.assign( nU, std::vector<asiAlgo_CurveCrossing>(nV) );
 
   // Prepare edges. The index of each edge is its matrix row (U) / column (V).
   std::vector<TopoDS_Edge> uEdges, vEdges;
@@ -272,6 +287,9 @@ bool asiAlgo_IntersectCurves::Perform(const std::vector<Handle(Geom_BSplineCurve
     uParams(iBest, jBest) = paramU;
     vParams(iBest, jBest) = paramV;
 
+    grid[iBest][jBest].P     = P;
+    grid[iBest][jBest].found = true;
+
     crossingPts->AddElement( P.X(), P.Y(), P.Z() );
   }
 
@@ -287,6 +305,77 @@ bool asiAlgo_IntersectCurves::Perform(const std::vector<Handle(Geom_BSplineCurve
                                                  "profile-guide intersections were found; the "
                                                  "missing cells remain zero." << nFilled << nU*nV);
   }
+
+  if ( !m_plotter.Access().IsNull() )
+    m_plotter.DRAW_POINTS(crossingPts->GetCoordsArray(), Color_Blue, "ccCrossings");
+
+  return true;
+}
+
+//-----------------------------------------------------------------------------
+
+bool asiAlgo_IntersectCurves::Reproject(const std::vector<Handle(Geom_BSplineCurve)>& uCurves,
+                                        const std::vector<Handle(Geom_BSplineCurve)>& vCurves,
+                                        const asiAlgo_CurveNetworkGrid&               grid,
+                                        math_Matrix&                                  uParams,
+                                        math_Matrix&                                  vParams)
+{
+  const int nU = (int) uCurves.size();
+  const int nV = (int) vCurves.size();
+  //
+  if ( !nU || !nV )
+  {
+    m_progress.SendLogMessage(LogErr(Normal) << "Empty curve network.");
+    return false;
+  }
+  //
+  if ( (int) grid.size() != nU || ( nU && (int) grid[0].size() != nV ) )
+  {
+    m_progress.SendLogMessage(LogErr(Normal) << "Crossing-point grid does not match the "
+                                                "number of curves.");
+    return false;
+  }
+
+  // Missing intersections must be recognizable as zeros downstream.
+  uParams.Init(0.);
+  vParams.Init(0.);
+
+  // Build edges once so the projection can reuse them across the grid.
+  std::vector<TopoDS_Edge> uEdges, vEdges;
+  //
+  for ( const auto& c : uCurves )
+    uEdges.push_back( BRepBuilderAPI_MakeEdge(c) );
+  //
+  for ( const auto& c : vCurves )
+    vEdges.push_back( BRepBuilderAPI_MakeEdge(c) );
+
+  // Recover the parameters of every known crossing by inverting its 3D point
+  // onto the curve it belongs to. The point identity is fixed by the grid, so
+  // no matching (argmin) is needed here -- this is a pure, cheap reprojection.
+  int                               nFilled = 0;
+  Handle(asiAlgo_BaseCloud<double>) crossingPts = new asiAlgo_BaseCloud<double>;
+  //
+  for ( int i = 0; i < nU; ++i )
+    for ( int j = 0; j < nV; ++j )
+    {
+      if ( !grid[i][j].found )
+        continue;
+
+      const gp_Pnt& P = grid[i][j].P;
+
+      double paramU = 0., paramV = 0.;
+      ::projectPointOnEdge(uEdges[i], P, paramU);
+      ::projectPointOnEdge(vEdges[j], P, paramV);
+
+      uParams(i, j) = paramU;
+      vParams(i, j) = paramV;
+      ++nFilled;
+
+      crossingPts->AddElement( P.X(), P.Y(), P.Z() );
+    }
+
+  m_progress.SendLogMessage(LogInfo(Normal) << "Reprojected %1 of %2 crossing points."
+                                            << nFilled << nU*nV);
 
   if ( !m_plotter.Access().IsNull() )
     m_plotter.DRAW_POINTS(crossingPts->GetCoordsArray(), Color_Blue, "ccCrossings");

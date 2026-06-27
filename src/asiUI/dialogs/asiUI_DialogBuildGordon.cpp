@@ -68,13 +68,16 @@
 
 // VTK includes
 #include <vtkActor.h>
+#include <vtkActor2D.h>
 #include <vtkCellArray.h>
+#include <vtkLabeledDataMapper.h>
 #include <vtkPoints.h>
 #include <vtkPolyData.h>
 #include <vtkPolyDataMapper.h>
 #include <vtkPolyLine.h>
 #include <vtkProperty.h>
 #include <vtkRenderer.h>
+#include <vtkTextProperty.h>
 
 //-----------------------------------------------------------------------------
 
@@ -272,6 +275,16 @@ asiUI_DialogBuildGordon::asiUI_DialogBuildGordon(const Handle(asiEngine_Model)& 
   m_widgets.pChooseGuides->setIcon( QIcon(QPixmap((const char**)image1_data)) );
   m_widgets.pChooseGuides->setMaximumWidth(35);
 
+  m_widgets.pHighlightProfile = new QPushButton("Show");
+  m_widgets.pHighlightProfile->setFocusPolicy( Qt::NoFocus );
+  m_widgets.pHighlightProfile->setMaximumWidth(45);
+  m_widgets.pHighlightProfile->setToolTip("Highlight the specified profile edges in the viewer");
+
+  m_widgets.pHighlightGuides = new QPushButton("Show");
+  m_widgets.pHighlightGuides->setFocusPolicy( Qt::NoFocus );
+  m_widgets.pHighlightGuides->setMaximumWidth(45);
+  m_widgets.pHighlightGuides->setToolTip("Highlight the specified guide edges in the viewer");
+
   m_widgets.pClose = new QPushButton("Close");
   m_widgets.pClose->setFocusPolicy( Qt::NoFocus );
 
@@ -280,10 +293,14 @@ asiUI_DialogBuildGordon::asiUI_DialogBuildGordon(const Handle(asiEngine_Model)& 
   m_widgets.pClose->setMaximumWidth(CONTROL_BTN_WIDTH);
 
   // Reaction.
-  connect( m_widgets.pChooseProfile, SIGNAL( clicked() ),
-           this,                     SLOT  ( onProfile() ) );
-  connect( m_widgets.pChooseGuides,  SIGNAL( clicked() ),
-           this,                     SLOT  ( onGuide() ) );
+  connect( m_widgets.pChooseProfile,    SIGNAL( clicked() ),
+           this,                        SLOT  ( onProfile() ) );
+  connect( m_widgets.pChooseGuides,     SIGNAL( clicked() ),
+           this,                        SLOT  ( onGuide() ) );
+  connect( m_widgets.pHighlightProfile, SIGNAL( clicked() ),
+           this,                        SLOT  ( onHighlightProfiles() ) );
+  connect( m_widgets.pHighlightGuides,  SIGNAL( clicked() ),
+           this,                        SLOT  ( onHighlightGuides() ) );
   connect( m_widgets.pApply,         SIGNAL( clicked() ),
            this,                     SLOT  ( onApply() ) );
   connect( m_widgets.pClose,         SIGNAL( clicked() ),
@@ -300,13 +317,15 @@ asiUI_DialogBuildGordon::asiUI_DialogBuildGordon(const Handle(asiEngine_Model)& 
     QGridLayout* pGrid = new QGridLayout(pGroupEConstraints);
     pGrid->setSpacing(10);
     //
-    pGrid->addWidget(new QLabel("Profiles"),   0, 0);
-    pGrid->addWidget(m_widgets.pProfiles,      0, 1);
-    pGrid->addWidget(m_widgets.pChooseProfile, 0, 2);
+    pGrid->addWidget(new QLabel("Profiles"),      0, 0);
+    pGrid->addWidget(m_widgets.pProfiles,         0, 1);
+    pGrid->addWidget(m_widgets.pChooseProfile,    0, 2);
+    pGrid->addWidget(m_widgets.pHighlightProfile, 0, 3);
     //
-    pGrid->addWidget(new QLabel("Guides"),     1, 0);
-    pGrid->addWidget(m_widgets.pGuides,        1, 1);
-    pGrid->addWidget(m_widgets.pChooseGuides,  1, 2);
+    pGrid->addWidget(new QLabel("Guides"),        1, 0);
+    pGrid->addWidget(m_widgets.pGuides,           1, 1);
+    pGrid->addWidget(m_widgets.pChooseGuides,     1, 2);
+    pGrid->addWidget(m_widgets.pHighlightGuides,  1, 3);
     //
     pGrid->setColumnStretch(0, 0);
     pGrid->setColumnStretch(1, 1);
@@ -444,6 +463,65 @@ void asiUI_DialogBuildGordon::grabPickedEdges(bool isProfile)
   {
     m_widgets.pGuides->setText(edgeIds.join(" "));
   }
+}
+
+//-----------------------------------------------------------------------------
+
+void asiUI_DialogBuildGordon::onHighlightProfiles()
+{
+  this->highlightEdges( m_widgets.pProfiles->text() );
+}
+
+//-----------------------------------------------------------------------------
+
+void asiUI_DialogBuildGordon::onHighlightGuides()
+{
+  this->highlightEdges( m_widgets.pGuides->text() );
+}
+
+//-----------------------------------------------------------------------------
+
+void asiUI_DialogBuildGordon::highlightEdges(const QString& idsText)
+{
+  if ( !m_model || !m_pViewer )
+    return;
+
+  asiEngine_Part partApi( m_model, m_pViewer->PrsMgr() );
+
+  Handle(asiAlgo_AAG) aag = partApi.GetAAG();
+  //
+  if ( aag.IsNull() )
+  {
+    m_progress.SendLogMessage(LogWarn(Normal) << "Active part is null. Please, load a model before "
+                                                 "highlighting edges.");
+    return;
+  }
+
+  const TopTools_IndexedMapOfShape& allEdges = aag->RequestMapOfEdges();
+
+  // Parse the 1-based edge indices the same way as onApply().
+  TColStd_PackedMapOfInteger edgeIndices;
+  //
+  QStringList eidList = idsText.split(QRegExp("[\\D]+"), QString::SkipEmptyParts);
+  //
+  for ( const auto& eidStr : eidList )
+  {
+    const int eid = eidStr.toInt();
+
+    if ( (eid > 0) && ( eid <= allEdges.Extent() ) )
+      edgeIndices.Add(eid);
+    else
+      m_progress.SendLogMessage( LogWarn(Normal) << "Edge index %1 is out of range [1, %2]."
+                                                 << eid << allEdges.Extent() );
+  }
+
+  if ( edgeIndices.IsEmpty() )
+  {
+    m_progress.SendLogMessage(LogWarn(Normal) << "No valid edges to highlight.");
+    return;
+  }
+
+  partApi.HighlightEdges(edgeIndices);
 }
 
 //-----------------------------------------------------------------------------
@@ -675,9 +753,13 @@ void asiUI_DialogBuildGordonSelectEdges::clearPath()
 {
   vtkRenderer* ren = this->renderer();
   //
-  if ( m_pathActor.GetPointer() && ren )
+  if ( ren && ( m_pathActor.GetPointer() || m_labelActor.GetPointer() ) )
   {
-    ren->RemoveActor(m_pathActor);
+    if ( m_pathActor.GetPointer() )
+      ren->RemoveActor(m_pathActor);
+    //
+    if ( m_labelActor.GetPointer() )
+      ren->RemoveActor(m_labelActor);
 
     if ( m_pViewer )
       m_pViewer->Repaint();
@@ -736,11 +818,18 @@ void asiUI_DialogBuildGordonSelectEdges::updatePath()
   if ( !ren || m_model->GetPartNode().IsNull() || m_model->GetPartNode()->GetAAG().IsNull() )
     return;
 
-  // Collect the midpoints of the selected edges (in selection order).
+  // Section colour, shared by the path polyline and the index labels.
+  double rr, gg, bb;
+  //
+  if ( m_isProfile ) { rr = 1.0; gg = 0.4; bb = 0.7; } // Pink.
+  else               { rr = 0.6; gg = 0.2; bb = 0.8; } // Violet.
+
+  // Collect, in selection order, the first-parameter point ("local zero") and
+  // the midpoint of every selected edge.
   const TopTools_IndexedMapOfShape&
     allEdges = m_model->GetPartNode()->GetAAG()->RequestMapOfEdges();
 
-  std::vector<gp_XYZ> midPts;
+  std::vector<gp_XYZ> firstPts, midPts;
   //
   for ( const auto eid : this->CachedEdgeIds )
   {
@@ -748,9 +837,64 @@ void asiUI_DialogBuildGordonSelectEdges::updatePath()
       continue;
 
     BRepAdaptor_Curve bac( TopoDS::Edge( allEdges(eid) ) );
+    firstPts.push_back( bac.Value( bac.FirstParameter() ).XYZ() );
     const double midParam = 0.5*( bac.FirstParameter() + bac.LastParameter() );
     midPts.push_back( bac.Value(midParam).XYZ() );
   }
+
+  /* ------------------------------------------------------------------------ *
+   *  Transient section-index labels (0..N-1), one at each curve's local zero.
+   * ------------------------------------------------------------------------ */
+
+  if ( firstPts.empty() )
+  {
+    if ( m_labelActor.GetPointer() )
+      m_labelActor->SetVisibility(0);
+  }
+  else
+  {
+    vtkSmartPointer<vtkPoints>    lblPoints = vtkSmartPointer<vtkPoints>::New();
+    vtkSmartPointer<vtkCellArray> lblVerts  = vtkSmartPointer<vtkCellArray>::New();
+    //
+    for ( const auto& p : firstPts )
+    {
+      const vtkIdType id = lblPoints->InsertNextPoint( p.X(), p.Y(), p.Z() );
+      lblVerts->InsertNextCell(1, &id);
+    }
+    //
+    vtkSmartPointer<vtkPolyData> lblData = vtkSmartPointer<vtkPolyData>::New();
+    lblData->SetPoints(lblPoints);
+    lblData->SetVerts(lblVerts);
+
+    // Lazily create the labels actor/mapper. The label of each point is its id,
+    // i.e. the 0-based selection index of the section.
+    if ( m_labelMapper.GetPointer() == nullptr )
+    {
+      m_labelMapper = vtkSmartPointer<vtkLabeledDataMapper>::New();
+      m_labelMapper->SetLabelModeToLabelIds();
+      m_labelMapper->SetLabelFormat("%d");
+      //
+      vtkTextProperty* tprop = m_labelMapper->GetLabelTextProperty();
+      tprop->SetColor(rr, gg, bb); // Same colour as the path polyline.
+      tprop->SetFontSize(16);
+      tprop->BoldOn();
+      tprop->ShadowOn();
+
+      m_labelActor = vtkSmartPointer<vtkActor2D>::New();
+      m_labelActor->SetMapper(m_labelMapper);
+      m_labelActor->SetPickable(0); // Must not interfere with edge picking.
+    }
+    //
+    m_labelMapper->SetInputData(lblData);
+    m_labelActor->SetVisibility(1);
+    //
+    if ( !ren->HasViewProp(m_labelActor) )
+      ren->AddActor(m_labelActor);
+  }
+
+  /* ------------------------------------------------------------------------ *
+   *  Transient preview polyline through the section midpoints.
+   * ------------------------------------------------------------------------ */
 
   // A polyline needs at least two points; otherwise hide the preview.
   if ( midPts.size() < 2 )
@@ -790,11 +934,7 @@ void asiUI_DialogBuildGordonSelectEdges::updatePath()
     m_pathActor->SetMapper(m_pathMapper);
     m_pathActor->SetPickable(0); // Must not interfere with edge picking.
     m_pathActor->GetProperty()->SetLineWidth(3.0);
-    //
-    if ( m_isProfile )
-      m_pathActor->GetProperty()->SetColor(1.0, 0.4, 0.7); // Pink.
-    else
-      m_pathActor->GetProperty()->SetColor(0.6, 0.2, 0.8); // Violet.
+    m_pathActor->GetProperty()->SetColor(rr, gg, bb);
   }
 
   m_pathMapper->SetInputData(polyData);

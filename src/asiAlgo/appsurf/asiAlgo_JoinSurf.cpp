@@ -32,6 +32,7 @@
 #include "asiAlgo_JoinSurf.h"
 
 // asiAlgo includes
+#include "asiAlgo_AppSurfUtils.h"
 #include "asiAlgo_BaseCloud.h"
 #include "asiAlgo_BuildGordonSurf.h"
 #include "asiAlgo_PatchJointAdaptor.h"
@@ -857,13 +858,31 @@ bool asiAlgo_JoinSurf::Build(const Handle(TopTools_HSequenceOfShape)& inFaces,
     guides.push_back( BRepBuilderAPI_MakeEdge(C) );
   }
 
+  /* =========================================================
+   *  Order the curve network so the Gordon engine gets a
+   *  geometrically consistent (monotonic) grid. The profiles
+   *  coming from the two surfaces are concatenated and may run
+   *  in opposite directions along the guides; ordering here
+   *  keeps the Gordon builder a simple, strict engine.
+   * ========================================================= */
+
+  asiAlgo_CurveNetworkGrid crossings;
+  //
+  if ( !asiAlgo_AppSurfUtils::OrderCurveNetwork(profiles, guides, crossings, m_progress, m_plotter) )
+  {
+    m_progress.SendLogMessage(LogErr(Normal) << "Cannot order the curve network.");
+    return false;
+  }
+
   /* ========================
    *  Build a Gordon surface.
    * ======================== */
 
   asiAlgo_BuildGordonSurf GORDON(m_progress, nullptr);
 
-  if ( !GORDON.Build(profiles, guides, outSupport, outFace) )
+  // Reuse the crossing points found while ordering: the Gordon builder recovers
+  // the parameters by reprojection instead of intersecting the network again.
+  if ( !GORDON.Build(profiles, guides, outSupport, outFace, &crossings) )
   {
     m_progress.SendLogMessage(LogErr(Normal) << "Cannot build a Gordon surface.");
     return false;

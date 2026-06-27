@@ -37,11 +37,14 @@
 #endif
 
 // OpenCascade includes
+#include <BRep_Tool.hxx>
 #include <BRepAdaptor_Curve.hxx>
+#include <BRepBuilderAPI_MakeEdge.hxx>
 #include <Extrema_ExtPS.hxx>
 #include <GCPnts_UniformAbscissa.hxx>
 #include <Geom_Plane.hxx>
 #include <Geom_RectangularTrimmedSurface.hxx>
+#include <Geom_TrimmedCurve.hxx>
 #include <GeomAdaptor_Surface.hxx>
 #include <GeomConvert.hxx>
 #include <GeomLib.hxx>
@@ -50,6 +53,10 @@
 #include <ShapeAnalysis_Surface.hxx>
 #include <TopoDS.hxx>
 #include <TopoDS_Edge.hxx>
+
+// STL includes
+#include <algorithm>
+#include <numeric>
 
 #if defined USE_MOBIUS
   using namespace mobius;
@@ -506,4 +513,156 @@ void asiAlgo_AppSurfUtils::MeasureDeviation(const Handle(Geom_BSplineCurve)& res
   }
 
   maxDev = maxDist;
+}
+
+//-----------------------------------------------------------------------------
+
+namespace
+{
+  //! Converts an edge to a B-spline curve (the form the intersector expects).
+  Handle(Geom_BSplineCurve) edgeToBSpline(const TopoDS_Edge& edge)
+  {
+    double f, l;
+    Handle(Geom_Curve) C = BRep_Tool::Curve(edge, f, l);
+    //
+    if ( C.IsNull() )
+      return nullptr;
+
+    if ( !C->IsInstance( STANDARD_TYPE(Geom_TrimmedCurve) ) )
+      C = new Geom_TrimmedCurve(C, f, l);
+
+    return GeomConvert::CurveToBSplineCurve(C);
+  }
+
+  //! Computes the permutation `order` (new -> old index) that sorts the curves
+  //! of one family by their mean parameter along the other family. `byRows` =
+  //! true orders the profiles (rows) by their mean v-parameter; `byRows` =
+  //! false orders the guides (columns) by their mean u-parameter. Missing
+  //! crossings are ignored when averaging.
+  void computeOrder(const math_Matrix&              params,
+                    const asiAlgo_CurveNetworkGrid& grid,
+                    const bool                      byRows,
+                    std::vector<int>&               order)
+  {
+    const int nRows = params.RowNumber();
+    const int nCols = params.ColNumber();
+    const int n     = byRows ? nRows : nCols;
+    const int m     = byRows ? nCols : nRows;
+
+    std::vector<double> mean(n, 0.);
+    //
+    for ( int a = 0; a < n; ++a )
+    {
+      double sum = 0.; int cnt = 0;
+      //
+      for ( int b = 0; b < m; ++b )
+      {
+        const int r = byRows ? a : b;
+        const int c = byRows ? b : a;
+        //
+        if ( !grid[r][c].found )
+          continue;
+
+        sum += params(r, c);
+        ++cnt;
+      }
+      mean[a] = cnt ? sum / cnt : RealLast(); // Push empty curves to the end.
+    }
+
+    order.resize(n);
+    std::iota( order.begin(), order.end(), 0 );
+    std::stable_sort( order.begin(), order.end(),
+                      [&mean](int i, int j) { return mean[i] < mean[j]; } );
+  }
+}
+
+bool asiAlgo_AppSurfUtils::OrderCurveNetwork(std::vector<TopoDS_Edge>& profiles,
+                                             std::vector<TopoDS_Edge>& guides,
+                                             asiAlgo_CurveNetworkGrid& grid,
+                                             ActAPI_ProgressEntry      progress,
+                                             ActAPI_PlotterEntry       plotter)
+{
+  const int nP = (int) profiles.size();
+  const int nG = (int) guides.size();
+  //
+  if ( !nP || !nG )
+  {
+    progress.SendLogMessage(LogErr(Normal) << "Empty curve network.");
+    return false;
+  }
+
+  // Convert edges to B-spline curves for the intersector.
+  std::vector<Handle(Geom_BSplineCurve)> profileCurves, guideCurves;
+  //
+  for ( const auto& e : profiles )
+  {
+    Handle(Geom_BSplineCurve) C = ::edgeToBSpline(e);
+    if ( C.IsNull() )
+    {
+      progress.SendLogMessage(LogErr(Normal) << "A profile edge has no 3D curve.");
+      return false;
+    }
+    profileCurves.push_back(C);
+  }
+  //
+  for ( const auto& e : guides )
+  {
+    Handle(Geom_BSplineCurve) C = ::edgeToBSpline(e);
+    if ( C.IsNull() )
+    {
+      progress.SendLogMessage(LogErr(Normal) << "A guide edge has no 3D curve.");
+      return false;
+    }
+    guideCurves.push_back(C);
+  }
+
+  /* ========================================================
+   *  Intersect the network ONCE (the expensive General Fuse).
+   * ======================================================== */
+
+  math_Matrix uParams(0, nP - 1, 0, nG - 1);
+  math_Matrix vParams(0, nP - 1, 0, nG - 1);
+  //
+  asiAlgo_IntersectCurves intersector(progress, plotter);
+  //
+  if ( !intersector.Perform(profileCurves, guideCurves, uParams, vParams, grid) )
+  {
+    progress.SendLogMessage(LogErr(Normal) << "Failed to intersect the curve network.");
+    return false;
+  }
+
+  /* ==============================================
+   *  Derive the orderings and permute the network.
+   * ============================================== */
+
+  // Profiles (rows) are ordered by their position along the guides (mean
+  // v-parameter); guides (columns) by their position along the profiles (mean
+  // u-parameter). The two orderings are independent.
+  std::vector<int> profileOrder, guideOrder;
+  ::computeOrder(vParams, grid, true,  profileOrder);
+  ::computeOrder(uParams, grid, false, guideOrder);
+
+  // Apply the permutations to the edges and to the crossing grid.
+  std::vector<TopoDS_Edge> newProfiles(nP), newGuides(nG);
+  asiAlgo_CurveNetworkGrid newGrid( nP, std::vector<asiAlgo_CurveCrossing>(nG) );
+  //
+  for ( int a = 0; a < nP; ++a )
+  {
+    newProfiles[a] = profiles[ profileOrder[a] ];
+    //
+    for ( int b = 0; b < nG; ++b )
+      newGrid[a][b] = grid[ profileOrder[a] ][ guideOrder[b] ];
+  }
+  //
+  for ( int b = 0; b < nG; ++b )
+    newGuides[b] = guides[ guideOrder[b] ];
+
+  profiles = newProfiles;
+  guides   = newGuides;
+  grid     = newGrid;
+
+  progress.SendLogMessage(LogInfo(Normal) << "Ordered curve network: %1 profiles, %2 guides."
+                                          << nP << nG);
+
+  return true;
 }

@@ -477,6 +477,14 @@ void asiVisu_PartPrs::afterUpdatePipelines() const
   //
   this->Colorize(color, edgeColor);
 
+  /* Actualize edge width */
+
+  Handle(asiVisu_PartEdgesPipeline)
+    edgesPl = Handle(asiVisu_PartEdgesPipeline)::DownCast( this->GetPipeline(Pipeline_Contour) );
+  //
+  if ( !edgesPl.IsNull() )
+    edgesPl->Actor()->GetProperty()->SetLineWidth( (float) N->GetEdgeWidth() );
+
   /* Actualize visualization of vertices */
 
   if ( N->HasVertices() )
