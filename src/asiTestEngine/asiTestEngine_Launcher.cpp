@@ -31,6 +31,10 @@
 #ifdef _WIN32
   // Windows includes
   #include <windows.h>
+#else
+  // POSIX includes for directory creation
+  #include <sys/stat.h>
+  #include <cerrno>
 #endif
 
 // Own include
@@ -82,32 +86,31 @@ bool asiTestEngine_Launcher::Launch(std::ostream* out) const
   // To be used in test cases.
   current_temp_dir = fullDirName;
 
+  // Create the temporary directory and its files sub-directory.
 #ifdef _WIN32
-  // TODO: for Windows only (!!!)
-  // Create directory
   if ( !CreateDirectoryA(fullDirName.c_str(), nullptr) )
   {
     if ( out )
       *out << "\tFailed to create directory: " << fullDirName.c_str() << "\n";
     return false;
   }
-#endif
-
-  // TODO: for Windows only (!!!)
-  // Create temporary directory for files
-#if _WIN32
   if ( !CreateDirectoryA(current_temp_dir_files().c_str(), NULL) )
   {
     if ( out )
       *out << "\tFailed to create directory: " << current_temp_dir_files().c_str() << "\n";
-
     return false;
   }
 #else
+  if ( mkdir(fullDirName.c_str(), 0777) != 0 && errno != EEXIST )
   {
     if ( out )
-      *out << "\tTests are not yet supported on linux." << "\n";
-
+      *out << "\tFailed to create directory: " << fullDirName.c_str() << "\n";
+    return false;
+  }
+  if ( mkdir(current_temp_dir_files().c_str(), 0777) != 0 && errno != EEXIST )
+  {
+    if ( out )
+      *out << "\tFailed to create directory: " << current_temp_dir_files().c_str() << "\n";
     return false;
   }
 #endif

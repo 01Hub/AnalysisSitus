@@ -40,7 +40,7 @@
 // asiAsm includes
 #include <asiAsm_XdePersistentIds.h>
 
-class asiAsm::xde::Doc;
+namespace asiAsm { namespace xde { class Doc; } }
 
 //! Test functions for XDE document.
 class asiTest_XdeDoc : public asiTestEngine_TestCase
