@@ -193,6 +193,7 @@ bool InterpMultiCurve(const int                                     degree,
                       std::vector<double>&                          params,
                       std::vector<double>&                          knots,
                       std::vector<Handle(Geom_BSplineCurve)>&       result,
+                      const TCollection_AsciiString&                tag,
                       ActAPI_PlotterEntry                           plotter)
 {
   // Prepare interpolation tool.
@@ -200,28 +201,63 @@ bool InterpMultiCurve(const int                                     degree,
                                         ParamsSelection_ChordLength,
                                         KnotsSelection_Average);
 
+  int rowIdx = 0;
   for ( const auto& C : curves )
   {
-    // Discretize with a uniform curvilinear step.
+    // Discretize by TRUE arc length (issue #434): even, parameterization-robust
+    // stations, unlike the parameter-uniform GCPnts_QuasiUniformAbscissa that
+    // bunches points up on the badly-parameterized degree-8 guides. See
+    // asiAlgo_AppSurfUtils::SampleByArcLength.
     GeomAdaptor_Curve gac(C);
-    GCPnts_QuasiUniformAbscissa Defl(gac, numPts);
     //
-    if ( !Defl.IsDone() )
+    std::vector<double> us;
+    if ( !asiAlgo_AppSurfUtils::SampleByArcLength(gac, numPts, us) )
       return false;
 
     // Fill row of points.
     std::vector<t_xyz> ptsRow;
+    ptsRow.reserve(numPts);
     //
-    for ( int i = 1; i <= numPts; ++i )
-    {
-      const double param = Defl.Parameter(i);
-      t_xyz P = cascade::GetMobiusPnt( C->Value(param) );
-      //
-      ptsRow.push_back(P);
-    }
+    for ( const double u : us )
+      ptsRow.push_back( cascade::GetMobiusPnt( C->Value(u) ) );
 
     // Add points to the interpolation tool.
     interpTool.AddRow(ptsRow);
+
+    // Diagnostics (issue #434): draw the sampled points that feed the
+    // interpolation and label each with its index, so the discretization
+    // distribution (and where it bunches up against the shared, averaged
+    // parameterization) is visible per curve.
+    if ( !plotter.Access().IsNull() )
+    {
+      const int nPts = (int) ptsRow.size();
+
+      Handle(HRealArray)   ptCoords = new HRealArray  (0, nPts*3 - 1, 0.);
+      Handle(HStringArray) ptLabels = new HStringArray(0, nPts - 1);
+
+      int coordIdx = 0;
+      //
+      for ( int i = 0; i < nPts; ++i )
+      {
+        const t_xyz& P = ptsRow[i];
+        //
+        ptCoords->ChangeValue(coordIdx++) = P.X();
+        ptCoords->ChangeValue(coordIdx++) = P.Y();
+        ptCoords->ChangeValue(coordIdx++) = P.Z();
+
+        char buf[32];
+        snprintf(buf, sizeof(buf), "%d", i);
+        ptLabels->ChangeValue(i) = TCollection_AsciiString(buf);
+      }
+
+      TCollection_AsciiString base(tag);
+      base += "_sampledPts_"; base += rowIdx;
+
+      plotter.DRAW_POINTS  (ptCoords, Color_Yellow, base);
+      plotter.REDRAW_LABELS(base + "_idx", ptCoords, ptLabels, Color_White, 14);
+    }
+
+    ++rowIdx;
   }
 
   // Interpolate multicurve.
@@ -752,8 +788,8 @@ bool asiAlgo_BuildGordonSurf::Build(const std::vector<TopoDS_Edge>& profiles,
 
   std::vector<double> uParams, uKnots, vParams, vKnots;
   //
-  this->reapproxCurves(profileCurves, profileCurvesReapprox, uParams, uKnots);
-  this->reapproxCurves(guideCurves,   guideCurvesReapprox,   vParams, vKnots);
+  this->reapproxCurves(profileCurves, profileCurvesReapprox, uParams, uKnots, "profile");
+  this->reapproxCurves(guideCurves,   guideCurvesReapprox,   vParams, vKnots, "guide");
 
   profileCurves = profileCurvesReapprox;
   guideCurves   = guideCurvesReapprox;
@@ -1426,7 +1462,8 @@ bool asiAlgo_BuildGordonSurf::Build(const std::vector<TopoDS_Edge>& profiles,
 bool asiAlgo_BuildGordonSurf::reapproxCurves(const std::vector<Handle(Geom_BSplineCurve)>& curves,
                                              std::vector<Handle(Geom_BSplineCurve)>&       result,
                                              std::vector<double>&                          params,
-                                             std::vector<double>&                          knots) const
+                                             std::vector<double>&                          knots,
+                                             const TCollection_AsciiString&                tag) const
 {
 #ifdef USE_MOBIUS
   /* =====================================================
@@ -1449,17 +1486,20 @@ bool asiAlgo_BuildGordonSurf::reapproxCurves(const std::vector<Handle(Geom_BSpli
 
   const int numPts = 100;
 
-  // Get max degree.
-  int degree = 3;
-  for ( const auto& C : curves )
-  {
-    degree = Max( degree, C->Degree() );
-  }
+  // Reapproximate as cubics (issue #434). Preserving the input degree here
+  // (e.g. degree-8 guides) makes the 100-point exact interpolation in
+  // InterpMultiCurve ill-conditioned and the resulting curves oscillate
+  // enormously, which in turn blows up the Gordon surface. The whole pipeline
+  // is cubic downstream (skinning uses Min(3, ...) and every patch is
+  // IncreaseDegree(3,3)'d before the Boolean sum), so cubic interpolation of
+  // the 100 resampled points is both sufficient for fidelity and far better
+  // conditioned.
+  const int degree = 3;
 
   result.clear(); // in case it's the same as the input.
 
   // Interpolate multicurve.
-  if ( !::InterpMultiCurve(degree, curves, numPts, params, knots, result, m_plotter) )
+  if ( !::InterpMultiCurve(degree, curves, numPts, params, knots, result, tag, m_plotter) )
   {
     m_progress.SendLogMessage(LogErr(Normal) << "Multicurve interpolation failed.");
     return false;

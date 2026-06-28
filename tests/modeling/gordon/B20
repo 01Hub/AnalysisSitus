@@ -1,0 +1,25 @@
+# GORDON operator fails on a visually fine curve network (issue #434).
+
+# Set working variables.
+set datafile [locate_data_file 2026-06-02_loft2.stp]
+set refErr   0.01
+
+# Read input geometry.
+clear; load-part $datafile; fit
+fit
+
+# Dump image.
+vdump -filename "${imagedir}/${test_image}_1.png"
+
+# Build Gordon surface.
+set maxErr [build-gordon -p 1 2 -g 9 17 25 33 41 49 57 65]
+
+# Dump image.
+set-as-part gordonSurf
+vdump -filename "${imagedir}/${test_image}_2.png" -color 1 1 1
+
+puts "Max deviation: $maxErr"
+
+if { $maxErr > $refErr } {
+  return -code error "Max approximation error $maxErr exceeds the max allowed (reference) error $refErr."
+}

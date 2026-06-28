@@ -47,6 +47,7 @@
 #include <Geom_BSplineCurve.hxx>
 #include <Geom_BSplineSurface.hxx>
 #include <math_Matrix.hxx>
+#include <TCollection_AsciiString.hxx>
 #include <TopoDS_Edge.hxx>
 #include <TopoDS_Face.hxx>
 
@@ -140,12 +141,16 @@ protected:
   //! \param[out] result the reapproximated curves.
   //! \param[out] params the chosen parameterization for points.
   //! \param[out] knots  the chosen knot vector.
+  //! \param[in]  tag    optional name prefix for the diagnostic sampled-point
+  //!                    objects (e.g. "profile"/"guide") so the two families
+  //!                    stay distinct in the scene.
   //! \return true in the case of success, false -- otherwise.
   asiAlgo_EXPORT bool
     reapproxCurves(const std::vector<Handle(Geom_BSplineCurve)>& curves,
                    std::vector<Handle(Geom_BSplineCurve)>&       result,
                    std::vector<double>&                          params,
-                   std::vector<double>&                          knots) const;
+                   std::vector<double>&                          knots,
+                   const TCollection_AsciiString&                tag = "") const;
 
 protected:
 
