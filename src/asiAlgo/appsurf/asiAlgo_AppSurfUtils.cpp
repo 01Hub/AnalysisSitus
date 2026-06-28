@@ -41,6 +41,7 @@
 #include <BRepAdaptor_Curve.hxx>
 #include <BRepBuilderAPI_MakeEdge.hxx>
 #include <Extrema_ExtPS.hxx>
+#include <GCPnts_AbscissaPoint.hxx>
 #include <GCPnts_UniformAbscissa.hxx>
 #include <Geom_Plane.hxx>
 #include <Geom_RectangularTrimmedSurface.hxx>
@@ -103,6 +104,48 @@ namespace
     bool   m_isFind;  //!< Detection state.
   };
 
+}
+
+//-----------------------------------------------------------------------------
+
+bool asiAlgo_AppSurfUtils::SampleByArcLength(const Adaptor3d_Curve& C,
+                                             const int              numPts,
+                                             std::vector<double>&   params)
+{
+  params.clear();
+
+  if ( numPts < 2 )
+    return false;
+
+  const double f0 = C.FirstParameter();
+  const double l0 = C.LastParameter();
+  const double L  = GCPnts_AbscissaPoint::Length(C);
+
+  if ( L <= Precision::Confusion() )
+    return false; // Degenerate (zero-length) curve.
+
+  params.reserve(numPts);
+  //
+  for ( int i = 0; i < numPts; ++i )
+  {
+    double u;
+    //
+    if ( i == 0 )
+      u = f0; // Exact start, no inversion drift.
+    else if ( i == numPts - 1 )
+      u = l0; // Exact end, no inversion drift.
+    else
+    {
+      const double s = ( L * i ) / ( numPts - 1 );
+      GCPnts_AbscissaPoint ap(C, s, f0);
+      u = ap.IsDone() ? ap.Parameter()
+                      : f0 + ( l0 - f0 )*i / ( numPts - 1 ); // Parametric fallback.
+    }
+
+    params.push_back(u);
+  }
+
+  return true;
 }
 
 //-----------------------------------------------------------------------------

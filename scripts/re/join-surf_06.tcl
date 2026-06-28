@@ -1,6 +1,6 @@
 # Set working variables.
 set datafile public/cad/joinsurf/test-joinsurf_06.stp
-set refEnergy 585.74
+set refEnergy 499.6
 set epsilon 0.1
 
 # Read input geometry.

@@ -43,6 +43,7 @@
 #include <ActAPI_IPlotter.h>
 
 // OpenCascade includes
+#include <Adaptor3d_Curve.hxx>
 #include <Geom_BSplineCurve.hxx>
 #include <Geom_BSplineSurface.hxx>
 #include <TopTools_HSequenceOfShape.hxx>
@@ -54,6 +55,28 @@
 //! Common function for PLATE, APPSURF1 and APPSURF2.
 namespace asiAlgo_AppSurfUtils
 {
+  //! Samples the passed curve at `numPts` parameter values whose corresponding
+  //! points are equidistant along the curve by TRUE arc length.
+  //!
+  //! Unlike GCPnts_QuasiUniformAbscissa (which estimates length from a
+  //! parameter-uniform polyline and therefore distributes points unevenly on
+  //! curves whose parameterization is far from arc length, e.g. high-degree
+  //! B-splines with near-degenerate knots), this integrates |C'(u)| and inverts
+  //! it per station via GCPnts_AbscissaPoint, so the distribution is robust to
+  //! the parameterization. Exactly `numPts` values are produced; the first and
+  //! last are the exact curve ends.
+  //!
+  //! \param[in]  C       the curve to sample (works on Geom curves via
+  //!                     GeomAdaptor_Curve and on edges via BRepAdaptor_Curve).
+  //! \param[in]  numPts  the number of stations to produce (must be >= 2).
+  //! \param[out] params  the resulting parameter values (size == numPts).
+  //! \return true in the case of success, false on bad input or a degenerate
+  //!         (zero-length) curve.
+  asiAlgo_EXPORT bool
+    SampleByArcLength(const Adaptor3d_Curve& C,
+                      const int              numPts,
+                      std::vector<double>&   params);
+
   //! Constructs initial spliny plane with the specified numbers of U and V knots.
   //! The U and V degrees of the corresponding basis spline functions will be elevated
   //! up to the passed values of `degU` and `degV` arguments.
