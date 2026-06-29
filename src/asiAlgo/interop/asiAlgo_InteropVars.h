@@ -332,9 +332,9 @@
 "\
  Controls assembly writing mode.\n\
  \n\
- - 0 (Off): (default) writes STEP files without assemblies.\n\
+ - 0 (Off): writes STEP files without assemblies.\n\
  - 1 (On): writes all shapes in the form of STEP assemblies.\n\
- - 2 (Auto): writes shapes having a structure of (possibly nested)\n\
+ - 2 (Auto): (default) writes shapes having a structure of (possibly nested)\n\
    TopoDS_Compounds in the form of STEP assemblies (single shapes are\n\
    written without assembly structures)."
 
