@@ -334,6 +334,13 @@ public:
                   const ActAPI_Color&) {}
 
   virtual void
+    REDRAW_LABELS(const t_extString&,
+                  const Handle(HRealArray)&,
+                  const Handle(HStringArray)&,
+                  const ActAPI_Color&,
+                  const int /*fontSize*/) {}
+
+  virtual void
     DRAW_LABEL(const gp_XYZ&,
                const t_asciiString&,
                const ActAPI_Color&,
@@ -1036,6 +1043,20 @@ public:
     if ( m_iv.IsNull() ) return;
     //
     m_iv->REDRAW_LABELS(name, points, labels, color);
+  }
+
+//-------------------------------------------------------------------------//
+
+  virtual void
+    REDRAW_LABELS(const t_extString&          name,
+                  const Handle(HRealArray)&   points,
+                  const Handle(HStringArray)& labels,
+                  const ActAPI_Color&         color,
+                  const int                   fontSize)
+  {
+    if ( m_iv.IsNull() ) return;
+    //
+    m_iv->REDRAW_LABELS(name, points, labels, color, fontSize);
   }
 
 //-------------------------------------------------------------------------//

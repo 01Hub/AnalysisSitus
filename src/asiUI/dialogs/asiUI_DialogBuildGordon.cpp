@@ -44,10 +44,14 @@
 
 // asiVisu includes
 #include <asiVisu_PartNodeInfo.h>
+#include <asiVisu_PartPrs.h>
+#include <asiVisu_PrsManager.h>
+#include <asiVisu_Selection.h>
 
 // Qt includes
 #include <Standard_WarningsDisable.hxx>
 //
+#include <QCloseEvent>
 #include <QFile>
 #include <QGroupBox>
 #include <QHeaderView>
@@ -59,6 +63,18 @@
 
 // OpenCascade includes
 #include <BRep_Builder.hxx>
+#include <BRepAdaptor_Curve.hxx>
+#include <TopoDS.hxx>
+
+// VTK includes
+#include <vtkActor.h>
+#include <vtkCellArray.h>
+#include <vtkPoints.h>
+#include <vtkPolyData.h>
+#include <vtkPolyDataMapper.h>
+#include <vtkPolyLine.h>
+#include <vtkProperty.h>
+#include <vtkRenderer.h>
 
 //-----------------------------------------------------------------------------
 
@@ -512,6 +528,7 @@ void asiUI_DialogBuildGordon::onProfile()
 {
   this->hide();
   //
+  m_pProfileSelector->activate();
   m_pProfileSelector->show();
 }
 
@@ -521,6 +538,7 @@ void asiUI_DialogBuildGordon::onGuide()
 {
   this->hide();
   //
+  m_pGuideSelector->activate();
   m_pGuideSelector->show();
 }
 
@@ -529,6 +547,20 @@ void asiUI_DialogBuildGordon::onGuide()
 void asiUI_DialogBuildGordon::onDiagnostics()
 {
   m_bDiagnostics = m_widgets.pDiagnostics->isChecked();
+}
+
+//-----------------------------------------------------------------------------
+
+void asiUI_DialogBuildGordon::closeEvent(QCloseEvent* evt)
+{
+  // Clean up the transient preview polylines drawn during edge selection.
+  if ( m_pProfileSelector )
+    m_pProfileSelector->clearPath();
+  //
+  if ( m_pGuideSelector )
+    m_pGuideSelector->clearPath();
+
+  QDialog::closeEvent(evt);
 }
 
 //-----------------------------------------------------------------------------
@@ -551,6 +583,14 @@ asiUI_DialogBuildGordonSelectEdges::asiUI_DialogBuildGordonSelectEdges(const Han
 
   // Group box for parameters.
   QFrame* bButtonsFrameAC = new QFrame;
+
+  //---------------------------------------------------------------------------
+  // Selected edge IDs (read-only, but copyable)
+  //---------------------------------------------------------------------------
+
+  m_widgets.pEdgeIds = new asiUI_LineEdit();
+  m_widgets.pEdgeIds->setReadOnly(true);
+  m_widgets.pEdgeIds->setPlaceholderText("Pick edges in the viewer...");
 
   //---------------------------------------------------------------------------
   // Buttons
@@ -588,18 +628,174 @@ asiUI_DialogBuildGordonSelectEdges::asiUI_DialogBuildGordonSelectEdges(const Han
   //---------------------------------------------------------------------------
 
   // Configure main layout.
+  m_pMainLayout->addWidget(new QLabel(m_isProfile ? "Selected profile edge IDs" : "Selected guide edge IDs"));
+  m_pMainLayout->addWidget(m_widgets.pEdgeIds);
   m_pMainLayout->addWidget(bButtonsFrameAC);
   //
   m_pMainLayout->setAlignment(Qt::AlignTop | Qt::AlignLeft);
   m_pMainLayout->setContentsMargins(10, 10, 10, 10);
 
   // Set good initial size.
-  this->setMinimumSize( QSize(150, 70) );
+  this->setMinimumSize( QSize(260, 120) );
   this->setLayout(m_pMainLayout);
   this->setWindowModality(Qt::NonModal);
   this->setWindowFlag(Qt::WindowStaysOnTopHint);
   this->setWindowTitle("Choose edges");
   this->setWindowIcon( QIcon( QPixmap( (const char**) image1_data ) ) );
+}
+
+//------------------------------------------------------------------------------
+
+asiUI_DialogBuildGordonSelectEdges::~asiUI_DialogBuildGordonSelectEdges()
+{
+  this->clearPath();
+}
+
+//------------------------------------------------------------------------------
+
+vtkRenderer* asiUI_DialogBuildGordonSelectEdges::renderer() const
+{
+  if ( !m_pViewer || !m_pViewer->PrsMgr() )
+    return nullptr;
+
+  return m_pViewer->PrsMgr()->GetRenderer();
+}
+
+//------------------------------------------------------------------------------
+
+void asiUI_DialogBuildGordonSelectEdges::clearPath()
+{
+  vtkRenderer* ren = this->renderer();
+  //
+  if ( m_pathActor.GetPointer() && ren )
+  {
+    ren->RemoveActor(m_pathActor);
+
+    if ( m_pViewer )
+      m_pViewer->Repaint();
+  }
+}
+
+//------------------------------------------------------------------------------
+
+void asiUI_DialogBuildGordonSelectEdges::activate()
+{
+  // Reset the cached selection.
+  this->CachedEdgeIds.clear();
+  this->CachedEdgeIdsMap.Clear();
+
+  // Clear the read-only field.
+  if ( m_widgets.pEdgeIds )
+    m_widgets.pEdgeIds->clear();
+
+  // Remove the preview path left over from a previous activation.
+  this->clearPath();
+
+  if ( !m_pViewer || !m_pViewer->PrsMgr() )
+    return;
+
+  // Clear any existing selection and switch the viewer to edge-selection mode.
+  m_pViewer->PrsMgr()->SetSelectionMode(SelectionMode_Edge);
+
+  // Edges live on the contour actor: make it pickable and the main (faces)
+  // actor non-pickable, exactly as the "Edges" button of the Part controls
+  // does. Without this the part keeps the pickability of the previous
+  // selection mode and edges cannot be picked.
+  Handle(asiVisu_PartPrs)
+    prs = Handle(asiVisu_PartPrs)::DownCast( m_pViewer->PrsMgr()->GetPresentation( m_model->GetPartNode() ) );
+  //
+  if ( !prs.IsNull() )
+  {
+    prs->MainActor()->SetPickable(0);
+    prs->ContourActor()->SetPickable(1);
+  }
+}
+
+//------------------------------------------------------------------------------
+
+void asiUI_DialogBuildGordonSelectEdges::updatePath()
+{
+  // Refresh the read-only field with the selected edge IDs (in selection order).
+  QStringList ids;
+  for ( const auto eid : this->CachedEdgeIds )
+    ids.append( QString::number(eid) );
+  //
+  if ( m_widgets.pEdgeIds )
+    m_widgets.pEdgeIds->setText( ids.join(" ") );
+
+  vtkRenderer* ren = this->renderer();
+  //
+  if ( !ren || m_model->GetPartNode().IsNull() || m_model->GetPartNode()->GetAAG().IsNull() )
+    return;
+
+  // Collect the midpoints of the selected edges (in selection order).
+  const TopTools_IndexedMapOfShape&
+    allEdges = m_model->GetPartNode()->GetAAG()->RequestMapOfEdges();
+
+  std::vector<gp_XYZ> midPts;
+  //
+  for ( const auto eid : this->CachedEdgeIds )
+  {
+    if ( eid < 1 || eid > allEdges.Extent() )
+      continue;
+
+    BRepAdaptor_Curve bac( TopoDS::Edge( allEdges(eid) ) );
+    const double midParam = 0.5*( bac.FirstParameter() + bac.LastParameter() );
+    midPts.push_back( bac.Value(midParam).XYZ() );
+  }
+
+  // A polyline needs at least two points; otherwise hide the preview.
+  if ( midPts.size() < 2 )
+  {
+    if ( m_pathActor.GetPointer() )
+      m_pathActor->SetVisibility(0);
+    //
+    m_pViewer->Repaint();
+    return;
+  }
+
+  // Build the polyline poly-data.
+  vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+  //
+  for ( const auto& p : midPts )
+    points->InsertNextPoint( p.X(), p.Y(), p.Z() );
+  //
+  vtkSmartPointer<vtkPolyLine> polyLine = vtkSmartPointer<vtkPolyLine>::New();
+  polyLine->GetPointIds()->SetNumberOfIds( (vtkIdType) midPts.size() );
+  //
+  for ( size_t i = 0; i < midPts.size(); ++i )
+    polyLine->GetPointIds()->SetId( (vtkIdType) i, (vtkIdType) i );
+  //
+  vtkSmartPointer<vtkCellArray> cells = vtkSmartPointer<vtkCellArray>::New();
+  cells->InsertNextCell(polyLine);
+  //
+  vtkSmartPointer<vtkPolyData> polyData = vtkSmartPointer<vtkPolyData>::New();
+  polyData->SetPoints(points);
+  polyData->SetLines(cells);
+
+  // Lazily create the transient actor/mapper and add it to the renderer.
+  if ( m_pathActor.GetPointer() == nullptr )
+  {
+    m_pathMapper = vtkSmartPointer<vtkPolyDataMapper>::New();
+
+    m_pathActor = vtkSmartPointer<vtkActor>::New();
+    m_pathActor->SetMapper(m_pathMapper);
+    m_pathActor->SetPickable(0); // Must not interfere with edge picking.
+    m_pathActor->GetProperty()->SetLineWidth(3.0);
+    //
+    if ( m_isProfile )
+      m_pathActor->GetProperty()->SetColor(1.0, 0.4, 0.7); // Pink.
+    else
+      m_pathActor->GetProperty()->SetColor(0.6, 0.2, 0.8); // Violet.
+  }
+
+  m_pathMapper->SetInputData(polyData);
+  m_pathActor->SetVisibility(1);
+  //
+  if ( !ren->HasViewProp(m_pathActor) )
+    ren->AddActor(m_pathActor);
+
+  m_pViewer->Repaint();
 }
 
 //------------------------------------------------------------------------------
@@ -640,6 +836,7 @@ void asiUI_DialogBuildGordonSelectEdges::onEdgePicked(asiVisu_PickerResult* pick
   {
     this->CachedEdgeIdsMap.Clear();
     this->CachedEdgeIds.clear();
+    this->updatePath();
     return;
   }
 
@@ -693,4 +890,7 @@ void asiUI_DialogBuildGordonSelectEdges::onEdgePicked(asiVisu_PickerResult* pick
     this->CachedEdgeIds.push_back(eid);
     this->CachedEdgeIdsMap.Add(eid);
   }
+
+  // Refresh the read-only field and the path polyline.
+  this->updatePath();
 }

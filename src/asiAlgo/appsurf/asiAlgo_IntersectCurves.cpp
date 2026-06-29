@@ -39,11 +39,14 @@
 #include <BOPAlgo_PaveFiller.hxx>
 #include <BRep_Builder.hxx>
 #include <BRep_Tool.hxx>
+#include <Bnd_Box.hxx>
+#include <BRepBndLib.hxx>
 #include <BRepBuilderAPI_MakeEdge.hxx>
+#include <Precision.hxx>
 #include <ShapeAnalysis_Curve.hxx>
-#include <TopExp_Explorer.hxx>
+#include <TopExp.hxx>
 #include <TopoDS.hxx>
-#include <TopoDS_Compound.hxx>
+#include <TopTools_IndexedMapOfShape.hxx>
 #include <TopTools_ListOfShape.hxx>
 
 #define GeneralFuseTol 0.1
@@ -89,6 +92,28 @@ namespace
 
     return API.Shape();
   }
+
+  //! Projects point `P` onto the 3D curve of `edge`. Returns the distance
+  //! from `P` to the curve and the parameter of the closest
+  //! point.
+  double projectPointOnEdge(const TopoDS_Edge& edge,
+                            const gp_Pnt&      P,
+                            double&            param)
+  {
+    param = 0.;
+
+    double f, l;
+    Handle(Geom_Curve) c3d = BRep_Tool::Curve(edge, f, l);
+    //
+    if ( c3d.IsNull() )
+      return RealLast();
+
+    ShapeAnalysis_Curve sac;
+    gp_Pnt proj;
+    //
+    return sac.Project(c3d, P, Precision::Confusion(), proj, param);
+  }
+
 }
 
 //-----------------------------------------------------------------------------
@@ -105,152 +130,163 @@ bool asiAlgo_IntersectCurves::Perform(const std::vector<Handle(Geom_BSplineCurve
                                       math_Matrix&                                  uParams,
                                       math_Matrix&                                  vParams)
 {
-  std::vector<TopoDS_Edge> uEdges, vEdges;
+  const int nU = (int) uCurves.size();
+  const int nV = (int) vCurves.size();
+  //
+  if ( !nU || !nV )
+  {
+    m_progress.SendLogMessage(LogErr(Normal) << "Empty curve network.");
+    return false;
+  }
 
-  // Prepare arguments for a Boolean operation (General Fuse).
-  TopTools_ListOfShape args;
+  // Missing intersections must be recognizable as zeros downstream.
+  uParams.Init(0.);
+  vParams.Init(0.);
+
+  // Prepare edges. The index of each edge is its matrix row (U) / column (V).
+  std::vector<TopoDS_Edge> uEdges, vEdges;
+  TopTools_ListOfShape     args;
   //
   for ( const auto& c : uCurves )
   {
-    uEdges.push_back( BRepBuilderAPI_MakeEdge(c) );
+    TopoDS_Edge e = BRepBuilderAPI_MakeEdge(c);
+    uEdges.push_back(e);
+    args.Append(e);
   }
   //
   for ( const auto& c : vCurves )
   {
-    vEdges.push_back( BRepBuilderAPI_MakeEdge(c) );
-  }
-  //
-  for ( const auto& edge : uEdges )
-  {
-    args.Append(edge);
-  }
-  //
-  for ( const auto& edge : vEdges )
-  {
-    args.Append(edge);
+    TopoDS_Edge e = BRepBuilderAPI_MakeEdge(c);
+    vEdges.push_back(e);
+    args.Append(e);
   }
 
-  // Fuse edges to obtain vertices at their intersection points.
+  // Fuse all edges so that every crossing becomes a vertex shared by the
+  // profile and the guide that cross there.
   BOPAlgo_Builder algo;
-  TopoDS_Shape fused = BooleanGeneralFuse(args, GeneralFuseTol, algo, false);
-
-  // Get parameters along U curves.
-  for ( int i = 0; i < (int) uEdges.size(); ++i )
-  {
-    std::vector<double> params;
-    this->getEdgeParameters( uEdges[i], algo.History(), params );
-
-    if ( uParams.ColNumber() < (int) params.size() )
-    {
-      m_progress.SendLogMessage(LogErr(Normal) << "The number of intersection parameters "
-                                                  "exceeds the number of curves.");
-      return false;
-    }
-
-    for ( int k = 0; k < (int) params.size(); ++k )
-    {
-      uParams(i, k) = params[k];
-    }
-  }
-
-  // Get parameters along V curves.
-  for ( int i = 0; i < (int) vEdges.size(); ++i )
-  {
-    std::vector<double> params;
-    this->getEdgeParameters( vEdges[i], algo.History(), params );
-
-    if ( vParams.RowNumber() < (int) params.size() )
-    {
-      m_progress.SendLogMessage(LogErr(Normal) << "The number of intersection parameters "
-                                                  "exceeds the number of curves.");
-      return false;
-    }
-
-    for ( int k = 0; k < (int) params.size(); ++k )
-    {
-      vParams(k, i) = params[k];
-    }
-  }
-
-  return true;
-}
-
-//-----------------------------------------------------------------------------
-
-void asiAlgo_IntersectCurves::getEdgeParameters(const TopoDS_Edge&               edge,
-                                                const Handle(BRepTools_History)& history,
-                                                std::vector<double>&             params)
-{
-  double f, l;
-  Handle(Geom_Curve) c3d = BRep_Tool::Curve(edge, f, l);
-
-  // To construct topologies.
-  BRep_Builder bbuilder;
-
-  // Projection tool to get parameters of points by inversion.
-  ShapeAnalysis_Curve sac;
-
-  // Get all constructed edge splits.
-  const TopTools_ListOfShape& modified = history->Modified(edge);
-
-  // Special case when no splits are done: take extremities.
-  if ( modified.IsEmpty() )
-  {
-    params.push_back( c3d->FirstParameter() );
-    params.push_back( c3d->LastParameter() );
-    return;
-  }
-
-  // Put all vertices in a compound.
-  TopoDS_Compound modifiedComp;
-  bbuilder.MakeCompound(modifiedComp);
+  TopoDS_Shape    fused = BooleanGeneralFuse(args, GeneralFuseTol, algo, false);
   //
-  for ( TopTools_ListIteratorOfListOfShape lit(modified); lit.More(); lit.Next() )
+  if ( fused.IsNull() )
   {
-    bbuilder.Add(modifiedComp, lit.Value());
+    m_progress.SendLogMessage(LogErr(Normal) << "General fuse of the curve network failed.");
+    return false;
   }
 
-  // Get parameters.
-  TopTools_IndexedMapOfShape splitVertices;
-  TopExp::MapShapes(modifiedComp, TopAbs_VERTEX, splitVertices);
-  //
-  for ( int vidx = 1; vidx <= splitVertices.Extent(); ++vidx )
+  // We trust the points the General Fuse produces, not its history. A warning
+  // here means the fuse struggled and may have failed to create some crossing
+  // vertices in the first place.
+  if ( algo.HasWarnings() )
   {
-    const TopoDS_Vertex& V = TopoDS::Vertex( splitVertices(vidx) );
-    gp_Pnt               P = BRep_Tool::Pnt(V);
-    gp_Pnt               Pproj;
-    double               param;
-
-    sac.Project(c3d, P, 1e-3, Pproj, param);
-
-    bool isAlreadyThere = false;
-    //
-    for ( const auto p : params )
-    {
-      if ( Abs(p - param) < 0.001 )
-      {
-        isAlreadyThere = true;
-        break;
-      }
-    }
-
-    if ( !isAlreadyThere )
-      params.push_back(param);
+    m_progress.SendLogMessage(LogWarn(Normal) << "The General Fuse reported warnings; some "
+                                                 "crossing vertices may be missing.");
   }
 
-  std::sort( params.begin(), params.end() );
+  // Collect every crossing vertex the fuse produced. Identity and parameters
+  // are then recovered purely geometrically by inverting each vertex onto the
+  // original curves (no Boolean history is consulted).
+  TopTools_IndexedMapOfShape fusedVerts;
+  TopExp::MapShapes(fused, TopAbs_VERTEX, fusedVerts);
 
+  // Diagnostics: draw the raw General Fuse output and ALL of its vertices, so
+  // the crossings the fuse actually created are visible independently of our
+  // matching (compare "fusedVertices" against "ccCrossings" below).
   if ( !m_plotter.Access().IsNull() )
   {
-    // Evaluate params back in 3D.
-    Handle(asiAlgo_BaseCloud<double>) curvePts = new asiAlgo_BaseCloud<double>;
+    m_plotter.REDRAW_SHAPE("fusedResult", fused, Color_White);
+
+    Handle(asiAlgo_BaseCloud<double>) allVerts = new asiAlgo_BaseCloud<double>;
     //
-    for ( const auto p : params )
+    for ( int k = 1; k <= fusedVerts.Extent(); ++k )
     {
-      curvePts->AddElement( c3d->Value(p) );
+      const gp_Pnt Pv = BRep_Tool::Pnt( TopoDS::Vertex( fusedVerts(k) ) );
+      allVerts->AddElement( Pv.X(), Pv.Y(), Pv.Z() );
+    }
+    //
+    m_plotter.DRAW_POINTS(allVerts->GetCoordsArray(), Color_Red, "fusedVertices");
+
+    m_progress.SendLogMessage( LogInfo(Normal) << "General Fuse produced %1 vertices."
+                                               << fusedVerts.Extent() );
+  }
+
+  // Acceptance tolerance for "the vertex lies on this curve". It must scale
+  // with the model: at large coordinates an absolute `GeneralFuseTol` sits below the
+  // B-spline projection's numerical noise floor, so legitimate crossings get
+  // rejected. We therefore relax it relative to the bounding box, with the
+  // fuse fuzzy value as a floor for small models.
+  Bnd_Box bbox;
+  BRepBndLib::Add(fused, bbox);
+  const double diag       = bbox.IsVoid() ? 0. : sqrt( bbox.SquareExtent() );
+  const double onCurveTol = std::max( GeneralFuseTol, 1.0e-5*diag );
+
+  std::vector<bool>                 filled(nU*nV, false);
+  int                               nFilled = 0, nRejected = 0;
+  double                            maxAcceptedDist = 0.;
+  Handle(asiAlgo_BaseCloud<double>) crossingPts = new asiAlgo_BaseCloud<double>;
+  //
+  for ( int k = 1; k <= fusedVerts.Extent(); ++k )
+  {
+    const gp_Pnt P = BRep_Tool::Pnt( TopoDS::Vertex( fusedVerts(k) ) );
+
+    // Nearest profile and nearest guide (pure argmin: a real crossing vertex
+    // is closest to its own two curves).
+    int    iBest = -1, jBest = -1;
+    double dU = RealLast(), dV = RealLast(), paramU = 0., paramV = 0.;
+    //
+    for ( int i = 0; i < nU; ++i )
+    {
+      double p; const double d = ::projectPointOnEdge(uEdges[i], P, p);
+      if ( d < dU ) { dU = d; iBest = i; paramU = p; }
+    }
+    //
+    for ( int j = 0; j < nV; ++j )
+    {
+      double p; const double d = ::projectPointOnEdge(vEdges[j], P, p);
+      if ( d < dV ) { dV = d; jBest = j; paramV = p; }
     }
 
-    m_plotter.DRAW_SHAPE(modifiedComp, "images");
-    m_plotter.DRAW_POINTS(curvePts->GetCoordsArray(), Color_Blue, "imagePts");
+    // Accept only if the vertex truly sits on both families; this rejects free
+    // curve ends, whose distance to the other family is large.
+    if ( iBest < 0 || jBest < 0 || dU > onCurveTol || dV > onCurveTol )
+    {
+      ++nRejected;
+      continue;
+    }
+    //
+    maxAcceptedDist = std::max( maxAcceptedDist, std::max(dU, dV) );
+
+    if ( filled[iBest*nV + jBest] )
+    {
+      m_progress.SendLogMessage(LogWarn(Normal) << "Profile %1 and guide %2 intersect more than "
+                                                   "once; keeping the last crossing."
+                                                << iBest << jBest);
+    }
+    else
+    {
+      filled[iBest*nV + jBest] = true;
+      ++nFilled;
+    }
+
+    uParams(iBest, jBest) = paramU;
+    vParams(iBest, jBest) = paramV;
+
+    crossingPts->AddElement( P.X(), P.Y(), P.Z() );
   }
+
+  m_progress.SendLogMessage(LogInfo(Normal) << "Intersection matching: on-curve tol %1; "
+                                               "%2 crossings accepted (max dist %3); "
+                                               "%4 vertices rejected."
+                                            << onCurveTol << nFilled << maxAcceptedDist << nRejected);
+
+  // Report missing intersections instead of silently leaving zeros.
+  if ( nFilled < nU*nV )
+  {
+    m_progress.SendLogMessage(LogWarn(Normal) << "Curve network is incomplete: %1 of %2 "
+                                                 "profile-guide intersections were found; the "
+                                                 "missing cells remain zero." << nFilled << nU*nV);
+  }
+
+  if ( !m_plotter.Access().IsNull() )
+    m_plotter.DRAW_POINTS(crossingPts->GetCoordsArray(), Color_Blue, "ccCrossings");
+
+  return true;
 }

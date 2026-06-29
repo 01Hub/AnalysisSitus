@@ -384,37 +384,64 @@ void asiUI_ViewerPartListener::onEdgePicked(asiVisu_PickerResult* pickRes)
    *  Dump textual info to logger
    * ============================= */
 
-  // Get index of the active sub-shape.
-  const int
-    globalId = geom_n->GetEdgeRepresentation()->GetSelectedEdge();
+  // Get indices of the active sub-shapes.
+  Handle(TColStd_HPackedMapOfInteger)
+    gids = geom_n->GetEdgeRepresentation()->GetSelectedEdges();
   //
-  if ( globalId == 0 )
+  if ( gids.IsNull() )
     return;
+
+  TColStd_PackedMapOfInteger sel = gids->Map();
+  //
+  if ( sel.IsEmpty() )
+    return;
+
+  if ( geom_n->GetAAG().IsNull() )
+  {
+    m_progress.SendLogMessage( LogErr(Normal) << "Null AAG. Part data is incomplete." );
+    return;
+  }
 
   // Get sub-shapes map.
   const TopTools_IndexedMapOfShape&
     allSubShapes = geom_n->GetAAG()->RequestMapOfSubShapes();
-  //
-  if ( globalId < 1 || globalId > allSubShapes.Extent() )
-    return;
-
-  // Get sub-shape.
-  const TopoDS_Shape& subShape = allSubShapes(globalId);
 
   // Get map of edges.
   const TopTools_IndexedMapOfShape&
     allEdges = geom_n->GetAAG()->RequestMapOfEdges();
-  //
-  const int pedigreeId = allEdges.FindIndex(subShape);
 
-  // Send message to logger.
-  TCollection_AsciiString
-    msg = asiAlgo_Utils::NamedShapeToString( subShape,
-                                             pedigreeId,
-                                             globalId,
-                                             geom_n->GetNaming() );
+  // Loop over the selected edges.
+  TColStd_PackedMapOfInteger eids;
   //
-  m_progress.SendLogMessage( LogInfo(Normal) << msg.ToCString() );
+  for ( TColStd_PackedMapOfInteger::Iterator git(sel); git.More(); git.Next() )
+  {
+    const int globalId = git.Key();
+    //
+    if ( globalId < 1 || globalId > allSubShapes.Extent() )
+      continue;
+
+    // Get sub-shape.
+    const TopoDS_Shape& subShape = allSubShapes(globalId);
+
+    // Get pedigree index.
+    const int pedigreeId = allEdges.FindIndex(subShape);
+    eids.Add(pedigreeId);
+
+    if ( sel.Extent() == 1 ) // Do not print tons of messages.
+    {
+      // Send message to logger.
+      TCollection_AsciiString
+        msg = asiAlgo_Utils::NamedShapeToString( subShape,
+                                                 pedigreeId,
+                                                 globalId,
+                                                 geom_n->GetNaming() );
+      //
+      m_progress.SendLogMessage( LogInfo(Normal) << msg.ToCString() );
+    }
+  }
+
+  if ( eids.Extent() > 1 )
+    m_progress.SendLogMessage( LogInfo(Normal) << "Selected edges: %1." << eids );
 }
 
 //-----------------------------------------------------------------------------

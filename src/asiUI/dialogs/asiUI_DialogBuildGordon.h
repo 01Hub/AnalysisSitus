@@ -37,6 +37,13 @@
 // asiEngine include
 #include <asiEngine_Model.h>
 
+// VTK includes
+#include <vtkSmartPointer.h>
+
+class vtkActor;
+class vtkPolyDataMapper;
+class vtkRenderer;
+
 // Qt includes
 #include <Standard_WarningsDisable.hxx>
 //
@@ -95,6 +102,13 @@ public slots:
 
   //! Reaction on visual diagnostics (on/off).
   void onDiagnostics();
+
+protected:
+
+  //! Cleans up temporary diagnostic objects (the GORDON_path_* polylines)
+  //! when the dialog is closed.
+  //! \param[in] evt the close event.
+  virtual void closeEvent(QCloseEvent* evt) override;
 
 protected:
 
@@ -172,7 +186,17 @@ class asiUI_DialogBuildGordonSelectEdges : public QDialog
 
   //! Dtor.
   asiUI_EXPORT virtual
-    ~asiUI_DialogBuildGordonSelectEdges() {}
+    ~asiUI_DialogBuildGordonSelectEdges();
+
+public:
+
+  //! Activates the selector: clears any existing selection, switches the
+  //! viewer to edge-selection mode, resets the cached edges and the preview
+  //! path actor.
+  void activate();
+
+  //! Removes the transient preview path actor from the viewer.
+  void clearPath();
 
 public slots:
 
@@ -192,21 +216,34 @@ public:
 
 protected:
 
+  //! Refreshes the read-only field with the selected edge IDs and rebuilds
+  //! the transient preview polyline through the midpoints of the selected
+  //! edges.
+  void updatePath();
+
+  //! \return the renderer of the connected part viewer (or null).
+  vtkRenderer* renderer() const;
+
+protected:
+
   //! Widgets.
   struct t_widgets
   {
-    QPushButton* pApply; //!< Apply surface fitting method.
-    QPushButton* pClose; //!< Closes the dialog.
+    QPushButton*    pApply;    //!< Apply surface fitting method.
+    QPushButton*    pClose;    //!< Closes the dialog.
+    asiUI_LineEdit* pEdgeIds;  //!< Read-only field with the selected edge IDs.
 
     //! Default ctor.
-    t_widgets() : pApply (nullptr),
-                  pClose (nullptr)
+    t_widgets() : pApply    (nullptr),
+                  pClose    (nullptr),
+                  pEdgeIds  (nullptr)
     {}
 
     void Release()
     {
-      delete pApply; pApply = nullptr;
-      delete pClose; pClose = nullptr;
+      delete pApply;    pApply    = nullptr;
+      delete pClose;    pClose    = nullptr;
+      delete pEdgeIds;  pEdgeIds  = nullptr;
     }
   };
 
@@ -216,6 +253,10 @@ protected:
   QVBoxLayout*             m_pMainLayout; //!< Layout of the widget.
   asiUI_DialogBuildGordon* m_mainDialog;  //!< Main dialog for surface constructing.
   bool                     m_isProfile;   //!< Boolean flag for correct edge ids transportation.
+
+  /* Transient preview of the selected-edges path (not a Data Model object). */
+  vtkSmartPointer<vtkActor>           m_pathActor;  //!< Preview polyline actor.
+  vtkSmartPointer<vtkPolyDataMapper>  m_pathMapper; //!< Mapper of the preview polyline.
 
 };
 

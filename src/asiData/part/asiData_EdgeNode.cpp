@@ -39,8 +39,8 @@
 //! Default constructor. Registers all involved Parameters.
 asiData_EdgeNode::asiData_EdgeNode() : ActData_BaseNode()
 {
-  REGISTER_PARAMETER(Name, PID_Name);
-  REGISTER_PARAMETER(Int,  PID_SelectedEdge);
+  REGISTER_PARAMETER(Name,      PID_Name);
+  REGISTER_PARAMETER(Selection, PID_SelectedEdge);
 }
 
 //! Returns new DETACHED instance of Geometry Edge Node ensuring its correct
@@ -87,11 +87,70 @@ void asiData_EdgeNode::SetName(const TCollection_ExtendedString& name)
 //! \param edgeId [in] index of the active edge.
 void asiData_EdgeNode::SetSelectedEdge(const int edgeId)
 {
-  ActParamTool::AsInt( this->Parameter(PID_SelectedEdge) )->SetValue(edgeId);
+  Handle(ActData_SelectionParameter)
+    param = ActParamTool::AsSelection( this->Parameter(PID_SelectedEdge) );
+  //
+  if ( !param->IsWellFormed() )
+    param->SetMask(nullptr);
+
+  // Prepare map.
+  Handle(TColStd_HPackedMapOfInteger) hmap = param->GetMask();
+  //
+  if ( hmap.IsNull() )
+    hmap = new TColStd_HPackedMapOfInteger;
+  else
+    hmap->ChangeMap().Clear();
+
+  if ( edgeId > 0 )
+  {
+    hmap->ChangeMap().Add(edgeId);
+  }
+
+  // Set as a parameter value.
+  param->SetMask(hmap);
 }
 
-//! \return index of the selected edge.
+//! Sets indices of the active edges.
+//! \param[in] edgeIds indices of the active edges to set.
+void asiData_EdgeNode::SetSelectedEdges(const TColStd_PackedMapOfInteger& edgeIds)
+{
+  Handle(ActData_SelectionParameter)
+    param = ActParamTool::AsSelection( this->Parameter(PID_SelectedEdge) );
+
+  // Set as a parameter value.
+  param->SetMask( new TColStd_HPackedMapOfInteger(edgeIds) );
+}
+
+//! Sets indices of the active edges.
+//! \param[in] edgeIds indices of the active edges to set.
+void asiData_EdgeNode::SetSelectedEdges(const std::vector<int>& edgeIds)
+{
+  TColStd_PackedMapOfInteger mask;
+  for ( auto eit = edgeIds.cbegin(); eit != edgeIds.cend(); ++eit )
+    mask.Add(*eit);
+
+  this->SetSelectedEdges(mask);
+}
+
+//! \return any edge index among those stored.
+int asiData_EdgeNode::GetAnySelectedEdge() const
+{
+  Handle(TColStd_HPackedMapOfInteger) hmap = this->GetSelectedEdges();
+  //
+  if ( hmap.IsNull() || hmap->Map().IsEmpty() )
+    return 0; // invalid edge id
+
+  return hmap->Map().GetMinimalMapped();
+}
+
+//! \return index of the selected edge (any one among those stored).
 int asiData_EdgeNode::GetSelectedEdge() const
 {
-  return ActParamTool::AsInt( this->Parameter(PID_SelectedEdge) )->GetValue();
+  return this->GetAnySelectedEdge();
+}
+
+//! \return indices of the active edges.
+Handle(TColStd_HPackedMapOfInteger) asiData_EdgeNode::GetSelectedEdges() const
+{
+  return ActParamTool::AsSelection( this->Parameter(PID_SelectedEdge) )->GetMask();
 }

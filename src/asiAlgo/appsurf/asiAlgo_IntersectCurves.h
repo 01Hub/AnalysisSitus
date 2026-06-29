@@ -64,19 +64,15 @@ public:
 
 public:
 
-  //! Finds intersections between the passed curves.
+  //! Finds intersections between the passed curves and fills the parameter
+  //! matrices by identity: cell (i, j) holds the parameter of the profile_i /
+  //! guide_j crossing on the corresponding curve (0 if the pair does not
+  //! intersect).
   asiAlgo_EXPORT bool
     Perform(const std::vector<Handle(Geom_BSplineCurve)>& uCurves,
             const std::vector<Handle(Geom_BSplineCurve)>& vCurves,
             math_Matrix&                                  uParams,
             math_Matrix&                                  vParams);
-
-protected:
-
-  asiAlgo_EXPORT void
-    getEdgeParameters(const TopoDS_Edge&               edge,
-                      const Handle(BRepTools_History)& history,
-                      std::vector<double>&             params);
 
 };
 
