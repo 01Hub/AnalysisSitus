@@ -1,0 +1,25 @@
+# Another case where lofting (Gordon surface) fails (issue #164 from TM-Hydro).
+
+# Set working variables.
+set datafile [locate_data_file 167-lofting-fails-loft3.stp]
+set refErr   0.05
+
+# Read input geometry.
+clear; load-part $datafile; fit
+fit
+
+# Dump image.
+vdump -filename "${imagedir}/${test_image}_1.png"
+
+# Build Gordon surface.
+set maxErr [build-gordon -p 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 -g 42 41 40 39 38 37 36 35 34 33 32 31 30 29 28 27 26 25 24 23]
+
+# Dump image.
+set-as-part gordonSurf
+vdump -filename "${imagedir}/${test_image}_2.png" -color 1 1 1
+
+puts "Max deviation: $maxErr"
+
+if { $maxErr > $refErr } {
+  return -code error "Max approximation error $maxErr exceeds the max allowed (reference) error $refErr."
+}
