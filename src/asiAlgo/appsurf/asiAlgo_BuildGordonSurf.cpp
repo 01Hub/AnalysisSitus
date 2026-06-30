@@ -1444,6 +1444,14 @@ bool asiAlgo_BuildGordonSurf::Build(const std::vector<TopoDS_Edge>& profiles,
   support = cascade::GetOpenCascadeBSurface(gordonSurf);
   face    = BRepBuilderAPI_MakeFace(support, Precision::Confusion());
 
+  // The face is built on the natural parametric bounds of its support surface,
+  // so it must carry the natural-restriction flag. BRepBuilderAPI_MakeFace sets
+  // it already, but guard against it being cleared (e.g. by a future change to
+  // the face construction) so that downstream consumers can rely on
+  // BRep_Tool::NaturalRestriction().
+  if ( !BRep_Tool::NaturalRestriction(face) )
+    BRep_Builder().NaturalRestriction(face, true);
+
   TIMER_FINISH
   TIMER_COUT_RESULT_NOTIFIER(m_progress, "Gordon surface construction (incl. deviation check)")
 
