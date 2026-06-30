@@ -1,0 +1,20 @@
+# UNTRIM does not work after STEP import scaling (issue #160 from TM-Hydro).
+# Single CATIA-exported trimmed face (degree 14x14, 26x15 poles -> 24/13
+# reconstruction isolines) whose boundary edges exercise the failing case.
+
+# Set working variables.
+set datafile [locate_data_file 160-untrim-fails-R.stp]
+set refErr   0.05
+
+# Read input geometry.
+clear; load-part $datafile; fit
+fit
+
+# Untrim surface.
+set maxErr [untrim-surf -f 1 -e 5 6 7 8 -u 24 -v 13]
+
+puts "Max deviation: $maxErr"
+
+if { $maxErr > $refErr } {
+  return -code error "Max approximation error $maxErr exceeds the max allowed (reference) error $refErr."
+}

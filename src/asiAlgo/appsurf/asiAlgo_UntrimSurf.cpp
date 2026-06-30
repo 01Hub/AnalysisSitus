@@ -46,7 +46,9 @@
 #include <BRep_Tool.hxx>
 #include <BRepBuilderAPI_MakeEdge.hxx>
 #include <BRepLib.hxx>
+#include <BRepTools.hxx>
 #include <GCPnts_QuasiUniformAbscissa.hxx>
+#include <Geom_RectangularTrimmedSurface.hxx>
 #include <Geom_TrimmedCurve.hxx>
 #include <GeomAdaptor_Curve.hxx>
 #include <GeomAPI.hxx>
@@ -54,6 +56,7 @@
 #include <ShapeAnalysis_Edge.hxx>
 #include <ShapeAnalysis_Surface.hxx>
 #include <ShapeConstruct_ProjectCurveOnSurface.hxx>
+#include <Standard_Failure.hxx>
 #include <TopoDS.hxx>
 #include <TopoDS_Edge.hxx>
 #include <TopoDS_Vertex.hxx>
@@ -96,14 +99,48 @@ bool asiAlgo_UntrimSurf::Build(const Handle(TopTools_HSequenceOfShape)& inFaces,
 
   const TopoDS_Face& face = TopoDS::Face( inFaces->First() );
 
-  // Check surface type: only splines are currently allowed.
+  // Get the base surface as a B-spline. Non-spline surfaces (analytic, Bezier,
+  // trimmed wrappers) are converted: the canonical analytic surfaces have exact
+  // NURBS forms, so the conversion is lossless. The surface is first bounded to
+  // the face's UV range because GeomConvert cannot convert an unbounded surface
+  // (e.g. an infinite plane).
+  Handle(Geom_Surface) baseSurf = BRep_Tool::Surface(face);
+  //
+  if ( baseSurf.IsNull() )
+  {
+    m_progress.SendLogMessage(LogErr(Normal) << "The input face has no surface.");
+    return false;
+  }
+  //
   Handle(Geom_BSplineSurface)
-    initSurf = Handle(Geom_BSplineSurface)::DownCast( BRep_Tool::Surface(face) );
+    initSurf = Handle(Geom_BSplineSurface)::DownCast(baseSurf);
   //
   if ( initSurf.IsNull() )
   {
-    m_progress.SendLogMessage(LogErr(Normal) << "The input face is not a B-spline surface.");
-    return false;
+    double uMin, uMax, vMin, vMax;
+    BRepTools::UVBounds(face, uMin, uMax, vMin, vMax);
+
+    Handle(Geom_RectangularTrimmedSurface)
+      bounded = new Geom_RectangularTrimmedSurface(baseSurf, uMin, uMax, vMin, vMax);
+
+    try
+    {
+      initSurf = GeomConvert::SurfaceToBSplineSurface(bounded);
+    }
+    catch ( Standard_Failure& exc )
+    {
+      m_progress.SendLogMessage(LogErr(Normal) << "Failed to convert the input surface "
+                                                  "to a B-spline: %1."
+                                               << exc.GetMessageString());
+      return false;
+    }
+    //
+    if ( initSurf.IsNull() )
+    {
+      m_progress.SendLogMessage(LogErr(Normal) << "The input face surface could not be "
+                                                  "converted to a B-spline.");
+      return false;
+    }
   }
 
   /* ===================================

@@ -56,7 +56,8 @@ public:
   //! Pipelines.
   enum PipelineId
   {
-    Pipeline_Main = 1
+    Pipeline_Main = 1, //!< Oriented contour lines.
+    Pipeline_Vertices  //!< Markers at the corner vertices (edge junctions).
   };
 
 public:

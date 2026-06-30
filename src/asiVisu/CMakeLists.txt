@@ -258,6 +258,7 @@ set (providers_H_FILES
   providers/asiVisu_DomainPointsDataProvider.h
   providers/asiVisu_EdgeDataProvider.h
   providers/asiVisu_FaceContourDataProvider.h
+  providers/asiVisu_FaceContourPointsDataProvider.h
   providers/asiVisu_FaceDataProvider.h
   providers/asiVisu_FaceNormalsDataProvider.h
   providers/asiVisu_FuncDataProvider.h
@@ -312,6 +313,7 @@ set (providers_CPP_FILES
   providers/asiVisu_DomainPointsDataProvider.cpp
   providers/asiVisu_EdgeDataProvider.cpp
   providers/asiVisu_FaceContourDataProvider.cpp
+  providers/asiVisu_FaceContourPointsDataProvider.cpp
   providers/asiVisu_FaceDataProvider.cpp
   providers/asiVisu_FaceNormalsDataProvider.cpp
   providers/asiVisu_Grid2dDataProvider.cpp

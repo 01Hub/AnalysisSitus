@@ -51,14 +51,40 @@ public:
 
 public:
 
+  //! IDs for the underlying Parameters.
+  enum ParamId
+  {
+    PID_LineWidth = asiData_FaceNodeBase::PID_Last, //!< Contour line width.
+    PID_PointSize,                                  //!< Point size of the junction vertices.
+    PID_Last      = PID_LineWidth + ActData_BaseNode::RESERVED_PARAM_RANGE
+  };
+
+public:
+
   asiData_EXPORT static Handle(ActAPI_INode)
     Instance();
 
+// Handy accessors to the stored data:
+public:
+
+  asiData_EXPORT void
+    SetLineWidth(const double value);
+
+  asiData_EXPORT double
+    GetLineWidth() const;
+
+  asiData_EXPORT void
+    SetPointSize(const double value);
+
+  asiData_EXPORT double
+    GetPointSize() const;
+
+// Initialization:
+public:
+
   //! Initializes all props with default values.
-  void Init()
-  {
-    asiData_FaceNodeBase::init();
-  }
+  asiData_EXPORT void
+    Init();
 
 protected:
 

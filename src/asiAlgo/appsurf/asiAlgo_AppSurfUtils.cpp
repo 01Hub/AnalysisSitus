@@ -150,6 +150,37 @@ bool asiAlgo_AppSurfUtils::SampleByArcLength(const Adaptor3d_Curve& C,
 
 //-----------------------------------------------------------------------------
 
+bool asiAlgo_AppSurfUtils::SuggestIsoCount(const TopoDS_Face& face,
+                                           int&               numU,
+                                           int&               numV,
+                                           const int          maxIsos)
+{
+  Handle(Geom_Surface) surf = BRep_Tool::Surface(face);
+  //
+  if ( surf.IsNull() )
+    return false;
+
+  // Unwrap a rectangular trimmed wrapper to reach the basis surface.
+  Handle(Geom_RectangularTrimmedSurface)
+    rts = Handle(Geom_RectangularTrimmedSurface)::DownCast(surf);
+  //
+  if ( !rts.IsNull() )
+    surf = rts->BasisSurface();
+
+  Handle(Geom_BSplineSurface)
+    bs = Handle(Geom_BSplineSurface)::DownCast(surf);
+  //
+  if ( bs.IsNull() )
+    return false; // Analytic surface: caller keeps its defaults.
+
+  numU = bs->NbUPoles() - 2; if ( numU < 1 ) numU = 1; else if ( numU > maxIsos ) numU = maxIsos;
+  numV = bs->NbVPoles() - 2; if ( numV < 1 ) numV = 1; else if ( numV > maxIsos ) numV = maxIsos;
+
+  return true;
+}
+
+//-----------------------------------------------------------------------------
+
 Handle(Geom_BSplineSurface)
   asiAlgo_AppSurfUtils::PrepareInitialPlane(const Handle(asiAlgo_BaseCloud<double>)& pts,
                                             const int                                numUKnots,

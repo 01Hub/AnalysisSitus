@@ -32,6 +32,7 @@
 #include "asiUI_DialogUntrimSurf.h"
 
 // asiAlgo includes
+#include <asiAlgo_AppSurfUtils.h>
 #include <asiAlgo_UntrimSurf.h>
 
 // asiEngine includes
@@ -47,6 +48,9 @@
 
 // OpenCascade includes
 #include <BRep_Builder.hxx>
+#include <Geom_BSplineSurface.hxx>
+#include <TopExp_Explorer.hxx>
+#include <TopoDS.hxx>
 
 //-----------------------------------------------------------------------------
 
@@ -279,6 +283,19 @@ asiUI_DialogUntrimSurf::asiUI_DialogUntrimSurf(const Handle(asiUI_WidgetFactory)
     connect( m_pViewer, SIGNAL ( facePicked(asiVisu_ActorPickerResult*) ),
              this,      SLOT   ( onFacePicked() ) );
   }
+
+  // Seed "Faces to untrim" from the current part selection: if the user has
+  // already picked face(s) before opening the dialog, take them automatically.
+  if ( m_model && m_pViewer )
+  {
+    asiEngine_Part partApi( m_model, m_pViewer->PrsMgr() );
+
+    TColStd_PackedMapOfInteger fids;
+    partApi.GetHighlightedFaces(fids);
+    //
+    if ( !fids.IsEmpty() )
+      this->onFacePicked();
+  }
 }
 
 //-----------------------------------------------------------------------------
@@ -376,6 +393,44 @@ void asiUI_DialogUntrimSurf::onFacePicked()
   }
 
   m_widgets.pFaces->setText(faceIds.join(" "));
+
+  // If exactly one face is selected, also populate its boundary edges: UNTRIM
+  // rebuilds a single trimmed face from its bounding edges, so the edges of the
+  // picked face are the natural boundary constraint.
+  if ( fids.Extent() == 1 )
+  {
+    TColStd_PackedMapOfInteger::Iterator fit(fids);
+    const int faceId = fit.Key();
+    //
+    if ( faceId >= 1 && faceId <= allFaces.Extent() )
+    {
+      const TopTools_IndexedMapOfShape& allEdges = aag->RequestMapOfEdges();
+
+      TColStd_PackedMapOfInteger seen;
+      QStringList                edgeIds;
+      //
+      for ( TopExp_Explorer eexp(allFaces(faceId), TopAbs_EDGE); eexp.More(); eexp.Next() )
+      {
+        const int edgeId = allEdges.FindIndex( eexp.Current() ); // 0 if not present.
+        //
+        if ( edgeId >= 1 && seen.Add(edgeId) ) // Add() dedupes shared/seam edges.
+          edgeIds.append( QString::number(edgeId) );
+      }
+      //
+      m_widgets.pEdges->setText( edgeIds.join(" ") );
+
+      // Prepopulate the U/V iso counts from the face's base surface (see
+      // asiAlgo_AppSurfUtils::SuggestIsoCount for the rationale). Analytic
+      // surfaces leave the dialog default untouched.
+      int nU = 0, nV = 0;
+      //
+      if ( asiAlgo_AppSurfUtils::SuggestIsoCount(TopoDS::Face( allFaces(faceId) ), nU, nV) )
+      {
+        m_widgets.pNumUIsos->SetString( QString::number(nU) );
+        m_widgets.pNumVIsos->SetString( QString::number(nV) );
+      }
+    }
+  }
 }
 
 //-----------------------------------------------------------------------------

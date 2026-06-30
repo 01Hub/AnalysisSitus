@@ -46,6 +46,7 @@
 #include <Adaptor3d_Curve.hxx>
 #include <Geom_BSplineCurve.hxx>
 #include <Geom_BSplineSurface.hxx>
+#include <TopoDS_Face.hxx>
 #include <TopTools_HSequenceOfShape.hxx>
 
 //-----------------------------------------------------------------------------
@@ -76,6 +77,28 @@ namespace asiAlgo_AppSurfUtils
     SampleByArcLength(const Adaptor3d_Curve& C,
                       const int              numPts,
                       std::vector<double>&   params);
+
+  //! Suggests the number of intermediate U/V isolines for reconstructing the
+  //! base surface of the passed face (e.g. the UNTRIM reconstruction grid).
+  //!
+  //! The iso counts are scaled to the B-spline pole counts: `(poles - 2)`
+  //! intermediate lines, so the total number of isolines (interior plus the two
+  //! boundary ones) matches the surface's control-net dimensions. Pole counts
+  //! capture both the degree and the segmentation, whereas a knot-based estimate
+  //! under-samples CATIA-style high-degree, few-knot patches (e.g. a degree-14
+  //! surface with a single knot span). The result is clamped to [1, maxIsos].
+  //!
+  //! \param[in]  face    the face whose base surface drives the estimate.
+  //! \param[out] numU    the suggested number of intermediate U isolines.
+  //! \param[out] numV    the suggested number of intermediate V isolines.
+  //! \param[in]  maxIsos the safety cap against runaway reconstruction grids.
+  //! \return true if `numU`/`numV` were set (the base surface is a B-spline),
+  //!         false for analytic surfaces (the caller should keep its defaults).
+  asiAlgo_EXPORT bool
+    SuggestIsoCount(const TopoDS_Face& face,
+                    int&               numU,
+                    int&               numV,
+                    const int          maxIsos = 15);
 
   //! Constructs initial spliny plane with the specified numbers of U and V knots.
   //! The U and V degrees of the corresponding basis spline functions will be elevated

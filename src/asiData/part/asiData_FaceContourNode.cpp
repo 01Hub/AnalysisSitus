@@ -38,7 +38,10 @@
 
 //! Default constructor. Registers all involved Parameters.
 asiData_FaceContourNode::asiData_FaceContourNode() : asiData_FaceNodeBase()
-{}
+{
+  REGISTER_PARAMETER(Real, PID_LineWidth);
+  REGISTER_PARAMETER(Real, PID_PointSize);
+}
 
 //! Returns new DETACHED instance of Node ensuring its correct
 //! allocation in a heap.
@@ -46,4 +49,46 @@ asiData_FaceContourNode::asiData_FaceContourNode() : asiData_FaceNodeBase()
 Handle(ActAPI_INode) asiData_FaceContourNode::Instance()
 {
   return new asiData_FaceContourNode();
+}
+
+//! Initializes all props with default values.
+void asiData_FaceContourNode::Init()
+{
+  asiData_FaceNodeBase::init();
+
+  // Set default presentation properties.
+  this->SetLineWidth(3.0);
+  this->SetPointSize(8.0);
+
+  // Expose the presentation properties in the parameter editor.
+  this->InitParameter(PID_LineWidth, "Line width", "PrsLineWidth", ParameterFlag_IsVisible, true);
+  this->InitParameter(PID_PointSize, "Point size", "PrsPointSize", ParameterFlag_IsVisible, true);
+}
+
+//-----------------------------------------------------------------------------
+
+//! Sets the contour line width.
+//! \param[in] value the line width to set.
+void asiData_FaceContourNode::SetLineWidth(const double value)
+{
+  ActParamTool::AsReal( this->Parameter(PID_LineWidth) )->SetValue(value);
+}
+
+//! \return the stored contour line width.
+double asiData_FaceContourNode::GetLineWidth() const
+{
+  return ActParamTool::AsReal( this->Parameter(PID_LineWidth) )->GetValue();
+}
+
+//! Sets the point size of the junction vertices.
+//! \param[in] value the point size to set.
+void asiData_FaceContourNode::SetPointSize(const double value)
+{
+  ActParamTool::AsReal( this->Parameter(PID_PointSize) )->SetValue(value);
+}
+
+//! \return the stored point size of the junction vertices.
+double asiData_FaceContourNode::GetPointSize() const
+{
+  return ActParamTool::AsReal( this->Parameter(PID_PointSize) )->GetValue();
 }

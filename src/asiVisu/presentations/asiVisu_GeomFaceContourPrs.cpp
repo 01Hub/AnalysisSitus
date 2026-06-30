@@ -34,7 +34,12 @@
 // asiVisu includes
 #include <asiVisu_FaceContourDataProvider.h>
 #include <asiVisu_FaceContourPipeline.h>
+#include <asiVisu_FaceContourPointsDataProvider.h>
+#include <asiVisu_PointsPipeline.h>
 #include <asiVisu_Utils.h>
+
+// asiData includes
+#include <asiData_FaceContourNode.h>
 
 // VTK includes
 #include <vtkMapper.h>
@@ -61,14 +66,30 @@ asiVisu_GeomFaceContourPrs::asiVisu_GeomFaceContourPrs(const Handle(ActAPI_INode
   this->assignDataProvider (Pipeline_Main, dp);
 
   // Configure presentation
-  pl -> Actor()->GetProperty()->SetLineWidth(2.0f);
+  pl -> Actor()->GetProperty()->SetLineWidth( (float) contour_n->GetLineWidth() );
   pl -> Actor()->GetProperty()->SetLighting(false);
-  
+
   // Make contour be visualized always on top of the scene
   pl->Mapper()->SetResolveCoincidentTopologyToPolygonOffset();
   pl->Mapper()->SetRelativeCoincidentTopologyLineOffsetParameters(0,-66000);
   pl->Mapper()->SetRelativeCoincidentTopologyPolygonOffsetParameters(0,-66000);
   pl->Mapper()->SetRelativeCoincidentTopologyPointOffsetParameter(-66000);
+
+  // Pipeline for the corner vertices (markers where contour edges meet)
+  Handle(asiVisu_FaceContourPointsDataProvider)
+    vertsDP = new asiVisu_FaceContourPointsDataProvider(contour_n);
+  //
+  Handle(asiVisu_PointsPipeline) vertsPL = new asiVisu_PointsPipeline(false);
+  //
+  this->addPipeline        (Pipeline_Vertices, vertsPL);
+  this->assignDataProvider (Pipeline_Vertices, vertsDP);
+  //
+  vertsPL->Actor()->GetProperty()->SetColor    (1.0, 1.0, 0.0);
+  vertsPL->Actor()->GetProperty()->SetPointSize( (float) contour_n->GetPointSize() );
+  vertsPL->Actor()->GetProperty()->SetLighting (false);
+  //
+  vertsPL->Mapper()->SetResolveCoincidentTopologyToPolygonOffset();
+  vertsPL->Mapper()->SetRelativeCoincidentTopologyPointOffsetParameter(-66000);
 }
 
 //! Factory method for Presentation.
@@ -111,7 +132,23 @@ void asiVisu_GeomFaceContourPrs::beforeUpdatePipelines() const
 //! kernel update routine completes.
 void asiVisu_GeomFaceContourPrs::afterUpdatePipelines() const
 {
-  // Do nothing...
+  Handle(asiData_FaceContourNode)
+    contour_n = Handle(asiData_FaceContourNode)::DownCast(m_node);
+  //
+  if ( contour_n.IsNull() )
+    return;
+
+  // Re-apply the editable presentation properties so that changes made in the
+  // parameter editor (line width, vertex point size) take effect on update.
+  const Handle(asiVisu_Pipeline)& mainPl = this->GetPipeline(Pipeline_Main);
+  //
+  if ( !mainPl.IsNull() )
+    mainPl->Actor()->GetProperty()->SetLineWidth( (float) contour_n->GetLineWidth() );
+
+  const Handle(asiVisu_Pipeline)& vertsPl = this->GetPipeline(Pipeline_Vertices);
+  //
+  if ( !vertsPl.IsNull() )
+    vertsPl->Actor()->GetProperty()->SetPointSize( (float) contour_n->GetPointSize() );
 }
 
 //! Callback for highlighting.
