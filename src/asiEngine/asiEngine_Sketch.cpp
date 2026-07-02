@@ -36,11 +36,60 @@
 #include "asiEngine_IV.h"
 
 // asiData includes
+#include <asiData_GcsConstraintNode.h>
+#include <asiData_GcsConstraintsNode.h>
 #include <asiData_GcsElemsNode.h>
 #include <asiData_IVPointSetNode.h>
 
 // Active Data includes
 #include <ActData_UniqueNodeName.h>
+
+//-----------------------------------------------------------------------------
+
+Handle(asiData_ModelingNode) asiEngine_Sketch::CreateModeling()
+{
+  // Create Node.
+  Handle(asiData_ModelingNode)
+    N = Handle(asiData_ModelingNode)::DownCast( asiData_ModelingNode::Instance() );
+  //
+  m_model->Partition(asiEngine_Model::Partition_Modeling)->AddNode(N);
+
+  // Initialize.
+  N->Init();
+  N->SetName("Modeling");
+
+  // Add as child to the Root Node.
+  m_model->GetRootNode()->AddChildNode(N);
+
+  return N;
+}
+
+//-----------------------------------------------------------------------------
+
+Handle(asiData_ModelingNode) asiEngine_Sketch::GetModeling() const
+{
+  Handle(ActAPI_IPartition)
+    P = m_model->Partition(asiEngine_Model::Partition_Modeling);
+  //
+  for ( ActData_BasePartition::Iterator pit(P); pit.More(); )
+  {
+    return Handle(asiData_ModelingNode)::DownCast( pit.Value() );
+  }
+
+  return nullptr;
+}
+
+//-----------------------------------------------------------------------------
+
+Handle(asiData_ModelingNode) asiEngine_Sketch::FindModeling()
+{
+  Handle(asiData_ModelingNode) modeling_n = this->GetModeling();
+  //
+  if ( modeling_n.IsNull() )
+    modeling_n = this->CreateModeling();
+
+  return modeling_n;
+}
 
 //-----------------------------------------------------------------------------
 
@@ -56,8 +105,8 @@ Handle(asiData_GcsSketchesNode) asiEngine_Sketch::CreateSketches()
   N->Init();
   N->SetName("Sketches");
 
-  // Add as child to the Root Node.
-  m_model->GetRootNode()->AddChildNode(N);
+  // Add as child to the Modeling branch Node.
+  this->FindModeling()->AddChildNode(N);
 
   return N;
 }
@@ -141,6 +190,18 @@ Handle(asiData_GcsSketchNode)
   //
   N->AddChildNode(EN);
 
+  // Add a group for geometric constraints.
+  Handle(asiData_GcsConstraintsNode)
+    CN = Handle(asiData_GcsConstraintsNode)::DownCast( asiData_GcsConstraintsNode::Instance() );
+  //
+  m_model->Partition(asiEngine_Model::Partition_GcsConstraints)->AddNode(CN);
+  //
+  CN->Init();
+  CN->SetUserFlags(NodeFlag_IsStructural);
+  CN->SetName("Constraints");
+  //
+  N->AddChildNode(CN);
+
   // Add as child to the Sketches Node.
   this->FindSketches()->AddChildNode(N);
 
@@ -184,4 +245,190 @@ Handle(asiData_GcsLineNode)
   N->RebuildShape();
 
   return N;
+}
+
+//-----------------------------------------------------------------------------
+
+Handle(asiData_GcsCircleNode)
+  asiEngine_Sketch::CreateCircle(const gp_XY&                         center,
+                                 const double                         radius,
+                                 const Handle(asiData_GcsSketchNode)& sketch)
+{
+  Handle(asiData_GcsCircleNode)
+    N = Handle(asiData_GcsCircleNode)::DownCast( asiData_GcsCircleNode::Instance() );
+  //
+  m_model->Partition(asiEngine_Model::Partition_GcsCircle)->AddNode(N);
+
+  Handle(ActAPI_INode)
+    elemsNode = sketch->GetChildNode(asiData_GcsSketchNode::Child_Elements);
+
+  t_extString name = "c";
+  name = ActData_UniqueNodeName::Generate(ActData_SiblingNodes::CreateForChild(N, elemsNode), name);
+
+  N->Init();
+  N->SetName(name);
+  N->SetCenter(center);
+  N->SetRadius(radius);
+  N->SetUserFlags(NodeFlag_IsPresentedInPartView |
+                  NodeFlag_IsPresentationVisible |
+                  NodeFlag_IsStructural);
+
+  elemsNode->AddChildNode(N);
+
+  // Rebuild shape once the parent sketch plane is defined.
+  N->RebuildShape();
+
+  return N;
+}
+
+//-----------------------------------------------------------------------------
+
+Handle(asiData_GcsArcNode)
+  asiEngine_Sketch::CreateArc(const gp_XY&                         start,
+                              const gp_XY&                         end,
+                              const gp_XY&                         mid,
+                              const Handle(asiData_GcsSketchNode)& sketch)
+{
+  Handle(asiData_GcsArcNode)
+    N = Handle(asiData_GcsArcNode)::DownCast( asiData_GcsArcNode::Instance() );
+  //
+  m_model->Partition(asiEngine_Model::Partition_GcsArc)->AddNode(N);
+
+  Handle(ActAPI_INode)
+    elemsNode = sketch->GetChildNode(asiData_GcsSketchNode::Child_Elements);
+
+  t_extString name = "a";
+  name = ActData_UniqueNodeName::Generate(ActData_SiblingNodes::CreateForChild(N, elemsNode), name);
+
+  N->Init();
+  N->SetName(name);
+  N->SetStart(start);
+  N->SetEnd(end);
+  N->SetMid(mid);
+  N->SetUserFlags(NodeFlag_IsPresentedInPartView |
+                  NodeFlag_IsPresentationVisible |
+                  NodeFlag_IsStructural);
+
+  elemsNode->AddChildNode(N);
+
+  // Rebuild shape once the parent sketch plane is defined.
+  N->RebuildShape();
+
+  return N;
+}
+
+//-----------------------------------------------------------------------------
+
+Handle(asiData_GcsConstraintsNode)
+  asiEngine_Sketch::GetConstraints(const Handle(asiData_GcsSketchNode)& sketch)
+{
+  if ( sketch.IsNull() )
+    return nullptr;
+
+  return Handle(asiData_GcsConstraintsNode)::DownCast(
+    sketch->GetChildNode(asiData_GcsSketchNode::Child_Constraints) );
+}
+
+//-----------------------------------------------------------------------------
+
+Handle(asiData_GcsConstraintNode)
+  asiEngine_Sketch::CreateConstraint(const int                            type,
+                                     const Handle(ActAPI_HNodeList)&      elems,
+                                     const std::vector<int>&              pointPos,
+                                     const Handle(asiData_GcsSketchNode)& sketch)
+{
+  // Constraints group Node.
+  Handle(asiData_GcsConstraintsNode) constrNode = this->GetConstraints(sketch);
+  //
+  if ( constrNode.IsNull() )
+    return nullptr;
+
+  // Create Node.
+  Handle(asiData_GcsConstraintNode)
+    N = Handle(asiData_GcsConstraintNode)::DownCast( asiData_GcsConstraintNode::Instance() );
+  //
+  m_model->Partition(asiEngine_Model::Partition_GcsConstraint)->AddNode(N);
+
+  // Generate unique name.
+  t_extString name = "constr";
+  name = ActData_UniqueNodeName::Generate(ActData_SiblingNodes::CreateForChild(N, constrNode), name);
+
+  // Initialize.
+  N->Init();
+  N->SetName(name);
+  N->SetConstraintType(type);
+  N->SetUserFlags(NodeFlag_IsPresentedInPartView |
+                  NodeFlag_IsPresentationVisible |
+                  NodeFlag_IsStructural);
+
+  // Reference the constrained elements.
+  if ( !elems.IsNull() )
+    for ( ActAPI_HNodeList::Iterator it(*elems); it.More(); it.Next() )
+      N->AddRef( it.Value() );
+
+  // Store the per-reference point selectors (if any).
+  N->SetPointPositions(pointPos);
+
+  // Add under the "Constraints" Node.
+  constrNode->AddChildNode(N);
+
+  // Build the glyph now (needs the parent chain to resolve the sketch plane).
+  N->RebuildGlyph();
+
+  return N;
+}
+
+//-----------------------------------------------------------------------------
+
+void asiEngine_Sketch::UpdateConstraintGlyphs(const Handle(asiData_GcsSketchNode)& sketch)
+{
+  Handle(asiData_GcsConstraintsNode) group = this->GetConstraints(sketch);
+  //
+  if ( group.IsNull() )
+    return;
+
+  for ( Handle(ActAPI_IChildIterator) cit = group->GetChildIterator(); cit->More(); cit->Next() )
+  {
+    Handle(asiData_GcsConstraintNode)
+      c = Handle(asiData_GcsConstraintNode)::DownCast( cit->Value() );
+    //
+    if ( !c.IsNull() && c->IsWellFormed() )
+      c->RebuildGlyph();
+  }
+}
+
+//-----------------------------------------------------------------------------
+
+void asiEngine_Sketch::Clean_All()
+{
+  Handle(asiData_ModelingNode) modeling_n = this->GetModeling();
+  //
+  if ( modeling_n.IsNull() )
+    return;
+
+  // Collect the whole subtree of the Modeling branch. The recursive child
+  // iterator yields nodes in pre-order (each parent before its children), so
+  // prepending to the list gives the reverse (descendants before ancestors),
+  // which lets us delete bottom-up regardless of whether DeleteNode() cascades.
+  // Ill-formed nodes are skipped: some children (e.g., the grid point sets) are
+  // also owned by the Imperative Viewer branch and may already be gone by the
+  // time this runs.
+  ActAPI_NodeList nodesToDelete;
+  //
+  for ( Handle(ActAPI_IChildIterator) cit = modeling_n->GetChildIterator(true);
+        cit->More(); cit->Next() )
+  {
+    Handle(ActAPI_INode) N = cit->Value();
+    //
+    if ( N.IsNull() || !N->IsWellFormed() )
+      continue;
+    //
+    nodesToDelete.Prepend(N);
+  }
+
+  // Delete the descendants, then the Modeling Node itself.
+  for ( ActAPI_NodeList::Iterator nit(nodesToDelete); nit.More(); nit.Next() )
+    m_model->DeleteNode( nit.Value()->GetId() );
+  //
+  m_model->DeleteNode( modeling_n->GetId() );
 }

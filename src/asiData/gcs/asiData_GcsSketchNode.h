@@ -64,7 +64,8 @@ public:
   enum Child
   {
     Child_Grid = 1,
-    Child_Elements
+    Child_Elements,
+    Child_Constraints
   };
 
 public:

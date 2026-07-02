@@ -21,6 +21,9 @@ set (CPP_FILES
 #------------------------------------------------------------------------------
 
 set (gcs_H_FILES
+  gcs/asiData_GcsArcNode.h
+  gcs/asiData_GcsCircleNode.h
+  gcs/asiData_GcsConstraintNode.h
   gcs/asiData_GcsConstraintsNode.h
   gcs/asiData_GcsElemsNode.h
   gcs/asiData_GcsLineNode.h
@@ -28,11 +31,25 @@ set (gcs_H_FILES
   gcs/asiData_GcsSketchNode.h
 )
 set (gcs_CPP_FILES
+  gcs/asiData_GcsArcNode.cpp
+  gcs/asiData_GcsCircleNode.cpp
+  gcs/asiData_GcsConstraintNode.cpp
   gcs/asiData_GcsConstraintsNode.cpp
   gcs/asiData_GcsElemsNode.cpp
   gcs/asiData_GcsLineNode.cpp
   gcs/asiData_GcsSketchesNode.cpp
   gcs/asiData_GcsSketchNode.cpp
+)
+
+#------------------------------------------------------------------------------
+# Modeling
+#------------------------------------------------------------------------------
+
+set (modeling_H_FILES
+  modeling/asiData_ModelingNode.h
+)
+set (modeling_CPP_FILES
+  modeling/asiData_ModelingNode.cpp
 )
 
 #------------------------------------------------------------------------------
@@ -313,6 +330,14 @@ foreach (FILE ${gcs_CPP_FILES})
   source_group ("Source Files\\GCS" FILES "${FILE}")
 endforeach (FILE)
 
+foreach (FILE ${modeling_H_FILES})
+  source_group ("Header Files\\Modeling" FILES "${FILE}")
+endforeach (FILE)
+
+foreach (FILE ${modeling_CPP_FILES})
+  source_group ("Source Files\\Modeling" FILES "${FILE}")
+endforeach (FILE)
+
 foreach (FILE ${part_H_FILES})
   source_group ("Header Files\\Part" FILES "${FILE}")
 endforeach (FILE)
@@ -360,6 +385,7 @@ endforeach (FILE)
 # Create include variable
 set (asiData_include_dir_loc "${CMAKE_CURRENT_SOURCE_DIR};\
   ${CMAKE_CURRENT_SOURCE_DIR}/gcs;\
+  ${CMAKE_CURRENT_SOURCE_DIR}/modeling;\
   ${CMAKE_CURRENT_SOURCE_DIR}/part;\
   ${CMAKE_CURRENT_SOURCE_DIR}/mesh;\
   ${CMAKE_CURRENT_SOURCE_DIR}/iv;\
@@ -395,6 +421,7 @@ COPY_RESOURCES_TO_BINARY_DIRS(resources/Resources)
 add_library (asiData SHARED
   ${H_FILES}         ${CPP_FILES}
   ${gcs_H_FILES}     ${gcs_CPP_FILES}
+  ${modeling_H_FILES} ${modeling_CPP_FILES}
   ${part_H_FILES}    ${part_CPP_FILES}
   ${mesh_H_FILES}    ${mesh_CPP_FILES}
   ${iv_H_FILES}      ${iv_CPP_FILES}

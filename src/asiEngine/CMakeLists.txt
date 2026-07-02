@@ -11,6 +11,7 @@ set (H_FILES
   asiEngine_Curve.h
   asiEngine_Editing.h
   asiEngine_Features.h
+  asiEngine_GcsSolver.h
   asiEngine_Isomorphism.h
   asiEngine_IV.h
   asiEngine_IVTopoItemSTEPWriterInput.h
@@ -33,6 +34,7 @@ set (CPP_FILES
   asiEngine_Curve.cpp
   asiEngine_Editing.cpp
   asiEngine_Features.cpp
+  asiEngine_GcsSolver.cpp
   asiEngine_Isomorphism.cpp
   asiEngine_IV.cpp
   asiEngine_IVTopoItemSTEPWriterInput.cpp

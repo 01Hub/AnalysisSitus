@@ -32,6 +32,7 @@
 #include "cmdEngine.h"
 
 // asiEngine includes
+#include <asiEngine_GcsSolver.h>
 #include <asiEngine_Sketch.h>
 
 // asiData includes
@@ -246,6 +247,42 @@ int ENGINE_GcsAddLine(const Handle(asiTcl_Interp)& interp,
 
 //-----------------------------------------------------------------------------
 
+int ENGINE_GcsSolve(const Handle(asiTcl_Interp)& interp,
+                    int                          argc,
+                    const char**                 argv)
+{
+  // Access sketch data.
+  Handle(asiData_GcsSketchNode) sketchNode = ::GetSketch(interp, argc, argv);
+  //
+  if ( sketchNode.IsNull() )
+    return TCL_ERROR;
+
+  // Solver bridge (Data Model <-> PlaneGCS).
+  asiEngine_GcsSolver solver( cmdEngine::model,
+                              interp->GetProgress(),
+                              interp->GetPlotter() );
+
+  // Modify Data Model.
+  bool ok = false;
+  //
+  cmdEngine::model->OpenCommand();
+  {
+    ok = solver.Solve(sketchNode);
+  }
+  cmdEngine::model->CommitCommand();
+
+  // Update UI.
+  if ( cmdEngine::cf && cmdEngine::cf->ViewerPart )
+    cmdEngine::cf->ViewerPart->PrsMgr()->Actualize(sketchNode, true);
+  //
+  if ( cmdEngine::cf && cmdEngine::cf->ObjectBrowser )
+    cmdEngine::cf->ObjectBrowser->Populate();
+
+  return ok ? TCL_OK : TCL_ERROR;
+}
+
+//-----------------------------------------------------------------------------
+
 void cmdEngine::Commands_Sketch(const Handle(asiTcl_Interp)&      interp,
                                 const Handle(Standard_Transient)& cmdEngine_NotUsed(data))
 {
@@ -266,4 +303,13 @@ void cmdEngine::Commands_Sketch(const Handle(asiTcl_Interp)&      interp,
     "\t Adds a line segment to the target sketch.",
     //
     __FILE__, group, ENGINE_GcsAddLine);
+
+  //-------------------------------------------------------------------------//
+  interp->AddCommand("gcs-solve",
+    //
+    "gcs-solve [-sketch <sketchName>]\n"
+    "\t Solves the geometric constraints of the target sketch (PlaneGCS) and\n"
+    "\t updates the sketch elements in place.",
+    //
+    __FILE__, group, ENGINE_GcsSolve);
 }

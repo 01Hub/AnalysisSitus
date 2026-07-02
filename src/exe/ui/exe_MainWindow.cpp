@@ -414,6 +414,7 @@ void exe_MainWindow::createDockWindows()
     //
     Widgets.wControlsModeling = new asiUI_ControlsModeling(cf->Model,
                                                            cf->ViewerPart,
+                                                           cf->ObjectBrowser,
                                                            cf->Progress,
                                                            cf->Plotter,
                                                            pDockModeling);
@@ -506,6 +507,14 @@ void exe_MainWindow::createDockWindows()
 
   // Listener for modeling controls.
   Listeners.pControlsModeling = new asiUI_ControlsModelingListener(Widgets.wControlsModeling);
+  //
+  // Refresh the object browser when a new sketch is created from the Modeling tab.
+  connect( Widgets.wControlsModeling, SIGNAL( sketchCreated() ),
+           Widgets.wBrowser,          SLOT  ( Populate() ) );
+  //
+  // ...and when the line tool commits elements and is left.
+  connect( Widgets.wControlsModeling, SIGNAL( sketchModified() ),
+           Widgets.wBrowser,          SLOT  ( Populate() ) );
 
   // Listener for part controls.
   Listeners.pControlsPart = new asiUI_ControlsPartListener(Widgets.wControlsPart,

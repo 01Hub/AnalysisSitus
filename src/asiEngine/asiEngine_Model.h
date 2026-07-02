@@ -181,11 +181,16 @@ public:
     Partition_Octree,
     Partition_DiscrFace,
   //---------------------------------------------------------------------------
+    Partition_Modeling,
+  //---------------------------------------------------------------------------
     Partition_GcsSketches,
     Partition_GcsSketch,
     Partition_GcsElems,
     Partition_GcsLine,
+    Partition_GcsCircle,
+    Partition_GcsArc,
     Partition_GcsConstraints,
+    Partition_GcsConstraint,
   //---------------------------------------------------------------------------
     Partition_Triangulation,
     Partition_Tessellation,

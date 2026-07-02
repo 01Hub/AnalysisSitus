@@ -158,6 +158,9 @@ set (presentations_H_FILES
   presentations/asiVisu_DeviationPrs.h
   presentations/asiVisu_DiscrFacePrs.h
   presentations/asiVisu_FaceDomainPrs.h
+  presentations/asiVisu_GcsArcPrs.h
+  presentations/asiVisu_GcsCirclePrs.h
+  presentations/asiVisu_GcsConstraintPrs.h
   presentations/asiVisu_GcsLinePrs.h
   presentations/asiVisu_GeomBoundaryEdgesPrs.h
   presentations/asiVisu_GeomCurvePrs.h
@@ -202,6 +205,9 @@ set (presentations_CPP_FILES
   presentations/asiVisu_DeviationPrs.cpp
   presentations/asiVisu_DiscrFacePrs.cpp
   presentations/asiVisu_FaceDomainPrs.cpp
+  presentations/asiVisu_GcsArcPrs.cpp
+  presentations/asiVisu_GcsCirclePrs.cpp
+  presentations/asiVisu_GcsConstraintPrs.cpp
   presentations/asiVisu_GcsLinePrs.cpp
   presentations/asiVisu_GeomBoundaryEdgesPrs.cpp
   presentations/asiVisu_GeomCurvePrs.cpp
@@ -358,6 +364,7 @@ set (providers_CPP_FILES
 set (selection_H_FILES
   selection/asiVisu_InteractorStylePick.h
   selection/asiVisu_InteractorStylePick2d.h
+  selection/asiVisu_InteractorStyleSketch.h
   selection/asiVisu_NodeInfo.h
   selection/asiVisu_PartNodeInfo.h
   selection/asiVisu_Selection.h
@@ -366,6 +373,7 @@ set (selection_H_FILES
 set (selection_CPP_FILES 
   selection/asiVisu_InteractorStylePick.cpp
   selection/asiVisu_InteractorStylePick2d.cpp
+  selection/asiVisu_InteractorStyleSketch.cpp
   selection/asiVisu_NodeInfo.cpp
   selection/asiVisu_PartNodeInfo.cpp
   selection/asiVisu_Selection.cpp

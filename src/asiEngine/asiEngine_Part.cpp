@@ -1203,10 +1203,7 @@ void asiEngine_Part::GetHighlightedSubShapes(TopTools_IndexedMapOfShape& subShap
   Handle(asiAlgo_AAG) aag = m_model->GetPartNode()->GetAAG();
   //
   if ( aag.IsNull() )
-  {
-    m_progress.SendLogMessage(LogErr(Normal) << "AAG is null.");
-    return;
-  }
+    return; // No part loaded: nothing to report (not an error).
 
   if ( !m_prsMgr.GetPointer() )
   {

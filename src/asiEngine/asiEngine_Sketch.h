@@ -35,9 +35,14 @@
 #include <asiEngine_Base.h>
 
 // asiData includes
+#include <asiData_GcsArcNode.h>
+#include <asiData_GcsCircleNode.h>
+#include <asiData_GcsConstraintNode.h>
+#include <asiData_GcsConstraintsNode.h>
 #include <asiData_GcsLineNode.h>
 #include <asiData_GcsSketchesNode.h>
 #include <asiData_GcsSketchNode.h>
+#include <asiData_ModelingNode.h>
 
 //-----------------------------------------------------------------------------
 
@@ -58,6 +63,18 @@ public:
   {}
 
 public:
+
+  //! Creates the top-level Modeling branch Node.
+  asiEngine_EXPORT Handle(asiData_ModelingNode)
+    CreateModeling();
+
+  //! Returns the top-level Modeling Node (or null if absent).
+  asiEngine_EXPORT Handle(asiData_ModelingNode)
+    GetModeling() const;
+
+  //! Returns the top-level Modeling Node, creating one if it does not exist.
+  asiEngine_EXPORT Handle(asiData_ModelingNode)
+    FindModeling();
 
   //! Creates the top-level group Node for all sketches.
   asiEngine_EXPORT Handle(asiData_GcsSketchesNode)
@@ -82,6 +99,51 @@ public:
     CreateLine(const gp_XY&                         P1,
                const gp_XY&                         P2,
                const Handle(asiData_GcsSketchNode)& sketch);
+
+  //! Creates a full circle element (center + radius) under the given sketch.
+  asiEngine_EXPORT Handle(asiData_GcsCircleNode)
+    CreateCircle(const gp_XY&                         center,
+                 const double                         radius,
+                 const Handle(asiData_GcsSketchNode)& sketch);
+
+  //! Creates a circular arc element passing through start, end and an
+  //! intermediate ("radius") point, under the given sketch.
+  asiEngine_EXPORT Handle(asiData_GcsArcNode)
+    CreateArc(const gp_XY&                         start,
+              const gp_XY&                         end,
+              const gp_XY&                         mid,
+              const Handle(asiData_GcsSketchNode)& sketch);
+
+  //! Returns the "Constraints" group Node of the given sketch (or null).
+  //! \param[in] sketch the owning sketch.
+  //! \return the constraints group Node.
+  asiEngine_EXPORT Handle(asiData_GcsConstraintsNode)
+    GetConstraints(const Handle(asiData_GcsSketchNode)& sketch);
+
+  //! Creates a geometric constraint of the given type referencing the passed
+  //! element Nodes, under the "Constraints" group of the given sketch.
+  //! \param[in] type       the constraint type (asiData_GcsConstraintNode::ConstraintType).
+  //! \param[in] elems      the constrained element Nodes.
+  //! \param[in] pointPos   per-reference point selectors (parallel to elems;
+  //!                       may be empty for whole-element constraints).
+  //! \param[in] sketch     the owning sketch.
+  //! \return the created constraint Node.
+  asiEngine_EXPORT Handle(asiData_GcsConstraintNode)
+    CreateConstraint(const int                            type,
+                     const Handle(ActAPI_HNodeList)&      elems,
+                     const std::vector<int>&              pointPos,
+                     const Handle(asiData_GcsSketchNode)& sketch);
+
+  //! Rebuilds the glyphs of all constraints of the given sketch (call after
+  //! solving so the glyphs land at the updated geometry).
+  //! \param[in] sketch the owning sketch.
+  asiEngine_EXPORT void
+    UpdateConstraintGlyphs(const Handle(asiData_GcsSketchNode)& sketch);
+
+  //! Removes the entire Modeling branch (all sketches and their sub-nodes)
+  //! from the Data Model. Does nothing if the branch does not exist.
+  asiEngine_EXPORT void
+    Clean_All();
 
 };
 

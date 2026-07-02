@@ -918,6 +918,26 @@ void asiVisu_PrsManager::Highlight(const Handle(ActAPI_HNodeList)& nodeList)
       if ( prs.IsNull() || !prs->IsVisible() )
         continue; // Node does not have Presentation to highlight
 
+      // The presentation is only asked to highlight itself when the picker
+      // result is non-empty (see asiVisu_PickerResult::IsEmpty()). For a
+      // whole-Node highlight we therefore point the cell picker result at the
+      // presentation's main actor. Sub-shape presentations ignore it and
+      // highlight themselves entirely; shape presentations select the whole
+      // workpiece.
+      vtkActor* mainActor = nullptr;
+      //
+      Handle(asiVisu_Pipeline) mainPl = prs->GetPipeline(1); // Pipeline_Main.
+      //
+      if ( !mainPl.IsNull() )
+        mainActor = mainPl->Actor();
+
+      const Handle(asiVisu_CellPickerResult)&
+        cellRes = m_currentSelection.GetLastCellPickerResult(SelectionNature_Persistent);
+      //
+      cellRes->Clear();
+      cellRes->SetSelectionModes(SelectionMode_Workpiece);
+      cellRes->SetPickedActor(mainActor);
+
       // Push selection to renderer
       m_currentSelection.PushToRender(prs, m_renderer, SelectionNature_Persistent);
     }

@@ -89,9 +89,13 @@ public:
   void
     SetParameterEditor(const Handle(asiUI_IParamEditor)& editor);
 
+public slots:
+
   //! Populates tree view from the Data Model.
   void
     Populate();
+
+public:
 
   //! Updates selected Node.
   void

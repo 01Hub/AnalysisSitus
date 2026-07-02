@@ -37,6 +37,14 @@
 // asiEngine includes
 #include <asiEngine_Part.h>
 
+// asiData includes
+#include <asiData_GcsArcNode.h>
+#include <asiData_GcsCircleNode.h>
+#include <asiData_GcsLineNode.h>
+
+// asiVisu includes
+#include <asiVisu_PrsManager.h>
+
 //-----------------------------------------------------------------------------
 
 asiUI_ObjectBrowserListener::asiUI_ObjectBrowserListener(const Handle(asiUI_CommonFacilities)& cf)
@@ -65,6 +73,35 @@ void asiUI_ObjectBrowserListener::Connect()
 
 void asiUI_ObjectBrowserListener::onSelectionChanged(const ActAPI_DataObjectIdList& nodes)
 {
+  // Collect the selected sketch element Nodes (line/circle/arc).
+  Handle(ActAPI_HNodeList) elems = new ActAPI_HNodeList;
+  //
+  for ( ActAPI_DataObjectIdList::Iterator nit(nodes); nit.More(); nit.Next() )
+  {
+    Handle(ActAPI_INode) node = m_cf->Model->FindNode( nit.Value() );
+    //
+    if ( node.IsNull() || !node->IsWellFormed() )
+      continue;
+
+    if ( node->IsInstance( STANDARD_TYPE(asiData_GcsLineNode) )   ||
+         node->IsInstance( STANDARD_TYPE(asiData_GcsCircleNode) ) ||
+         node->IsInstance( STANDARD_TYPE(asiData_GcsArcNode) ) )
+    {
+      elems->Append(node);
+    }
+  }
+
+  // Highlight the selected sketch elements in the part viewer. Highlight()
+  // resets the previous selection, so passing the current set is enough.
+  if ( !elems->IsEmpty() )
+  {
+    if ( m_cf->ViewerPart && m_cf->ViewerPart->PrsMgr() )
+      m_cf->ViewerPart->PrsMgr()->Highlight(elems);
+
+    return;
+  }
+
+  // Otherwise fall back to the default per-node handling (features, ...).
   for ( ActAPI_DataObjectIdList::Iterator nit(nodes); nit.More(); nit.Next() )
     this->processNode( nit.Value() );
 }

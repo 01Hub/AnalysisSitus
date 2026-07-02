@@ -54,8 +54,12 @@
 // asiData includes
 #include <asiData_ClearanceNode.h>
 #include <asiData_DeviationNode.h>
+#include <asiData_GcsArcNode.h>
+#include <asiData_GcsCircleNode.h>
+#include <asiData_GcsConstraintNode.h>
 #include <asiData_GcsConstraintsNode.h>
 #include <asiData_GcsElemsNode.h>
+#include <asiData_ModelingNode.h>
 #include <asiData_IVNode.h>
 #include <asiData_OctreeNode.h>
 #include <asiData_Partition.h>
@@ -113,10 +117,15 @@ REGISTER_NODE_TYPE(asiData_MeshNormsNode)
 REGISTER_NODE_TYPE(asiData_ClearanceNode)
 REGISTER_NODE_TYPE(asiData_DiscrFaceNode)
 //
+REGISTER_NODE_TYPE(asiData_ModelingNode)
 REGISTER_NODE_TYPE(asiData_GcsSketchesNode)
 REGISTER_NODE_TYPE(asiData_GcsSketchNode)
 REGISTER_NODE_TYPE(asiData_GcsElemsNode)
 REGISTER_NODE_TYPE(asiData_GcsLineNode)
+REGISTER_NODE_TYPE(asiData_GcsCircleNode)
+REGISTER_NODE_TYPE(asiData_GcsArcNode)
+REGISTER_NODE_TYPE(asiData_GcsConstraintsNode)
+REGISTER_NODE_TYPE(asiData_GcsConstraintNode)
 //
 REGISTER_NODE_TYPE(asiData_ReTopoNode)
 REGISTER_NODE_TYPE(asiData_RePatchNode)
@@ -250,6 +259,9 @@ void asiEngine_Model::Clear()
 
     // Delete all topology-defining Nodes for reverse engineering.
     asiEngine_RE(this).Clean_All();
+
+    // Delete the Modeling branch (sketches and their sub-nodes).
+    asiEngine_Sketch(this).Clean_All();
 
     // Delete all metadata and persistent features.
     asiEngine_Part partApi(this);
@@ -414,11 +426,15 @@ void asiEngine_Model::initPartitions()
   REGISTER_PARTITION(asiData_Partition<asiData_MeshNormsNode>,          Partition_MeshNorms);
   REGISTER_PARTITION(asiData_Partition<asiData_DiscrFaceNode>,          Partition_DiscrFace);
   //
+  REGISTER_PARTITION(asiData_Partition<asiData_ModelingNode>,           Partition_Modeling);
   REGISTER_PARTITION(asiData_Partition<asiData_GcsSketchesNode>,        Partition_GcsSketches);
   REGISTER_PARTITION(asiData_Partition<asiData_GcsSketchNode>,          Partition_GcsSketch);
   REGISTER_PARTITION(asiData_Partition<asiData_GcsElemsNode>,           Partition_GcsElems);
   REGISTER_PARTITION(asiData_Partition<asiData_GcsLineNode>,            Partition_GcsLine);
+  REGISTER_PARTITION(asiData_Partition<asiData_GcsCircleNode>,          Partition_GcsCircle);
+  REGISTER_PARTITION(asiData_Partition<asiData_GcsArcNode>,             Partition_GcsArc);
   REGISTER_PARTITION(asiData_Partition<asiData_GcsConstraintsNode>,     Partition_GcsConstraints);
+  REGISTER_PARTITION(asiData_Partition<asiData_GcsConstraintNode>,      Partition_GcsConstraint);
   //
   REGISTER_PARTITION(asiData_Partition<asiData_ReTopoNode>,             Partition_ReTopo);
   REGISTER_PARTITION(asiData_Partition<asiData_RePatchNode>,            Partition_RePatch);
