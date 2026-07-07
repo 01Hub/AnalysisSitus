@@ -75,6 +75,8 @@
 #include <BRep_Builder.hxx>
 #include <BRepBuilderAPI_Copy.hxx>
 #include <BRepBuilderAPI_MakeEdge.hxx>
+#include <BRepAdaptor_Surface.hxx>
+#include <BRepBuilderAPI_FindPlane.hxx>
 #include <BRepBuilderAPI_MakeFace.hxx>
 #include <BRepBuilderAPI_MakeVertex.hxx>
 #include <BRepBuilderAPI_MakeWire.hxx>
@@ -267,6 +269,102 @@ int ENGINE_OffsetShell(const Handle(asiTcl_Interp)& interp,
   cmdEngine::model->CommitCommand();
 
   // Update UI
+  if ( cmdEngine::cf && cmdEngine::cf->ViewerPart )
+    cmdEngine::cf->ViewerPart->PrsMgr()->Actualize( cmdEngine::model->GetPartNode() );
+
+  return TCL_OK;
+}
+
+//-----------------------------------------------------------------------------
+
+namespace
+{
+  //! Finds the normal direction of a planar shape: the normal of its first
+  //! planar face, or, failing that, the normal of the plane through its edges.
+  bool GetPlanarNormal(const TopoDS_Shape& shape, gp_Dir& normal)
+  {
+    for ( TopExp_Explorer fexp(shape, TopAbs_FACE); fexp.More(); fexp.Next() )
+    {
+      BRepAdaptor_Surface surf( TopoDS::Face( fexp.Current() ) );
+      //
+      if ( surf.GetType() == GeomAbs_Plane )
+      {
+        normal = surf.Plane().Axis().Direction();
+        return true;
+      }
+    }
+
+    // No planar face: try to fit a plane through the (planar) edges/wires.
+    BRepBuilderAPI_FindPlane finder(shape);
+    //
+    if ( finder.Found() )
+    {
+      normal = finder.Plane()->Pln().Axis().Direction();
+      return true;
+    }
+
+    return false;
+  }
+}
+
+//-----------------------------------------------------------------------------
+
+int ENGINE_MakePrism(const Handle(asiTcl_Interp)& interp,
+                     int                          argc,
+                     const char**                 argv)
+{
+  if ( argc != 2 )
+  {
+    return interp->ErrorOnWrongArgs(argv[0]);
+  }
+
+  // Get the active part.
+  Handle(asiData_PartNode) part_n = cmdEngine::model->GetPartNode();
+  //
+  if ( part_n.IsNull() || !part_n->IsWellFormed() )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "No active part.");
+    return TCL_ERROR;
+  }
+  //
+  TopoDS_Shape partShape = part_n->GetShape();
+  //
+  if ( partShape.IsNull() )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "The active part has no shape.");
+    return TCL_ERROR;
+  }
+
+  // Extrusion distance (signed).
+  const double dist = atof(argv[1]);
+
+  // Determine the normal to extrude along.
+  gp_Dir normal;
+  //
+  if ( !GetPlanarNormal(partShape, normal) )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "Cannot determine the normal: "
+                                                           "the part is not planar.");
+    return TCL_ERROR;
+  }
+
+  // Build the prism along the normal by the passed distance.
+  BRepPrimAPI_MakePrism mkPrism( partShape, gp_Vec(normal)*dist, false );
+  //
+  if ( !mkPrism.IsDone() )
+  {
+    interp->GetProgress().SendLogMessage(LogErr(Normal) << "Prism construction failed.");
+    return TCL_ERROR;
+  }
+
+  // Modify Data Model.
+  cmdEngine::model->OpenCommand();
+  {
+    asiEngine_Part(cmdEngine::model).Update( mkPrism.Shape() );
+  }
+  cmdEngine::model->CommitCommand();
+
+  // Update UI.
   if ( cmdEngine::cf && cmdEngine::cf->ViewerPart )
     cmdEngine::cf->ViewerPart->PrsMgr()->Actualize( cmdEngine::model->GetPartNode() );
 
@@ -2926,6 +3024,16 @@ void cmdEngine::Commands_Modeling(const Handle(asiTcl_Interp)&      interp,
     "\t will be offset individually.",
     //
     __FILE__, group, ENGINE_OffsetShell);
+
+  //-------------------------------------------------------------------------//
+  interp->AddCommand("make-prism",
+    //
+    "make-prism <distance>\n"
+    "\t Extrudes the active part along its (planar) normal by the given signed\n"
+    "\t distance using BRepPrimAPI_MakePrism, and replaces the part with the\n"
+    "\t resulting prism.",
+    //
+    __FILE__, group, ENGINE_MakePrism);
 
   //-------------------------------------------------------------------------//
   interp->AddCommand("offset-tess",

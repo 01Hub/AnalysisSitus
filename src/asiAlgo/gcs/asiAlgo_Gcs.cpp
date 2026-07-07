@@ -563,8 +563,12 @@ void System::clear()
     reference.clear();
     clearSubSystems();
 
+    // Delete the owned constraints AND empty the list, so that a subsequent
+    // clear() -- e.g. the one issued by ~System() -- does not double-free them.
+    // This mirrors FreeCAD's deleteAllContent() semantics.
     for ( auto c : clist )
       delete c;
+    clist.clear();
 
     c2p.clear();
     p2c.clear();

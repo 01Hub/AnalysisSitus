@@ -171,6 +171,7 @@ protected slots:
   void onCopyAsJSON            ();
   void onSaveToBREP            ();
   void onSetAsPart             ();
+  void onSketchToPart          ();
   void onExploreShape          ();
   //
   void onSaveToXYZ             ();

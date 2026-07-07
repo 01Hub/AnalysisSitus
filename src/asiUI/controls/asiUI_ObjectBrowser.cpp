@@ -47,9 +47,11 @@
 #include <asiEngine_Part.h>
 #include <asiEngine_PatchJointAdaptor.h>
 #include <asiEngine_RE.h>
+#include <asiEngine_Sketch.h>
 #include <asiEngine_Tessellation.h>
 
 // asiData includes
+#include <asiData_GcsSketchNode.h>
 #include <asiData_IVCurveNode.h>
 #include <asiData_IVPointSetNode.h>
 #include <asiData_IVSurfaceNode.h>
@@ -87,6 +89,8 @@
 #include <QKeyEvent>
 #include <QMainWindow>
 #include <QMenu>
+#include <QMessageBox>
+#include <QPushButton>
 #include <QStatusBar>
 #include <QTreeWidgetItemIterator>
 #pragma warning(pop)
@@ -901,10 +905,16 @@ void asiUI_ObjectBrowser::onSetAsPart()
   // Extract a TopoDS_Shape from a supported node type. Returns a null shape
   // for unsupported types. Deflections are written through when the source
   // node is a topological item; otherwise they stay at their input values.
-  auto shapeFromNode = [](const Handle(ActAPI_INode)& node,
-                          double&                     linDefl,
-                          double&                     angDefl) -> TopoDS_Shape
+  auto shapeFromNode = [this](const Handle(ActAPI_INode)& node,
+                              double&                     linDefl,
+                              double&                     angDefl) -> TopoDS_Shape
   {
+    Handle(asiData_GcsSketchNode)
+      sketchNode = Handle(asiData_GcsSketchNode)::DownCast(node);
+    //
+    if ( !sketchNode.IsNull() )
+      return asiEngine_Sketch(m_model).AsShape(sketchNode);
+
     Handle(asiData_IVTopoItemNode)
       topoNode = Handle(asiData_IVTopoItemNode)::DownCast(node);
     //
@@ -1024,6 +1034,68 @@ void asiUI_ObjectBrowser::onSetAsPart()
     if ( dynamic_cast<asiUI_ViewerPart*>(m_viewers[k]) )
       m_viewers[k]->PrsMgr()->Actualize(part_n);
   }
+}
+
+//-----------------------------------------------------------------------------
+
+void asiUI_ObjectBrowser::onSketchToPart()
+{
+  Handle(ActAPI_INode) selected_n;
+  if ( !this->selectedNode(selected_n) ) return;
+
+  Handle(asiData_GcsSketchNode)
+    sketch_n = Handle(asiData_GcsSketchNode)::DownCast(selected_n);
+  //
+  if ( sketch_n.IsNull() )
+    return;
+
+  // Ask the user how to build the part.
+  QMessageBox box(this);
+  box.setWindowTitle("Convert sketch to part");
+  box.setText("Build the part from the sketch as:");
+  //
+  QPushButton* pWire = box.addButton("Wire", QMessageBox::AcceptRole);
+  QPushButton* pFace = box.addButton("Face", QMessageBox::AcceptRole);
+  box.addButton(QMessageBox::Cancel);
+  box.setDefaultButton(pWire);
+  box.exec();
+  //
+  QAbstractButton* pClicked = box.clickedButton();
+  //
+  if ( (pClicked != pWire) && (pClicked != pFace) )
+    return; // Cancelled.
+
+  const bool makeFace = (pClicked == pFace);
+
+  // Build the shape from the sketch.
+  TopoDS_Shape shape = asiEngine_Sketch(m_model).AsShape(sketch_n, makeFace);
+  //
+  if ( shape.IsNull() )
+  {
+    m_progress.SendLogMessage(LogWarn(Normal) << "The sketch has no elements to convert.");
+    return;
+  }
+
+  // Set as part.
+  Handle(asiData_PartNode) part_n;
+  //
+  m_model->OpenCommand();
+  {
+    part_n = asiEngine_Part(m_model).Update(shape);
+    part_n->AddUserFlags(NodeFlag_IsPresentationVisible);
+  }
+  m_model->CommitCommand();
+
+  // Check the part tree item.
+  QTreeWidgetItem* pPartItem = ::GetItem( this, part_n->GetId() );
+  //
+  if ( pPartItem && (pPartItem->flags() & Qt::ItemIsUserCheckable) )
+    pPartItem->setCheckState(1, Qt::Checked);
+
+  // Actualize the part in the part viewer.
+  for ( size_t k = 0; k < m_viewers.size(); ++k )
+    if ( dynamic_cast<asiUI_ViewerPart*>(m_viewers[k]) )
+      m_viewers[k]->PrsMgr()->Actualize(part_n);
 }
 
 //-----------------------------------------------------------------------------
@@ -1748,6 +1820,12 @@ void asiUI_ObjectBrowser::populateContextMenu(const Handle(ActAPI_HNodeList)& ac
       pMenu->addAction( "Check for common faces",   this, SLOT( onFeatureCheckCommon   () ) );
       pMenu->addAction( "Check for repeated faces", this, SLOT( onFeatureCheckRepeated () ) );
     }
+  }
+  //
+  if ( node->IsKind( STANDARD_TYPE(asiData_GcsSketchNode) ) && (numSelected == 1) )
+  {
+    pMenu->addSeparator();
+    pMenu->addAction( "Convert to part...", this, SLOT( onSketchToPart () ) );
   }
   //
   if ( isPresented )

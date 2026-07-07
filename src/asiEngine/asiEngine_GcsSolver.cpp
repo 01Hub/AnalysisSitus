@@ -443,12 +443,10 @@ bool asiEngine_GcsSolver::Solve(const Handle(asiData_GcsSketchNode)& sketch)
    *  5. Cleanup.
    * ============ */
 
-  // NB: do NOT call sys.clear() here. gcs::System::clear() deletes the
-  // constraints but does not empty its internal list, and the System
-  // destructor calls clear() again -- an explicit call would double-free.
-  // The constraint destructors do not dereference our params/geometry, so it
-  // is safe to release them now; the System is torn down when it goes out of
-  // scope.
+  // The System destructor clears (and frees) the constraints it owns, so we do
+  // not call sys.clear() here. The constraint destructors do not dereference
+  // our params/geometry, so it is safe to release them now; the System is torn
+  // down when it goes out of scope.
   for ( size_t i = 0; i < lineGeoms.size(); ++i ) delete lineGeoms[i];
   for ( size_t i = 0; i < arcGeoms.size();  ++i ) delete arcGeoms[i];
   for ( size_t i = 0; i < params.size();    ++i ) delete params[i];

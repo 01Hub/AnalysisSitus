@@ -42,7 +42,41 @@
 #include <asiData_IVPointSetNode.h>
 
 // Active Data includes
+#include <ActData_ParameterFactory.h>
 #include <ActData_UniqueNodeName.h>
+
+// OpenCascade includes
+#include <BRep_Builder.hxx>
+#include <BRepBuilderAPI_MakeFace.hxx>
+#include <gp_Pln.hxx>
+#include <Precision.hxx>
+#include <ShapeAnalysis_FreeBounds.hxx>
+#include <TopoDS.hxx>
+#include <TopoDS_Compound.hxx>
+#include <TopTools_HSequenceOfShape.hxx>
+
+//-----------------------------------------------------------------------------
+
+namespace
+{
+  //! Extracts the B-rep edge stored in a sketch element node (line/arc/circle).
+  TopoDS_Shape elementShape(const Handle(ActAPI_INode)& N)
+  {
+    Handle(asiData_GcsLineNode) L = Handle(asiData_GcsLineNode)::DownCast(N);
+    if ( !L.IsNull() )
+      return ActParamTool::AsShape( L->Parameter(asiData_GcsLineNode::PID_Shape) )->GetShape();
+
+    Handle(asiData_GcsCircleNode) C = Handle(asiData_GcsCircleNode)::DownCast(N);
+    if ( !C.IsNull() )
+      return ActParamTool::AsShape( C->Parameter(asiData_GcsCircleNode::PID_Shape) )->GetShape();
+
+    Handle(asiData_GcsArcNode) A = Handle(asiData_GcsArcNode)::DownCast(N);
+    if ( !A.IsNull() )
+      return ActParamTool::AsShape( A->Parameter(asiData_GcsArcNode::PID_Shape) )->GetShape();
+
+    return TopoDS_Shape();
+  }
+}
 
 //-----------------------------------------------------------------------------
 
@@ -395,6 +429,80 @@ void asiEngine_Sketch::UpdateConstraintGlyphs(const Handle(asiData_GcsSketchNode
     if ( !c.IsNull() && c->IsWellFormed() )
       c->RebuildGlyph();
   }
+}
+
+//-----------------------------------------------------------------------------
+
+TopoDS_Shape asiEngine_Sketch::AsShape(const Handle(asiData_GcsSketchNode)& sketch,
+                                       const bool                           makeFace)
+{
+  if ( sketch.IsNull() )
+    return TopoDS_Shape();
+
+  Handle(ActAPI_INode)
+    elemsNode = sketch->GetChildNode(asiData_GcsSketchNode::Child_Elements);
+  //
+  if ( elemsNode.IsNull() )
+    return TopoDS_Shape();
+
+  // Collect all element edges.
+  Handle(TopTools_HSequenceOfShape) edges = new TopTools_HSequenceOfShape;
+  //
+  for ( Handle(ActAPI_IChildIterator) cit = elemsNode->GetChildIterator(); cit->More(); cit->Next() )
+  {
+    Handle(ActAPI_INode) N = cit->Value();
+    //
+    if ( N.IsNull() || !N->IsWellFormed() )
+      continue;
+
+    TopoDS_Shape sh = elementShape(N);
+    //
+    if ( !sh.IsNull() && (sh.ShapeType() == TopAbs_EDGE) )
+      edges->Append(sh);
+  }
+  //
+  if ( edges->IsEmpty() )
+    return TopoDS_Shape();
+
+  // Join the connected edges into wires.
+  Handle(TopTools_HSequenceOfShape) wires;
+  ShapeAnalysis_FreeBounds::ConnectEdgesToWires(edges, 100.*Precision::Confusion(), false, wires);
+
+  // Sketch plane (for optional face building).
+  std::optional<gp_Ax3> ax;
+  sketch->GetPlane(ax);
+
+  // Assemble the result into a compound.
+  TopoDS_Compound comp;
+  BRep_Builder    bb;
+  bb.MakeCompound(comp);
+  //
+  if ( !wires.IsNull() && !wires->IsEmpty() )
+  {
+    for ( int i = 1; i <= wires->Length(); ++i )
+    {
+      const TopoDS_Shape& w = wires->Value(i);
+
+      // Build a planar face from each closed wire when requested.
+      if ( makeFace && ax.has_value() && (w.ShapeType() == TopAbs_WIRE) && w.Closed() )
+      {
+        BRepBuilderAPI_MakeFace mkFace( gp_Pln(*ax), TopoDS::Wire(w), true );
+        //
+        if ( mkFace.IsDone() )
+        {
+          bb.Add( comp, mkFace.Face() );
+          continue;
+        }
+      }
+
+      bb.Add( comp, w );
+    }
+  }
+  else
+    for ( int i = 1; i <= edges->Length(); ++i )
+      bb.Add( comp, edges->Value(i) );
+
+  return comp;
 }
 
 //-----------------------------------------------------------------------------

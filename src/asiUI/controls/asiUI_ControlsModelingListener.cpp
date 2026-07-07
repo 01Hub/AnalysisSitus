@@ -35,9 +35,12 @@
 
 //! Constructor accepting all necessary facilities.
 //! \param[in] wControls listened control.
-asiUI_ControlsModelingListener::asiUI_ControlsModelingListener(asiUI_ControlsModeling* wControls)
+//! \param[in] cf        common facilities.
+asiUI_ControlsModelingListener::asiUI_ControlsModelingListener(asiUI_ControlsModeling*               wControls,
+                                                               const Handle(asiUI_CommonFacilities)& cf)
 : QObject     (),
-  m_wControls (wControls)
+  m_wControls (wControls),
+  m_cf        (cf)
 {}
 
 //-----------------------------------------------------------------------------
@@ -51,5 +54,14 @@ asiUI_ControlsModelingListener::~asiUI_ControlsModelingListener()
 //! Connects this listener to the controls widget.
 void asiUI_ControlsModelingListener::Connect()
 {
-  // Empty yet.
+  if ( !m_wControls || m_cf.IsNull() || !m_cf->ObjectBrowser )
+    return;
+
+  // Refresh the object browser when a new sketch is created from the Modeling
+  // tab, and when the drawing tool commits elements and is left.
+  connect( m_wControls,        SIGNAL( sketchCreated() ),
+           m_cf->ObjectBrowser, SLOT ( Populate() ) );
+  //
+  connect( m_wControls,        SIGNAL( sketchModified() ),
+           m_cf->ObjectBrowser, SLOT ( Populate() ) );
 }

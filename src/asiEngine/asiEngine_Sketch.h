@@ -44,6 +44,9 @@
 #include <asiData_GcsSketchNode.h>
 #include <asiData_ModelingNode.h>
 
+// OpenCascade includes
+#include <TopoDS_Shape.hxx>
+
 //-----------------------------------------------------------------------------
 
 //! Data Model API for sketches.
@@ -139,6 +142,17 @@ public:
   //! \param[in] sketch the owning sketch.
   asiEngine_EXPORT void
     UpdateConstraintGlyphs(const Handle(asiData_GcsSketchNode)& sketch);
+
+  //! Assembles the sketch's element edges into a single B-rep shape (the
+  //! connected edges are joined into wires; the result is a compound of those
+  //! wires). Suitable for turning a sketch into a Part.
+  //! \param[in] sketch   the sketch to convert.
+  //! \param[in] makeFace if true, each closed wire is turned into a planar face
+  //!                     on the sketch plane (open wires stay wires).
+  //! \return the resulting shape (null if the sketch has no elements).
+  asiEngine_EXPORT TopoDS_Shape
+    AsShape(const Handle(asiData_GcsSketchNode)& sketch,
+            const bool                           makeFace = false);
 
   //! Removes the entire Modeling branch (all sketches and their sub-nodes)
   //! from the Data Model. Does nothing if the branch does not exist.
