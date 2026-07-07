@@ -62,16 +62,11 @@
 #include <Geom_BSplineCurve.hxx>
 
 // TiGL includes
-#include <CTiglInterpolateCurveNetwork.h>
 #include <CTiglBSplineAlgorithms.h>
-#include <CTiglCurveNetworkSorter.h>
 
 #ifdef USE_MOBIUS
 using namespace mobius;
 #endif
-
-// Define this macro to use vanilla TiGL
-#undef USE_TIGL
 
 #define CurveOriginToler 1e-2
 
@@ -1070,42 +1065,6 @@ bool asiAlgo_BuildGordonSurf::Build(const std::vector<TopoDS_Edge>& profiles,
 
   for ( const auto& C : guideCurves )
     m_plotter.DRAW_CURVE(C, Color_Violet, true, "guide");
-
-  /* =================
-   *  Give TiGL a try.
-   * ================= */
-
-#if defined USE_TIGL
-  {
-    std::vector<Handle(Geom_Curve)> uCurvesTigl, vCurvesTigl;
-    //
-    for ( const auto c : profileCurves )
-      uCurvesTigl.push_back(c);
-    //
-    for ( const auto c : guideCurves )
-      vCurvesTigl.push_back(c);
-
-    tigl::CTiglInterpolateCurveNetwork tiglGordon(uCurvesTigl, vCurvesTigl, 1e-3, m_progress, m_plotter);
-
-    Handle(Geom_BSplineSurface) res = tiglGordon.Surface();
-
-    m_plotter.REDRAW_SURFACE("tiglGordon", res, Color_White);
-
-    // Check surface deviation from the curve network.
-    double bndDev, innerDev, maxDev;
-    //
-    CheckDeviation( res,
-                    profiles, guides, bndDev, innerDev, maxDev,
-                    m_plotter );
-
-    m_progress.SendLogMessage(LogNotice(Normal) << "\n\tBoundary deviation: %1."
-                                                   "\n\tInner deviation: %2."
-                                                   "\n\tMax deviation: %3."
-                                                << bndDev << innerDev << maxDev);
-
-    return true;
-  }
-#endif
 
   /* ===================
    *  Convert to Mobius.

@@ -26,16 +26,12 @@ set (appsurf_H_FILES
   appsurf/asiAlgo_JoinSurf.h
   appsurf/asiAlgo_UntrimSurf.h
   appsurf/CTiglApproxResult.h
-  appsurf/CTiglIntersectBSplines.h
   appsurf/CTiglPoint.h
   appsurf/CTiglBSplineAlgorithms.h
   appsurf/CTiglBSplineApproxInterp.h
   appsurf/tiglcommonfunctions.h
   appsurf/CTiglCurvesToSurface.h
   appsurf/CTiglPointsToBSplineInterpolation.h
-  appsurf/CTiglCurveNetworkSorter.h
-  appsurf/CTiglInterpolateCurveNetwork.h
-  appsurf/CTiglGordonSurfaceBuilder.h
   appsurf/CTiglIntersectionPoint.h
 )
 set (appsurf_CPP_FILES
@@ -45,16 +41,12 @@ set (appsurf_CPP_FILES
   appsurf/asiAlgo_IntersectCurves.cpp
   appsurf/asiAlgo_JoinSurf.cpp
   appsurf/asiAlgo_UntrimSurf.cpp
-  appsurf/CTiglIntersectBSplines.cpp
   appsurf/CTiglPoint.cpp
   appsurf/CTiglBSplineAlgorithms.cpp
   appsurf/CTiglBSplineApproxInterp.cpp
   appsurf/tiglcommonfunctions.cpp
   appsurf/CTiglCurvesToSurface.cpp
   appsurf/CTiglPointsToBSplineInterpolation.cpp
-  appsurf/CTiglCurveNetworkSorter.cpp
-  appsurf/CTiglInterpolateCurveNetwork.cpp
-  appsurf/CTiglGordonSurfaceBuilder.cpp
 )
 
 if (USE_MOBIUS)

@@ -48,6 +48,7 @@
 #include <Geom_BSplineSurface.hxx>
 #include <TopoDS_Face.hxx>
 #include <TopTools_HSequenceOfShape.hxx>
+#include <TopTools_ListOfShape.hxx>
 
 //-----------------------------------------------------------------------------
 
@@ -150,6 +151,22 @@ namespace asiAlgo_AppSurfUtils
                      const Handle(Geom_BSplineCurve)& initCurve,
                      double&                          maxDev,
                      ActAPI_PlotterEntry              plotter);
+
+  //! Returns a unit-invariant fuzzy/coincidence tolerance for a curve network:
+  //! `fraction` of the bounding-box diagonal spanned by the passed shapes,
+  //! floored at Precision::Confusion().
+  //!
+  //! Anchoring the tolerance to the model size (instead of an absolute value)
+  //! keeps General-Fuse-based crossing detection stable regardless of the import
+  //! unit: an absolute 0.1 means 0.1 mm at MM but 100 mm at M, which makes the
+  //! fuse fabricate spurious crossings on scaled/dense nets.
+  //!
+  //! \param[in] shapes   the shapes (typically the network edges) that set the scale.
+  //! \param[in] fraction the fraction of the bounding-box diagonal (default 1e-4).
+  //! \return the relative fuzzy value.
+  asiAlgo_EXPORT double
+    RelativeFuzz(const TopTools_ListOfShape& shapes,
+                 const double                fraction = 1.0e-4);
 
   //! Orders a curve network (profiles, guides) into a geometrically
   //! consistent sequence, so that the index order of the profiles and guides

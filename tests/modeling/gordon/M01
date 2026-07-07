@@ -1,0 +1,35 @@
+# Gordon at METER scale (mirror of gordon/B01).
+#
+# Forces xstep.cascade.unit = M so the STEP curve net is imported in metres
+# (1000x smaller than the default MM). This isolates the effect of the
+# hardcoded ABSOLUTE intersection tolerance (1e-3) in the TiGL curve-network
+# builder on scaled curve nets: at metre scale that same 1e-3 is effectively
+# 1000x more permissive than at mm scale.
+#
+# The unit is a process-global Interface_Static, so it is reset to MM under a
+# catch to make sure it never leaks into subsequent tests.
+
+# Set working variables.
+set datafile [locate_data_file test-cim.stp]
+set refErr   6.2e-5
+
+# Force metre units for STEP import; build under a guard so the reset always runs.
+set-static xstep.cascade.unit M
+set status [catch {
+  clear; load-part $datafile; fit
+  fit
+  vdump -filename "${imagedir}/${test_image}_1.png"
+  set maxErr [build-gordon -p 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 -g 2 3]
+} err]
+set-static xstep.cascade.unit MM
+if { $status } { return -code error $err }
+
+# Dump image.
+set-as-part gordonSurf
+vdump -filename "${imagedir}/${test_image}_2.png" -color 1 1 1
+
+puts "Max deviation: $maxErr"
+
+if { $maxErr > $refErr } {
+  return -code error "Max approximation error $maxErr exceeds the max allowed (reference) error $refErr."
+}
