@@ -3316,7 +3316,8 @@ int ENGINE_Sew(const Handle(asiTcl_Interp)& interp,
     //
     TopoDS_Shape sewnPart;
     //
-    if ( !asiAlgo_Utils::Sew(shape, toler, sewnPart) )
+    Handle(asiAlgo_History) history = new asiAlgo_History();
+    if ( !asiAlgo_Utils::Sew(shape, toler, false, sewnPart, history) )
     {
       interp->GetProgress().SendLogMessage(LogErr(Normal) << "Sewing failed.");
       //

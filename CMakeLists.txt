@@ -171,6 +171,7 @@ endif()
 set (3RDPARTY_DLL_PATH "${3RDPARTY_tcl_DLL_DIR};\
 ${3RDPARTY_tbb_DLL_DIR};\
 ${3RDPARTY_freetype_DLL_DIR};\
+${3RDPARTY_freeimage_DLL_DIR};\
 ${3RDPARTY_zlib_DLL_DIR};\
 ${3RDPARTY_QT_DIR}/bin;")
 

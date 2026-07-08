@@ -16,6 +16,9 @@ endif()
 # Freetype
 ASITUS_THIRDPARTY_PRODUCT("freetype" "" "ft2build.h" "freetype")
 
+# Freeimage
+ASITUS_THIRDPARTY_PRODUCT("freeimage" "" "FreeImage.h" "FreeImage")
+
 #--------------------------------------------------------------------------
 # Installation
 #--------------------------------------------------------------------------
@@ -34,6 +37,12 @@ if (NOT BUILD_ALGO_ONLY)
     install (FILES ${3RDPARTY_freetype_DIR}/bin/freetype.dll CONFIGURATIONS Release        DESTINATION bin)
     install (FILES ${3RDPARTY_freetype_DIR}/bin/freetype.dll CONFIGURATIONS RelWithDebInfo DESTINATION bini)
     install (FILES ${3RDPARTY_freetype_DIR}/bin/freetype.dll CONFIGURATIONS Debug          DESTINATION bind)
+
+    # Freeimage
+    install (FILES ${3RDPARTY_freeimage_DIR}/bin/FreeImage.dll CONFIGURATIONS Release        DESTINATION bin)
+    install (FILES ${3RDPARTY_freeimage_DIR}/bin/FreeImage.dll CONFIGURATIONS RelWithDebInfo DESTINATION bini)
+    install (FILES ${3RDPARTY_freeimage_DIR}/bin/FreeImage.dll CONFIGURATIONS Debug          DESTINATION bind)
+
 
     if (USE_THREADING)
       install (FILES ${3RDPARTY_tbb_DLL_DIR}/tbb12.dll           CONFIGURATIONS Release DESTINATION bin)

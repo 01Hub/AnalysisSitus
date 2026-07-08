@@ -172,7 +172,8 @@ void asiUI_DialogSewing::onPerform()
     //
     TopoDS_Shape sewnPart;
     //
-    if ( !asiAlgo_Utils::Sew(part, toler, sewnPart) )
+    Handle(asiAlgo_History) history = new asiAlgo_History();
+    if ( !asiAlgo_Utils::Sew(part, toler,false, sewnPart, history) )
     {
       m_progress.SendLogMessage(LogErr(Normal) << "Sewing failed.");
 
