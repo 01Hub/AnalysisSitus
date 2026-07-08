@@ -149,12 +149,13 @@
   <li class="no_bullet commit-msg">[SMRU] #1444: SMRU hangs and consumes all memory on a non-sheet part in FTG circuit finder.
   <li class="no_bullet commit-msg">[SMRU] #1446: Report per-hole sheetSide in holeLocations output.
   <li class="no_bullet commit-msg-started">[SMRU] #1448: Bevel recognition on flat shapes. Branch to finish: <code>feature/typed-bevels-*</code>.
-  <li class="no_bullet commit-msg-wip">[SMRU] #1449: Non-standard originalUnitString ("__CONSTANT UNIT inch") reported for an imperial STEP file.
+  <li class="no_bullet commit-msg">[SMRU] #1449: Non-standard originalUnitString ("__CONSTANT UNIT inch") reported for an imperial STEP file.
   <li class="no_bullet commit-msg-wip">[SMRU] #1450: Detect self-welding faces as pairs of planar candidates (proximity-based, non-touching).
-  <li class="no_bullet commit-msg-wip">[DXF] #1453: DXF processing crashes with a double free on Docker (heap corruption from iterator invalidation in contour gap-fixing).
+  <li class="no_bullet commit-msg">[DXF] #1453: DXF processing crashes with a double free on Docker (heap corruption from iterator invalidation in contour gap-fixing).
   <li class="no_bullet commit-msg-wip">[SMRU] #1454: Expose hole depth / blind-hole flag in hole detection output (relates to #1205).
   <li class="no_bullet commit-msg-wip">[SMRU] #1455: Diagnose the recognition issue reported on z5869_3494.stp.
   <li class="no_bullet commit-msg-wip">[SMRU] #1457: Sheet part misrecognized as Other due to non-sheet/sheet area ratio exceeding the magic weight=1.5.
+  <li class="no_bullet commit-msg-wip">[SMRU] #1459: Geometric hash collisions &mdash; distinct parts classified as identical; confirm whether the flat-DXF-based hash ignores bend direction / sheet side.
 </ul>
 
 <h2 id="toc-details-smru-1437">Add -thumbnailViewUp to pin world-up axis in PNG preview snapshots</h2>
@@ -243,7 +244,7 @@
 "sheetFaces": [[8, 11], [7, 13]],
 </pre></div>
 
-<h2 id="toc-details-smru-opengeom-memory">Linux memory fix in the OpenGeom and refreshed base image</h2>
+<h2 id="toc-details-smru-opengeom-memory">Memory-management fixes in OpenGeom stabilize SMRU recognition</h2>
 
 <table>
 <tr>
@@ -254,7 +255,24 @@
 </table>
 
 <p>
-These three issues were all manifestations of the same memory-handling defect in OpenGeom surfaced on Linux. The faulty memory behavior left model tolerances inflated and the geometry state inconsistent, which is why the same part could alternate between <span class="code-inline">UNRECOGNIZED</span> and <span class="code-inline">SHEET_METAL_FLAT</span> across runs, report an excessively high part tolerance that aborted processing, or crash the inspector outright with a segmentation fault. The underlying memory issue is now fixed in OpenGeom  and the base Docker image <span class="code-inline">quaoarcad/ext-base:760</span> is updated.
+  Uninitialized-memory access has been fixed in OpenGeom's surface-trimming code. The patch affects face maximization and pcurve projection. This defect surfaced downstream in three different ways &mdash; all non-deterministic, and showing up mostly on Linux/Docker:
+</p>
+
+<ul>
+  <li class="fancy_ul_item"><b>Misrecognition</b> &mdash; the same part alternating between <span class="code-inline">UNRECOGNIZED</span> and <span class="code-inline">SHEET_METAL_FLAT</span> from one run to the next (#1440).
+  <li class="fancy_ul_item"><b>Hangs</b> &mdash; recognition looping indefinitely on certain sheet-metal parts.
+  <li class="fancy_ul_item"><b>Crashes</b> &mdash; the recognition algorithm aborting with a segmentation fault or a construction error, or resulting on an inflated part tolerance (#1290, #1243).
+</ul>
+
+<p>
+  Here is one example of a failure log:
+</p>
+
+<pre style="background:#f6f6f4;color:#222;margin:1.4em 0;padding:14px 18px;border-radius:5px;overflow:auto;font-family:Consolas,'DejaVu Sans Mono','Liberation Mono',Menlo,monospace;font-size:14px;line-height:1.55;tab-size:4;-moz-tab-size:4;">terminate called after throwing an instance of 'Standard_ConstructionError'
+./asiSheetMetalExe.sh: line 10:   148 Aborted                 (core dumped) ./asiSheetMetalExe "/quaoar-sdk/data/sheet-metal/MyTest.step" /quaoar-sdk/out/MyTest.json -profile -image /quaoar-sdk/out/MyTest.png -imagesForParts -flat -thumbnailViewProj -1,-1,-1 -thumbnailViewUp</pre>
+
+<p>
+  These issues are now eliminated: recognition is deterministic and stable across Linux/Docker and Windows. The fix lives in <a href="https://opengeom.org">OpenGeom</a>, and the base Docker image <span class="code-inline">quaoarcad/ext-base:760</span> has been refreshed to include it.
 </p>
 
 <h1 id="toc-changelog-cnc">CNC</h1>
@@ -314,8 +332,6 @@ These three issues were all manifestations of the same memory-handling defect in
 <h1 id="toc-changelog-common">Common</h1>
 
 <ul>
-  <li class="no_bullet commit-msg-wip">[Common] ASITUS #422: STEP file imported incorrectly with OpenCascade 7.6 (OpenGeom) but works in 7.7.
-  <li class="no_bullet commit-msg-wip">[Common] ASITUS #421: Sphere-based thickness analysis.
   <li class="no_bullet commit-msg-wip">[Common] ASITUS #427: Sphere-based clearance analysis.
   <li class="no_bullet commit-msg-wip">[Common] ASITUS #428: Tri-dexel framework for negative-volume features (spike).
   <li class="no_bullet commit-msg-wip">[Common] ASITUS #430: Migrate Analysis Situs to Qt6 and VTK 9.6.
