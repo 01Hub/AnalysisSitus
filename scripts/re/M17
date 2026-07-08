@@ -1,0 +1,32 @@
+# Gordon at METRE scale (mirror of gordon/B17). Lofting/Gordon fails (issue #164, TM-Hydro) -- metre-scale variant.
+#
+# Forces xstep.cascade.unit = M so the STEP net imports in metres (1000x
+# smaller than the default MM), isolating the effect of the hardcoded absolute
+# intersection tolerance in the TiGL curve-network builder on scaled nets.
+# The unit is a process-global static, reset to MM under a catch so it cannot
+# leak into subsequent tests.
+
+# Set working variables.
+set datafile [locate_data_file 167-lofting-fails-loft3.stp]
+set refErr   5e-5
+
+# Force metre units for STEP import; build under a guard so the reset always runs.
+set-static xstep.cascade.unit M
+set status [catch {
+  clear; load-part $datafile; fit
+  fit
+  vdump -filename "${imagedir}/${test_image}_1.png"
+  set maxErr [build-gordon -p 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 -g 42 41 40 39 38 37 36 35 34 33 32 31 30 29 28 27 26 25 24 23]
+} err]
+set-static xstep.cascade.unit MM
+if { $status } { return -code error $err }
+
+# Dump image.
+set-as-part gordonSurf
+vdump -filename "${imagedir}/${test_image}_2.png" -color 1 1 1
+
+puts "Max deviation: $maxErr"
+
+if { $maxErr > $refErr } {
+  return -code error "Max approximation error $maxErr exceeds the max allowed (reference) error $refErr."
+}

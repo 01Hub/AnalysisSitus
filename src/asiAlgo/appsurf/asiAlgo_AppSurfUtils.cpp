@@ -37,8 +37,10 @@
 #endif
 
 // OpenCascade includes
+#include <Bnd_Box.hxx>
 #include <BRep_Tool.hxx>
 #include <BRepAdaptor_Curve.hxx>
+#include <BRepBndLib.hxx>
 #include <BRepBuilderAPI_MakeEdge.hxx>
 #include <Extrema_ExtPS.hxx>
 #include <GCPnts_AbscissaPoint.hxx>
@@ -50,6 +52,7 @@
 #include <GeomConvert.hxx>
 #include <GeomLib.hxx>
 #include <NCollection_CellFilter.hxx>
+#include <Precision.hxx>
 #include <ShapeAnalysis_Curve.hxx>
 #include <ShapeAnalysis_Surface.hxx>
 #include <TopoDS.hxx>
@@ -618,6 +621,21 @@ namespace
                       [&mean](int i, int j) { return mean[i] < mean[j]; } );
   }
 }
+
+double asiAlgo_AppSurfUtils::RelativeFuzz(const TopTools_ListOfShape& shapes,
+                                          const double                fraction)
+{
+  Bnd_Box box;
+  //
+  for ( TopTools_ListOfShape::Iterator it(shapes); it.More(); it.Next() )
+    BRepBndLib::Add( it.Value(), box );
+
+  const double diag = box.IsVoid() ? 0. : sqrt( box.SquareExtent() );
+
+  return std::max( Precision::Confusion(), fraction*diag );
+}
+
+//-----------------------------------------------------------------------------
 
 bool asiAlgo_AppSurfUtils::OrderCurveNetwork(std::vector<TopoDS_Edge>& profiles,
                                              std::vector<TopoDS_Edge>& guides,

@@ -16,9 +16,7 @@
 * limitations under the License.
 */
 
-#include "CTiglIntersectBSplines.h"
 #include "CTiglBSplineAlgorithms.h"
-#include "CTiglCurveNetworkSorter.h"
 #include "CTiglCurvesToSurface.h"
 #include "CTiglBSplineApproxInterp.h"
 #include "CTiglPointsToBSplineInterpolation.h"
@@ -744,20 +742,6 @@ Handle(Geom_BSplineSurface) CTiglBSplineAlgorithms::pointsToSurface(const TColgp
 }
 
 
-std::vector<std::pair<double, double> > CTiglBSplineAlgorithms::intersections(const Handle(Geom_BSplineCurve) spline1, const Handle(Geom_BSplineCurve) spline2, double tolerance) {
-
-    // find out the average scale of the two B-splines in order to being able to handle a more approximate curves and find its intersections
-    double splines_scale = (CTiglBSplineAlgorithms::scale(spline1) + CTiglBSplineAlgorithms::scale(spline2)) / 2.;
-
-    std::vector<std::pair<double, double> > intersection_params_vector;
-
-    auto results = tigl::IntersectBSplines(spline1, spline2, tolerance*splines_scale);
-    for (const auto& r : results) {
-        intersection_params_vector.push_back({r.parmOnCurve1, r.parmOnCurve2});
-    }
-
-    return intersection_params_vector;
-}
 
 double CTiglBSplineAlgorithms::scale(const std::vector<Handle(Geom_BSplineCurve)>& splines_vector)
 {

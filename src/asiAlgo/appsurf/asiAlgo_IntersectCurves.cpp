@@ -32,6 +32,7 @@
 #include <asiAlgo_IntersectCurves.h>
 
 // asiAlgo includes
+#include <asiAlgo_AppSurfUtils.h>
 #include <asiAlgo_BaseCloud.h>
 
 // OpenCascade includes
@@ -49,7 +50,6 @@
 #include <TopTools_IndexedMapOfShape.hxx>
 #include <TopTools_ListOfShape.hxx>
 
-#define GeneralFuseTol 0.1
 
 #undef DRAW_DEBUG
 #if defined DRAW_DEBUG
@@ -176,10 +176,16 @@ bool asiAlgo_IntersectCurves::Perform(const std::vector<Handle(Geom_BSplineCurve
     args.Append(e);
   }
 
+  // Scale-relative fuse tolerance, anchored to the input bounding box so it is
+  // unit-invariant.
+  const double fuzz = asiAlgo_AppSurfUtils::RelativeFuzz(args);
+  //
+  m_progress.SendLogMessage(LogInfo(Normal) << "Curve-net fuse fuzzy value: %1." << fuzz);
+
   // Fuse all edges so that every crossing becomes a vertex shared by the
   // profile and the guide that cross there.
   BOPAlgo_Builder algo;
-  TopoDS_Shape    fused = BooleanGeneralFuse(args, GeneralFuseTol, algo, false);
+  TopoDS_Shape    fused = BooleanGeneralFuse(args, fuzz, algo, false);
   //
   if ( fused.IsNull() )
   {
@@ -223,15 +229,13 @@ bool asiAlgo_IntersectCurves::Perform(const std::vector<Handle(Geom_BSplineCurve
                                                << fusedVerts.Extent() );
   }
 
-  // Acceptance tolerance for "the vertex lies on this curve". It must scale
-  // with the model: at large coordinates an absolute `GeneralFuseTol` sits below the
-  // B-spline projection's numerical noise floor, so legitimate crossings get
-  // rejected. We therefore relax it relative to the bounding box, with the
-  // fuse fuzzy value as a floor for small models.
+  // Acceptance tolerance for "the vertex lies on this curve". It scales with the
+  // model (relative to the bounding box), with the scale-relative fuse tolerance
+  // as a floor -- both are now unit-invariant.
   Bnd_Box bbox;
   BRepBndLib::Add(fused, bbox);
   const double diag       = bbox.IsVoid() ? 0. : sqrt( bbox.SquareExtent() );
-  const double onCurveTol = std::max( GeneralFuseTol, 1.0e-5*diag );
+  const double onCurveTol = std::max( fuzz, 1.0e-5*diag );
 
   std::vector<bool>                 filled(nU*nV, false);
   int                               nFilled = 0, nRejected = 0;
