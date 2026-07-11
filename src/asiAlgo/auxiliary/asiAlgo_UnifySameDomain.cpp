@@ -487,6 +487,11 @@ static Standard_Boolean FindClosestPoints(const TopoDS_Edge& theEdge1,
   Standard_Real fpar1, lpar1, fpar2, lpar2;
   Handle(Geom2d_Curve) PCurve1 = BRep_Tool::CurveOnSurface(theEdge1, theCommonFace, fpar1, lpar1);
   Handle(Geom2d_Curve) PCurve2 = BRep_Tool::CurveOnSurface(theEdge2, theCommonFace, fpar2, lpar2);
+  // An edge may lack a pcurve on theCommonFace (BRep_Tool::CurveOnSurface then
+  // returns a null handle). Dereferencing it below segfaults on Linux - see
+  // Extensions #1460. Treat "no pcurve" as "cannot merge".
+  if (PCurve1.IsNull() || PCurve2.IsNull())
+    return Standard_False;
   PointsOnEdge1[0] = PCurve1->Value(fpar1);
   PointsOnEdge1[1] = PCurve1->Value(lpar1);
   PointsOnEdge2[0] = PCurve2->Value(fpar2);

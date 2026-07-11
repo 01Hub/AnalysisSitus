@@ -102,6 +102,7 @@
 <h1 id="toc-changelog-smru-dxf">SMRU, DXF</h1>
 
 <ul>
+  <li class="no_bullet commit-msg-wip">[SMRU] #1460: Segmentation fault on Linux during flat pattern maximization.
   <li class="no_bullet commit-msg-wip">[SMRU] #1407: Part with two-sided chamfers is not recognized as flat sheet metal (milling mode enabled).
   <li class="no_bullet commit-msg-wip">[SMRU] #1381: Generate DXF outline of recognized profiles instead of bitmap slice.
   <li class="no_bullet commit-msg-wip">[SMRU] #1380: Oval/elliptical tube profiles recognized as TUBE_OTHER instead of profiles.
@@ -153,10 +154,59 @@
   <li class="no_bullet commit-msg-wip">[SMRU] #1450: Detect self-welding faces as pairs of planar candidates (proximity-based, non-touching).
   <li class="no_bullet commit-msg">[DXF] #1453: DXF processing crashes with a double free on Docker (heap corruption from iterator invalidation in contour gap-fixing).
   <li class="no_bullet commit-msg-wip">[SMRU] #1454: Expose hole depth / blind-hole flag in hole detection output (relates to #1205).
-  <li class="no_bullet commit-msg-wip">[SMRU] #1455: Diagnose the recognition issue reported on z5869_3494.stp.
+  <li class="no_bullet commit-msg-i">[SMRU] #1455: New <code>-removeDirtyParts</code> mode strips junk sub-parts (dangling vertices, construction lines, empty topology) that inflate the assembly body count and stall welding-spot detection on garbage-laden STEP files.
   <li class="no_bullet commit-msg-wip">[SMRU] #1457: Sheet part misrecognized as Other due to non-sheet/sheet area ratio exceeding the magic weight=1.5.
   <li class="no_bullet commit-msg-wip">[SMRU] #1459: Geometric hash collisions &mdash; distinct parts classified as identical; confirm whether the flat-DXF-based hash ignores bend direction / sheet side.
 </ul>
+
+<h2 id="toc-details-smru-1455">New -removeDirtyParts mode strips junk sub-parts from assemblies</h2>
+
+<table>
+<tr>
+  <td class="code-cell commercial">#1455</td>
+</tr>
+</table>
+
+<p>
+  Real-world STEP files may carry "junk" components such as construction lines or snapping points. Geometrically, these are isolated groups of vertices, dangling edges or empty compounds. They survive import and, with <span class="code-inline">-expandCompounds</span> option become individual bodies in the assembly document. At the same time, such entities are nothing but unrecognizable garbage.
+</p>
+
+<div align="center"><a href="../../imgs/ext/1455-dangling.png"><img src="../../imgs/ext/1455-dangling.png" width="60%"/></a></div>
+
+<p>
+  The new version of SMRU introduces <span class="code-inline">-removeDirtyParts</span> flag to clean up asssemblies before processing. Immediately after compound expansion and before recognition, dirty parts are identified and removed from the document, together with any assembly containers left empty. This keeps a garbage-containing STEP file from inflating the body count and stalling downstream stages such as welding detection.
+</p>
+
+<p>
+  The mode is off by default, so existing recipes are unaffected.
+</p>
+
+<table align="center" style="border: 1px solid rgb(220, 220, 220);" cellpadding="5" cellspacing="0" width="100%">
+  <tr>
+    <td align="center" class="table-content-header" width="40%">
+      Distribution
+    </td>
+    <td class="table-content-header">
+      Activation
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-block" width="40%">
+      CLI/Executable
+    </td>
+    <td class="table-content-block code">
+      -removeDirtyParts
+    </td>
+  </tr>
+  <tr>
+    <td align="center" class="table-content-block" width="40%">
+      C++
+    </td>
+    <td class="table-content-block code">
+      InspectFile::SetRemoveDirtyParts(true)
+    </td>
+  </tr>
+</table>
 
 <h2 id="toc-details-smru-1437">Add -thumbnailViewUp to pin world-up axis in PNG preview snapshots</h2>
 
